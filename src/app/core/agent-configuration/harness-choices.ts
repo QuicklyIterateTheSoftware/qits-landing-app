@@ -36,7 +36,7 @@ const UNREPORTED: HarnessChoices = {
 
 /**
  * Harness → what the model and effort controls are. Claude Code lists its effort levels and no
- * models; Kimi Code lists its models and has no effort setting. `chosenModel` stays in the offered
+ * models; Antigravity lists its models and effort levels. `chosenModel` stays in the offered
  * list, so a value the report does not list is not lost.
  */
 export function choicesFor(

@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AgentCleanupCheckData, AgentCleanupCheckResponse, AgentSessionsData, AgentSessionsResponse, AvailableAgentsData, AvailableAgentsResponse, ComponentMapData, ComponentMapResponse, DeleteMemoryFileData, DeleteMemoryFileResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectData, DetectResponse, GetAgentWorktreeData, GetAgentWorktreeResponse, GetCommandData, GetCommandLogData, GetCommandLogResponse, GetCommandResponse, InstallPluginData, InstallPluginResponse, InterruptAgentData, InterruptAgentResponse, ListAgentWorktreesData, ListAgentWorktreesResponse, ListCommandsData, ListCommandsResponse, ListFilesData, ListFilesResponse, ListMemoryFilesData, ListMemoryFilesResponse, ListPluginsData, ListPluginsResponse, OpenSignInTerminalData, OpenSignInTerminalResponse, ReadFileData, ReadFileResponse, ReadMemoryFileData, ReadMemoryFileResponse, RefinePromptData, RefinePromptResponse, RemoveAgentWorktreeData, RemoveAgentWorktreeResponse, RestoreAgentSessionFileData, RestoreAgentSessionFileResponse, SetAgentBlockedData, SetAgentBlockedResponse, SetAgentEntityData, SetAgentEntityResponse, SetAgentProjectsData, SetAgentProjectsResponse, SetAgentSessionNameData, SetAgentSessionNameResponse, StartAgentWorktreeData, StartAgentWorktreeResponse, TerminateCommandData, TerminateCommandResponse, UploadAgentImageData, UploadAgentImageResponse, WriteMemoryFileData, WriteMemoryFileResponse, YieldAgentData, YieldAgentResponse } from '../types.gen';
+import type { AgentCleanupCheckData, AgentCleanupCheckResponse, AgentSessionsData, AgentSessionsResponse, AvailableAgentsData, AvailableAgentsResponse, ClearAgentGoalData, ClearAgentGoalResponse, ComponentMapData, ComponentMapResponse, DeleteMemoryFileData, DeleteMemoryFileResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectData, DetectResponse, GetAgentWorktreeData, GetAgentWorktreeResponse, GetCommandData, GetCommandLogData, GetCommandLogResponse, GetCommandResponse, InstallPluginData, InstallPluginResponse, InterruptAgentData, InterruptAgentResponse, ListAgentWorktreesData, ListAgentWorktreesResponse, ListCommandsData, ListCommandsResponse, ListFilesData, ListFilesResponse, ListMemoryFilesData, ListMemoryFilesResponse, ListPluginsData, ListPluginsResponse, OpenSignInTerminalData, OpenSignInTerminalResponse, ReadFileData, ReadFileResponse, ReadMemoryFileData, ReadMemoryFileResponse, RefinePromptData, RefinePromptResponse, RemoveAgentWorktreeData, RemoveAgentWorktreeResponse, RestoreAgentSessionFileData, RestoreAgentSessionFileResponse, SetAgentBlockedData, SetAgentBlockedResponse, SetAgentEntityData, SetAgentEntityResponse, SetAgentProjectsData, SetAgentProjectsResponse, SetAgentSessionNameData, SetAgentSessionNameResponse, StartAgentWorktreeData, StartAgentWorktreeResponse, TerminateCommandData, TerminateCommandResponse, UploadAgentImageData, UploadAgentImageResponse, WriteMemoryFileData, WriteMemoryFileResponse, YieldAgentData, YieldAgentResponse, YieldIdleAgentData, YieldIdleAgentResponse } from '../types.gen';
 
 /**
  * The commands this container has run, newest first.
@@ -147,8 +147,6 @@ export const agentSessionsRequest = <ThrowOnError extends boolean = false>(optio
  * Antigravity's from `agy plugin list`. A volume with nothing ever installed answers
  * `installed: []`, not an error.
  *
- * With `agentId`, read from that agent's `qits-agent-config` checkout instead (qits-1382).
- *
  */
 export const listPluginsRequest = <ThrowOnError extends boolean = false>(options: Options<ListPluginsData, ThrowOnError>): HttpRequest<ListPluginsResponse> => (options?.client ?? client).requestOptions<ListPluginsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -168,9 +166,6 @@ export const listPluginsRequest = <ThrowOnError extends boolean = false>(options
  * needs no follow-up read to see the result of what it just did.
  *
  * Claude Code and Antigravity only; asking for one under another harness is a `400`.
- *
- * With `agentId`, the plugin is installed into the shared cache and enabled in that agent's
- * `qits-agent-config` checkout only, which is then committed and pushed (qits-1382).
  *
  */
 export const installPluginRequest = <ThrowOnError extends boolean = false>(options: Options<InstallPluginData, ThrowOnError>): HttpRequest<InstallPluginResponse> => (options?.client ?? client).requestOptions<InstallPluginResponse, ThrowOnError>({
@@ -230,14 +225,18 @@ export const listAgentWorktreesRequest = <ThrowOnError extends boolean = false>(
  * **Resume.** With a `sessionId` whose files the harness still has (they live on the shared
  * harness volume, keyed by the worktree's path, so they outlive a container restart), the
  * harness resumes that session (`resumed: true`). Without them it starts a new one; the
- * answer's `sessionId` is then the new id.
+ * answer's `sessionId` is then the new id. With `newSession: true` it always starts a new one.
  *
  * **Restore** (qits-2088). With `restorable: true` — the host holds a copy of that session —
  * a Claude session whose files are missing is not started fresh: the start answers `409`
  * `SessionMissing` and launches nothing. The host puts the files back with `POST
  * …/session-files` and starts again, without `restorable`, which resumes the session if the
- * restore completed and starts a new one if it did not. A Kimi session is never refused: its
- * files are not restored.
+ * restore completed and starts a new one if it did not. An Antigravity session is never
+ * refused: its files are not restored.
+ *
+ * **An agent that ran Kimi** (qits-5828). The daemon no longer has that harness, so `harness:
+ * KIMI` is a `400` like any unknown one. An agent whose stored harness is Kimi starts as the
+ * harness asked for, else as the default one, with a new session.
  *
  * **The credential.** `env` is laid over the harness process's environment and reaches
  * nothing else: never a file, never git config. The daemon keeps it in memory to push the
@@ -246,7 +245,9 @@ export const listAgentWorktreesRequest = <ThrowOnError extends boolean = false>(
  *
  * **Other projects** (qits-5430). `projects` names those besides the workspace's own in which the
  * agent needs a worktree, as `PUT …/projects` does. One that cannot be made is a warning in the
- * daemon's log and never fails the start, which waits up to 10 seconds for all of them.
+ * daemon's log, is reported in `missing` with its code and reason, and never fails the start,
+ * which waits up to 10 seconds for all of them. `missing` is omitted when every requested
+ * project succeeded or none were asked.
  *
  * `instruction` is the opening turn, on a fresh or a resumed session alike. With an
  * `instructionId` the answer tells its `instructionState`; `503` when the agent is being
@@ -305,12 +306,46 @@ export const yieldAgentRequest = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
+ * Stop the agent's harness only if it is at rest.
+ *
+ * As `yield`, but the harness is stopped only while nothing is lost by it (qits-5513). The daemon
+ * holds the input line from the check until the harness has ended, so neither a key nor a text of the
+ * platform gets in between. On a `409` nothing is changed: ask again later.
+ *
+ * The answer comes once the harness has ended. A second call then answers `200` too, with
+ * `yielded: false`, and so does one for an agent that this process has not started. A daemon from
+ * before this operation answers `404` without a `code`.
+ *
+ */
+export const yieldIdleAgentRequest = <ThrowOnError extends boolean = false>(options: Options<YieldIdleAgentData, ThrowOnError>): HttpRequest<YieldIdleAgentResponse> => (options?.client ?? client).requestOptions<YieldIdleAgentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/yield-idle',
+    ...options
+});
+
+/**
  * Send ESC into the agent's running TERMINAL harness.
  *
  * A bare ESC, written straight into the harness's PTY — the keystroke a person at the
  * terminal would send to break out of whatever the TUI is doing. No trailing Enter: that
  * would submit whatever already sits in the TUI's input line rather than merely interrupting
  * it.
+ *
+ * The ESC goes at least 1.5 seconds after the last one, and not into a text that is being typed, so
+ * the answer can take up to 5 seconds. Interrupted before its first answer, Claude Code puts the prompt
+ * back into the input line. A message of the platform is erased there before the next text, and the
+ * agent gets it with its next prompt. Anything else counts as a person's draft: messages are `HELD`
+ * with `DRAFT` until the person's next Enter.
+ *
+ * Because Claude Code emits no `Stop` hook after an interrupt, for a busy Claude Code
+ * terminal the daemon watches the terminal's OSC 0/2 title (`✳ ` idle prefix) and main-chain
+ * session file (`[Request interrupted by user`) for a short settle window (up to 5 seconds)
+ * and emits an `IDLE` `AgentActivity` frame (`hookEvent: "Interrupt"`, `awaitingInput: true`,
+ * `backgroundWork: false`) once the turn has ended. If a queued prompt, spinner, new hook, or
+ * open dialog keeps the turn going, the agent stays `BUSY`; person drafts and `YieldIdle`'s
+ * `BACKGROUND_WORK` guard are left intact. Antigravity and `CHAT` harnesses are
+ * unchanged.
  *
  * Refused with `409` rather than attempted for every shape this cannot reach:
  *
@@ -349,8 +384,8 @@ export const interruptAgentRequest = <ThrowOnError extends boolean = false>(opti
  * Antigravity its empty input line on the screen counts as that hook. A
  * harness without a hook after 60 s gets no more such texts: the answer is a `503`.
  * Without a `messageId`, `delivered` means that the text was accepted for a live session,
- * never that a prompt consumed it. Beside an open dialog nothing is typed, and the answer is
- * a `503` at once.
+ * never that a prompt consumed it. Beside an open dialog or a person's unsent draft nothing
+ * is typed, and the answer is a `503` at once.
  *
  * **With a `messageId` the call can be repeated** (qits-4749): the same id never types again
  * a message that the session took, it answers what became of it. Repeat the call until `state`
@@ -419,19 +454,40 @@ export const setAgentBlockedRequest = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
- * Set what an ad-hoc agent's session is called (qits-5063).
+ * Set what the session of an ad-hoc or a standing agent is called (qits-5063, qits-5619).
  *
- * A running Claude Code session gets the name as a typed `/rename`, as soon as it is idle at an
- * empty prompt without an open dialog and no turn waits. Only the newest name waits. Nothing is
+ * A running Claude Code session of an ad-hoc agent gets the name with its next prompt, in the
+ * answer to the hook of that prompt (qits-5632), or as a typed `/rename`, as soon as it is idle at
+ * an empty prompt without an open dialog and no turn waits, whichever comes first. A standing
+ * agent's gets it typed. Only the newest name waits. Nothing is
  * typed when the session has the name already. A name starts no harness, is no message, and is
  * used by the agent's next launch too. The daemon does not keep it over its own restart: say it
- * again after a reconnect. A Kimi session and a chat keep the name they have.
+ * again after a reconnect. A chat keeps the name it has.
  *
  */
 export const setAgentSessionNameRequest = <ThrowOnError extends boolean = false>(options: Options<SetAgentSessionNameData, ThrowOnError>): HttpRequest<SetAgentSessionNameResponse> => (options?.client ?? client).requestOptions<SetAgentSessionNameResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/session-name',
+    ...options
+});
+
+/**
+ * End the goal that the platform gave an agent (qits-5771).
+ *
+ * Claude Code does not let an agent stop while its goal is unmet. So when what the goal names has to
+ * wait, it is ended with a typed `/goal clear`, which starts no turn. That is done only while the
+ * session works on just the goal `text`: neither a goal that the person set nor a newer one is
+ * ended. It is typed under the rules for a message, for an ad-hoc agent only at an idle prompt.
+ *
+ * Call it again with the same `text` until it is not `WAITING`: nothing is typed twice. A daemon
+ * from before this operation answers `404` without a `code`.
+ *
+ */
+export const clearAgentGoalRequest = <ThrowOnError extends boolean = false>(options: Options<ClearAgentGoalData, ThrowOnError>): HttpRequest<ClearAgentGoalResponse> => (options?.client ?? client).requestOptions<ClearAgentGoalResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/clear-goal',
     ...options
 });
 
@@ -443,10 +499,12 @@ export const setAgentSessionNameRequest = <ThrowOnError extends boolean = false>
  * agent need not run, and a running one is left alone. The call waits up to 20 seconds; what is
  * not made by then is made after the answer, and another call tells it.
  *
- * The answer lists those of the asked projects in which the agent has a whole worktree now. Left
- * out, with a warning in the daemon's log: a name that is no slug, a project that this workspace
- * has no checkout of, a worktree that git would not make, and one that is still being made. An
- * agent without a worktree (`standing`) gets none.
+ * The answer lists those of the asked projects in which the agent has a whole worktree now. Each
+ * asked project without a worktree yet is reported in `missing` with its code and reason (omitted
+ * when none is missing), and logged as a warning: a name that is no slug, a workspace without
+ * checkouts of other projects, a project that this workspace has no checkout of, a checkout whose
+ * origin is not at the git host, a worktree that git would not make, and one that is still being
+ * made. An agent without a worktree (`standing`) gets none (`STANDING_AGENT`).
  *
  */
 export const setAgentProjectsRequest = <ThrowOnError extends boolean = false>(options: Options<SetAgentProjectsData, ThrowOnError>): HttpRequest<SetAgentProjectsResponse> => (options?.client ?? client).requestOptions<SetAgentProjectsResponse, ThrowOnError>({
@@ -806,8 +864,6 @@ export const agentSessionsResource = <ThrowOnError extends boolean = false>(opti
  * Antigravity's from `agy plugin list`. A volume with nothing ever installed answers
  * `installed: []`, not an error.
  *
- * With `agentId`, read from that agent's `qits-agent-config` checkout instead (qits-1382).
- *
  */
 export const listPluginsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListPluginsData, ThrowOnError> | undefined) => httpResource<ListPluginsResponse>(() => {
     const opts = options ? options() : undefined;
@@ -825,9 +881,6 @@ export const listPluginsResource = <ThrowOnError extends boolean = false>(option
  * needs no follow-up read to see the result of what it just did.
  *
  * Claude Code and Antigravity only; asking for one under another harness is a `400`.
- *
- * With `agentId`, the plugin is installed into the shared cache and enabled in that agent's
- * `qits-agent-config` checkout only, which is then committed and pushed (qits-1382).
  *
  */
 export const installPluginResource = <ThrowOnError extends boolean = false>(options: () => Options<InstallPluginData, ThrowOnError> | undefined) => httpResource<InstallPluginResponse>(() => {
@@ -881,14 +934,18 @@ export const listAgentWorktreesResource = <ThrowOnError extends boolean = false>
  * **Resume.** With a `sessionId` whose files the harness still has (they live on the shared
  * harness volume, keyed by the worktree's path, so they outlive a container restart), the
  * harness resumes that session (`resumed: true`). Without them it starts a new one; the
- * answer's `sessionId` is then the new id.
+ * answer's `sessionId` is then the new id. With `newSession: true` it always starts a new one.
  *
  * **Restore** (qits-2088). With `restorable: true` — the host holds a copy of that session —
  * a Claude session whose files are missing is not started fresh: the start answers `409`
  * `SessionMissing` and launches nothing. The host puts the files back with `POST
  * …/session-files` and starts again, without `restorable`, which resumes the session if the
- * restore completed and starts a new one if it did not. A Kimi session is never refused: its
- * files are not restored.
+ * restore completed and starts a new one if it did not. An Antigravity session is never
+ * refused: its files are not restored.
+ *
+ * **An agent that ran Kimi** (qits-5828). The daemon no longer has that harness, so `harness:
+ * KIMI` is a `400` like any unknown one. An agent whose stored harness is Kimi starts as the
+ * harness asked for, else as the default one, with a new session.
  *
  * **The credential.** `env` is laid over the harness process's environment and reaches
  * nothing else: never a file, never git config. The daemon keeps it in memory to push the
@@ -897,7 +954,9 @@ export const listAgentWorktreesResource = <ThrowOnError extends boolean = false>
  *
  * **Other projects** (qits-5430). `projects` names those besides the workspace's own in which the
  * agent needs a worktree, as `PUT …/projects` does. One that cannot be made is a warning in the
- * daemon's log and never fails the start, which waits up to 10 seconds for all of them.
+ * daemon's log, is reported in `missing` with its code and reason, and never fails the start,
+ * which waits up to 10 seconds for all of them. `missing` is omitted when every requested
+ * project succeeded or none were asked.
  *
  * `instruction` is the opening turn, on a fresh or a resumed session alike. With an
  * `instructionId` the answer tells its `instructionState`; `503` when the agent is being
@@ -948,12 +1007,44 @@ export const yieldAgentResource = <ThrowOnError extends boolean = false>(options
 });
 
 /**
+ * Stop the agent's harness only if it is at rest.
+ *
+ * As `yield`, but the harness is stopped only while nothing is lost by it (qits-5513). The daemon
+ * holds the input line from the check until the harness has ended, so neither a key nor a text of the
+ * platform gets in between. On a `409` nothing is changed: ask again later.
+ *
+ * The answer comes once the harness has ended. A second call then answers `200` too, with
+ * `yielded: false`, and so does one for an agent that this process has not started. A daemon from
+ * before this operation answers `404` without a `code`.
+ *
+ */
+export const yieldIdleAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<YieldIdleAgentData, ThrowOnError> | undefined) => httpResource<YieldIdleAgentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? yieldIdleAgentRequest(opts) : undefined;
+});
+
+/**
  * Send ESC into the agent's running TERMINAL harness.
  *
  * A bare ESC, written straight into the harness's PTY — the keystroke a person at the
  * terminal would send to break out of whatever the TUI is doing. No trailing Enter: that
  * would submit whatever already sits in the TUI's input line rather than merely interrupting
  * it.
+ *
+ * The ESC goes at least 1.5 seconds after the last one, and not into a text that is being typed, so
+ * the answer can take up to 5 seconds. Interrupted before its first answer, Claude Code puts the prompt
+ * back into the input line. A message of the platform is erased there before the next text, and the
+ * agent gets it with its next prompt. Anything else counts as a person's draft: messages are `HELD`
+ * with `DRAFT` until the person's next Enter.
+ *
+ * Because Claude Code emits no `Stop` hook after an interrupt, for a busy Claude Code
+ * terminal the daemon watches the terminal's OSC 0/2 title (`✳ ` idle prefix) and main-chain
+ * session file (`[Request interrupted by user`) for a short settle window (up to 5 seconds)
+ * and emits an `IDLE` `AgentActivity` frame (`hookEvent: "Interrupt"`, `awaitingInput: true`,
+ * `backgroundWork: false`) once the turn has ended. If a queued prompt, spinner, new hook, or
+ * open dialog keeps the turn going, the agent stays `BUSY`; person drafts and `YieldIdle`'s
+ * `BACKGROUND_WORK` guard are left intact. Antigravity and `CHAT` harnesses are
+ * unchanged.
  *
  * Refused with `409` rather than attempted for every shape this cannot reach:
  *
@@ -990,8 +1081,8 @@ export const interruptAgentResource = <ThrowOnError extends boolean = false>(opt
  * Antigravity its empty input line on the screen counts as that hook. A
  * harness without a hook after 60 s gets no more such texts: the answer is a `503`.
  * Without a `messageId`, `delivered` means that the text was accepted for a live session,
- * never that a prompt consumed it. Beside an open dialog nothing is typed, and the answer is
- * a `503` at once.
+ * never that a prompt consumed it. Beside an open dialog or a person's unsent draft nothing
+ * is typed, and the answer is a `503` at once.
  *
  * **With a `messageId` the call can be repeated** (qits-4749): the same id never types again
  * a message that the session took, it answers what became of it. Repeat the call until `state`
@@ -1054,18 +1145,37 @@ export const setAgentBlockedResource = <ThrowOnError extends boolean = false>(op
 });
 
 /**
- * Set what an ad-hoc agent's session is called (qits-5063).
+ * Set what the session of an ad-hoc or a standing agent is called (qits-5063, qits-5619).
  *
- * A running Claude Code session gets the name as a typed `/rename`, as soon as it is idle at an
- * empty prompt without an open dialog and no turn waits. Only the newest name waits. Nothing is
+ * A running Claude Code session of an ad-hoc agent gets the name with its next prompt, in the
+ * answer to the hook of that prompt (qits-5632), or as a typed `/rename`, as soon as it is idle at
+ * an empty prompt without an open dialog and no turn waits, whichever comes first. A standing
+ * agent's gets it typed. Only the newest name waits. Nothing is
  * typed when the session has the name already. A name starts no harness, is no message, and is
  * used by the agent's next launch too. The daemon does not keep it over its own restart: say it
- * again after a reconnect. A Kimi session and a chat keep the name they have.
+ * again after a reconnect. A chat keeps the name it has.
  *
  */
 export const setAgentSessionNameResource = <ThrowOnError extends boolean = false>(options: () => Options<SetAgentSessionNameData, ThrowOnError> | undefined) => httpResource<SetAgentSessionNameResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? setAgentSessionNameRequest(opts) : undefined;
+});
+
+/**
+ * End the goal that the platform gave an agent (qits-5771).
+ *
+ * Claude Code does not let an agent stop while its goal is unmet. So when what the goal names has to
+ * wait, it is ended with a typed `/goal clear`, which starts no turn. That is done only while the
+ * session works on just the goal `text`: neither a goal that the person set nor a newer one is
+ * ended. It is typed under the rules for a message, for an ad-hoc agent only at an idle prompt.
+ *
+ * Call it again with the same `text` until it is not `WAITING`: nothing is typed twice. A daemon
+ * from before this operation answers `404` without a `code`.
+ *
+ */
+export const clearAgentGoalResource = <ThrowOnError extends boolean = false>(options: () => Options<ClearAgentGoalData, ThrowOnError> | undefined) => httpResource<ClearAgentGoalResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? clearAgentGoalRequest(opts) : undefined;
 });
 
 /**
@@ -1076,10 +1186,12 @@ export const setAgentSessionNameResource = <ThrowOnError extends boolean = false
  * agent need not run, and a running one is left alone. The call waits up to 20 seconds; what is
  * not made by then is made after the answer, and another call tells it.
  *
- * The answer lists those of the asked projects in which the agent has a whole worktree now. Left
- * out, with a warning in the daemon's log: a name that is no slug, a project that this workspace
- * has no checkout of, a worktree that git would not make, and one that is still being made. An
- * agent without a worktree (`standing`) gets none.
+ * The answer lists those of the asked projects in which the agent has a whole worktree now. Each
+ * asked project without a worktree yet is reported in `missing` with its code and reason (omitted
+ * when none is missing), and logged as a warning: a name that is no slug, a workspace without
+ * checkouts of other projects, a project that this workspace has no checkout of, a checkout whose
+ * origin is not at the git host, a worktree that git would not make, and one that is still being
+ * made. An agent without a worktree (`standing`) gets none (`STANDING_AGENT`).
  *
  */
 export const setAgentProjectsResource = <ThrowOnError extends boolean = false>(options: () => Options<SetAgentProjectsData, ThrowOnError> | undefined) => httpResource<SetAgentProjectsResponse>(() => {

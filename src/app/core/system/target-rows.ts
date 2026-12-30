@@ -1,8 +1,5 @@
 import { formatBytes } from '$core/artifacts/artifact-listings';
-import type { ChipTone } from '$ui/components/chip/chip';
 import type { PatchTargetRequest } from '../../api/system';
-import { releaseMemoryChange, releaseMemoryDraft, releaseMemoryValid } from './release-memory';
-import { HARNESSES, harnessLabel } from './sign-in';
 import type { TargetRow } from './targets.consumes';
 
 /** The slot types a target's card lists, in this order (qits-system's `SlotCounts`). */
@@ -69,82 +66,6 @@ export function slotsTotalLine(row: Pick<TargetRow, 'slotsTotal' | 'slots'>): st
     `setting ${figure(slots.setting)}, memory ${figure(slots.byMemory)},` +
     ` runner ${figure(slots.reported)}`;
   return `${total} ${total === 1 ? 'slot' : 'slots'}${which} (${figures})`;
-}
-
-/** One harness's sign-in row on a target card, driven by `Target.harnessLogins` (qits-5187). */
-export interface HarnessLoginEntry {
-  readonly harness: string;
-  readonly displayName: string;
-  readonly state: string;
-  readonly loginCommand: string | undefined;
-}
-
-const LOGIN_META_KEYS: ReadonlySet<string> = new Set(['checkedAt', 'readAt', 'unansweredSince']);
-
-/**
- * Every harness a target card shows sign-in state and controls for, in backend order (qits-5187).
- * Uses `row.harnessLogins` when the service sends it; falls back to legacy `row.login` +
- * `*LoginCommand` fields (preserving any extra non-metadata keys on `row.login`) against older
- * services.
- */
-export function harnessLoginsOf(
-  row: Pick<
-    TargetRow,
-    'harnessLogins' | 'login' | 'loginCommand' | 'kimiLoginCommand' | 'agyLoginCommand'
-  >,
-): readonly HarnessLoginEntry[] {
-  if (row.harnessLogins && row.harnessLogins.length > 0) {
-    return row.harnessLogins.map((entry) => ({
-      harness: entry.harness,
-      displayName: entry.displayName?.trim() || harnessLabel(entry.harness),
-      state: entry.state || 'UNKNOWN',
-      loginCommand: entry.loginCommand ?? undefined,
-    }));
-  }
-  const login = row.login as Readonly<Record<string, string | null | undefined>> | undefined;
-  const keys: string[] = [...HARNESSES];
-  for (const key of Object.keys(login ?? {})) {
-    if (!LOGIN_META_KEYS.has(key) && !keys.includes(key)) {
-      keys.push(key);
-    }
-  }
-  return keys.map((harness) => ({
-    harness,
-    displayName: harnessLabel(harness),
-    state: loginOf(row, harness),
-    loginCommand: loginCommandOf(row, harness),
-  }));
-}
-
-/** A harness's sign-in on the target, as qits-system answers it: PRESENT, ABSENT or UNKNOWN. */
-export function loginOf(row: Pick<TargetRow, 'login'>, harness: string): string {
-  const login = row.login as Readonly<Record<string, string | undefined>> | undefined;
-  return login?.[harness] ?? 'UNKNOWN';
-}
-
-/** A sign-in's chip tone: PRESENT ok, ABSENT failed, anything else waiting. */
-export function loginTone(login: string): ChipTone {
-  if (login === 'PRESENT') return 'ok';
-  if (login === 'ABSENT') return 'failed';
-  return 'waiting';
-}
-
-/**
- * A harness's manual sign-in command: `loginCommand` for claude, `kimiLoginCommand` for kimi,
- * `agyLoginCommand` for agy. Undefined while the service sends none (an older qits-system sends no
- * `agyLoginCommand` at all).
- */
-export function loginCommandOf(
-  row: Pick<TargetRow, 'loginCommand' | 'kimiLoginCommand' | 'agyLoginCommand'>,
-  harness: string,
-): string | undefined {
-  const command =
-    harness === 'kimi'
-      ? row.kimiLoginCommand
-      : harness === 'agy'
-        ? row.agyLoginCommand
-        : row.loginCommand;
-  return command ?? undefined;
 }
 
 /**
@@ -307,9 +228,8 @@ export function optionalSlots(value: string): number | undefined | false {
 /**
  * What a target's Edit holds: its description, each type's reservation, its slots ceiling
  * (qits-2940; empty: none, the memory's figure decides), its node memory reserve (empty: the
- * global default), as typed, whether it keeps a git mirror (qits-3019), whether that mirror
- * caches artifacts (qits-3004) or container images (qits-3005), and its release memory in MB
- * (qits-3532; empty: it offers none).
+ * global default), as typed, whether it keeps a git mirror (qits-3019), and whether that mirror
+ * caches artifacts (qits-3004) or container images (qits-3005).
  */
 export interface TargetDraft {
   readonly description: string;
@@ -319,17 +239,11 @@ export interface TargetDraft {
   readonly gitMirror: boolean;
   readonly artifactsMirror: boolean;
   readonly imageMirror: boolean;
-  readonly releaseMemory: string;
 }
 
 /** A target's row as its Edit reads it. */
 type EditedRow = Pick<TargetRow, 'description' | 'reservations'> &
-  Partial<
-    Pick<
-      TargetRow,
-      'memory' | 'slots' | 'gitMirror' | 'artifactsMirror' | 'imageMirror' | 'releaseMemory'
-    >
-  >;
+  Partial<Pick<TargetRow, 'memory' | 'slots' | 'gitMirror' | 'artifactsMirror' | 'imageMirror'>>;
 
 /**
  * The Edit a target opens with: what it has now. The slots ceiling is the operator's setting, empty
@@ -353,7 +267,6 @@ export function draftOf(row: EditedRow): TargetDraft {
     gitMirror: row.gitMirror === true,
     artifactsMirror: row.artifactsMirror === true,
     imageMirror: row.imageMirror === true,
-    releaseMemory: releaseMemoryDraft(row),
   };
 }
 
@@ -370,7 +283,6 @@ export interface TargetPatch {
   readonly gitMirror?: boolean;
   readonly artifactsMirror?: boolean;
   readonly imageMirror?: boolean;
-  readonly releaseMemory?: number | null;
 }
 
 /**
@@ -381,11 +293,9 @@ export interface TargetPatch {
  * (qits-2940) the same way: the typed number when it differs, null when the setting was emptied
  * (no ceiling), absent otherwise. The git mirror (qits-3019) when the switch differs from what the
  * target keeps, absent otherwise, and the artifacts mirror (qits-3004) and the image mirror
- * (qits-3005) the same way. The release memory (qits-3532) as typed, in MB, when it differs, null
- * when it was emptied (the target offers none), absent otherwise. `false` when a reservation or the
- * ceiling is not a whole number from 0 to 1024, the reserve is no docker size or the release
- * memory no whole number of MB (the card says so and sends nothing), undefined when nothing
- * changed.
+ * (qits-3005) the same way. `false` when a reservation or the ceiling is not a whole number from 0
+ * to 1024 or the reserve is no docker size (the card says so and sends nothing), undefined when
+ * nothing changed.
  */
 export function targetPatch(row: EditedRow, draft: TargetDraft): TargetPatch | undefined | false {
   const reservations: Partial<Record<SlotType, number>> = {};
@@ -395,7 +305,6 @@ export function targetPatch(row: EditedRow, draft: TargetDraft): TargetPatch | u
     if (count !== (row.reservations?.[type] ?? 0)) reservations[type] = count;
   }
   if (!reserveValid(draft.nodeMemoryReserve)) return false;
-  if (!releaseMemoryValid(draft.releaseMemory)) return false;
   const ceiling = optionalSlots(draft.slots);
   if (ceiling === false) return false;
   const description = draft.description !== (row.description ?? '') ? draft.description : undefined;
@@ -407,7 +316,6 @@ export function targetPatch(row: EditedRow, draft: TargetDraft): TargetPatch | u
     draft.artifactsMirror !== (row.artifactsMirror === true) ? draft.artifactsMirror : undefined;
   const imageMirror =
     draft.imageMirror !== (row.imageMirror === true) ? draft.imageMirror : undefined;
-  const releaseMemory = releaseMemoryChange(releaseMemoryDraft(row), draft.releaseMemory);
   if (
     description === undefined &&
     !changed &&
@@ -415,8 +323,7 @@ export function targetPatch(row: EditedRow, draft: TargetDraft): TargetPatch | u
     reserve === undefined &&
     gitMirror === undefined &&
     artifactsMirror === undefined &&
-    imageMirror === undefined &&
-    releaseMemory === undefined
+    imageMirror === undefined
   ) {
     return undefined;
   }
@@ -428,7 +335,6 @@ export function targetPatch(row: EditedRow, draft: TargetDraft): TargetPatch | u
     ...(gitMirror === undefined ? {} : { gitMirror }),
     ...(artifactsMirror === undefined ? {} : { artifactsMirror }),
     ...(imageMirror === undefined ? {} : { imageMirror }),
-    ...(releaseMemory === undefined ? {} : { releaseMemory }),
   };
 }
 
@@ -454,8 +360,7 @@ function reserveChange(opened: string, typed: string): string | null | undefined
 
 /**
  * A patch as `patchTarget`'s body. qits-system reads an explicit null `nodeMemoryReserve` as "back
- * to the global default" (qits-2939), `slots` as "no ceiling" (qits-2940) and `releaseMemory` as
- * "offers no release memory" (qits-3532).
+ * to the global default" (qits-2939) and `slots` as "no ceiling" (qits-2940).
  */
 export const patchBody = (patch: TargetPatch): PatchTargetRequest => patch;
 

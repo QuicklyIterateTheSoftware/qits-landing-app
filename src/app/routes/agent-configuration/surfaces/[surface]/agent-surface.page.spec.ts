@@ -18,19 +18,23 @@ const CAPABILITIES = '/projects/api/agent-capabilities';
 const CATALOG = '/projects/api/agent-mcp-catalog';
 
 /**
- * The recorded capabilities of Claude Code and Kimi Code alone. qits-projects records every harness
- * it ships, so a new one must not change what these tests see (qits-5160).
+ * The recorded capabilities of Claude Code and Antigravity alone. qits-projects records every
+ * harness it ships, so a new one must not change what these tests see (qits-5160).
  */
-function claudeAndKimi(): CapabilityCatalogue {
+function claudeAndAgy(): CapabilityCatalogue {
   const recorded = goldenMaster<CapabilityCatalogue>(
     'a container reported its harness capabilities',
     'getAgentCapabilities',
   );
-  return {
-    harnesses: recorded.harnesses?.filter(({ harness }) =>
-      ['CLAUDE', 'KIMI'].includes(harness ?? ''),
-    ),
+  const claude = recorded.harnesses.find(({ harness }) => harness === 'CLAUDE')!;
+  const agy = recorded.harnesses.find(({ harness }) => harness === 'AGY') ?? {
+    ...claude,
+    harness: 'AGY',
+    displayName: 'Antigravity',
+    effortSupported: false,
+    effortLevels: [],
   };
+  return { harnesses: [claude, agy] };
 }
 
 describe('AgentSurfacePage', () => {
@@ -76,7 +80,7 @@ describe('AgentSurfacePage', () => {
     fixture = TestBed.createComponent(AgentSurfacePage);
     await redraw();
     http.expectOne(SURFACES).flush(answer, { status, statusText: status === 200 ? 'OK' : 'No' });
-    http.expectOne(CAPABILITIES).flush(claudeAndKimi());
+    http.expectOne(CAPABILITIES).flush(claudeAndAgy());
     http.expectOne(CATALOG).flush(mcpCatalog());
     await redraw();
   }
@@ -92,7 +96,7 @@ describe('AgentSurfacePage', () => {
       ]),
     ).toEqual([
       ['CLAUDE', 'Claude Code'],
-      ['KIMI', 'Kimi Code'],
+      ['AGY', 'Antigravity'],
     ]);
     expect(field<HTMLInputElement>('model')?.value).toBe('opus');
     expect(field<HTMLSelectElement>('effort')?.value).toBe('high');
@@ -108,22 +112,12 @@ describe('AgentSurfacePage', () => {
     fixture = TestBed.createComponent(AgentSurfacePage);
     await redraw();
     http.expectOne(SURFACES).flush(surfaceList());
-    const base = goldenMaster(
-      'a container reported its harness capabilities',
-      'getAgentCapabilities',
-    ) as {
-      harnesses: Record<string, unknown>[];
-    };
+    const base = claudeAndAgy();
     http.expectOne(CAPABILITIES).flush({
       harnesses: [
-        ...base.harnesses,
+        ...(base.harnesses ?? []),
         {
-          ...base.harnesses[0],
-          harness: 'AGY',
-          displayName: 'Antigravity',
-        },
-        {
-          ...base.harnesses[0],
+          ...base.harnesses![0],
           harness: 'CODEX',
           displayName: 'Codex CLI',
         },
@@ -138,14 +132,24 @@ describe('AgentSurfacePage', () => {
       ]),
     ).toEqual([
       ['CLAUDE', 'Claude Code'],
-      ['KIMI', 'Kimi Code'],
       ['AGY', 'Antigravity'],
       ['CODEX', 'Codex CLI'],
     ]);
   });
 
-  it('draws no effort control for Kimi, and warns when it starts asking', async () => {
-    await render('ticket.dispatch');
+  it('draws no effort control for a harness without effort, and warns when it starts asking', async () => {
+    setup('ticket.dispatch');
+    fixture = TestBed.createComponent(AgentSurfacePage);
+    await redraw();
+    http.expectOne(SURFACES).flush(surfaceList());
+    const base = claudeAndAgy();
+    http.expectOne(CAPABILITIES).flush({
+      harnesses: base.harnesses.map((entry) =>
+        entry.harness === 'AGY' ? { ...entry, effortSupported: false, effortLevels: [] } : entry,
+      ),
+    });
+    http.expectOne(CATALOG).flush(mcpCatalog());
+    await redraw();
     expect(field('effort')).toBeNull();
     expect(element().querySelector('[data-no-effort]')).not.toBeNull();
     expect(element().querySelector('[data-prompting]')).not.toBeNull();
@@ -164,7 +168,7 @@ describe('AgentSurfacePage', () => {
     const antigravity = await hint('AGY');
     expect(antigravity).toContain('Antigravity’s Remote Control');
     expect(antigravity).not.toMatch(/claude\.ai|named/);
-    expect(await hint('KIMI')).toContain('Kimi Code does not use this');
+    expect(await hint('CODEX')).toContain('CODEX does not use this');
   });
 
   it('sends the whole surface on Save and reads the list again', async () => {

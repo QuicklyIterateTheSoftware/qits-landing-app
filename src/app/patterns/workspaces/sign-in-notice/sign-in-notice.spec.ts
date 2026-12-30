@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { HARNESS_REPORT } from '$core/workspaces/agent-sign-in.operations';
 import { workspaceDaemonGoldenMaster } from '../../../../testing/golden-masters';
 import { SignInNotice, type HarnessReportRead } from './sign-in-notice';
@@ -20,6 +21,7 @@ const reportOf = (state: string) =>
   template: `<app-sign-in-notice
     [report]="report()"
     [harness]="harness()"
+    [adhoc]="adhoc()"
     [commandId]="commandId()"
     [opening]="opening()"
     [problem]="problem()"
@@ -29,6 +31,7 @@ const reportOf = (state: string) =>
 class Host {
   readonly report = signal(reportOf(SIGNED_IN));
   readonly harness = signal<string | null>('CLAUDE');
+  readonly adhoc = signal(false);
   readonly commandId = signal<string | null>(null);
   readonly opening = signal(false);
   readonly problem = signal<string | null>(null);
@@ -37,10 +40,15 @@ class Host {
 
 /** `SignInNotice` on qits-workspace-daemon's recorded harness reports. */
 describe('SignInNotice', () => {
-  function render(report: string, harness: string | null = 'CLAUDE') {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+  });
+
+  function render(report: string, harness: string | null = 'CLAUDE', adhoc = false) {
     const fixture = TestBed.createComponent(Host);
     fixture.componentInstance.report.set(reportOf(report));
     fixture.componentInstance.harness.set(harness);
+    fixture.componentInstance.adhoc.set(adhoc);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     return { fixture, element, text: () => element.textContent?.replace(/\s+/g, ' ') ?? '' };
@@ -52,13 +60,21 @@ describe('SignInNotice', () => {
   });
 
   it('says nothing about a harness other than the agent’s', () => {
-    const { text } = render(SIGNED_OUT, 'KIMI');
+    const { text } = render(SIGNED_OUT, 'AGY');
     expect(text().trim()).toBe('');
   });
 
-  it('says nobody signed in, asks to open the sign-in terminal, and steps aside once it is open', () => {
-    const { fixture, element, text } = render(SIGNED_OUT);
-    expect(text()).toContain('Nobody has signed Claude Code in on the shared credential volume');
+  it('links platform workspaces to Agent configuration instead of opening a terminal', () => {
+    const { element, text } = render(SIGNED_OUT, 'CLAUDE', false);
+    expect(text()).toContain('Nobody has signed Claude Code in');
+    expect(text()).toContain('Agent configuration');
+    expect(element.querySelector('button')).toBeNull();
+    expect(element.querySelector('a')?.getAttribute('href')).toBe('/agent-configuration');
+  });
+
+  it('offers the sign-in terminal for ad-hoc workspaces and steps aside once it is open', () => {
+    const { fixture, element, text } = render(SIGNED_OUT, 'CLAUDE', true);
+    expect(text()).toContain('Nobody has signed Claude Code in');
     element.querySelector('button')!.click();
     expect(fixture.componentInstance.opened).toEqual(['CLAUDE']);
     fixture.componentInstance.opening.set(true);
@@ -70,8 +86,8 @@ describe('SignInNotice', () => {
     expect(text().trim()).toBe('');
   });
 
-  it('says why the terminal did not open', () => {
-    const { fixture, text } = render(SIGNED_OUT);
+  it('says why the terminal did not open for ad-hoc workspaces', () => {
+    const { fixture, text } = render(SIGNED_OUT, 'CLAUDE', true);
     fixture.componentInstance.problem.set('The sign-in terminal did not open — 503.');
     fixture.detectChanges();
     expect(text()).toContain('The sign-in terminal did not open — 503.');

@@ -10,31 +10,21 @@ import { provideHeyApiClient } from '../../../api/system/client/client.gen';
 import { TARGETS_POLL_MS } from '$core/system/target-events';
 import type { TargetRow } from '$core/system/targets.consumes';
 import { systemGoldenMaster } from '../../../../testing/golden-masters';
-import { CONNECTED_WITH_LEASES, RUNNING_RELEASE_LEASE } from '../../../../testing/system-states';
-import { targetReleaseMemory } from '../../../../testing/target-release-memory';
+import { CONNECTED_WITH_LEASES } from '../../../../testing/system-states';
 import { SystemTargetsPage } from './system-targets.page';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 const LIST = '/system/api/targets';
-const CAPACITY = '/system/api/targets/capacity?slotType=RELEASE';
 
-/** `lab` offering 8000 MB of release memory, all of it leased: the recorded target, changed. */
-const full = (): TargetRow[] => [
-  {
-    ...systemGoldenMaster<TargetRow[]>(CONNECTED_WITH_LEASES, 'listTargets')[0],
-    releaseMemory: targetReleaseMemory(8000, 8000),
-  },
-];
+const listed = () => systemGoldenMaster<TargetRow[]>(CONNECTED_WITH_LEASES, 'listTargets');
 
 /**
- * The Targets page's queued release count (qits-3532), on answers its screenshots cannot show: a
- * count above 0 ("a running release lease"'s capacity with 2 queued) on a target whose release
- * memory is all leased, and a count that could not be read, which leaves the count out and keeps
- * the cards. The live stream is one that never sends.
+ * What the leases move is read again by the clock (qits-5566), and nothing about releases is read at
+ * all (qits-6002: `verify` finds no other request). The live stream is one that never sends.
  */
-describe('SystemTargetsPage: the queued release count (qits-3532)', () => {
+describe('SystemTargetsPage: the clock (qits-5566)', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
@@ -60,93 +50,55 @@ describe('SystemTargetsPage: the queued release count (qits-3532)', () => {
     }
   }
 
-  async function shown(count: (request: ReturnType<HttpTestingController['expectOne']>) => void) {
-    const fixture = TestBed.createComponent(SystemTargetsPage);
-    fixture.detectChanges();
+  let visibility: DocumentVisibilityState;
+  beforeEach(() => {
+    visibility = 'visible';
+    vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+  const pass = async (ms: number) => {
+    vi.advanceTimersByTime(ms);
     await ticked();
-    http.expectOne(LIST).flush(full());
-    count(http.expectOne(CAPACITY));
+  };
+  const show = async (state: DocumentVisibilityState) => {
+    visibility = state;
+    document.dispatchEvent(new Event('visibilitychange'));
     await ticked();
-    fixture.detectChanges();
-    const element = fixture.nativeElement as HTMLElement;
-    return element.querySelector('[data-release-memory]')?.textContent?.replace(/\s+/g, ' ').trim();
-  }
+  };
+  const answer = async () => {
+    http.expectOne(LIST).flush(listed());
+    await ticked();
+  };
+  const open = async () => {
+    TestBed.createComponent(SystemTargetsPage).detectChanges();
+    await ticked();
+    await answer();
+  };
 
-  it('shows the platform’s queued RELEASE leases on the release row', async () => {
-    // The recorded capacity (0 queued), with two leases queued.
-    const recorded = systemGoldenMaster(RUNNING_RELEASE_LEASE, 'getTargetCapacity');
-    const row = await shown((request) => request.flush({ ...recorded, queued: 2 }));
-    expect(row).toBe(
-      'release 8000 / 8000 MB leased · 0 MB free · 2 leases wait for release memory',
-    );
+  it('reads the targets again every 5 s, one request at a time', async () => {
+    await open();
+    await pass(TARGETS_POLL_MS - 1);
+    http.expectNone(() => true);
+    await pass(1);
+    const slow = http.expectOne(LIST);
+    await pass(TARGETS_POLL_MS);
+    http.expectNone(LIST);
+    expect(slow.cancelled).toBe(false);
+    slow.flush(listed());
+    await ticked();
   });
 
-  it('leaves the count out when it cannot be read, and keeps the cards', async () => {
-    const row = await shown((request) =>
-      request.flush(null, { status: 403, statusText: 'Forbidden' }),
-    );
-    expect(row).toBe('release 8000 / 8000 MB leased · 0 MB free');
-  });
-
-  describe('the clock (qits-5566)', () => {
-    let visibility: DocumentVisibilityState;
-    beforeEach(() => {
-      visibility = 'visible';
-      vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
-      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
-    });
-    afterEach(() => {
-      vi.useRealTimers();
-      vi.restoreAllMocks();
-    });
-    const recorded = () => systemGoldenMaster<object>(RUNNING_RELEASE_LEASE, 'getTargetCapacity');
-    const pass = async (ms: number) => {
-      vi.advanceTimersByTime(ms);
-      await ticked();
-    };
-    const show = async (state: DocumentVisibilityState) => {
-      visibility = state;
-      document.dispatchEvent(new Event('visibilitychange'));
-      await ticked();
-    };
-    const answerBoth = async () => {
-      http.expectOne(LIST).flush(full());
-      http.expectOne(CAPACITY).flush(recorded());
-      await ticked();
-    };
-
-    it('reads the targets and the count again every 5 s, one request at a time', async () => {
-      await shown((request) => request.flush(recorded()));
-      await pass(TARGETS_POLL_MS - 1);
-      http.expectNone(() => true);
-      await pass(1);
-      const slow = http.expectOne(LIST);
-      http.expectOne(CAPACITY).flush(recorded());
-      await ticked();
-      await pass(TARGETS_POLL_MS);
-      http.expectNone(LIST);
-      expect(slow.cancelled).toBe(false);
-      slow.flush(full());
-      http.expectOne(CAPACITY).flush(recorded());
-      await ticked();
-    });
-
-    it('reads nothing in a hidden tab, and at once when it is shown again', async () => {
-      await shown((request) => request.flush(recorded()));
-      await show('hidden');
-      await pass(20 * TARGETS_POLL_MS);
-      http.expectNone(() => true);
-      await show('visible');
-      await answerBoth();
-    });
-
-    it('does not ask again for a count it may not read', async () => {
-      await shown((request) => request.flush(null, { status: 403, statusText: 'Forbidden' }));
-      await pass(TARGETS_POLL_MS);
-      http.expectOne(LIST).flush(full());
-      http.expectNone(CAPACITY);
-      await ticked();
-    });
+  it('reads nothing in a hidden tab, and at once when it is shown again', async () => {
+    await open();
+    await show('hidden');
+    await pass(20 * TARGETS_POLL_MS);
+    http.expectNone(() => true);
+    await show('visible');
+    await answer();
   });
 });
 
@@ -210,7 +162,6 @@ describe('SystemTargetsPage: capability tags (qits-4171)', () => {
       await settle();
     }
     http.expectOne(LIST).flush(rows);
-    http.expectOne(CAPACITY).flush(null, { status: 403, statusText: 'Forbidden' });
     for (let i = 0; i < 3; i++) {
       TestBed.tick();
       await settle();

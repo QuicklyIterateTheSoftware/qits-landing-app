@@ -6161,6 +6161,147 @@
         "references": {
           "qits-call": {
             "app": "qits-workspaces-goservice",
+            "operationId": "listLogins"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-harness-logins",
+            "kind": "ui",
+            "route": "agent-configuration"
+          }
+        }
+      },
+      "description": "show-harness-logins: listLogins",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a configured workspace image"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/workspaces/api/logins"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "logins": [
+              {
+                "activeSignInId": null,
+                "expiresAt": null,
+                "harness": "claude",
+                "held": false,
+                "idTokenEmail": null,
+                "lastRefreshAt": null,
+                "lastRefreshError": null,
+                "refreshExpiresAt": null,
+                "source": null,
+                "state": "UNAVAILABLE",
+                "updatedAt": null,
+                "usable": false
+              },
+              {
+                "activeSignInId": null,
+                "expiresAt": null,
+                "harness": "claude",
+                "held": false,
+                "idTokenEmail": null,
+                "lastRefreshAt": null,
+                "lastRefreshError": null,
+                "refreshExpiresAt": null,
+                "source": null,
+                "state": "UNAVAILABLE",
+                "updatedAt": null,
+                "usable": false
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.logins": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 2,
+                  "min": 2
+                }
+              ]
+            },
+            "$.logins[*].harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.logins[*].held": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.logins[*].state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.logins[*].usable": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-workspaces-goservice",
             "operationId": "listOpenWorkspaces"
           },
           "qits-trigger": {

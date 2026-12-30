@@ -92,8 +92,8 @@ describe('nextWorkerInWords', () => {
 
   it('says the order of the turns', () => {
     expect(turnsInWords(['CLAUDE'])).toBe('Every new worker is Claude Code.');
-    expect(turnsInWords(['AGY', 'KIMI'])).toBe(
-      'New workers take turns: Antigravity, then Kimi Code, and then from the start.',
+    expect(turnsInWords(['AGY', 'CLAUDE'])).toBe(
+      'New workers take turns: Antigravity, then Claude Code, and then from the start.',
     );
   });
 });

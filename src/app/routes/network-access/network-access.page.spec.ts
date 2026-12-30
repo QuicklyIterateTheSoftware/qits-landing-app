@@ -244,5 +244,34 @@ describe('NetworkAccessPage', () => {
     fixture.detectChanges();
 
     expect(el.querySelector('[data-device-link]')?.textContent).toContain('Scan QR code');
+    expect(el.querySelector('[data-cli-downloads]')).toBeNull();
+  });
+
+  it('shows CLI download SHA-256 hashes alongside the device link when present', async () => {
+    const sha256 = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+    const el = await mount({ devices: [] });
+    const linkBtn = [...el.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'Show a link',
+    )!;
+    linkBtn.click();
+    await settle();
+
+    http.expectOne({ method: 'POST', url: DEVICE_TOKENS }).flush(
+      {
+        ...(idpGoldenMasters.body(
+          'a token for a device, read by its user signed in to the CLI',
+          'mintDeviceToken',
+        ) as object),
+        cliDownloads: [{ platform: 'linux-amd64', version: '2026.1230.120000', sha256 }],
+      },
+      { status: 201, statusText: 'Created' },
+    );
+    await settle();
+    fixture.detectChanges();
+
+    const hashes = el.querySelector('[data-cli-downloads]')?.textContent;
+    expect(hashes).toContain('linux-amd64');
+    expect(hashes).toContain('2026.1230.120000');
+    expect(hashes).toContain(sha256);
   });
 });

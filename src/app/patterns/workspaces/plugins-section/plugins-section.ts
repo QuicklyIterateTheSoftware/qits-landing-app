@@ -31,8 +31,7 @@ const NOTHING_INSTALLED: InstalledPlugins = { installed: [] };
  * qits-workspaces' container proxy), the plugins curated for the `harness` with Install on those
  * not installed yet, then anything installed that its catalogue does not name. Nothing is read, and
  * the spinner turns, until the harness is known (`undefined`); where it could not be read (`null`)
- * the installed set is listed and nothing offered. Kimi Code has no plugins, so for it nothing is
- * read. The home is the shared credential volume's, so an install here turns the plugin on in every
+ * the installed set is listed and nothing offered. The home is the shared credential volume's, so an install here turns the plugin on in every
  * workspace; the copy says so.
  * An install (`qitsMutation(PLUGIN_INSTALL)`) answers the refreshed list, which replaces the read's
  * value without a read. Why one failed is said in the daemon's words. (The microfrontend floated the
@@ -55,63 +54,59 @@ const NOTHING_INSTALLED: InstalledPlugins = { installed: [] };
   template: `
     <section class="flex flex-col gap-2 text-sm" aria-labelledby="agent-plugins">
       <h3 id="agent-plugins" class="m-0 text-sm font-semibold text-fg">Plugins</h3>
-      @if (harness() === 'KIMI') {
-        <p class="m-0 text-fg-muted">Kimi Code has no plugins.</p>
-      } @else {
-        <ui-spinner [state]="state()" class="min-h-12">
-          <ul class="m-0 flex list-none flex-col p-0" [qitsEntityList]="plugins">
-            @for (row of rows(); track row.pluginId) {
-              <li
-                class="flex items-center gap-3 border-t border-line-subtle py-1.5 first:border-t-0"
-                [qitsEntity]="row"
-                entityKey="pluginId"
-              >
-                <div class="flex flex-1 flex-wrap items-center gap-x-2 gap-y-0.5">
-                  <span class="font-semibold text-fg" [fieldOf]="row" qitsField="name">{{
-                    row.name
-                  }}</span>
-                  @if (row.installed && row.enabled) {
-                    <ui-chip
-                      label="installed"
-                      tone="ok"
-                      [fieldOf]="row"
-                      [qitsField]="{ derived: ['installed', 'enabled'] }"
-                    />
-                  } @else if (row.installed) {
-                    <ui-chip
-                      label="installed, switched off"
-                      [fieldOf]="row"
-                      [qitsField]="{ derived: ['installed', 'enabled'] }"
-                    />
-                  }
-                  <span class="text-fg-muted" [fieldOf]="row" qitsField="summary">{{
-                    row.summary
-                  }}</span>
-                </div>
-                @if (!row.installed) {
-                  <ui-action-button
-                    [action]="install(row)"
+      <ui-spinner [state]="state()" class="min-h-12">
+        <ul class="m-0 flex list-none flex-col p-0" [qitsEntityList]="plugins">
+          @for (row of rows(); track row.pluginId) {
+            <li
+              class="flex items-center gap-3 border-t border-line-subtle py-1.5 first:border-t-0"
+              [qitsEntity]="row"
+              entityKey="pluginId"
+            >
+              <div class="flex flex-1 flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span class="font-semibold text-fg" [fieldOf]="row" qitsField="name">{{
+                  row.name
+                }}</span>
+                @if (row.installed && row.enabled) {
+                  <ui-chip
+                    label="installed"
+                    tone="ok"
                     [fieldOf]="row"
-                    [qitsField]="{ derived: ['pluginId', 'installed'] }"
+                    [qitsField]="{ derived: ['installed', 'enabled'] }"
+                  />
+                } @else if (row.installed) {
+                  <ui-chip
+                    label="installed, switched off"
+                    [fieldOf]="row"
+                    [qitsField]="{ derived: ['installed', 'enabled'] }"
                   />
                 }
-              </li>
-            }
-          </ul>
-          <p class="m-0 mt-1 text-xs text-fg-muted">
-            @if (adhoc()) {
-              Installing one here turns it on in this workspace only. There is no uninstall here.
-            } @else {
-              The plugin store is the shared agent home, so installing one here turns it on in every
-              workspace on this platform. There is no uninstall here.
-            }
-          </p>
-        </ui-spinner>
-        @if (problem(); as problem) {
-          <p class="m-0 text-danger" role="alert">
-            {{ problem }} The agent has to be signed in and its container running for an install.
-          </p>
-        }
+                <span class="text-fg-muted" [fieldOf]="row" qitsField="summary">{{
+                  row.summary
+                }}</span>
+              </div>
+              @if (!row.installed) {
+                <ui-action-button
+                  [action]="install(row)"
+                  [fieldOf]="row"
+                  [qitsField]="{ derived: ['pluginId', 'installed'] }"
+                />
+              }
+            </li>
+          }
+        </ul>
+        <p class="m-0 mt-1 text-xs text-fg-muted">
+          @if (adhoc()) {
+            Installing one here turns it on in this workspace only. There is no uninstall here.
+          } @else {
+            The plugin store is the shared agent home, so installing one here turns it on in every
+            workspace on this platform. There is no uninstall here.
+          }
+        </p>
+      </ui-spinner>
+      @if (problem(); as problem) {
+        <p class="m-0 text-danger" role="alert">
+          {{ problem }} The agent has to be signed in and its container running for an install.
+        </p>
       }
     </section>
   `,
@@ -140,12 +135,12 @@ export class PluginsSection {
   });
 
   /**
-   * The slot to read from: none before the harness is known, or for Kimi (the daemon answers 400). A
-   * signal of its own, so that one harness changing into another reads nothing again.
+   * The slot to read from: none before the harness is known. A signal of its own, so that one
+   * harness changing into another reads nothing again.
    */
   private readonly readFrom = computed(() => {
     const harness = this.harness();
-    return this.browser && harness !== undefined && harness !== 'KIMI' ? this.slot() : undefined;
+    return this.browser && harness !== undefined ? this.slot() : undefined;
   });
 
   /** The installed set, in the browser only; again once the slot's container started anew. */

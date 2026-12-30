@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentResponse, CancelAdhocTransitionData, CancelAdhocTransitionResponse, CancelAgentTokenRenewalData, CancelAgentTokenRenewalResponse, CancelAgentWaitData, CancelAgentWaitResponse, CancelDeskWaitData, CancelDeskWaitResponse, CancelProjectAgentWaitData, CancelProjectAgentWaitResponse, CancelWaitData, CancelWaitResponse, CaptureWorkData, CaptureWorkResponse, ClaimAdhocLeaseData, ClaimAdhocLeaseResponse, CleanupBranchData, CleanupBranchResponse, CreateAdhocAgentData, CreateAdhocAgentResponse, CreateAgentWaitData, CreateAgentWaitResponse, CreateDeskWaitData, CreateDeskWaitResponse, CreateProjectAgentWaitData, CreateProjectAgentWaitResponse, CreateWaitData, CreateWaitResponse, CreateWorkerData, CreateWorkerResponse, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentResponse, DeleteAgentPromptDraftData, DeleteAgentPromptDraftResponse, DeleteWorkspaceContainerData, DeleteWorkspaceContainerResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectAgentFilesData, DetectAgentFilesResponse, DiscardAgentData, DiscardAgentResponse, DiscardWorkspaceData, DiscardWorkspaceResponse, EndWorkerData, EndWorkerResponse, EnsureWorkspaceContainerData, EnsureWorkspaceContainerResponse, GetAdhocAgentData, GetAdhocAgentResponse, GetAgentActiveProcessData, GetAgentActiveProcessResponse, GetAgentData, GetAgentPromptAttachmentContentData, GetAgentPromptDraftData, GetAgentPromptDraftResponse, GetAgentResponse, GetAgentTranscriptData, GetAgentTranscriptResponse, GetAgentUsageData, GetAgentUsageResponse, GetMeData, GetMeResponse, GetProjectAgentLastAnswerData, GetProjectAgentLastAnswerResponse, GetWorkerMemoryStatusData, GetWorkerMemoryStatusResponse, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessResponse, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptResponse, GetWorkspaceCapacityData, GetWorkspaceCapacityResponse, GetWorkspaceData, GetWorkspaceHistoryData, GetWorkspaceHistoryResponse, GetWorkspaceResponse, GrantWorkerMemoryRequestData, GrantWorkerMemoryRequestResponse, InstallWorkspacePluginData, InstallWorkspacePluginResponse, InterruptAgentData, InterruptAgentResponse, KeepAdhocAgentData, KeepAdhocAgentResponse, ListAdhocAgentsData, ListAdhocAgentsResponse, ListAgentDispatchReferencesData, ListAgentDispatchReferencesResponse, ListAgentFilesData, ListAgentFilesResponse, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsResponse, ListAgentsData, ListAgentSessionsData, ListAgentSessionsResponse, ListAgentsResponse, ListAgentWaitsData, ListAgentWaitsResponse, ListDeskWaitsData, ListDeskWaitsResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOpenWorkspacesData, ListOpenWorkspacesResponse, ListPlacementNodesData, ListPlacementNodesResponse, ListProjectAgentsData, ListProjectAgentsResponse, ListProjectAgentWaitsData, ListProjectAgentWaitsResponse, ListQuotaHistoryData, ListQuotaHistoryResponse, ListQuotasData, ListQuotasResponse, ListRemovedAdhocLeasesData, ListRemovedAdhocLeasesResponse, ListWaitsData, ListWaitsResponse, ListWorkerMemoryRequestsData, ListWorkerMemoryRequestsResponse, ListWorkersData, ListWorkersResponse, ListWorkItemWorkspacesData, ListWorkItemWorkspacesResponse, ListWorkspaceAgentsData, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsResponse, ListWorkspaceAgentsResponse, ListWorkspaceHarnessesData, ListWorkspaceHarnessesResponse, ListWorkspaceHistoryData, ListWorkspaceHistoryResponse, ListWorkspacePluginsData, ListWorkspacePluginsResponse, ListWorkspacesData, ListWorkspacesResponse, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedResponse, MarkAgentDispatchEntityData, MarkAgentDispatchEntityResponse, MergeBranchData, MergeBranchResponse, PromptAgentData, PromptAgentResponse, PutPlacementNodesData, PutPlacementNodesResponse, PutProjectAgentsData, PutProjectAgentsResponse, ReadAgentFileData, ReadAgentFileResponse, RecreateWorkspaceContainerData, RecreateWorkspaceContainerResponse, RefineWorkspacePromptData, RefineWorkspacePromptResponse, RefuseWorkerMemoryRequestData, RefuseWorkerMemoryRequestResponse, ReleaseWorkerMemoryData, ReleaseWorkerMemoryResponse, RemoveAdhocAgentData, RemoveAdhocAgentResponse, RenewAgentTokenData, RenewAgentTokenResponse, ReplaceAdhocAgentData, ReplaceAdhocAgentResponse, ReportAdhocLeaseData, ReportAdhocLeaseResponse, ReportQuotaData, ReportQuotaResponse, RequestWorkerMemoryData, RequestWorkerMemoryResponse, ResolveAdhocRemovalData, ResolveAdhocRemovalResponse, ResolveReleasedBranchData, ResolveReleasedBranchResponse, RestartAgentData, RestartAgentResponse, SaveAgentPromptDraftData, SaveAgentPromptDraftResponse, StartAdhocAgentData, StartAdhocAgentResponse, StopAdhocAgentData, StopAdhocAgentResponse, StopAgentData, StopAgentResponse, StopWorkspaceContainerData, StopWorkspaceContainerResponse, StreamEventsData, StreamEventsResponse, StreamLiveData, StreamLiveResponse, StreamTechnicalProcessData, StreamTechnicalProcessResponse, StreamWorkspaceEventsData, StreamWorkspaceEventsResponse, SweepBranchesData, SweepBranchesResponse, TransitionAdhocAgentData, TransitionAdhocAgentResponse, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentResponse, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryResponse, UploadAgentImageData, UploadAgentImageResponse } from '../types.gen';
+import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentResponse, CancelAdhocTransitionData, CancelAdhocTransitionResponse, CancelAgentTokenRenewalData, CancelAgentTokenRenewalResponse, CancelAgentWaitData, CancelAgentWaitResponse, CancelDeskWaitData, CancelDeskWaitResponse, CancelProjectAgentWaitData, CancelProjectAgentWaitResponse, CancelSignInData, CancelSignInResponse, CancelWaitData, CancelWaitResponse, CaptureWorkData, CaptureWorkResponse, ClaimAdhocLeaseData, ClaimAdhocLeaseResponse, CleanupBranchData, CleanupBranchResponse, CreateAdhocAgentData, CreateAdhocAgentResponse, CreateAgentWaitData, CreateAgentWaitResponse, CreateDeskWaitData, CreateDeskWaitResponse, CreateProjectAgentWaitData, CreateProjectAgentWaitResponse, CreateWaitData, CreateWaitResponse, CreateWorkerData, CreateWorkerResponse, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentResponse, DeleteAgentPromptDraftData, DeleteAgentPromptDraftResponse, DeleteWorkspaceContainerData, DeleteWorkspaceContainerResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectAgentFilesData, DetectAgentFilesResponse, DiscardAgentData, DiscardAgentResponse, DiscardWorkspaceData, DiscardWorkspaceResponse, EndWorkerData, EndWorkerResponse, EnsureWorkspaceContainerData, EnsureWorkspaceContainerResponse, GetAdhocAgentData, GetAdhocAgentResponse, GetAgentActiveProcessData, GetAgentActiveProcessResponse, GetAgentData, GetAgentPromptAttachmentContentData, GetAgentPromptDraftData, GetAgentPromptDraftResponse, GetAgentResponse, GetAgentTranscriptData, GetAgentTranscriptResponse, GetAgentUsageData, GetAgentUsageResponse, GetMeData, GetMeResponse, GetProjectAgentLastAnswerData, GetProjectAgentLastAnswerResponse, GetSignInData, GetSignInResponse, GetWorkerMemoryStatusData, GetWorkerMemoryStatusResponse, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessResponse, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptResponse, GetWorkspaceCapacityData, GetWorkspaceCapacityResponse, GetWorkspaceData, GetWorkspaceHistoryData, GetWorkspaceHistoryResponse, GetWorkspaceResponse, GrantWorkerMemoryRequestData, GrantWorkerMemoryRequestResponse, InstallWorkspacePluginData, InstallWorkspacePluginResponse, InterruptAgentData, InterruptAgentResponse, KeepAdhocAgentData, KeepAdhocAgentResponse, ListAdhocAgentsData, ListAdhocAgentsResponse, ListAgentDispatchReferencesData, ListAgentDispatchReferencesResponse, ListAgentFilesData, ListAgentFilesResponse, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsResponse, ListAgentsData, ListAgentSessionsData, ListAgentSessionsResponse, ListAgentsResponse, ListAgentWaitsData, ListAgentWaitsResponse, ListDeskWaitsData, ListDeskWaitsResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListLoginsData, ListLoginsResponse, ListOpenWorkspacesData, ListOpenWorkspacesResponse, ListPlacementNodesData, ListPlacementNodesResponse, ListProjectAgentsData, ListProjectAgentsResponse, ListProjectAgentWaitsData, ListProjectAgentWaitsResponse, ListQuotaHistoryData, ListQuotaHistoryResponse, ListQuotasData, ListQuotasResponse, ListRemovedAdhocLeasesData, ListRemovedAdhocLeasesResponse, ListWaitsData, ListWaitsResponse, ListWorkerMemoryRequestsData, ListWorkerMemoryRequestsResponse, ListWorkersData, ListWorkersResponse, ListWorkItemWorkspacesData, ListWorkItemWorkspacesResponse, ListWorkspaceAgentsData, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsResponse, ListWorkspaceAgentsResponse, ListWorkspaceHarnessesData, ListWorkspaceHarnessesResponse, ListWorkspaceHistoryData, ListWorkspaceHistoryResponse, ListWorkspacePluginsData, ListWorkspacePluginsResponse, ListWorkspacesData, ListWorkspacesResponse, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedResponse, MarkAgentDispatchEntityData, MarkAgentDispatchEntityResponse, MergeBranchData, MergeBranchResponse, PromptAgentData, PromptAgentResponse, PutPlacementNodesData, PutPlacementNodesResponse, PutProjectAgentsData, PutProjectAgentsResponse, ReadAgentFileData, ReadAgentFileResponse, RecreateWorkspaceContainerData, RecreateWorkspaceContainerResponse, RefineWorkspacePromptData, RefineWorkspacePromptResponse, RefuseWorkerMemoryRequestData, RefuseWorkerMemoryRequestResponse, ReleaseWorkerMemoryData, ReleaseWorkerMemoryResponse, RemoveAdhocAgentData, RemoveAdhocAgentResponse, RenewAgentTokenData, RenewAgentTokenResponse, ReplaceAdhocAgentData, ReplaceAdhocAgentResponse, ReportAdhocLeaseData, ReportAdhocLeaseResponse, ReportQuotaData, ReportQuotaResponse, RequestWorkerMemoryData, RequestWorkerMemoryResponse, ResolveAdhocRemovalData, ResolveAdhocRemovalResponse, ResolveReleasedBranchData, ResolveReleasedBranchResponse, RestartAgentData, RestartAgentResponse, SaveAgentPromptDraftData, SaveAgentPromptDraftResponse, SayNodeIsSameMachineData, SayNodeIsSameMachineResponse, StartAdhocAgentData, StartAdhocAgentResponse, StartSignInData, StartSignInResponse, StopAdhocAgentData, StopAdhocAgentResponse, StopAgentData, StopAgentResponse, StopWorkspaceContainerData, StopWorkspaceContainerResponse, StreamEventsData, StreamEventsResponse, StreamLiveData, StreamLiveResponse, StreamTechnicalProcessData, StreamTechnicalProcessResponse, StreamWorkspaceEventsData, StreamWorkspaceEventsResponse, SubmitSignInCodeData, SubmitSignInCodeResponse, SweepBranchesData, SweepBranchesResponse, TransitionAdhocAgentData, TransitionAdhocAgentResponse, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentResponse, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryResponse, UploadAgentImageData, UploadAgentImageResponse } from '../types.gen';
 
 /**
  * List your ad-hoc agents
@@ -700,6 +700,18 @@ export const putPlacementNodesRequest = <ThrowOnError extends boolean = false>(o
 });
 
 /**
+ * Say that a node is the machine of an earlier one
+ *
+ * A node that was deleted at nodes-control and joined again has a new id, and nobody knows by itself that it is the same machine (qits-5997). The workspaces whose directory is on it wait. With this they, their directories and the place in the list belong to the node of now. Said of another machine, those workspaces find no directory there.
+ */
+export const sayNodeIsSameMachineRequest = <ThrowOnError extends boolean = false>(options: Options<SayNodeIsSameMachineData, ThrowOnError>): HttpRequest<SayNodeIsSameMachineResponse> => (options?.client ?? client).requestOptions<SayNodeIsSameMachineResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/placement-nodes/same-machine',
+    ...options
+});
+
+/**
  * A project's own agents
  *
  * Its desk, its named agents and its refinement sessions (qits-4851), without the removed ones.
@@ -1167,6 +1179,58 @@ export const releaseWorkerMemoryRequest = <ThrowOnError extends boolean = false>
     responseStyle: 'data',
     method: 'POST',
     url: '/workspaces/api/workers/memory/release',
+    ...options
+});
+
+/**
+ * Shared harness login status from qits-egress
+ *
+ * Live-queries qits-egress metadata for Claude and Antigravity without reading any stored secret.
+ */
+export const listLoginsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListLoginsData, ThrowOnError>): HttpRequest<ListLoginsResponse> => (options?.client ?? client).requestOptions<ListLoginsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/logins',
+    ...options
+});
+
+/**
+ * Start an interactive harness sign-in
+ */
+export const startSignInRequest = <ThrowOnError extends boolean = false>(options: Options<StartSignInData, ThrowOnError>): HttpRequest<StartSignInResponse> => (options?.client ?? client).requestOptions<StartSignInResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/sign-ins',
+    ...options
+});
+
+/**
+ * Cancel a running sign-in attempt
+ */
+export const cancelSignInRequest = <ThrowOnError extends boolean = false>(options: Options<CancelSignInData, ThrowOnError>): HttpRequest<CancelSignInResponse> => (options?.client ?? client).requestOptions<CancelSignInResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/workspaces/api/sign-ins/{signInId}',
+    ...options
+});
+
+/**
+ * Read the current status of a sign-in attempt
+ */
+export const getSignInRequest = <ThrowOnError extends boolean = false>(options: Options<GetSignInData, ThrowOnError>): HttpRequest<GetSignInResponse> => (options?.client ?? client).requestOptions<GetSignInResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/sign-ins/{signInId}',
+    ...options
+});
+
+/**
+ * Submit an authorization code to a running sign-in
+ */
+export const submitSignInCodeRequest = <ThrowOnError extends boolean = false>(options: Options<SubmitSignInCodeData, ThrowOnError>): HttpRequest<SubmitSignInCodeResponse> => (options?.client ?? client).requestOptions<SubmitSignInCodeResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/sign-ins/{signInId}/code',
     ...options
 });
 
@@ -1738,6 +1802,16 @@ export const putPlacementNodesResource = <ThrowOnError extends boolean = false>(
 });
 
 /**
+ * Say that a node is the machine of an earlier one
+ *
+ * A node that was deleted at nodes-control and joined again has a new id, and nobody knows by itself that it is the same machine (qits-5997). The workspaces whose directory is on it wait. With this they, their directories and the place in the list belong to the node of now. Said of another machine, those workspaces find no directory there.
+ */
+export const sayNodeIsSameMachineResource = <ThrowOnError extends boolean = false>(options: () => Options<SayNodeIsSameMachineData, ThrowOnError> | undefined) => httpResource<SayNodeIsSameMachineResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? sayNodeIsSameMachineRequest(opts) : undefined;
+});
+
+/**
  * A project's own agents
  *
  * Its desk, its named agents and its refinement sessions (qits-4851), without the removed ones.
@@ -2124,4 +2198,46 @@ export const refuseWorkerMemoryRequestResource = <ThrowOnError extends boolean =
 export const releaseWorkerMemoryResource = <ThrowOnError extends boolean = false>(options?: () => Options<ReleaseWorkerMemoryData, ThrowOnError> | undefined) => httpResource<ReleaseWorkerMemoryResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? releaseWorkerMemoryRequest(opts) : undefined;
+});
+
+/**
+ * Shared harness login status from qits-egress
+ *
+ * Live-queries qits-egress metadata for Claude and Antigravity without reading any stored secret.
+ */
+export const listLoginsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListLoginsData, ThrowOnError> | undefined) => httpResource<ListLoginsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listLoginsRequest(opts) : undefined;
+});
+
+/**
+ * Start an interactive harness sign-in
+ */
+export const startSignInResource = <ThrowOnError extends boolean = false>(options: () => Options<StartSignInData, ThrowOnError> | undefined) => httpResource<StartSignInResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? startSignInRequest(opts) : undefined;
+});
+
+/**
+ * Cancel a running sign-in attempt
+ */
+export const cancelSignInResource = <ThrowOnError extends boolean = false>(options: () => Options<CancelSignInData, ThrowOnError> | undefined) => httpResource<CancelSignInResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? cancelSignInRequest(opts) : undefined;
+});
+
+/**
+ * Read the current status of a sign-in attempt
+ */
+export const getSignInResource = <ThrowOnError extends boolean = false>(options: () => Options<GetSignInData, ThrowOnError> | undefined) => httpResource<GetSignInResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getSignInRequest(opts) : undefined;
+});
+
+/**
+ * Submit an authorization code to a running sign-in
+ */
+export const submitSignInCodeResource = <ThrowOnError extends boolean = false>(options: () => Options<SubmitSignInCodeData, ThrowOnError> | undefined) => httpResource<SubmitSignInCodeResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? submitSignInCodeRequest(opts) : undefined;
 });

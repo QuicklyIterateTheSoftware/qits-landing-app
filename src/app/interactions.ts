@@ -1247,12 +1247,6 @@ export const INTERACTIONS = {
    */
   'show-target-preparer': 'A target’s leases show its release preparer and what it runs',
   /**
-   * `system-targets.page.ts` via `RELEASE_CAPACITY` (qits-3532): the Targets page counts the
-   * RELEASE leases queued for release memory (`getTargetCapacity?slotType=RELEASE`), shown on every
-   * card's release row; again every 5 s.
-   */
-  'show-release-queue': 'The Targets page counts the release leases waiting for release memory',
-  /**
    * `system-targets.page.ts` via `TARGET_INSTALL_SCRIPT` (qits-2351): View install script reads the
    * script the install line pipes into `sh`.
    */
@@ -1364,28 +1358,6 @@ export const INTERACTIONS = {
    * one; the list is read again (its result publishes no event).
    */
   'request-target-health-check': 'Running a target’s health check asks its runner for one',
-  /**
-   * `target-card.ts` via `TARGET_LOGIN_CHECK` (qits-2351): Check sign-in asks the runner to check
-   * each harness's sign-in; its answer arrives as `TargetLoginChanged`.
-   */
-  'request-target-login-check': 'Checking a target’s sign-in asks its runner to look again',
-  /**
-   * `target-sign-in.ts` via `TARGET_SIGN_IN_START` (qits-2351): Sign in to <harness> starts a
-   * sign-in on the target; a `SIGN_IN_RUNNING` refusal follows the running one.
-   */
-  'start-target-sign-in': 'Signing a target in to a harness starts a sign-in on it',
-  /**
-   * `target-sign-in.ts` via `TARGET_SIGN_IN_READ` (qits-2351): a sign-in that has not settled is read
-   * again every 2 s while its card is open (qits-system publishes no sign-in event).
-   */
-  'follow-target-sign-in': 'A running target sign-in is followed until it settles',
-  /**
-   * `target-sign-in.ts` via `TARGET_SIGN_IN_CODE` (qits-2351): Submit hands the code the browser
-   * showed to the sign-in, once per state.
-   */
-  'submit-target-sign-in-code': 'Submitting a sign-in code hands it to the target’s sign-in',
-  /** `target-sign-in.ts` via `TARGET_SIGN_IN_CANCEL` (qits-2351): Cancel ends a sign-in. */
-  'cancel-target-sign-in': 'Cancelling a target sign-in ends it',
   /**
    * `agents.page.ts`: the Targets link beside the Workspaces heading opens the System
    * section's Targets page, `system/targets` (qits-2351). Navigates only, and names no pact.
@@ -1703,6 +1675,21 @@ export const INTERACTIONS = {
    * to.
    */
   'open-sign-in-terminal': 'Opening the sign-in terminal starts a harness sign-in in the container',
+  /**
+   * `sign-in-notice.ts` (qits-5830): for egress-managed platform workspaces, opens `/agent-configuration`.
+   */
+  'open-agent-configuration-sign-in':
+    'An egress-managed workspace’s sign-in notice links to Agent configuration',
+  /**
+   * `harness-logins.ts` via `HARNESS_LOGINS` (qits-5830): platform-wide Claude and Antigravity
+   * egress login status on `/agent-configuration`.
+   */
+  'show-harness-logins': 'Agent configuration shows platform-wide Claude and Antigravity logins',
+  /**
+   * `harness-sign-in-control.ts` via `HARNESS_SIGN_IN_READ` (qits-5830): polls an active sign-in
+   * until it reaches a terminal state.
+   */
+  'follow-harness-sign-in': 'A running platform-wide harness sign-in is followed until it settles',
   /** `plugins-section.ts` via `HOME_PLUGINS`: the plugins on the shared agent home. */
   'show-agent-plugins': 'A workspace’s page lists the plugins on the shared agent home',
   /** `plugins-section.ts` via `PLUGIN_INSTALL`: Install on a plugin not installed yet. */

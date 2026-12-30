@@ -3,7 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { client as projectsClient } from '../../api/projects/client.gen';
-import { provideHeyApiClient } from '../../api/projects/client/client.gen';
+import { provideHeyApiClient as provideProjectsClient } from '../../api/projects/client/client.gen';
+import { client as workspacesClient } from '../../api/workspaces/client.gen';
+import { provideHeyApiClient as provideWorkspacesClient } from '../../api/workspaces/client/client.gen';
 import { surfaceList } from '../../../testing/agent-configuration';
 import { AgentConfigurationPage } from './agent-configuration.page';
 
@@ -11,6 +13,7 @@ import { AgentConfigurationPage } from './agent-configuration.page';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 const SURFACES = '/projects/api/agent-surfaces';
+const LOGINS = '/workspaces/api/logins';
 
 describe('AgentConfigurationPage', () => {
   let http: HttpTestingController;
@@ -22,7 +25,8 @@ describe('AgentConfigurationPage', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideHeyApiClient(projectsClient),
+        provideProjectsClient(projectsClient),
+        provideWorkspacesClient(workspacesClient),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -46,6 +50,7 @@ describe('AgentConfigurationPage', () => {
     fixture = TestBed.createComponent(AgentConfigurationPage);
     await redraw();
     http.expectOne(SURFACES).flush(answer, { status, statusText: status === 200 ? 'OK' : 'No' });
+    http.expectOne(LOGINS).flush({ logins: [] });
     await redraw();
   }
 
@@ -58,7 +63,8 @@ describe('AgentConfigurationPage', () => {
     expect(text).toContain('Claude Code · opus · skips permissions · 2 MCP servers');
     expect(text).toContain('Agent dispatched for a ticket');
     expect(text).toContain('Shipped default');
-    expect(text).toContain('Kimi Code · the harness’s default model · asks before acting');
+    expect(text).toContain('Antigravity · the harness’s default model · asks before acting');
+    expect(text).toContain('Harness logins');
     expect(links()).toEqual([
       '/agent-configuration/surfaces/project.work',
       '/agent-configuration/surfaces/ticket.dispatch',
@@ -74,7 +80,7 @@ describe('AgentConfigurationPage', () => {
     );
     expect(links()).toContain('/agent-configuration/surfaces/project.work');
     expect(links()).toHaveLength(7);
-    expect(element().textContent).not.toContain('could not be read');
+    expect(element().textContent).not.toContain('The session surfaces could not be read.');
   });
 
   it('offers Retry on any other failure', async () => {

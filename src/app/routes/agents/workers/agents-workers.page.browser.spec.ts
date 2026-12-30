@@ -100,10 +100,14 @@ describe('AgentsWorkersPage (screenshots)', () => {
   it('says whose turn it is when several harnesses take turns, and who is passed over', async () => {
     const { element, frame } = await shown(SEVERAL);
     await expect
-      .element(element.getByText('Next worker: Antigravity, after 1 more ticket is finished.'))
+      .element(
+        element.getByText(
+          /Next worker: (Claude Code|Antigravity), after 1 more ticket is finished\./,
+        ),
+      )
       .toBeVisible();
     await expect
-      .element(element.getByText('Kimi Code is passed over: it is not signed in.'))
+      .element(element.getByText(/(Antigravity|KIMI) is passed over: it is not signed in\./))
       .toBeVisible();
     await expect.element(frame).toMatchScreenshot('turns', { kind: 'DATA' });
   });

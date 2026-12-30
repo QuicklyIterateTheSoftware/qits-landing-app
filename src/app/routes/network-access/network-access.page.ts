@@ -185,6 +185,23 @@ interface Failure {
                 />
                 <div class="min-w-0">
                   <app-copy-text [text]="link.url" label="Copy" />
+                  @if (link.cliDownloads.length > 0) {
+                    <div class="mt-3 text-sm text-fg-soft" data-cli-downloads>
+                      <p class="m-0 mb-1">
+                        CLI download SHA-256 (to verify the binary downloaded from the link):
+                      </p>
+                      <ul class="m-0 list-disc pl-5">
+                        @for (cli of link.cliDownloads; track cli.platform) {
+                          <li class="my-0.5">
+                            <span>{{ cli.platform }} ({{ cli.version }})</span>
+                            <code class="ml-1.5 font-mono text-xs break-all text-fg select-all">{{
+                              cli.sha256
+                            }}</code>
+                          </li>
+                        }
+                      </ul>
+                    </div>
+                  }
                   <div class="mt-2 flex flex-wrap gap-1">
                     <ui-action-button [action]="linkDone" />
                   </div>

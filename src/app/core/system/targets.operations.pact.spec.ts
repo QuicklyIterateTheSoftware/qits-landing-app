@@ -1,5 +1,5 @@
 import { PLATFORM_ID } from '@angular/core';
-import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withFetch } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { PactV4 } from '@pact-foundation/pact';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -10,7 +10,6 @@ import { provideHeyApiClient } from '../../api/system/client/client.gen';
 import { addGoldenInteraction, assertPactPart } from '@qits/angular/testing';
 import { isRecorded, systemGoldenMasters as masters } from '../../../testing/golden-masters';
 import {
-  AWAITING_CODE,
   CONNECTED,
   CONNECTED_WITH_LEASES,
   DECLARED,
@@ -21,7 +20,6 @@ import {
   OWN_RESERVE,
   QUARANTINED,
   REGISTERED_RUNNER,
-  RUNNING_RELEASE_LEASE,
   SIZED_BY_MEMORY,
   SLOTS_SETTING,
   WITHOUT_ARTIFACTS_MIRROR,
@@ -29,27 +27,19 @@ import {
   WITHOUT_MIRROR,
   WITH_MAINTENANCE_SCHEDULE,
 } from '../../../testing/system-states';
-import { signInAs, stateBearer } from '../../../testing/state-bearer';
 import type { InteractionSlug } from '../../interactions';
-import { isTerminal } from './sign-in';
 import { targetHealthOf } from './target-health';
 import { STATUS_ONLY, TARGET_REFUSAL } from './targets.consumes';
 import {
-  RELEASE_CAPACITY,
   TARGET_CREATE,
   TARGET_DELETE,
   TARGET_GREENLIGHT,
   TARGET_HEALTH,
   TARGET_HEALTH_CHECK,
   TARGET_INSTALL_SCRIPT,
-  TARGET_LOGIN_CHECK,
   TARGET_MIRROR_RESET,
   TARGET_PATCH,
   TARGET_ROWS,
-  TARGET_SIGN_IN_CANCEL,
-  TARGET_SIGN_IN_CODE,
-  TARGET_SIGN_IN_READ,
-  TARGET_SIGN_IN_START,
   TARGET_SLOTS_RECALCULATE,
   TARGET_TOKEN_ROTATE,
 } from './targets.operations';
@@ -102,13 +92,6 @@ import {
  * and `[].maintenanceWindow` whole in every list, and a target in maintenance is listed in "a
  * target with a maintenance schedule". The maintenance doors are
  * `target-maintenance.operations.pact.spec.ts`'s.
- *
- * Release memory (qits-3532): `TARGET_ROWS` binds `[].releaseMemory` in every list (and
- * `TARGET_SLOTS_RECALCULATE` its `releaseMemory`); every pinned recording holds it null, as no
- * state lists a target offering release memory yet. The queued count (`show-release-queue`,
- * `getTargetCapacity?slotType=RELEASE`) is read in "a running release lease", with that state's
- * bearer (the release tenant's; `signInAs`). No pinned state records `patchTarget` setting or
- * clearing `releaseMemory`, so Save's release memory has no interaction yet.
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-system-goservice';
@@ -125,14 +108,8 @@ const OPERATIONS = [
   'greenlightTarget',
   'getTargetHealth',
   'requestTargetHealthCheck',
-  'requestTargetLoginCheck',
-  'startTargetSignIn',
-  'getTargetSignIn',
-  'submitTargetSignInCode',
-  'cancelTargetSignIn',
   'recalculateTargetSlots',
   'resetTargetNodeMirror',
-  'getTargetCapacity',
 ];
 
 /** A state's param, as the recording names it. */
@@ -166,10 +143,6 @@ const LATE_FIELDS = [
   'upgradingSince',
   // qits-4171: what the runner's hello reported; binds once a pinned recording holds it.
   'capabilities',
-  // qits-5160: manual agy sign-in command; binds once a pinned recording holds it.
-  'agyLoginCommand',
-  // qits-5187: dynamic harness login list; binds once a pinned recording holds it.
-  'harnessLogins',
 ] as const;
 
 /** Whether `target`, one recorded target, holds `field`. */
@@ -216,7 +189,7 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   TestBed.configureTestingModule({
     providers: [
       { provide: PLATFORM_ID, useValue: 'server' },
-      provideHttpClient(withFetch(), withInterceptors([stateBearer])),
+      provideHttpClient(withFetch()),
       provideHeyApiClient(systemClient),
     ],
   });
@@ -241,7 +214,6 @@ describe('qits-landing-app → qits-system-goservice pact: the targets', () => {
 
   it('declares the Targets page’s operations on the same provider', () => {
     for (const operation of [
-      RELEASE_CAPACITY,
       TARGET_ROWS,
       TARGET_CREATE,
       TARGET_INSTALL_SCRIPT,
@@ -251,11 +223,6 @@ describe('qits-landing-app → qits-system-goservice pact: the targets', () => {
       TARGET_GREENLIGHT,
       TARGET_HEALTH,
       TARGET_HEALTH_CHECK,
-      TARGET_LOGIN_CHECK,
-      TARGET_SIGN_IN_START,
-      TARGET_SIGN_IN_READ,
-      TARGET_SIGN_IN_CODE,
-      TARGET_SIGN_IN_CANCEL,
       TARGET_SLOTS_RECALCULATE,
     ]) {
       expect(operation.provider).toBe(PROVIDER);
@@ -276,33 +243,9 @@ describe('qits-landing-app → qits-system-goservice pact: the targets', () => {
       expect(target.name).toBe('lab');
       expect(target.connected).toBe(true);
       expect(target.hostname).toBe('node-1');
-      expect(target.login?.claude).toBe('PRESENT');
       expect(target.maximums?.workspace).toBeNull();
       expect(target.gitMirror).toBe(false);
     }));
-
-  it('show-release-queue: the Targets page counts the RELEASE leases queued for release memory', () => {
-    signInAs(masters, RUNNING_RELEASE_LEASE, 'getTargetCapacity');
-    return given(
-      RUNNING_RELEASE_LEASE,
-      'getTargetCapacity',
-      'show-release-queue',
-      RELEASE_CAPACITY.consumes,
-    ).executeTest(async (server) => {
-      const query = masters.operation(RUNNING_RELEASE_LEASE, 'getTargetCapacity').query;
-      expect(query).toEqual({ slotType: 'RELEASE' });
-      try {
-        const { data, error } = await at(server.url, () =>
-          RELEASE_CAPACITY.fetch({ query: { slotType: 'RELEASE' } }),
-        );
-        expect(error).toBeUndefined();
-        expect(data?.queued).toBe(0);
-      } finally {
-        // The calls after it carry no bearer, as their states hand out none.
-        signInAs(masters, CONNECTED_WITH_LEASES, 'listTargets');
-      }
-    });
-  });
 
   it('show-targets: a declared target that is not connected', () =>
     given(DECLARED, 'listTargets', 'show-targets', rowsBoundIn(DECLARED)).executeTest(
@@ -688,21 +631,6 @@ describe('qits-landing-app → qits-system-goservice pact: the targets', () => {
       expect((error as { code?: string } | undefined)?.code).toBe('TARGET_UNAVAILABLE');
     }));
 
-  it('request-target-login-check: a disconnected target refuses, TARGET_UNAVAILABLE', () =>
-    given(
-      DECLARED,
-      'requestTargetLoginCheck',
-      'request-target-login-check',
-      TARGET_REFUSAL,
-    ).executeTest(async (server) => {
-      const id = param(DECLARED, 'requestTargetLoginCheck', 'targetId');
-      const { error, response } = await at(server.url, () =>
-        TARGET_LOGIN_CHECK.fetch({ path: { id } }),
-      );
-      expect(response?.status).toBe(409);
-      expect((error as { code?: string } | undefined)?.code).toBe('TARGET_UNAVAILABLE');
-    }));
-
   it.skipIf(!isRecorded(CONNECTED, 'requestTargetHealthCheck', masters))(
     'request-target-health-check: a connected target takes it',
     () =>
@@ -720,92 +648,4 @@ describe('qits-landing-app → qits-system-goservice pact: the targets', () => {
         expect(response?.status).toBe(202);
       }),
   );
-
-  it.skipIf(!isRecorded(CONNECTED, 'requestTargetLoginCheck', masters))(
-    'request-target-login-check: a connected target takes it',
-    () =>
-      given(
-        CONNECTED,
-        'requestTargetLoginCheck',
-        'request-target-login-check',
-        STATUS_ONLY,
-      ).executeTest(async (server) => {
-        const id = param(CONNECTED, 'requestTargetLoginCheck', 'targetId');
-        const { error, response } = await at(server.url, () =>
-          TARGET_LOGIN_CHECK.fetch({ path: { id } }),
-        );
-        expect(error).toBeUndefined();
-        expect(response?.status).toBe(202);
-      }),
-  );
-
-  it('start-target-sign-in: a sign-in starts, STARTING', () =>
-    given(
-      CONNECTED,
-      'startTargetSignIn',
-      'start-target-sign-in',
-      TARGET_SIGN_IN_START.consumes,
-    ).executeTest(async (server) => {
-      const id = param(CONNECTED, 'startTargetSignIn', 'targetId');
-      const body = sent<{ harness: string }>(CONNECTED, 'startTargetSignIn');
-      const { data, error } = await at(server.url, () =>
-        TARGET_SIGN_IN_START.fetch({ path: { id }, body }),
-      );
-      expect(error).toBeUndefined();
-      expect(data?.state).toBe('STARTING');
-      expect(data?.harness).toBe('claude');
-      expect(data?.signInId).toBeTruthy();
-    }));
-
-  it('follow-target-sign-in: a running sign-in reads as awaiting its code, with its link', () =>
-    given(
-      AWAITING_CODE,
-      'getTargetSignIn',
-      'follow-target-sign-in',
-      TARGET_SIGN_IN_READ.consumes,
-    ).executeTest(async (server) => {
-      const id = param(AWAITING_CODE, 'getTargetSignIn', 'targetId');
-      const signInId = param(AWAITING_CODE, 'getTargetSignIn', 'signInId');
-      const { data, error } = await at(server.url, () =>
-        TARGET_SIGN_IN_READ.fetch({ path: { id, signInId } }),
-      );
-      expect(error).toBeUndefined();
-      expect(data?.state).toBe('AWAITING_CODE');
-      expect(data?.url).toMatch(/^https:/);
-      expect(isTerminal(data?.state)).toBe(false);
-    }));
-
-  it('submit-target-sign-in-code: the code is handed over', () =>
-    given(
-      AWAITING_CODE,
-      'submitTargetSignInCode',
-      'submit-target-sign-in-code',
-      TARGET_SIGN_IN_CODE.consumes,
-    ).executeTest(async (server) => {
-      const id = param(AWAITING_CODE, 'submitTargetSignInCode', 'targetId');
-      const signInId = param(AWAITING_CODE, 'submitTargetSignInCode', 'signInId');
-      const body = sent<{ code: string }>(AWAITING_CODE, 'submitTargetSignInCode');
-      const { data, error } = await at(server.url, () =>
-        TARGET_SIGN_IN_CODE.fetch({ path: { id, signInId }, body }),
-      );
-      expect(error).toBeUndefined();
-      expect(data?.state).toBe('AWAITING_CODE');
-    }));
-
-  it('cancel-target-sign-in: Cancel ends the sign-in, CANCELLED', () =>
-    given(
-      AWAITING_CODE,
-      'cancelTargetSignIn',
-      'cancel-target-sign-in',
-      TARGET_SIGN_IN_CANCEL.consumes,
-    ).executeTest(async (server) => {
-      const id = param(AWAITING_CODE, 'cancelTargetSignIn', 'targetId');
-      const signInId = param(AWAITING_CODE, 'cancelTargetSignIn', 'signInId');
-      const { data, error } = await at(server.url, () =>
-        TARGET_SIGN_IN_CANCEL.fetch({ path: { id, signInId } }),
-      );
-      expect(error).toBeUndefined();
-      expect(data?.state).toBe('CANCELLED');
-      expect(isTerminal(data?.state)).toBe(true);
-    }));
 });

@@ -47,7 +47,7 @@ describe('plugin catalogue', () => {
     expect(rows.at(-1)).toMatchObject({ name: 'other', installed: true });
   });
 
-  it.each(['KIMI', 'SOMETHING_ELSE', null])('offers nothing for harness %s', (harness) => {
+  it.each(['SOMETHING_ELSE', null])('offers nothing for harness %s', (harness) => {
     expect(pluginRows([], harness)).toEqual([]);
     expect(
       pluginRows([{ pluginId: 'other@x', enabled: false }], harness).map((r) => r.pluginId),

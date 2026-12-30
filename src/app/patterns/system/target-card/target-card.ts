@@ -23,22 +23,12 @@ import { formatInstant, formatRelativeTime } from '$core/release-requests/releas
 import { loadState } from '$core/resources/load-state';
 import type { TargetLease } from '$core/system/leases.consumes';
 import { TARGET_LEASES } from '$core/system/leases.operations';
-import {
-  isPreparerLease,
-  releaseLeaseMemory,
-  releaseLeases,
-  releaseLeaseSince,
-  releaseLeaseState,
-  releaseMemoryLine,
-  releaseMemoryValid,
-  slotLeases,
-} from '$core/system/release-memory';
+import { isPreparerLease, slotLeases } from '$core/system/target-leases';
 import { connectionChip, connectionLine } from '$core/system/target-connection';
 import { targetHealthOf } from '$core/system/target-health';
 import {
   explainTargetRefusal,
   isCeilingRefusal,
-  isReleaseMemoryRefusal,
   isReserveRefusal,
   isSlotsRefusal,
   targetRefusalOf,
@@ -49,9 +39,7 @@ import {
   ceilingValid,
   draftOf,
   gitMirrorLine,
-  harnessLoginsOf,
   imageMirrorLine,
-  loginTone,
   memoryLine,
   nodeMemoryLine,
   optionalSlots,
@@ -75,7 +63,6 @@ import {
   TARGET_MIRROR_RESET,
   TARGET_HEALTH,
   TARGET_HEALTH_CHECK,
-  TARGET_LOGIN_CHECK,
   TARGET_PATCH,
   TARGET_SLOTS_RECALCULATE,
   TARGET_TOKEN_ROTATE,
@@ -83,7 +70,6 @@ import {
 import { CopyText } from '$patterns/workspaces/copy-text/copy-text';
 import { TargetMaintenance } from '$patterns/system/target-maintenance/target-maintenance';
 import { TargetPreparer } from '$patterns/system/target-preparer/target-preparer';
-import { TargetSignIn } from '$patterns/system/target-sign-in/target-sign-in';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { Chip } from '$ui/components/chip/chip';
@@ -108,14 +94,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
  *   memory (setting –, memory 3, runner 6)`, from a service that sends `slots`), **Recalculate
  *   slots** (`recalculate-target-slots`, `qits targets recalculate --target <t>`), whose answered
  *   target the page shows in place of the row (`answered`), then per type used, reserved and
- *   maximum (`—`: no ceiling), and below them the release row (qits-3532): the release memory
- *   the target offers to RELEASE leases, as memory rather than slots (`4000 / 8000 MB leased ·
- *   4000 MB free`, then the platform's queued RELEASE leases the page hands in, `releaseQueued`),
- *   or a quiet `none`.
- * - Sign-in: each harness's PRESENT / ABSENT / UNKNOWN, when it was checked, **Check sign-in**
- *   (`request-target-login-check`; its answer arrives as `TargetLoginChanged`), each harness's
- *   sign-in flow (`app-target-sign-in`) and its manual command (`loginCommand`,
- *   `kimiLoginCommand`, `agyLoginCommand`) behind a disclosure, with Copy.
+ *   maximum (`—`: no ceiling).
  * - Health: the last check passed or failed and when, **Run health check**
  *   (`request-target-health-check`), and Details, which read `TARGET_HEALTH` on opening: each check,
  *   or "No health check has settled yet." on a 204.
@@ -144,10 +123,9 @@ import { Spinner } from '$ui/components/spinner/spinner';
  *   one to come, Start maintenance… / End maintenance, and its recurring Schedules with Add and
  *   Remove.
  * - Leases: a disclosure reading this target's leases (`TARGET_LEASES`, `listLeases?targetId=`) on
- *   opening, and again every 5 s while they are open and the tab is shown (qits-5566). Its RELEASE leases (qits-3532) are a
- *   table of their own: work key, step (`ownerRef`), the MB each holds, state (a queued one marked
- *   as waiting for release memory) and age. The target's release preparer is in no table: it is a
- *   block of its own above them (`app-target-preparer`, qits-4253), which reads what it runs.
+ *   opening, and again every 5 s while they are open and the tab is shown (qits-5566). No RELEASE
+ *   lease is listed (qits-6002: releases run in containers of nodes-control). The target's release
+ *   preparer is a block of its own above them (`app-target-preparer`, qits-4253), which reads what it runs.
  * - **Edit** (`edit-target`): the description, reservations, slots ceiling (qits-2940, the
  *   operator's setting, 0..1024; empty, or **No ceiling**, clears it, as `qits targets update
  *   --target <t> --slots <n>|none` does), node memory reserve (qits-2939, a docker size; empty,
@@ -158,15 +136,12 @@ import { Spinner } from '$ui/components/spinner/spinner';
  *   qits-artifacts; turning it off keeps the cache) and the image mirror (qits-3005, a checkbox
  *   beside that one; `imageMirror: true|false`, as `qits targets update --image-mirror on|off`
  *   does; only reads go through it, image pushes still go straight to the registry; turning it off
- *   keeps the cache) and the release memory (qits-3532, whole MB for RELEASE leases; empty, 0 or
- *   **Offer none** sends null, so the target offers none), Save sends only what changed. A
+ *   keeps the cache), Save sends only what changed. A
  *   `SLOTS_EXCEED_MEMORY` refusal (qits-2581) is said under "Reserved slots"; a slots setting
  *   qits-system will not take, or `RESERVATIONS_EXCEED_TOTAL` after the ceiling moved, under the
  *   ceiling; a reserve that is no docker size, or one qits-system cannot read (a 400 with no code),
- *   under the reserve; release memory above the node's memory less its reserve
- *   (`RELEASE_MEMORY_EXCEEDS_MEMORY`) or that qits-system cannot read under the release memory; each
- *   in the service's words, and the draft stays open to be corrected. Nothing here is hidden by
- *   role: the app does not know the viewer's roles, so a write the viewer may not make is refused
+ *   under the reserve; each in the service's words, and the draft stays open to be corrected.
+ *   Nothing here is hidden by role: the app does not know the viewer's roles, so a write the viewer may not make is refused
  *   (403) and said as such, as for every other setting.
  * - **Rotate registration token** (`rotate-target-token`): an optional slots total (0..1024,
  *   checked here), then the new one-time install line.
@@ -192,7 +167,6 @@ import { Spinner } from '$ui/components/spinner/spinner';
     Spinner,
     TargetMaintenance,
     TargetPreparer,
-    TargetSignIn,
   ],
   host: { class: 'block rounded-md border border-line bg-surface px-4 py-3' },
   template: `
@@ -302,68 +276,8 @@ import { Spinner } from '$ui/components/spinner/spinner';
                 <td class="py-1 tabular-nums">{{ line.maximum }}</td>
               </tr>
             }
-            <tr
-              class="border-b border-line-subtle"
-              data-release-memory
-              [fieldOf]="row"
-              [qitsField]="marks.releaseMemory"
-            >
-              <td class="py-1 pr-3 font-mono">release</td>
-              <td
-                class="py-1 tabular-nums"
-                [class.text-fg-soft]="releaseLine() === 'none'"
-                colspan="3"
-              >
-                {{ releaseLine() }}
-              </td>
-            </tr>
           </tbody>
         </table>
-      </section>
-
-      <section class="flex flex-col gap-2" [attr.aria-label]="row.name + ' sign-in'">
-        <div class="flex flex-wrap items-center gap-2">
-          <h3 class="m-0 text-sm font-semibold text-fg">Sign-in</h3>
-          <span class="text-xs text-fg-soft" [fieldOf]="row" [qitsField]="marks.checked">{{
-            checked()
-          }}</span>
-          <ui-action-button [action]="loginCheck()" />
-        </div>
-        @for (entry of harnessLoginsOf(row); track entry.harness) {
-          <div class="flex flex-col gap-1.5 border-l-2 border-line pl-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-mono text-sm text-fg" [fieldOf]="row" [qitsField]="marks.login">{{
-                entry.harness
-              }}</span>
-              <ui-chip
-                [label]="entry.state"
-                [tone]="loginTone(entry.state)"
-                [fieldOf]="row"
-                [qitsField]="marks.login"
-              />
-            </div>
-            <app-target-sign-in
-              [targetId]="row.id ?? ''"
-              [harness]="entry.harness"
-              [displayName]="entry.displayName"
-              [connected]="!!row.connected"
-              [login]="entry.state"
-              (signedIn)="changed.emit()"
-            />
-            @if (entry.loginCommand; as command) {
-              <details class="text-sm">
-                <summary class="cursor-pointer text-fg-soft">Sign in by hand on the node</summary>
-                <app-copy-text
-                  class="mt-1"
-                  [text]="command"
-                  label="Copy command"
-                  [fieldOf]="row"
-                  [qitsField]="marks.command"
-                />
-              </details>
-            }
-          </div>
-        }
       </section>
 
       <section class="flex flex-col gap-2" [attr.aria-label]="row.name + ' health'">
@@ -543,7 +457,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
               <p class="m-0 text-sm text-danger" role="alert">
                 This target’s leases could not be read.
               </p>
-            } @else if (leaseRows().length === 0 && releaseRows().length === 0) {
+            } @else if (leaseRows().length === 0) {
               <p uiEmptyText class="m-0 text-sm text-fg-soft" role="status">
                 @if (preparerLeased()) {
                   This target holds no other leases.
@@ -552,133 +466,55 @@ import { Spinner } from '$ui/components/spinner/spinner';
                 }
               </p>
             } @else {
-              @if (leaseRows().length > 0) {
-                <div class="overflow-x-auto">
-                  <table
-                    class="w-full border-collapse text-left text-sm"
-                    [attr.aria-label]="row.name + ' leases'"
-                  >
-                    <thead>
-                      <tr class="border-b border-line text-xs text-fg-muted">
-                        <th scope="col" class="py-1 pr-3 font-semibold">Slot</th>
-                        <th scope="col" class="py-1 pr-3 font-semibold">Owner</th>
-                        <th scope="col" class="py-1 pr-3 font-semibold">Ref</th>
-                        <th scope="col" class="py-1 pr-3 font-semibold">State</th>
-                        <th scope="col" class="py-1 font-semibold">Detail</th>
-                      </tr>
-                    </thead>
-                    <tbody [qitsEntityList]="leases">
-                      @for (lease of leaseRows(); track lease.id) {
-                        <tr
-                          class="border-b border-line-subtle align-top"
-                          [qitsEntity]="lease"
-                          entityKey="id"
+              <div class="overflow-x-auto">
+                <table
+                  class="w-full border-collapse text-left text-sm"
+                  [attr.aria-label]="row.name + ' leases'"
+                >
+                  <thead>
+                    <tr class="border-b border-line text-xs text-fg-muted">
+                      <th scope="col" class="py-1 pr-3 font-semibold">Slot</th>
+                      <th scope="col" class="py-1 pr-3 font-semibold">Owner</th>
+                      <th scope="col" class="py-1 pr-3 font-semibold">Ref</th>
+                      <th scope="col" class="py-1 pr-3 font-semibold">State</th>
+                      <th scope="col" class="py-1 font-semibold">Detail</th>
+                    </tr>
+                  </thead>
+                  <tbody [qitsEntityList]="leases">
+                    @for (lease of leaseRows(); track lease.id) {
+                      <tr
+                        class="border-b border-line-subtle align-top"
+                        [qitsEntity]="lease"
+                        entityKey="id"
+                      >
+                        <td class="py-1 pr-3 font-mono" [fieldOf]="lease" qitsField="slotType">
+                          {{ lease.slotType }}
+                        </td>
+                        <td class="py-1 pr-3" [fieldOf]="lease" qitsField="ownerApp">
+                          {{ lease.ownerApp }}
+                        </td>
+                        <td
+                          class="max-md:min-w-48 py-1 pr-3 font-mono text-xs break-all"
+                          [fieldOf]="lease"
+                          qitsField="ownerRef"
                         >
-                          <td class="py-1 pr-3 font-mono" [fieldOf]="lease" qitsField="slotType">
-                            {{ lease.slotType }}
-                          </td>
-                          <td class="py-1 pr-3" [fieldOf]="lease" qitsField="ownerApp">
-                            {{ lease.ownerApp }}
-                          </td>
-                          <td
-                            class="max-md:min-w-48 py-1 pr-3 font-mono text-xs break-all"
-                            [fieldOf]="lease"
-                            qitsField="ownerRef"
-                          >
-                            {{ lease.ownerRef }}
-                          </td>
-                          <td class="py-1 pr-3" [fieldOf]="lease" qitsField="state">
-                            {{ lease.state }}
-                          </td>
-                          <td
-                            class="max-md:min-w-48 py-1 text-fg-soft"
-                            [fieldOf]="lease"
-                            [qitsField]="marks.leaseDetail"
-                          >
-                            {{ lease.detail || '—' }}
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-              }
-              @if (releaseRows().length > 0) {
-                <div class="overflow-x-auto">
-                  <table
-                    class="w-full border-collapse text-left text-sm"
-                    [attr.aria-label]="row.name + ' release leases'"
-                    data-release-leases
-                  >
-                    <caption class="pb-1 text-left text-xs font-semibold text-fg">
-                      Release leases
-                    </caption>
-                    <thead>
-                      <tr class="border-b border-line text-xs text-fg-muted">
-                        <th scope="col" class="py-1 pr-3 font-semibold">Work key</th>
-                        <th scope="col" class="py-1 pr-3 font-semibold">Step</th>
-                        <th scope="col" class="py-1 pr-3 font-semibold">Memory</th>
-                        <th scope="col" class="py-1 pr-3 font-semibold">State</th>
-                        <th scope="col" class="py-1 font-semibold">Age</th>
-                      </tr>
-                    </thead>
-                    <tbody [qitsEntityList]="leases">
-                      @for (lease of releaseRows(); track lease.id) {
-                        <tr
-                          class="border-b border-line-subtle align-top"
-                          [qitsEntity]="lease"
-                          entityKey="id"
-                          [attr.data-state]="lease.state"
+                          {{ lease.ownerRef }}
+                        </td>
+                        <td class="py-1 pr-3" [fieldOf]="lease" qitsField="state">
+                          {{ lease.state }}
+                        </td>
+                        <td
+                          class="max-md:min-w-48 py-1 text-fg-soft"
+                          [fieldOf]="lease"
+                          [qitsField]="marks.leaseDetail"
                         >
-                          <td
-                            class="max-md:min-w-48 py-1 pr-3 font-mono text-xs break-all"
-                            [fieldOf]="lease"
-                            qitsField="workKey"
-                          >
-                            {{ lease.workKey || '—' }}
-                          </td>
-                          <td
-                            class="max-md:min-w-48 py-1 pr-3 font-mono text-xs break-all"
-                            [fieldOf]="lease"
-                            qitsField="ownerRef"
-                          >
-                            {{ lease.ownerRef }}
-                          </td>
-                          <td
-                            class="py-1 pr-3 tabular-nums"
-                            [fieldOf]="lease"
-                            [qitsField]="marks.leaseMemory"
-                          >
-                            {{ leaseMemory(lease) }}
-                          </td>
-                          <td
-                            class="max-md:min-w-48 py-1 pr-3"
-                            [fieldOf]="lease"
-                            [qitsField]="marks.leaseState"
-                          >
-                            <ui-chip
-                              [label]="leaseState(lease.state).label"
-                              [tone]="leaseState(lease.state).tone"
-                            />
-                            @if (lease.detail) {
-                              <span class="mt-0.5 block text-xs text-fg-soft">{{
-                                lease.detail
-                              }}</span>
-                            }
-                          </td>
-                          <td
-                            class="py-1 text-fg-soft"
-                            [fieldOf]="lease"
-                            [qitsField]="marks.leaseAge"
-                          >
-                            {{ leaseAge(lease) }}
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-              }
+                          {{ lease.detail || '—' }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
             }
           </ui-spinner>
         }
@@ -774,34 +610,6 @@ import { Spinner } from '$ui/components/spinner/spinner';
           } @else if (reserveInvalid()) {
             <p class="m-0 text-xs text-danger" [id]="reserveProblemId()">
               The node memory reserve is a docker size such as 9g or 512m, or plain bytes.
-            </p>
-          }
-          <label class="flex flex-col gap-1 text-sm text-fg">
-            Release memory (MB)
-            <input
-              class="h-8 w-28 rounded-md border border-line-strong bg-surface px-2 text-sm"
-              type="text"
-              inputmode="numeric"
-              name="releaseMemory"
-              placeholder="none"
-              [value]="draft.releaseMemory"
-              [attr.aria-invalid]="releaseProblem() ? 'true' : null"
-              [attr.aria-describedby]="releaseProblem() ? releaseProblemId() : releaseHintId()"
-              (input)="edit({ releaseMemory: text($event) })"
-            />
-          </label>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs text-fg-soft" [id]="releaseHintId()">
-              Memory for release work, in whole MB (8 GB is 8000). It is held back from every other
-              lease, and can be at most the node’s memory less its reserve. Empty or 0 for none.
-            </span>
-            <ui-action-button [action]="offerNone()" />
-          </div>
-          @if (releaseRefusal(); as said) {
-            <p class="m-0 text-sm text-danger" role="alert" [id]="releaseProblemId()">{{ said }}</p>
-          } @else if (releaseInvalid()) {
-            <p class="m-0 text-xs text-danger" [id]="releaseProblemId()">
-              Release memory is a whole number of MB, 0 or more.
             </p>
           }
           <label class="flex items-center gap-2 text-sm text-fg">
@@ -936,12 +744,6 @@ export class TargetCard {
   /** A recalculation answered the target as it now is (qits-2940): the page shows it in place. */
   readonly answered = output<TargetAnswer>();
 
-  /**
-   * How many RELEASE leases wait for release memory on the platform (qits-3532), as the page read
-   * it; undefined while it is not known. A queued lease has no target until it is granted.
-   */
-  readonly releaseQueued = input<number | undefined>(undefined);
-
   protected readonly editingOutcome = outcomes('edit-target', { sent: stay() });
   protected readonly rotatingOutcome = outcomes('rotate-target-token', { sent: stay() });
   protected readonly greenlighting = outcomes('greenlight-target', { sent: stay() });
@@ -963,7 +765,6 @@ export class TargetCard {
   });
   protected readonly resettingImages = outcomes('reset-target-images', { sent: stay() });
   protected readonly checkingHealth = outcomes('request-target-health-check', { sent: stay() });
-  protected readonly checkingLogin = outcomes('request-target-login-check', { sent: stay() });
   protected readonly recalculating = outcomes('recalculate-target-slots', { sent: stay() });
 
   private readonly patchRun = qitsMutation(TARGET_PATCH, { offline: 'online-only' });
@@ -972,7 +773,6 @@ export class TargetCard {
   private readonly deleteRun = qitsMutation(TARGET_DELETE, { offline: 'online-only' });
   private readonly resetRun = qitsMutation(TARGET_MIRROR_RESET, { offline: 'online-only' });
   private readonly healthCheckRun = qitsMutation(TARGET_HEALTH_CHECK, { offline: 'online-only' });
-  private readonly loginCheckRun = qitsMutation(TARGET_LOGIN_CHECK, { offline: 'online-only' });
   private readonly recalculateRun = qitsMutation(TARGET_SLOTS_RECALCULATE, {
     offline: 'online-only',
   });
@@ -980,8 +780,6 @@ export class TargetCard {
   protected readonly slotTypes = SLOT_TYPES;
   protected readonly marks = MARKS;
   protected readonly connectionChip = connectionChip;
-  protected readonly harnessLoginsOf = harnessLoginsOf;
-  protected readonly loginTone = loginTone;
 
   /** The health Details are open: the last settled check is read. */
   protected readonly healthOpen = signal(false);
@@ -1022,12 +820,6 @@ export class TargetCard {
    * or reservations above the total it leaves; said under the ceiling.
    */
   protected readonly ceilingRefusal = signal<string | null>(null);
-  /**
-   * Why the last Save's release memory was refused (qits-3532): above the node's memory less its
-   * reserve, or a value qits-system cannot read; said under the release memory.
-   */
-  protected readonly releaseRefusal = signal<string | null>(null);
-
   private readonly id = computed(() => this.target().id ?? '');
 
   /** The id the reserved slots' fieldset is described by while its refusal shows. */
@@ -1038,9 +830,6 @@ export class TargetCard {
   /** The ids the ceiling's input is described by: its hint, or what is wrong with it. */
   protected readonly ceilingHintId = computed(() => `target-ceiling-hint-${this.id()}`);
   protected readonly ceilingProblemId = computed(() => `target-ceiling-problem-${this.id()}`);
-  /** The ids the release memory's input is described by: its hint, or what is wrong with it. */
-  protected readonly releaseHintId = computed(() => `target-release-hint-${this.id()}`);
-  protected readonly releaseProblemId = computed(() => `target-release-problem-${this.id()}`);
   /** The id the git mirror's checkbox is described by: its hint. */
   protected readonly mirrorHintId = computed(() => `target-mirror-hint-${this.id()}`);
   /** The id the artifacts mirror's checkbox is described by: its hint (qits-3004). */
@@ -1071,18 +860,6 @@ export class TargetCard {
 
   /** The target holds its release preparer's lease (qits-4253), which no table lists. */
   protected readonly preparerLeased = computed(() => this.allLeases().some(isPreparerLease));
-
-  /** The RELEASE leases (qits-3532), in their own table. */
-  protected readonly releaseRows = computed(() => releaseLeases(this.allLeases()));
-
-  protected readonly leaseState = releaseLeaseState;
-  protected readonly leaseMemory = releaseLeaseMemory;
-
-  /** A release lease's age: since its grant, or its request while it is queued. */
-  protected leaseAge(lease: TargetLease): string {
-    const since = releaseLeaseSince(lease);
-    return since ? formatRelativeTime(since) : '—';
-  }
 
   protected readonly leasesState = computed(() => loadState(this.leases));
 
@@ -1119,21 +896,6 @@ export class TargetCard {
   protected readonly gitMirror = computed(() => gitMirrorLine(this.target()));
   protected readonly artifactsMirror = computed(() => artifactsMirrorLine(this.target()));
   protected readonly imageMirror = computed(() => imageMirrorLine(this.target()));
-  protected readonly releaseLine = computed(() =>
-    releaseMemoryLine(this.target(), this.releaseQueued()),
-  );
-
-  /** The typed release memory is no whole number of MB: said under it, and Save sends nothing. */
-  protected readonly releaseInvalid = computed(() => {
-    const draft = this.editing();
-    return !!draft && !releaseMemoryValid(draft.releaseMemory);
-  });
-
-  /** Something is wrong with the release memory: typed wrong, or refused. */
-  protected readonly releaseProblem = computed(
-    () => this.releaseInvalid() || this.releaseRefusal() !== null,
-  );
-
   /** The empty reserve field's placeholder: the global default, as large as the service says. */
   protected readonly reservePlaceholder = computed(() => {
     const memory = this.target().memory;
@@ -1171,11 +933,6 @@ export class TargetCard {
     () => this.reserveInvalid() || this.reserveRefusal() !== null,
   );
 
-  protected readonly checked = computed(() => {
-    const at = this.target().login?.checkedAt;
-    return at ? `checked ${formatRelativeTime(at)}` : 'never checked';
-  });
-
   protected readonly healthAt = computed(() => {
     const at = this.target().lastHealthCheckAt;
     return at ? `last checked ${formatRelativeTime(at)}` : 'no health check yet';
@@ -1191,14 +948,6 @@ export class TargetCard {
     disabled: this.busy(),
     outcomes: [this.greenlighting.sent],
     callback: () => void this.lift(),
-  }));
-
-  protected readonly loginCheck = computed((): Action => ({
-    label: 'Check sign-in',
-    variant: 'muted',
-    disabled: this.busy(),
-    outcomes: [this.checkingLogin.sent],
-    callback: () => void this.checkLogin(),
   }));
 
   protected readonly healthCheck = computed((): Action => ({
@@ -1241,16 +990,7 @@ export class TargetCard {
       this.slotsRefusal.set(null);
       this.ceilingRefusal.set(null);
       this.reserveRefusal.set(null);
-      this.releaseRefusal.set(null);
     },
-  }));
-
-  /** Empties the release memory field: Save then sends null, so the target offers none. */
-  protected readonly offerNone = computed((): Action => ({
-    label: 'Offer none',
-    variant: 'muted',
-    disabled: this.busy() || this.editing()?.releaseMemory === '',
-    callback: () => this.edit({ releaseMemory: '' }),
   }));
 
   /** Empties the ceiling field: Save then clears the setting (null), and the memory decides. */
@@ -1454,7 +1194,6 @@ export class TargetCard {
     this.slotsRefusal.set(null);
     this.ceilingRefusal.set(null);
     this.reserveRefusal.set(null);
-    this.releaseRefusal.set(null);
     this.note.set(null);
   }
 
@@ -1490,13 +1229,6 @@ export class TargetCard {
       return 'Image cache reset: the next build pulls its base images from the platform again.';
     });
     this.confirmingReset.set(null);
-  }
-
-  private checkLogin(): Promise<void> {
-    return this.write(this.checkingLogin.sent, 'check the sign-in', async () => {
-      await this.loginCheckRun.run({ path: { id: this.id() } });
-      return 'Sign-in check sent: the answer shows here when the runner reports it.';
-    });
   }
 
   private checkHealth(): Promise<void> {
@@ -1600,7 +1332,6 @@ export class TargetCard {
     this.slotsRefusal.set(null);
     this.ceilingRefusal.set(null);
     this.reserveRefusal.set(null);
-    this.releaseRefusal.set(null);
     this.note.set(null);
     try {
       this.note.set(await run());
@@ -1614,7 +1345,6 @@ export class TargetCard {
       else if (isCeilingRefusal(refusal, ceilingSent) && this.editing()) {
         this.ceilingRefusal.set(said);
       } else if (isReserveRefusal(refusal) && this.editing()) this.reserveRefusal.set(said);
-      else if (isReleaseMemoryRefusal(refusal) && this.editing()) this.releaseRefusal.set(said);
       else this.refusal.set(said);
     } finally {
       this.busy.set(false);
@@ -1646,9 +1376,6 @@ const MARKS = {
   inUse: { derived: ['used', 'slotsTotal'] },
   total: { derived: ['slotsTotal', 'slots'] },
   slots: { derived: ['used', 'reservations', 'maximums'] },
-  checked: { derived: ['login.checkedAt'] },
-  login: { derived: ['login', 'harnessLogins'] },
-  command: { derived: ['loginCommand', 'kimiLoginCommand', 'agyLoginCommand', 'harnessLogins'] },
   health: { derived: ['lastHealthCheckOk'] },
   healthAt: { derived: ['lastHealthCheckAt'] },
   memory: { derived: ['memory'] },
@@ -1667,10 +1394,6 @@ const MARKS = {
   imageMirror: { derived: ['imageMirror'] },
   check: { derived: ['checks'] },
   leaseDetail: { derived: ['detail'] },
-  releaseMemory: { derived: ['releaseMemory'] },
-  leaseMemory: { derived: ['releaseMemory'] },
-  leaseState: { derived: ['state', 'detail'] },
-  leaseAge: { derived: ['state', 'requestedAt', 'grantedAt'] },
   save: {
     derived: [
       'description',
@@ -1681,7 +1404,6 @@ const MARKS = {
       'gitMirror',
       'artifactsMirror',
       'imageMirror',
-      'releaseMemory',
     ],
   },
   deleteLabel: { derived: ['name'] },

@@ -39,7 +39,7 @@ export function surfaceList(): SurfaceList {
       },
       {
         surface: 'ticket.dispatch',
-        harness: 'KIMI',
+        harness: 'AGY',
         model: '',
         effort: '',
         remoteControl: false,

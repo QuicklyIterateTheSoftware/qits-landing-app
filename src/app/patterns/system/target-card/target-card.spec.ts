@@ -15,29 +15,18 @@ import { releaseGoldenMasters, systemGoldenMaster } from '../../../../testing/go
 import { IDLE_PREPARER, onTarget } from '../../../../testing/preparer-states';
 import {
   CONNECTED_WITH_LEASES,
-  DECLARED,
   RUNNING_RELEASE_LEASE,
   WITH_MAINTENANCE_SCHEDULE,
 } from '../../../../testing/system-states';
-import { targetReleaseMemory } from '../../../../testing/target-release-memory';
 import { chipClass } from '$ui/components/chip/chip';
 import { TargetCard } from './target-card';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-/** `lab`, as "a connected target with leases" lists it: it offers no release memory (null). */
+/** `lab`, as "a connected target with leases" lists it. */
 const recorded = (): TargetRow =>
   systemGoldenMaster<TargetRow[]>(CONNECTED_WITH_LEASES, 'listTargets')[0];
-
-/**
- * `lab` offering `total` MB of release memory with `used` of it leased: the recorded target with
- * `releaseMemory` set, since no pinned state lists a target offering any yet (qits-3532).
- */
-const offering = (total: number, used: number): TargetRow => ({
-  ...recorded(),
-  releaseMemory: targetReleaseMemory(total, used),
-});
 
 const ID = recorded().id ?? '';
 const TARGET = `/system/api/targets/${ID}`;
@@ -45,33 +34,26 @@ const LEASES = `/system/api/leases?targetId=${ID}`;
 const PREPARERS = '/release/api/preparers';
 
 /**
- * `lab`'s leases with RELEASE ones beside them: the recorded slot leases ("a connected target
- * with leases"), then "a running release lease"'s lease (4000 MB, `rel-rr-1`, step
- * `rr-1-build`, placed on `lab`) and the same lease as qits-system holds it while QUEUED (no
- * grant). No pinned state records a target's list holding a RELEASE lease yet.
+ * `lab`'s recorded leases of its slots ("a connected target with leases").
  */
-function leases(): TargetLease[] {
-  const slots = systemGoldenMaster<TargetLease[]>(CONNECTED_WITH_LEASES, 'listLeases');
-  const [running] = systemGoldenMaster<TargetLease[]>(RUNNING_RELEASE_LEASE, 'listLeases');
-  const queued: TargetLease = {
-    ...running,
-    id: '00000000-0000-4000-8000-000000000009',
-    ownerRef: 'rr-1-test',
-    state: 'QUEUED',
-    grantedAt: null,
-    releaseMemory: 6000,
-    detail: 'target lab has 4000 MB of release memory free, not 6000',
-  };
-  return [...slots, running, queued];
-}
+const slotLeases = (): TargetLease[] =>
+  systemGoldenMaster<TargetLease[]>(CONNECTED_WITH_LEASES, 'listLeases');
 
 /**
- * A target's card (qits-2351) on what its screenshots cannot show yet (qits-3532): release memory
- * offered and leased, the platform's queued RELEASE leases, a target's RELEASE leases in their own
- * table, and Save sending and clearing release memory. Each answer is derived from qits-system's
+ * Those with a RELEASE one beside them, "a running release lease"'s (step `rr-1-build`, placed on
+ * `lab`). No pinned state records a target's list holding one.
+ */
+const leases = (): TargetLease[] => [
+  ...slotLeases(),
+  ...systemGoldenMaster<TargetLease[]>(RUNNING_RELEASE_LEASE, 'listLeases'),
+];
+
+/**
+ * A target's card (qits-2351) on its Leases, on what its screenshots cannot show: a RELEASE lease and
+ * the release preparer's in the answer, and the clock. Each answer is derived from qits-system's
  * recordings, as each helper says.
  */
-describe('TargetCard: release memory (qits-3532)', () => {
+describe('TargetCard: leases', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
@@ -98,10 +80,9 @@ describe('TargetCard: release memory (qits-3532)', () => {
     fixture.detectChanges();
   }
 
-  function render(row: TargetRow, queued?: number) {
+  function render(row: TargetRow) {
     const fixture = TestBed.createComponent(TargetCard);
     fixture.componentRef.setInput('target', row);
-    fixture.componentRef.setInput('releaseQueued', queued);
     const changed = vi.fn();
     fixture.componentInstance.changed.subscribe(changed);
     fixture.detectChanges();
@@ -114,8 +95,6 @@ describe('TargetCard: release memory (qits-3532)', () => {
 
   const button = (element: HTMLElement, label: string) =>
     [...element.querySelectorAll('button')].find((b) => text(b) === label);
-
-  const releaseRow = (element: HTMLElement) => text(element.querySelector('[data-release-memory]'));
 
   async function press(fixture: { detectChanges(): void }, target: HTMLButtonElement | undefined) {
     expect(target).toBeDefined();
@@ -136,72 +115,33 @@ describe('TargetCard: release memory (qits-3532)', () => {
     return input;
   }
 
-  it('shows a target offering no release memory as a quiet none, beside the slot types', () => {
-    const { element } = render(recorded(), 0);
-    expect(releaseRow(element)).toBe('release none');
-    const cells = [...element.querySelectorAll('tbody tr')].map((row) =>
+  it('shows no release memory and no release lease, and sets none (qits-6002)', async () => {
+    // As qits-system still answers a target: release memory offered, a RELEASE lease held.
+    const releaseMemory = { total: 8000, used: 4000, free: 4000 };
+    const { element, fixture } = render({ ...recorded(), releaseMemory } as TargetRow);
+    const types = [...element.querySelectorAll('tbody tr')].map((row) =>
       text(row.firstElementChild),
     );
-    expect(cells).toEqual(['workspace', 'desk', 'release']);
-  });
-
-  it('shows release memory as memory: leased of offered, free, and the queued leases', async () => {
-    const { element, fixture } = render(offering(8000, 0));
-    expect(releaseRow(element)).toBe('release 0 / 8000 MB leased · 8000 MB free');
-    fixture.componentRef.setInput('target', offering(8000, 4000));
-    fixture.componentRef.setInput('releaseQueued', 0);
-    fixture.detectChanges();
-    expect(releaseRow(element)).toBe('release 4000 / 8000 MB leased · 4000 MB free');
-    fixture.componentRef.setInput('target', offering(8000, 8000));
-    fixture.componentRef.setInput('releaseQueued', 2);
-    fixture.detectChanges();
-    expect(releaseRow(element)).toBe(
-      'release 8000 / 8000 MB leased · 0 MB free · 2 leases wait for release memory',
-    );
-  });
-
-  it('lists the RELEASE leases in their own table, a queued one waiting for release memory', async () => {
-    const { element, fixture } = render(offering(8000, 4000), 1);
+    expect(types).toEqual(['workspace', 'desk']);
     await press(fixture, button(element, 'Leases'));
     http.expectOne(LEASES).flush(leases());
     http.expectOne(PREPARERS).flush({ preparers: [] });
     await ticked(fixture);
-    const slotTable = element.querySelector('table[aria-label="lab leases"]');
-    expect(
-      [...slotTable!.querySelectorAll('tbody tr')].map((row) => text(row.firstElementChild)),
-    ).toEqual(
-      systemGoldenMaster<TargetLease[]>(CONNECTED_WITH_LEASES, 'listLeases').map((l) => l.slotType),
+    const rows = [...element.querySelectorAll('[data-leases] tbody tr')];
+    expect(rows.map((row) => text(row.firstElementChild))).toEqual(
+      slotLeases().map((lease) => lease.slotType),
     );
-    const release = element.querySelector('table[data-release-leases]')!;
-    expect(text(release.querySelector('caption'))).toBe('Release leases');
-    expect([...release.querySelectorAll('thead th')].map((th) => text(th))).toEqual([
-      'Work key',
-      'Step',
-      'Memory',
-      'State',
-      'Age',
-    ]);
-    const rows = [...release.querySelectorAll('tbody tr')].map((row) =>
-      [...row.querySelectorAll('td')].map((cell) => text(cell)),
-    );
-    expect(rows).toHaveLength(2);
-    expect(rows[0].slice(0, 4)).toEqual(['rel-rr-1', 'rr-1-build', '4000 MB', 'Running']);
-    expect(rows[1].slice(0, 3)).toEqual(['rel-rr-1', 'rr-1-test', '6000 MB']);
-    const queuedState = release.querySelectorAll('tbody tr')[1].querySelectorAll('td')[3];
-    expect(text(queuedState.querySelector('ui-chip'))).toBe('Queued · waits for release memory');
-    expect(text(queuedState.querySelector('span.block'))).toBe(
-      'target lab has 4000 MB of release memory free, not 6000',
-    );
-    expect(release.querySelectorAll('tbody tr')[1].getAttribute('data-state')).toBe('QUEUED');
-    // Ages count from the grant, or the request while queued: both the recording's instant.
-    expect(rows[0][4]).not.toBe('—');
-    expect(rows[1][4]).toBe(rows[0][4]);
+    await press(fixture, button(element, 'Edit'));
+    expect(element.querySelector('form')).toBeTruthy();
+    expect(element.querySelector('input[name="releaseMemory"]')).toBeNull();
+    expect(text(element)).not.toMatch(/release (memory|leases?)/i);
+    expect(text(element)).not.toContain('RELEASE');
   });
 
   it('reads the leases again every 5 s while they are open (qits-5566)', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     onTestFinished(() => void vi.useRealTimers());
-    const { element, fixture } = render(offering(8000, 4000), 1);
+    const { element, fixture } = render(recorded());
     await press(fixture, button(element, 'Leases'));
     const answer = (rows: TargetLease[]) => {
       http.expectOne(LEASES).flush(rows);
@@ -221,43 +161,35 @@ describe('TargetCard: release memory (qits-3532)', () => {
     http.expectNone(() => true);
   });
 
-  it('scrolls each leases table in a box of its own, its long values kept wide on a phone (qits-4374)', async () => {
-    const { fixture, element } = render(offering(8000, 4000));
+  it('scrolls the leases table in a box of its own, its long values kept wide on a phone (qits-4374)', async () => {
+    const { fixture, element } = render(recorded());
     await press(fixture, button(element, 'Leases'));
     const ref = '8273c743-e0bb-4d93-90d4-391aa10d9151';
-    const detail =
-      'target lab has 4000 MB of release memory free, not 6000; it waits for rr-1204-build';
-    const long = leases().map((lease) => ({ ...lease, ownerRef: ref, workKey: ref, detail }));
+    const detail = 'target lab has no free workspace slot; it waits for another one to end there';
+    const long = leases().map((lease) => ({ ...lease, ownerRef: ref, detail }));
     http.expectOne(LEASES).flush(long);
     http.expectOne(PREPARERS).flush([]);
     await ticked(fixture);
     const tables = [...element.querySelectorAll('[data-leases] table')];
-    expect(tables.map((table) => table.getAttribute('aria-label'))).toEqual([
-      'lab leases',
-      'lab release leases',
+    expect(tables.map((table) => table.getAttribute('aria-label'))).toEqual(['lab leases']);
+    const [table] = tables;
+    // The columns, by header, whose cells do not shrink below a readable width on a phone.
+    const headers = [...table.querySelectorAll('thead th')].map((th) => text(th));
+    const cells = [...table.querySelectorAll('tbody tr:first-child td')];
+    expect(headers.filter((_, i) => cells[i].classList.contains('max-md:min-w-48'))).toEqual([
+      'Ref',
+      'Detail',
     ]);
-    /** The columns, by header, whose cells do not shrink below a readable width on a phone. */
-    const wide = tables.map((table) => {
-      const headers = [...table.querySelectorAll('thead th')].map((th) => text(th));
-      const cells = [...table.querySelectorAll('tbody tr:first-child td')];
-      return headers.filter((_, i) => cells[i].classList.contains('max-md:min-w-48'));
-    });
-    expect(wide).toEqual([
-      ['Ref', 'Detail'],
-      ['Work key', 'Step', 'State'],
-    ]);
-    for (const table of tables) {
-      // Each value is announced with its column.
-      for (const th of table.querySelectorAll('thead th'))
-        expect(th.getAttribute('scope')).toBe('col');
-      expect(table.parentElement!.classList).toContain('overflow-x-auto');
-      // Every value whole in its cell, none cut or left out.
-      expect(text(table.querySelector('tbody tr'))).toContain(ref);
-      expect(text(table.querySelector('tbody tr'))).toContain(detail);
-    }
+    // Each value is announced with its column.
+    for (const th of table.querySelectorAll('thead th'))
+      expect(th.getAttribute('scope')).toBe('col');
+    expect(table.parentElement!.classList).toContain('overflow-x-auto');
+    // Every value whole in its cell, none cut or left out.
+    expect(text(table.querySelector('tbody tr'))).toContain(ref);
+    expect(text(table.querySelector('tbody tr'))).toContain(detail);
   });
 
-  it('says a target holds no leases when it holds neither kind', async () => {
+  it('says a target holds no leases when it holds none', async () => {
     const { element, fixture } = render(recorded());
     await press(fixture, button(element, 'Leases'));
     http.expectOne(LEASES).flush([]);
@@ -266,8 +198,7 @@ describe('TargetCard: release memory (qits-3532)', () => {
     expect(text(element.querySelector('[data-leases] [role="status"]'))).toBe(
       'This target holds no leases.',
     );
-    expect(element.querySelector('table')).toBeTruthy(); // the slots table only
-    expect(element.querySelector('table[data-release-leases]')).toBeNull();
+    expect(element.querySelector('[data-leases] table')).toBeNull();
   });
 
   /** The recorded release lease as the target's preparer holds it (qits-4253); no state lists one. */
@@ -275,28 +206,26 @@ describe('TargetCard: release memory (qits-3532)', () => {
     ...systemGoldenMaster<TargetLease[]>(RUNNING_RELEASE_LEASE, 'listLeases')[0],
     id: '00000000-0000-4000-8000-000000000041',
     ownerRef: `preparer-${ID}`,
-    workKey: null,
-    releaseMemory: 0,
     role: 'PREPARER',
   });
 
-  it('shows the preparer as a block of its own, never as a row of the release leases', async () => {
-    const { element, fixture } = render(offering(8000, 4000));
+  it('shows the preparer as a block of its own, never as a row of the leases', async () => {
+    const { element, fixture } = render(recorded());
     await press(fixture, button(element, 'Leases'));
     http.expectOne(LEASES).flush([...leases(), preparerLease()]);
     http
       .expectOne(PREPARERS)
       .flush(onTarget(releaseGoldenMasters.body(IDLE_PREPARER, 'getReleasePreparers')));
     await ticked(fixture);
-    expect(element.querySelectorAll('[data-release-leases] tbody tr')).toHaveLength(2);
-    expect(text(element.querySelector('[data-release-leases]'))).not.toContain('preparer-');
+    expect(element.querySelectorAll('[data-leases] tbody tr')).toHaveLength(slotLeases().length);
+    expect(text(element.querySelector('[data-leases]'))).not.toContain('preparer-');
     const block = element.querySelector('section[app-target-preparer]');
     expect(block?.getAttribute('aria-label')).toBe('lab preparer');
     expect(text(block)).toContain('idle, limit 128 MB');
   });
 
   it('keeps the other leases when the preparer cannot be read', async () => {
-    const { element, fixture } = render(offering(8000, 4000));
+    const { element, fixture } = render(recorded());
     await press(fixture, button(element, 'Leases'));
     http.expectOne(LEASES).flush([...leases(), preparerLease()]);
     http.expectOne(PREPARERS).flush(null, { status: 503, statusText: 'Service Unavailable' });
@@ -304,11 +233,11 @@ describe('TargetCard: release memory (qits-3532)', () => {
     expect([...element.querySelectorAll('[role="alert"]')].map((a) => text(a))).toEqual([
       expect.stringContaining('This target’s preparer could not be read.'),
     ]);
-    expect(element.querySelectorAll('[data-release-leases] tbody tr')).toHaveLength(2);
+    expect(element.querySelectorAll('[data-leases] tbody tr')).toHaveLength(slotLeases().length);
   });
 
   it('says a target holds no other leases when the preparer’s is its only one', async () => {
-    const { element, fixture } = render(offering(8000, 0));
+    const { element, fixture } = render(recorded());
     await press(fixture, button(element, 'Leases'));
     http.expectOne(LEASES).flush([preparerLease()]);
     http
@@ -320,84 +249,10 @@ describe('TargetCard: release memory (qits-3532)', () => {
     );
   });
 
-  it('edit-target sent: Save sets release memory in MB, and the targets are read again', async () => {
-    const { element, fixture, changed } = render(recorded());
-    await press(fixture, button(element, 'Edit'));
-    const field = element.querySelector<HTMLInputElement>('input[name="releaseMemory"]')!;
-    expect(field.value).toBe('');
-    expect(button(element, 'Offer none')?.disabled).toBe(true);
-    await type(fixture, element, 'releaseMemory', '8000');
-    await press(fixture, button(element, 'Save'));
-    const patch = http.expectOne(TARGET);
-    expect(patch.request.method).toBe('PATCH');
-    expect(patch.request.body).toEqual({ releaseMemory: 8000 });
-    // The recorded patch of "a declared target": the card reads none of the answer.
-    patch.flush(systemGoldenMaster(DECLARED, 'patchTarget'));
-    await ticked(fixture);
-    expect(changed).toHaveBeenCalledTimes(1);
-    expect(text(element.querySelector('[role="status"]'))).toBe('Saved.');
-    expect(element.querySelector('form')).toBeNull();
-  });
-
-  it('edit-target sent: Offer none clears it with an explicit null', async () => {
-    const { element, fixture } = render(offering(8000, 4000));
-    await press(fixture, button(element, 'Edit'));
-    const field = element.querySelector<HTMLInputElement>('input[name="releaseMemory"]')!;
-    expect(field.value).toBe('8000');
-    await press(fixture, button(element, 'Offer none'));
-    expect(field.value).toBe('');
-    await press(fixture, button(element, 'Save'));
-    const patch = http.expectOne(TARGET);
-    expect(patch.request.body).toEqual({ releaseMemory: null });
-    patch.flush(systemGoldenMaster(DECLARED, 'patchTarget'));
-    await ticked(fixture);
-    expect(text(element.querySelector('[role="status"]'))).toBe('Saved.');
-  });
-
-  it('says release memory that is no whole number of MB under it, and Save sends nothing', async () => {
-    const { element, fixture } = render(recorded());
-    await press(fixture, button(element, 'Edit'));
-    const field = await type(fixture, element, 'releaseMemory', '8 GB');
-    const said = 'Release memory is a whole number of MB, 0 or more.';
-    expect(text(element.querySelector('form'))).toContain(said);
-    expect(field.getAttribute('aria-invalid')).toBe('true');
-    const described = element.querySelector(`#${field.getAttribute('aria-describedby')}`);
-    expect(text(described)).toBe(said);
-    expect(button(element, 'Save')?.disabled).toBe(true);
-    await type(fixture, element, 'releaseMemory', '-1');
-    expect(button(element, 'Save')?.disabled).toBe(true);
-    await type(fixture, element, 'releaseMemory', '4000');
-    expect(field.getAttribute('aria-invalid')).toBeNull();
-    expect(button(element, 'Save')?.disabled).toBe(false);
-  });
-
-  it('edit-target sent: more than the node holds is refused under it, in the service’s words', async () => {
-    const { element, fixture, changed } = render(recorded());
-    await press(fixture, button(element, 'Edit'));
-    const field = await type(fixture, element, 'releaseMemory', '64000');
-    await press(fixture, button(element, 'Save'));
-    const message =
-      'Target lab holds at most 7000 MB of release memory (its memory less its node memory' +
-      ' reserve), not 64000';
-    http
-      .expectOne(TARGET)
-      .flush(
-        { code: 'RELEASE_MEMORY_EXCEEDS_MEMORY', message },
-        { status: 400, statusText: 'Bad Request' },
-      );
-    await ticked(fixture);
-    const alerts = [...element.querySelectorAll('[role="alert"]')].map((alert) => text(alert));
-    expect(alerts).toEqual([message]);
-    expect(field.getAttribute('aria-invalid')).toBe('true');
-    expect(text(element.querySelector(`#${field.getAttribute('aria-describedby')}`))).toBe(message);
-    expect(field.value).toBe('64000');
-    expect(changed).not.toHaveBeenCalled();
-  });
-
   it('edit-target sent: a caller without the write role is told it needs an admin role', async () => {
     const { element, fixture, changed } = render(recorded());
     await press(fixture, button(element, 'Edit'));
-    await type(fixture, element, 'releaseMemory', '8000');
+    await type(fixture, element, 'description', 'the lab box, rebuilt');
     await press(fixture, button(element, 'Save'));
     http.expectOne(TARGET).flush(null, { status: 403, statusText: 'Forbidden' });
     await ticked(fixture);

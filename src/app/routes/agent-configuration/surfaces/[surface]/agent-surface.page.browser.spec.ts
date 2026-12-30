@@ -11,6 +11,7 @@ import {
 import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
 
 const SURFACES = '/projects/api/agent-surfaces';
+const LOGINS = '/workspaces/api/logins';
 const CAPABILITIES = '/projects/api/agent-capabilities';
 const CATALOG = '/projects/api/agent-mcp-catalog';
 const FORBIDDEN = { status: 403, statusText: 'Forbidden' } as const;
@@ -109,6 +110,7 @@ describe('AgentSurfacePage (screenshots)', () => {
     await link.click();
     await opened.idle();
     http.expectOne(SURFACES).flush(null, FORBIDDEN);
+    http.expectOne(LOGINS).flush(null, FORBIDDEN);
     await opened.settled();
     expect(TestBed.inject(Router).url).toBe('/agent-configuration');
   });

@@ -386,8 +386,8 @@ export type CreateAdhocAgentRequest = {
 };
 
 export type AvailableHarnesses = {
-    agents: Array<'CLAUDE' | 'KIMI' | 'AGY'>;
-    defaultAgent: 'CLAUDE' | 'KIMI' | 'AGY';
+    agents: Array<'CLAUDE' | 'AGY'>;
+    defaultAgent: 'CLAUDE' | 'AGY';
     imageVersion: string;
     reportedBy: string;
     capabilities: Array<HarnessCapabilities>;
@@ -453,7 +453,7 @@ export type DeclaredWait = HeldWait & {
 };
 
 export type HarnessCapabilities = {
-    harness: 'CLAUDE' | 'KIMI' | 'AGY';
+    harness: 'CLAUDE' | 'AGY';
     harnessVersion: string;
     models: Array<string>;
     modelsEnumerated: boolean;
@@ -516,6 +516,14 @@ export type ProjectAgent = {
      * The harness of the agent's next new conversation, however that is asked for, and of a new agent. Stating it changes nothing by itself: the conversation that runs goes on where it is. Left out, the agent keeps the harness it has, and a new one gets CLAUDE. A new agent that resumes a session gets the harness of that session
      */
     harness?: 'CLAUDE' | 'AGY';
+    /**
+     * The model of the agent's next new conversation, and of a new agent; null or blank uses the harness default
+     */
+    model?: string | null;
+    /**
+     * The reasoning effort of the agent's next new conversation, and of a new agent; null or blank uses the harness default
+     */
+    effort?: string | null;
     endSession?: EndSession;
 };
 
@@ -569,6 +577,14 @@ export type ProjectAgentView = {
      * The harness of the conversation it has now, or of the start that is to begin one
      */
     harness: AgentHarness;
+    /**
+     * The explicit model override of the conversation it has now, or null for the harness default
+     */
+    model?: string | null;
+    /**
+     * The explicit reasoning effort override of the conversation it has now, or null for the harness default
+     */
+    effort?: string | null;
     sessionId: string | null;
     commandId: string | null;
     /**
@@ -608,7 +624,51 @@ export type ProjectAgentAnswer = {
     at: string | null;
 };
 
-export type AgentHarness = 'CLAUDE' | 'KIMI' | 'AGY';
+export type AgentHarness = 'CLAUDE' | 'AGY';
+
+export type SignInHarness = 'claude' | 'agy';
+
+export type HarnessLoginState = 'OK' | 'EXPIRING' | 'FAILED' | 'MISSING' | 'UNAVAILABLE';
+
+export type HarnessLoginStatus = {
+    harness: SignInHarness;
+    held: boolean;
+    usable: boolean;
+    state: HarnessLoginState;
+    expiresAt: string | null;
+    refreshExpiresAt: string | null;
+    idTokenEmail: string | null;
+    source: string | null;
+    updatedAt: string | null;
+    lastRefreshAt: string | null;
+    lastRefreshError: string | null;
+    activeSignInId: string | null;
+};
+
+export type HarnessLoginsResponse = {
+    logins: Array<HarnessLoginStatus>;
+};
+
+export type StartSignInRequest = {
+    harness: SignInHarness;
+    renew?: boolean;
+};
+
+export type SubmitSignInCodeRequest = {
+    code: string;
+};
+
+export type SignInState = 'STARTING' | 'AWAITING_CODE' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
+
+export type SignInStatus = {
+    signInId: string;
+    harness: SignInHarness;
+    state: SignInState;
+    url: string | null;
+    detail: string | null;
+    startedAt: string;
+    updatedAt: string;
+};
 
 export type AgentImage = {
     /**
@@ -951,6 +1011,26 @@ export type PlacementNodesRequest = {
      * The nodes new workspace placements go to, by their targets' names, in the order they are tried; or * alone for every node. Empty or left out sends every new placement back to leases.
      */
     nodes?: Array<string>;
+};
+
+export type SameMachineRequest = {
+    /**
+     * The node as nodes-control names it now.
+     */
+    node: string;
+    /**
+     * What the waiting workspaces call the machine, as the reason of their refused start says: `<name> (before: <id>)`, or the earlier name alone.
+     */
+    before: string;
+};
+
+export type SameMachine = {
+    node: string;
+    before: string;
+    /**
+     * How many rows changed: workspaces, their directories (also ended ones) and places in the list.
+     */
+    changed: number;
 };
 
 export type LaunchPins = {
@@ -4967,6 +5047,47 @@ export type PutPlacementNodesResponses = {
 
 export type PutPlacementNodesResponse = PutPlacementNodesResponses[keyof PutPlacementNodesResponses];
 
+export type SayNodeIsSameMachineData = {
+    body: SameMachineRequest;
+    path?: never;
+    query?: never;
+    url: '/workspaces/api/placement-nodes/same-machine';
+};
+
+export type SayNodeIsSameMachineErrors = {
+    /**
+     * INVALID_SAME_MACHINE: nodes-control does not have the node or has two of its name, it still has the earlier one, or nothing waits for that. Nothing changed.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A desk caller that is not the platform's delivery desk.
+     */
+    403: ApiError;
+    /**
+     * NODES_CONTROL_UNAVAILABLE: nodes-control could not be asked which nodes it has. Nothing changed.
+     */
+    409: ApiError;
+    /**
+     * The body is too large
+     */
+    413: ApiError;
+};
+
+export type SayNodeIsSameMachineError = SayNodeIsSameMachineErrors[keyof SayNodeIsSameMachineErrors];
+
+export type SayNodeIsSameMachineResponses = {
+    /**
+     * What changed.
+     */
+    200: SameMachine;
+};
+
+export type SayNodeIsSameMachineResponse = SayNodeIsSameMachineResponses[keyof SayNodeIsSameMachineResponses];
+
 export type ListProjectAgentsData = {
     body?: never;
     path: {
@@ -6795,3 +6916,184 @@ export type ReleaseWorkerMemoryResponses = {
 };
 
 export type ReleaseWorkerMemoryResponse = ReleaseWorkerMemoryResponses[keyof ReleaseWorkerMemoryResponses];
+
+export type ListLoginsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/workspaces/api/logins';
+};
+
+export type ListLoginsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListLoginsResponses = {
+    /**
+     * OK
+     */
+    200: HarnessLoginsResponse;
+};
+
+export type ListLoginsResponse = ListLoginsResponses[keyof ListLoginsResponses];
+
+export type StartSignInData = {
+    body: StartSignInRequest;
+    path?: never;
+    query?: never;
+    url: '/workspaces/api/sign-ins';
+};
+
+export type StartSignInErrors = {
+    /**
+     * Invalid harness
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * A sign-in is already running for this harness
+     */
+    409: ApiError;
+    /**
+     * No healthy Docker node available
+     */
+    503: ApiError;
+};
+
+export type StartSignInError = StartSignInErrors[keyof StartSignInErrors];
+
+export type StartSignInResponses = {
+    /**
+     * Sign-in started
+     */
+    202: SignInStatus;
+};
+
+export type StartSignInResponse = StartSignInResponses[keyof StartSignInResponses];
+
+export type CancelSignInData = {
+    body?: never;
+    path: {
+        signInId: string;
+    };
+    query?: never;
+    url: '/workspaces/api/sign-ins/{signInId}';
+};
+
+export type CancelSignInErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Sign-in not found
+     */
+    404: ApiError;
+};
+
+export type CancelSignInError = CancelSignInErrors[keyof CancelSignInErrors];
+
+export type CancelSignInResponses = {
+    /**
+     * Sign-in cancelled
+     */
+    202: SignInStatus;
+};
+
+export type CancelSignInResponse = CancelSignInResponses[keyof CancelSignInResponses];
+
+export type GetSignInData = {
+    body?: never;
+    path: {
+        signInId: string;
+    };
+    query?: never;
+    url: '/workspaces/api/sign-ins/{signInId}';
+};
+
+export type GetSignInErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Sign-in not found
+     */
+    404: ApiError;
+};
+
+export type GetSignInError = GetSignInErrors[keyof GetSignInErrors];
+
+export type GetSignInResponses = {
+    /**
+     * OK
+     */
+    200: SignInStatus;
+};
+
+export type GetSignInResponse = GetSignInResponses[keyof GetSignInResponses];
+
+export type SubmitSignInCodeData = {
+    body: SubmitSignInCodeRequest;
+    path: {
+        signInId: string;
+    };
+    query?: never;
+    url: '/workspaces/api/sign-ins/{signInId}/code';
+};
+
+export type SubmitSignInCodeErrors = {
+    /**
+     * Invalid authorization code
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Sign-in not found
+     */
+    404: ApiError;
+    /**
+     * Sign-in is not awaiting a code
+     */
+    409: ApiError;
+};
+
+export type SubmitSignInCodeError = SubmitSignInCodeErrors[keyof SubmitSignInCodeErrors];
+
+export type SubmitSignInCodeResponses = {
+    /**
+     * Code accepted
+     */
+    202: SignInStatus;
+};
+
+export type SubmitSignInCodeResponse = SubmitSignInCodeResponses[keyof SubmitSignInCodeResponses];

@@ -1,6 +1,5 @@
 import type {
   CreateTargetResponses,
-  GetTargetSignInResponses,
   ListTargetsResponses,
   RecalculateTargetSlotsResponses,
 } from '../../api/system';
@@ -37,10 +36,6 @@ import type { Consumed } from '@qits/angular';
  * and switched in its Edit; every pinned `listTargets` recording holds it too, and so does the
  * recalculated target.
  *
- * `releaseMemory` (qits-3532): the MB of release memory the target offers to RELEASE leases
- * (qits-3371), what they lease and what is free, read whole; null while it offers none. Shown as
- * the release row of the card's slots and set in its Edit. Every pinned recording holds it, null.
- *
  * `connectionState`, `upgradingFrom`, `upgradingTo`, `upgradingSince` (qits-3630): whether the
  * runner is connected, upgrading (online, finishing its leases before its successor starts) or
  * disconnected, and the versions of an upgrade. `connected` keeps its meaning (takes new leases),
@@ -73,11 +68,6 @@ export const LIST_TARGET_ROWS = [
   '[].maximums.desk',
   '[].used.workspace',
   '[].used.desk',
-  '[].login',
-  '[].harnessLogins',
-  '[].loginCommand',
-  '[].kimiLoginCommand',
-  '[].agyLoginCommand',
   '[].connected',
   '[].connectionState',
   '[].upgradingFrom',
@@ -95,7 +85,6 @@ export const LIST_TARGET_ROWS = [
   '[].gitMirror',
   '[].artifactsMirror',
   '[].imageMirror',
-  '[].releaseMemory',
   '[].maintenance',
   '[].maintenanceWindow',
   '[].capabilities',
@@ -122,11 +111,6 @@ export const TARGET_ROW = [
   'maximums.desk',
   'used.workspace',
   'used.desk',
-  'login',
-  'harnessLogins',
-  'loginCommand',
-  'kimiLoginCommand',
-  'agyLoginCommand',
   'connected',
   'connectionState',
   'upgradingFrom',
@@ -144,7 +128,6 @@ export const TARGET_ROW = [
   'gitMirror',
   'artifactsMirror',
   'imageMirror',
-  'releaseMemory',
   'maintenance',
   'maintenanceWindow',
   'capabilities',
@@ -186,30 +169,6 @@ export const GET_TARGET_HEALTH = [
   'checks[].ok',
   'checks[].detail',
 ] as const;
-
-/**
- * The sign-in doors (qits-2351: `TARGET_SIGN_IN_START`, `TARGET_SIGN_IN`, `TARGET_SIGN_IN_CODE`,
- * `TARGET_SIGN_IN_CANCEL`): the sign-in by its id, its harness and state, the browser url and the
- * kimi device code while it waits for a person, and why on a terminal state.
- */
-export const TARGET_SIGN_IN = [
-  'signInId',
-  'harness',
-  'state',
-  'url',
-  'userCode',
-  'detail',
-] as const;
-
-/** A sign-in, cut to what the page reads. */
-export type TargetSignInState = Consumed<GetTargetSignInResponses[200], typeof TARGET_SIGN_IN>;
-
-/**
- * `RELEASE_CAPACITY` (qits-3532): how many RELEASE leases are queued for release memory on the
- * platform. A queued lease has no target until it is granted, so the Targets page reads the count
- * once for every card (`getTargetCapacity?slotType=RELEASE`).
- */
-export const RELEASE_QUEUE = ['queued'] as const;
 
 /** The writes whose answer the page does not read (it reads the list again): the status only. */
 export const STATUS_ONLY = [] as const;

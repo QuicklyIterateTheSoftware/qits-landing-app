@@ -33,12 +33,12 @@ export type AgentResolvedMcpServerDto = {
     allowedTools: Array<string>;
 };
 
-export type AgentHarness = 'CLAUDE' | 'KIMI' | 'AGY';
+export type AgentHarness = 'CLAUDE' | 'AGY';
 
 export type AgentHarnessCapabilityDto = {
     harness: string;
     /**
-     * Human-readable label for the harness (e.g. Claude Code, Kimi Code, Antigravity).
+     * Human-readable label for the harness (e.g. Claude Code, Antigravity).
      */
     displayName: string;
     imageVersion: string;

@@ -5,8 +5,10 @@ import { page } from 'vitest/browser';
 import { goldenMaster } from '../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute, type OpenedRoute } from '../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../testing/browser/shell-menus';
+import { signedInAs, signOut } from '../../../testing/browser/signed-in-as';
 
 const SURFACES = '/projects/api/agent-surfaces';
+const LOGINS = '/workspaces/api/logins';
 const CAPABILITIES = '/projects/api/agent-capabilities';
 const CATALOG = '/projects/api/agent-mcp-catalog';
 const FORBIDDEN = { status: 403, statusText: 'Forbidden' } as const;
@@ -32,6 +34,7 @@ describe('AgentConfigurationPage (screenshots)', () => {
 
   afterEach(async () => {
     http.verify();
+    signOut();
     await page.viewport(800, 600);
   });
 
@@ -39,6 +42,9 @@ describe('AgentConfigurationPage (screenshots)', () => {
     await page.viewport(1140, 900);
     const opened = await openRoute('/agent-configuration');
     http.expectOne(SURFACES).flush(null, FORBIDDEN);
+    http
+      .expectOne(LOGINS)
+      .flush(await goldenMaster('a configured workspace image', 'listLogins', 'qits-workspaces'));
     await opened.settled();
     return opened;
   }
@@ -85,9 +91,11 @@ describe('AgentConfigurationPage (screenshots)', () => {
           .toMatchScreenshot('loading', { kind: 'PENDING' });
       }
       http.expectOne(SURFACES).flush(null, { status: 500, statusText: 'Error' });
+      http.expectOne(LOGINS).flush(null, { status: 500, statusText: 'Error' });
       await opened.settled();
       await expect.element(view).toMatchTextContent('The session surfaces could not be read.');
-      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+      await expect.element(view).toMatchTextContent('The harness logins could not be read.');
+      await expect.element(view.getByRole('button', { name: 'Retry' }).first()).toBeVisible();
       if (picture === 'unavailable') {
         await expect
           .element(page.elementLocator(opened.frame))
@@ -95,6 +103,31 @@ describe('AgentConfigurationPage (screenshots)', () => {
       }
     },
   );
+
+  it('shows the Harness logins sign-in controls for an admin', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [...signedInAs('admin', ['qits:admin']), provideAppRoute()],
+    });
+    http = TestBed.inject(HttpTestingController);
+    await page.viewport(1140, 900);
+    const opened = await openRoute('/agent-configuration');
+    http.expectOne(SURFACES).flush(null, FORBIDDEN);
+    http
+      .expectOne(LOGINS)
+      .flush(await goldenMaster('a configured workspace image', 'listLogins', 'qits-workspaces'));
+    await opened.settled();
+    const view = page.elementLocator(opened.page);
+    await expect
+      .element(view.getByRole('button', { name: 'Sign in to Claude Code' }))
+      .toBeVisible();
+    await expect
+      .element(view.getByRole('button', { name: 'Sign in to Antigravity' }))
+      .toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('admin', { kind: 'DATA' });
+  });
 
   it('open-agent-surface surface: a surface’s name opens its page', async () => {
     const opened = await refused();

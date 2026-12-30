@@ -20,6 +20,12 @@
     },
     {
       "provider": "qits-workspaces-goservice",
+      "state": "a configured workspace image",
+      "operationId": "listLogins",
+      "route": "agent-configuration"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "agent-configuration"
@@ -6635,6 +6641,12 @@
       "state": "a workspace daemon with plugins installed",
       "operationId": "listPlugins",
       "route": "workspaces/:slotId"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a configured workspace image",
+      "operationId": "listLogins",
+      "route": "agent-configuration"
     },
     {
       "provider": "qits-workspaces-goservice",

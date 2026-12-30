@@ -1,32 +1,24 @@
 import { qitsOperation } from '@qits/angular';
 import {
-  cancelTargetSignIn,
   createTarget,
   deleteTarget,
-  getTargetCapacity,
   getTargetHealth,
   getTargetInstallScript,
-  getTargetSignIn,
   greenlightTarget,
   listTargets,
   patchTarget,
   recalculateTargetSlots,
   requestTargetHealthCheck,
-  requestTargetLoginCheck,
   resetTargetNodeMirror,
   rotateTargetRegistrationToken,
-  startTargetSignIn,
-  submitTargetSignInCode,
 } from '../../api/system';
 import {
   GET_TARGET_HEALTH,
   LIST_TARGET_ROWS,
-  RELEASE_QUEUE,
   STATUS_ONLY,
   TARGET_REFUSAL,
   TARGET_REGISTRATION,
   TARGET_ROW,
-  TARGET_SIGN_IN,
 } from './targets.consumes';
 
 /*
@@ -46,20 +38,6 @@ export const TARGET_ROWS = qitsOperation({
   method: 'GET',
   call: listTargets,
   consumes: LIST_TARGET_ROWS,
-});
-
-/**
- * `RELEASE_CAPACITY` (qits-3532): the RELEASE slot type's capacity, `getTargetCapacity?slotType=
- * RELEASE`, read once by the Targets page for the count of RELEASE leases queued for release
- * memory. A queued lease has no target until it is granted, so the count is the platform's, shown
- * on every card's release row. Its readers are the targets' (an agent and a desk may too).
- */
-export const RELEASE_CAPACITY = qitsOperation({
-  provider: 'qits-system-goservice',
-  operationId: 'getTargetCapacity',
-  method: 'GET',
-  call: getTargetCapacity,
-  consumes: RELEASE_QUEUE,
 });
 
 /** `TARGET_CREATE`: declares a target; 201 with its one-time install line, 409 TARGET_NAME_TAKEN. */
@@ -88,11 +66,9 @@ export const TARGET_INSTALL_SCRIPT = qitsOperation({
  * `false`, as `qits targets update --git-mirror on|off` does), artifacts mirror (qits-3004,
  * `artifactsMirror`, `true` or `false`) and image mirror (qits-3005, `imageMirror`, `true` or
  * `false`, as `qits targets update --image-mirror on|off` does; 502 IDP_REFUSED or 503
- * COMMISSIONING_OFF when turning any of the three on cannot be commissioned) and release memory
- * (qits-3532, `releaseMemory` in MB for RELEASE leases; null or 0 offers none); 409
+ * COMMISSIONING_OFF when turning any of the three on cannot be commissioned); 409
  * RESERVATIONS_EXCEED_TOTAL (above
- * the effective total the patch leaves) or MAXIMUM_BELOW_RESERVATION, 400 SLOTS_EXCEED_MEMORY,
- * RELEASE_MEMORY_EXCEEDS_MEMORY (more than the target's memory less its node memory reserve), a
+ * the effective total the patch leaves) or MAXIMUM_BELOW_RESERVATION, 400 SLOTS_EXCEED_MEMORY, a
  * reserve it cannot read or a slots setting outside 0..1024. It publishes no event: the page reads
  * the list again after it.
  */
@@ -188,57 +164,5 @@ export const TARGET_HEALTH_CHECK = qitsOperation({
   method: 'POST',
   call: requestTargetHealthCheck,
   consumes: STATUS_ONLY,
-  errorConsumes: TARGET_REFUSAL,
-});
-
-/**
- * `TARGET_LOGIN_CHECK`: asks the runner to check each harness's sign-in (202); 409
- * TARGET_UNAVAILABLE. Its answer arrives as `TargetLoginChanged`, which reads the list again.
- */
-export const TARGET_LOGIN_CHECK = qitsOperation({
-  provider: 'qits-system-goservice',
-  operationId: 'requestTargetLoginCheck',
-  method: 'POST',
-  call: requestTargetLoginCheck,
-  consumes: STATUS_ONLY,
-  errorConsumes: TARGET_REFUSAL,
-});
-
-/** `TARGET_SIGN_IN_START`: starts a harness's sign-in (202 STARTING); 409 SIGN_IN_RUNNING. */
-export const TARGET_SIGN_IN_START = qitsOperation({
-  provider: 'qits-system-goservice',
-  operationId: 'startTargetSignIn',
-  method: 'POST',
-  call: startTargetSignIn,
-  consumes: TARGET_SIGN_IN,
-  errorConsumes: TARGET_REFUSAL,
-});
-
-/** `TARGET_SIGN_IN_READ`: one sign-in, followed while it has not settled; 404 SIGN_IN_NOT_FOUND. */
-export const TARGET_SIGN_IN_READ = qitsOperation({
-  provider: 'qits-system-goservice',
-  operationId: 'getTargetSignIn',
-  method: 'GET',
-  call: getTargetSignIn,
-  consumes: TARGET_SIGN_IN,
-});
-
-/** `TARGET_SIGN_IN_CODE`: relays the browser's code (202); 409 SIGN_IN_NOT_AWAITING_CODE. */
-export const TARGET_SIGN_IN_CODE = qitsOperation({
-  provider: 'qits-system-goservice',
-  operationId: 'submitTargetSignInCode',
-  method: 'POST',
-  call: submitTargetSignInCode,
-  consumes: TARGET_SIGN_IN,
-  errorConsumes: TARGET_REFUSAL,
-});
-
-/** `TARGET_SIGN_IN_CANCEL`: ends a sign-in (202 CANCELLED, or as it settled). */
-export const TARGET_SIGN_IN_CANCEL = qitsOperation({
-  provider: 'qits-system-goservice',
-  operationId: 'cancelTargetSignIn',
-  method: 'DELETE',
-  call: cancelTargetSignIn,
-  consumes: TARGET_SIGN_IN,
   errorConsumes: TARGET_REFUSAL,
 });
