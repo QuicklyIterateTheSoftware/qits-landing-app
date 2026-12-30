@@ -91,11 +91,22 @@ export function askedInWords({ askedBy, askedAt }: DeskRequest): string {
   return `Asked for by ${readableName(askedBy)}, ${utcMinute(askedAt)}.`;
 }
 
+/** Optional explicit model and effort formatted for display; empty when both are unset. */
+export function modelEffortInWords(
+  model: string | null | undefined,
+  effort: string | null | undefined,
+): string {
+  return [model?.trim(), effort?.trim()].filter((part): part is string => !!part).join(', ');
+}
+
 /** What the desk that is asked for runs; empty while that is not known. */
 export function nextRunsInWords(desk: DeskConversationView): string {
-  return desk.nextHarness
-    ? `The new desk runs ${harnessName(desk.nextHarness)} and begins with an empty conversation.`
-    : 'The new desk begins with an empty conversation.';
+  if (!desk.nextHarness) return 'The new desk begins with an empty conversation.';
+  const config = modelEffortInWords(desk.nextModel, desk.nextEffort);
+  const what = config
+    ? `${harnessName(desk.nextHarness)} (${config})`
+    : harnessName(desk.nextHarness);
+  return `The new desk runs ${what} and begins with an empty conversation.`;
 }
 
 /** What "New desk now" does, said beside the button. */
@@ -119,10 +130,11 @@ export interface DeskRefusal {
 }
 
 /** What was tried. */
-export type DeskWrite = 'choose' | 'new' | 'force' | 'keep';
+export type DeskWrite = 'choose' | 'configure' | 'new' | 'force' | 'keep';
 
 const NOT_DONE: Readonly<Record<DeskWrite, string>> = {
   choose: 'The harness was not changed.',
+  configure: 'The model and effort were not saved.',
   new: 'No new desk was asked for.',
   force: 'No new desk was started.',
   keep: 'The new desk was not called off.',
