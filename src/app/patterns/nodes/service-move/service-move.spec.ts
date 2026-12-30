@@ -14,9 +14,9 @@ import type { ServiceMove as Move } from '$core/deployments/deployments.consumes
 import { ServiceMove } from './service-move';
 
 const MOVED = 'services that were moved';
-const CAN_MOVE = 'a service that can move to another node';
-const CAN_MOVE_ASKED = 'a service that can move to another node, only asked';
-const KEEPS_DATA = 'a service that keeps data on its node';
+const CAN_MOVE = 'a service that can move to another node asked for by its name';
+const CAN_MOVE_ASKED = 'a service that can move to another node, only asked, asked for by its name';
+const KEEPS_DATA = 'a service that keeps data on its node asked for by its name';
 const NODES = 'nodes, asked by an admin';
 const HEALTHY = 'a healthy service, asked by an admin';
 const MOVES = '/deployments/api/moves';
