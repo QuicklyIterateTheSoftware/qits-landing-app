@@ -1,4 +1,6 @@
-import type { MintedDeviceToken } from './device-links.consumes';
+import type { CliDownload, MintedDeviceToken } from './device-links.consumes';
+
+export type { CliDownload };
 
 /** How long a link connects a device: it is used at once, with the phone at hand. */
 export const LINK_TTL = '1h';
@@ -9,13 +11,22 @@ export interface DeviceLink {
   /** Whether a device outside the private network can open it. */
   readonly public: boolean;
   readonly expiresAt: string | undefined;
+  /** Newest CLI binaries and their SHA-256 hashes, when available. */
+  readonly cliDownloads: readonly CliDownload[];
 }
 
 /** The link to show: the public one while the public page is open, else the private one. */
 export function deviceLinkOf(minted: MintedDeviceToken | undefined): DeviceLink | null {
   const open = !!minted?.publicOpen && !!minted.publicUrl;
   const url = open ? minted?.publicUrl : minted?.privateUrl;
-  return url ? { url, public: open, expiresAt: minted?.expiresAt } : null;
+  return url
+    ? {
+        url,
+        public: open,
+        expiresAt: minted?.expiresAt,
+        cliDownloads: minted?.cliDownloads ?? [],
+      }
+    : null;
 }
 
 /** Why the idp made no link, for a person: its own words where it has some. */

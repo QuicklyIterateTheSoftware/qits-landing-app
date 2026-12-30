@@ -13,13 +13,31 @@ describe('device links', () => {
       url: minted.publicUrl,
       public: true,
       expiresAt: minted.expiresAt,
+      cliDownloads: [],
     });
     expect(deviceLinkOf({ ...minted, publicOpen: false })).toMatchObject({
       url: minted.privateUrl,
       public: false,
+      cliDownloads: [],
     });
     expect(deviceLinkOf({ ...minted, publicUrl: null })).toMatchObject({ public: false });
     expect(deviceLinkOf(undefined)).toBeNull();
+  });
+
+  it('carries CLI download SHA-256 entries when the idp returns them', () => {
+    const cliDownloads = [
+      {
+        platform: 'linux-amd64',
+        version: '2026.1230.120000',
+        sha256: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
+      },
+    ];
+    expect(deviceLinkOf({ ...minted, cliDownloads })).toEqual({
+      url: minted.publicUrl,
+      public: true,
+      expiresAt: minted.expiresAt,
+      cliDownloads,
+    });
   });
 
   it('says a refusal in the idp’s words, or by its status', () => {

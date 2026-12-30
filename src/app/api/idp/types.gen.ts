@@ -249,6 +249,21 @@ export type MintDeviceRequest = {
     ttl?: string;
 };
 
+export type CliDownload = {
+    /**
+     * The CLI platform/architecture segment offered on the connect page, such as linux-amd64.
+     */
+    platform: string;
+    /**
+     * The newest published version of that CLI binary.
+     */
+    version: string;
+    /**
+     * Lower-case hex SHA-256 of that CLI binary.
+     */
+    sha256: string;
+};
+
 export type DeviceToken = {
     id: string;
     token: string;
@@ -267,6 +282,10 @@ export type DeviceToken = {
      * Whether publicUrl answered already. If not, show the private link.
      */
     publicOpen: boolean;
+    /**
+     * Newest CLI binaries and their SHA-256 hashes, when available.
+     */
+    cliDownloads?: Array<CliDownload>;
 };
 
 export type JoinRequest = {
@@ -355,6 +374,10 @@ export type MintResponse = {
      * Whether publicUrl answered already. If not, show the private link. Only with connect.
      */
     publicOpen?: boolean;
+    /**
+     * Newest CLI binaries and their SHA-256 hashes, when available. Only with connect.
+     */
+    cliDownloads?: Array<CliDownload>;
 };
 
 export type Passkey = {
