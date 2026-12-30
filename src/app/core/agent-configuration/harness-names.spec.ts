@@ -3,7 +3,6 @@ import { harnessName } from './harness-names';
 describe('harnessName (qits-5160)', () => {
   it.each([
     ['CLAUDE', 'Claude Code'],
-    ['KIMI', 'Kimi Code'],
     ['AGY', 'Antigravity'],
     ['agy', 'Antigravity'],
     ['', 'Claude Code'],

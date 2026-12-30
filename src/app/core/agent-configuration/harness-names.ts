@@ -1,10 +1,9 @@
 /**
  * A harness's display name, by its upper-case wire value (`AgentType`, `SurfaceEntry.harness`,
- * `HarnessCapability.harness`): Claude Code, Kimi Code, Antigravity (qits-5160).
+ * `HarnessCapability.harness`): Claude Code, Antigravity (qits-5160).
  */
 export const HARNESS_NAMES: Readonly<Record<string, string>> = {
   CLAUDE: 'Claude Code',
-  KIMI: 'Kimi Code',
   AGY: 'Antigravity',
 };
 

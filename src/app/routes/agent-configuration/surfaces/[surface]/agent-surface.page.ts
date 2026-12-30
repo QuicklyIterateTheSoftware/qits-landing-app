@@ -86,8 +86,8 @@ const FIELD =
  *
  * The model and effort controls follow the harness (`choicesFor`, from `AGENT_CAPABILITIES`):
  * Claude Code lists effort levels and no models, so the model field takes any text with the
- * aliases offered; Antigravity lists its models and effort levels (none to max); Kimi Code has no
- * effort setting, so no effort control is drawn. A failed
+ * aliases offered; Antigravity lists its models and effort levels (none to max); a harness with no
+ * effort setting draws no effort control. A failed
  * capability or catalog read leaves the form usable: the catalog falls back to the servers the
  * surface already attaches, so a save cannot drop them silently.
  *

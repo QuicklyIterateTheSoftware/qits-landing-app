@@ -29,7 +29,7 @@ export interface PollWhileOptions {
 
 /**
  * The one poll the staleness rule (qits-1270) allows, for what no domain event announces: a
- * runner's sign-in flow, which moves on with no event (`target-sign-in.ts`; it was a qits-ci run's
+ * platform-wide sign-in flow, which moves on with no event (`harness-sign-in-control.ts`; it was a qits-ci run's
  * live output until qits-ci was retired), and what the public ingress does (`public-edge-read.ts`,
  * qits-5261), and the memory, CPU and storage of the nodes, which their agents send every 15 s
  * (`node-resources-read.ts`, qits-5331), and how many tests a running release step ran so far

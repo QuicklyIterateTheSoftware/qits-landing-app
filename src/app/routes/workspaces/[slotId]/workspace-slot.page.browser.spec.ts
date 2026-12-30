@@ -182,15 +182,15 @@ describe('WorkspaceSlotPage (screenshots)', () => {
       .toMatchScreenshot('confirm-stop', { kind: 'DATA' });
   });
 
-  it('says nobody signed the container’s harness in, and offers the sign-in terminal', async () => {
+  it('says nobody signed the container’s harness in, and links to Agent configuration', async () => {
     const id = '1';
     const { opened, element } = await render(id);
     await answerSlot(opened, id, SIGNED_OUT);
     const notice = page.elementLocator(element.querySelector('app-sign-in-notice')!);
     await expect.element(notice).toMatchTextContent('Nobody has signed Claude Code in');
     await expect
-      .element(notice.getByRole('button', { name: 'Open the sign-in terminal' }))
-      .toBeVisible();
+      .element(notice.getByRole('link', { name: 'Open Agent configuration' }))
+      .toHaveAttribute('href', '/agent-configuration');
     await fitWholePage(opened);
     await expect
       .element(page.elementLocator(opened.frame))

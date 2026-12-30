@@ -20,8 +20,8 @@ describe('surfaceSummary', () => {
         externalMcpServers: [],
       }),
     ).toBe('Claude Code · opus · skips permissions · 1 MCP server');
-    expect(summary({ harness: 'KIMI', model: ' ', permissionMode: 'PROMPT', mcpServers: [] })).toBe(
-      'Kimi Code · the harness’s default model · asks before acting · 0 MCP servers',
+    expect(summary({ harness: 'AGY', model: ' ', permissionMode: 'PROMPT', mcpServers: [] })).toBe(
+      'Antigravity · the harness’s default model · asks before acting · 0 MCP servers',
     );
     expect(
       summary({

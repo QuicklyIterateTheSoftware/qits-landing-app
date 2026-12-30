@@ -1,22 +1,17 @@
 import { qitsOperation } from '@qits/angular';
 import {
-  cancelTargetSignIn,
   createTarget,
   deleteTarget,
   getTargetCapacity,
   getTargetHealth,
   getTargetInstallScript,
-  getTargetSignIn,
   greenlightTarget,
   listTargets,
   patchTarget,
   recalculateTargetSlots,
   requestTargetHealthCheck,
-  requestTargetLoginCheck,
   resetTargetNodeMirror,
   rotateTargetRegistrationToken,
-  startTargetSignIn,
-  submitTargetSignInCode,
 } from '../../api/system';
 import {
   GET_TARGET_HEALTH,
@@ -26,7 +21,6 @@ import {
   TARGET_REFUSAL,
   TARGET_REGISTRATION,
   TARGET_ROW,
-  TARGET_SIGN_IN,
 } from './targets.consumes';
 
 /*
@@ -188,57 +182,5 @@ export const TARGET_HEALTH_CHECK = qitsOperation({
   method: 'POST',
   call: requestTargetHealthCheck,
   consumes: STATUS_ONLY,
-  errorConsumes: TARGET_REFUSAL,
-});
-
-/**
- * `TARGET_LOGIN_CHECK`: asks the runner to check each harness's sign-in (202); 409
- * TARGET_UNAVAILABLE. Its answer arrives as `TargetLoginChanged`, which reads the list again.
- */
-export const TARGET_LOGIN_CHECK = qitsOperation({
-  provider: 'qits-system-goservice',
-  operationId: 'requestTargetLoginCheck',
-  method: 'POST',
-  call: requestTargetLoginCheck,
-  consumes: STATUS_ONLY,
-  errorConsumes: TARGET_REFUSAL,
-});
-
-/** `TARGET_SIGN_IN_START`: starts a harness's sign-in (202 STARTING); 409 SIGN_IN_RUNNING. */
-export const TARGET_SIGN_IN_START = qitsOperation({
-  provider: 'qits-system-goservice',
-  operationId: 'startTargetSignIn',
-  method: 'POST',
-  call: startTargetSignIn,
-  consumes: TARGET_SIGN_IN,
-  errorConsumes: TARGET_REFUSAL,
-});
-
-/** `TARGET_SIGN_IN_READ`: one sign-in, followed while it has not settled; 404 SIGN_IN_NOT_FOUND. */
-export const TARGET_SIGN_IN_READ = qitsOperation({
-  provider: 'qits-system-goservice',
-  operationId: 'getTargetSignIn',
-  method: 'GET',
-  call: getTargetSignIn,
-  consumes: TARGET_SIGN_IN,
-});
-
-/** `TARGET_SIGN_IN_CODE`: relays the browser's code (202); 409 SIGN_IN_NOT_AWAITING_CODE. */
-export const TARGET_SIGN_IN_CODE = qitsOperation({
-  provider: 'qits-system-goservice',
-  operationId: 'submitTargetSignInCode',
-  method: 'POST',
-  call: submitTargetSignInCode,
-  consumes: TARGET_SIGN_IN,
-  errorConsumes: TARGET_REFUSAL,
-});
-
-/** `TARGET_SIGN_IN_CANCEL`: ends a sign-in (202 CANCELLED, or as it settled). */
-export const TARGET_SIGN_IN_CANCEL = qitsOperation({
-  provider: 'qits-system-goservice',
-  operationId: 'cancelTargetSignIn',
-  method: 'DELETE',
-  call: cancelTargetSignIn,
-  consumes: TARGET_SIGN_IN,
   errorConsumes: TARGET_REFUSAL,
 });

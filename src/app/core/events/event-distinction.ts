@@ -140,12 +140,6 @@ export const EVENT_DISTINCTIONS: Readonly<Record<string, Distinction>> = {
   SoftwareRelease: of(field('packageName'), field('packageType'), field('version')),
   TargetConnectionChanged: of(field('targetName'), flag('connected', 'connected', 'disconnected')),
   TargetLeaseChanged: of(field('state'), field('slotType'), field('ownerApp')),
-  TargetLoginChanged: of(
-    field('targetName'),
-    field('claude', { prefix: 'claude ' }),
-    field('kimi', { prefix: 'kimi ' }),
-    field('agy', { prefix: 'agy ' }),
-  ),
   TargetOomKilled: of(field('targetName'), field('delta', { prefix: '+', suffix: ' OOM kills' })),
   ToggleChanged: of(field('slug'), field('change')),
   // A needed branch has no id, and a needed date is its own `neededStatus` (qits-5194).

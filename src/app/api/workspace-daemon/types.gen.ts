@@ -273,10 +273,7 @@ export type AgentLaunchRecord = {
      */
     model: string;
     /**
-     * The effort level passed, or empty. Empty on a Kimi session even when one was
-     * configured — Kimi has no effort concept, and `notes` says so rather than the record
-     * claiming a flag that was never rendered.
-     *
+     * The effort level passed, or **empty** for the harness's own default.
      */
     effort: string;
     permissionMode: 'SKIP_PERMISSIONS' | 'PROMPT';
@@ -320,8 +317,8 @@ export type AgentLaunchRecord = {
      */
     configured: boolean;
     /**
-     * What the harness could not render of what it was configured with (a Kimi effort level,
-     * a Kimi system prompt), and anything else the launch wants a reader to know.
+     * What the harness could not render of what it was configured with (a retired MCP server),
+     * and anything else the launch wants a reader to know.
      *
      */
     notes: Array<string>;
@@ -389,7 +386,7 @@ export type CommandLogLine = {
     severity?: LogSeverity;
 };
 
-export type AgentType = 'CLAUDE' | 'KIMI' | 'AGY';
+export type AgentType = 'CLAUDE' | 'AGY';
 
 /**
  * `CHAT` is the stream-json conversation over pipes (`command.kind` `CHAT`, `WS
@@ -515,10 +512,11 @@ export type AgentTurnResult = {
      * an ad-hoc agent also while it works at all, on the turns before this one too.
      * For an ad-hoc agent only: the person pressed a key at the prompt that may have opened a
      * menu; something in the background may open a dialog unannounced, or the harness did not
-     * say what runs there.
+     * say what runs there. `NOTIFICATIONS_BLOCKED`: the person holds every message until they
+     * unblock them; a harness that is stopped is not started for it.
      *
      */
-    reason?: 'STARTING' | 'DIALOG' | 'DRAFT' | 'LINE_BUSY' | 'WORKING' | 'MENU' | 'BACKGROUND_WORK';
+    reason?: 'STARTING' | 'DIALOG' | 'DRAFT' | 'LINE_BUSY' | 'WORKING' | 'MENU' | 'BACKGROUND_WORK' | 'NOTIFICATIONS_BLOCKED';
     /**
      * True for a goal that is `HELD`: it was not typed and never will be, unless it is sent again.
      * Else left out.
@@ -609,6 +607,25 @@ export type AgentSessionName = {
      */
     name: string;
 };
+
+export type AgentGoalClear = {
+    /**
+     * The goal as it was given with the turn.
+     */
+    text: string;
+};
+
+export type AgentGoalCleared = {
+    state: AgentGoalState;
+};
+
+/**
+ * `CLEARED`: `/goal clear` was typed. `WAITING`: it could not be typed yet, or no harness runs.
+ * `NOT_ACTIVE`: the session does not work on this goal, as it was met, cleared or replaced.
+ * `UNSUPPORTED`: this harness has no command for it. Antigravity's agent ends its goal itself.
+ *
+ */
+export type AgentGoalState = 'CLEARED' | 'WAITING' | 'NOT_ACTIVE' | 'UNSUPPORTED';
 
 /**
  * The marker this call left standing, and how many live Claude Remote Control sessions it
@@ -848,12 +865,11 @@ export type AvailableAgents = {
 };
 
 /**
- * What one harness in this image can be configured with. The two answer very differently,
+ * What one harness in this image can be configured with. The two answer differently,
  * which is the whole reason this is a report rather than a list: Claude has `--effort` with
  * levels its `--help` enumerates and **no command that lists models**, so its models are the
- * shipped aliases and `modelsEnumerated` is always false; Kimi has a machine-readable model
- * catalogue and **no effort concept at all**, so `effortSupported` is false and the editor
- * shows no effort control rather than a disabled one carrying Claude's values.
+ * shipped aliases and `modelsEnumerated` is always false; Antigravity has a command that lists
+ * them. With `effortSupported` false the editor shows no effort control.
  *
  * The report says which values it **enumerated**, not which are legal — a launch renders
  * whatever string the configuration holds, so a full model id the harness never listed still
@@ -1006,8 +1022,8 @@ export type AgentWorktreeStart = {
      * The slug of the project in whose checkout a `standing` agent starts, instead of the
      * workspace's own (qits-5430): a refinement session of another project's item. Only the
      * platform project's read-only workspace has such checkouts. Without one, or with a value that is
-     * no slug, the agent starts in the workspace's own, with a warning. So does a Kimi agent, which
-     * could not resume its session elsewhere, and one sent without `harness`, both without a warning.
+     * no slug, the agent starts in the workspace's own, with a warning. So does one sent without
+     * `harness` whose harness is not known yet, without a warning.
      * Any other agent ignores it.
      *
      */
@@ -1042,6 +1058,14 @@ export type AgentWorktreeStart = {
      */
     harness?: AgentType;
     /**
+     * Optional model override for this agent's harness; omit or null to use the surface or harness default.
+     */
+    model?: string | null;
+    /**
+     * Optional reasoning effort override for this agent's harness; omit or null to use the surface or harness default.
+     */
+    effort?: string | null;
+    /**
      * The session to resume, as the host stored it. Resumed only when its files are still
      * there; otherwise a new session starts and its id comes back — unless `restorable`.
      *
@@ -1053,6 +1077,14 @@ export type AgentWorktreeStart = {
      *
      */
     restorable?: boolean;
+    /**
+     * True to begin an empty session (qits-5513): the agent's stored session is forgotten and not
+     * resumed, now or by a later start without a `sessionId`. Its files stay. A harness that runs is
+     * left running, and its session is answered; while one is being started it is a `503`. `400` together
+     * with `sessionId`. Omit for false.
+     *
+     */
+    newSession?: boolean;
     /**
      * The agent's credential (`QITS_TOKEN`, say), laid over the harness process's
      * environment. Never written to disk; never served back.
@@ -1097,7 +1129,7 @@ export type AgentWorktreeStart = {
      */
     blockSource?: string;
     /**
-     * What an ad-hoc agent's session is called, as on `POST …/session-name`. A launch uses it; a
+     * What the session of an ad-hoc or a standing agent is called, as on `POST …/session-name`. A launch uses it; a
      * running session gets it as that route says. Left out, the agent keeps the name it has.
      *
      */
@@ -1109,24 +1141,13 @@ export type AgentWorktreeStart = {
      */
     projects?: Array<string>;
     /**
-     * The agent's `qits-agent-config` repository (qits-1382): checked out beside the worktree
-     * on `wrapperBranch` and handed to a Claude harness as its config directory. Kept in
-     * memory only, like `env`. Omit for none; a checkout that cannot be made launches without
-     * one.
+     * True when the owner has accepted Antigravity's terms (qits-5626): what its first start asks is then
+     * written as answered to the credential volume. The data use is not part of it, as Antigravity keeps that in the
+     * Google account. Omit for false: nothing is written, and an agent whose terminal nobody watches is
+     * refused with a `409` while Antigravity would ask. Other harnesses ignore it.
      *
      */
-    agentConfig?: {
-        /**
-         * The repository's row id.
-         */
-        repositoryId: string;
-        /**
-         * `<projectId>/<repoName>`, appended to the git base; `<repoName>` names the
-         * repository on the `AgentBranchPushed` frame.
-         *
-         */
-        repositoryPath: string;
-    };
+    agyTermsAccepted?: boolean;
 };
 
 export type AgentWorktreeStarted = {
@@ -1148,8 +1169,8 @@ export type AgentWorktreeStarted = {
      */
     resumed: boolean;
     /**
-     * The session the harness runs: the resumed one, or a new one. Null for a fresh Kimi
-     * or Antigravity session until its first hook or init event reports it.
+     * The session the harness runs: the resumed one, or a new one. Null for a fresh
+     * Antigravity session until its first hook or init event reports it.
      *
      */
     sessionId: string | null;
@@ -1160,6 +1181,12 @@ export type AgentWorktreeStarted = {
      *
      */
     instructionState?: AgentMessageState;
+    /**
+     * Requested `projects` that do not have a worktree yet, with the code and reason why.
+     * Omitted when every requested project succeeded or none were asked.
+     *
+     */
+    missing?: Array<AgentProjectWorktreeMissing>;
 };
 
 export type AgentWorktree = {
@@ -1182,8 +1209,8 @@ export type AgentWorktree = {
      */
     commandId: string | null;
     /**
-     * The agent's current session — kept current from the harness's hooks, so a Kimi session
-     * or an in-session `/resume` is reflected.
+     * The agent's current session — kept current from the harness's hooks, so an
+     * Antigravity session or an in-session `/resume` is reflected.
      *
      */
     sessionId: string | null;
@@ -1293,6 +1320,10 @@ export type UnpushedWork = {
      * The project of the repository; left out for the workspace's own.
      */
     projectSlug?: string;
+    /**
+     * The worktree that has the branch of a base clone checked out; left out when none has.
+     */
+    worktree?: string;
 };
 
 export type AgentProjects = {
@@ -1304,6 +1335,12 @@ export type AgentProjects = {
 
 export type AgentProjectWorktrees = {
     worktrees: Array<AgentProjectWorktree>;
+    /**
+     * Requested projects that do not have a worktree yet, with the code and reason why.
+     * Omitted when none is missing.
+     *
+     */
+    missing?: Array<AgentProjectWorktreeMissing>;
 };
 
 export type AgentProjectWorktree = {
@@ -1312,6 +1349,24 @@ export type AgentProjectWorktree = {
      * The worktree of the project's wrapper.
      */
     directory: string;
+};
+
+export type AgentProjectWorktreeMissing = {
+    projectSlug: string;
+    /**
+     * Why the agent has no worktree in this project yet. `NO_OTHER_PROJECTS`: this workspace was
+     * not filled with checkouts of other projects. `NO_CHECKOUT`: no checkout directory for this
+     * project exists here. `ORIGIN_NOT_AT_GIT_HOST`: the checkout's origin is outside the git
+     * host. `INVALID_SLUG`: the requested name is not a valid project slug. `STANDING_AGENT`: a
+     * standing agent gets no per-project worktrees here. `MAKING`: still being made after the
+     * call's wait timeout. `FAILED`: git or checkout failure.
+     *
+     */
+    code: 'NO_OTHER_PROJECTS' | 'NO_CHECKOUT' | 'ORIGIN_NOT_AT_GIT_HOST' | 'INVALID_SLUG' | 'STANDING_AGENT' | 'MAKING' | 'FAILED';
+    /**
+     * Redacted, bounded human-readable explanation.
+     */
+    reason: string;
 };
 
 export type AgentImage = {
@@ -1327,6 +1382,26 @@ export type AgentYielded = {
      * A running harness was stopped; false when none was running.
      */
     yielded: boolean;
+};
+
+export type AgentYieldIdle = {
+    /**
+     * The session that is to end. While the harness runs another one, it is not stopped.
+     */
+    sessionId: string;
+};
+
+export type AgentNotAtRest = {
+    /**
+     * Why the harness was not stopped. `WORKING`: a turn runs, or may begin any moment, as the last
+     * one ended or a text was typed only seconds ago. `BACKGROUND_WORK`: the last `Stop` listed a
+     * shell, a subagent, a monitor or a schedule, however old it is, or nothing tells what
+     * runs. `DIALOG`: a dialog is open, or a key of the person may have opened a menu. `DRAFT`: a person has unsent text in the terminal. `STARTING`: no hook of the
+     * harness has come yet, or its session is not known. `LINE_BUSY`: another text is being typed.
+     * `OTHER_SESSION`: it runs another session than `sessionId`.
+     *
+     */
+    reason: 'WORKING' | 'BACKGROUND_WORK' | 'DIALOG' | 'DRAFT' | 'STARTING' | 'LINE_BUSY' | 'OTHER_SESSION';
 };
 
 export type AgentRemoved = {
@@ -1354,13 +1429,6 @@ export type AgentInterrupted = {
 export type InterruptRefused = {
     error: string;
 };
-
-/**
- * The agent whose `qits-agent-config` checkout the route works on (qits-1382). Absent means
- * the shared credential volume, as before.
- *
- */
-export type AgentConfigAgentId = string;
 
 /**
  * Relative to the agent's wrapper worktree. Absent means the root level. Traversal, absolute paths, symlinks
@@ -1742,14 +1810,7 @@ export type ListPluginsData = {
          */
         workspaceId: string;
     };
-    query?: {
-        /**
-         * The agent whose `qits-agent-config` checkout the route works on (qits-1382). Absent means
-         * the shared credential volume, as before.
-         *
-         */
-        agentId?: string;
-    };
+    query?: never;
     url: '/workspaces/container/{workspaceId}/agent-plugins';
 };
 
@@ -1764,10 +1825,6 @@ export type ListPluginsErrors = {
      *
      */
     401: Error;
-    /**
-     * An `agentId` this workspace hosts no `qits-agent-config` checkout for.
-     */
-    404: Error;
     /**
      * Coding agents are not wired yet — the base clone is still being made, say. Retryable.
      *
@@ -1802,14 +1859,7 @@ export type InstallPluginData = {
          */
         pluginId: string;
     };
-    query?: {
-        /**
-         * The agent whose `qits-agent-config` checkout the route works on (qits-1382). Absent means
-         * the shared credential volume, as before.
-         *
-         */
-        agentId?: string;
-    };
+    query?: never;
     url: '/workspaces/container/{workspaceId}/agent-plugins/{pluginId}/install';
 };
 
@@ -1825,8 +1875,7 @@ export type InstallPluginErrors = {
      */
     401: Error;
     /**
-     * Any verb other than `install` under `/agent-plugins/{id}/`. There is no uninstall. Or an
-     * `agentId` this workspace hosts no `qits-agent-config` checkout for.
+     * Any verb other than `install` under `/agent-plugins/{id}/`. There is no uninstall.
      *
      */
     404: Error;
@@ -1945,7 +1994,7 @@ export type StartAgentWorktreeData = {
 export type StartAgentWorktreeErrors = {
     /**
      * A missing `agentId`, `workId` or `wrapperBranch`; `adhoc` with `standing`; an `agentId` that is not a safe
-     * directory name; a `wrapperBranch` that is not a valid branch, starts with `-`, or is the
+     * directory name; `newSession` with a `sessionId`; a `wrapperBranch` that is not a valid branch, starts with `-`, or is the
      * default branch; an unknown `harness`, `mode` or `surface`; an `env` that is not an
      * object of strings; `projects` that is not a list of strings.
      *
@@ -2160,6 +2209,69 @@ export type YieldAgentResponses = {
 };
 
 export type YieldAgentResponse = YieldAgentResponses[keyof YieldAgentResponses];
+
+export type YieldIdleAgentData = {
+    body: AgentYieldIdle;
+    path: {
+        /**
+         * The workspace row id qits-workspaces keys the container on.
+         */
+        workspaceId: string;
+        /**
+         * The agent worktree's id, as the host assigned it (a UUID). It names a directory, so any
+         * other shape is refused.
+         *
+         */
+        agentId: string;
+    };
+    query?: never;
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/yield-idle';
+};
+
+export type YieldIdleAgentErrors = {
+    /**
+     * No `sessionId`.
+     */
+    400: Error;
+    /**
+     * No bearer, or the wrong one. The body is identical whatever the path, so this port is never
+     * a path-existence oracle.
+     *
+     */
+    401: Error;
+    /**
+     * No worktree for that agent here, or (for a turn, the entity and yield) an agent this process
+     * has not started since it came up. Start it with `POST /agent-worktrees`. The `code` tells the
+     * two apart: `NO_SUCH_AGENT`, nothing of it is held here; `AGENT_NOT_STARTED` (a turn, the
+     * entity, blocked, the session name, yield, interrupt, session files and images), its worktrees may be here all the same.
+     *
+     */
+    404: Error;
+    /**
+     * The route exists but not for this method.
+     */
+    405: Error;
+    /**
+     * The harness is not at rest, or runs another session. It goes on.
+     */
+    409: AgentNotAtRest;
+    /**
+     * Coding agents are not wired yet — the base clone is still being made, say. Retryable.
+     *
+     */
+    503: Error;
+};
+
+export type YieldIdleAgentError = YieldIdleAgentErrors[keyof YieldIdleAgentErrors];
+
+export type YieldIdleAgentResponses = {
+    /**
+     * The harness was stopped, or none runs.
+     */
+    200: AgentYielded;
+};
+
+export type YieldIdleAgentResponse = YieldIdleAgentResponses[keyof YieldIdleAgentResponses];
 
 export type InterruptAgentData = {
     body?: never;
@@ -2445,7 +2557,7 @@ export type SetAgentSessionNameErrors = {
      */
     405: Error;
     /**
-     * The agent is not an ad-hoc agent.
+     * The agent is neither an ad-hoc nor a standing agent.
      */
     409: Error;
     /**
@@ -2465,6 +2577,65 @@ export type SetAgentSessionNameResponses = {
 };
 
 export type SetAgentSessionNameResponse = SetAgentSessionNameResponses[keyof SetAgentSessionNameResponses];
+
+export type ClearAgentGoalData = {
+    body: AgentGoalClear;
+    path: {
+        /**
+         * The workspace row id qits-workspaces keys the container on.
+         */
+        workspaceId: string;
+        /**
+         * The agent worktree's id, as the host assigned it (a UUID). It names a directory, so any
+         * other shape is refused.
+         *
+         */
+        agentId: string;
+    };
+    query?: never;
+    url: '/workspaces/container/{workspaceId}/agent-worktrees/{agentId}/clear-goal';
+};
+
+export type ClearAgentGoalErrors = {
+    /**
+     * A missing, blank or non-string `text`, or an unparseable body.
+     */
+    400: Error;
+    /**
+     * No bearer, or the wrong one. The body is identical whatever the path, so this port is never
+     * a path-existence oracle.
+     *
+     */
+    401: Error;
+    /**
+     * No worktree for that agent here, or (for a turn, the entity and yield) an agent this process
+     * has not started since it came up. Start it with `POST /agent-worktrees`. The `code` tells the
+     * two apart: `NO_SUCH_AGENT`, nothing of it is held here; `AGENT_NOT_STARTED` (a turn, the
+     * entity, blocked, the session name, yield, interrupt, session files and images), its worktrees may be here all the same.
+     *
+     */
+    404: Error;
+    /**
+     * The route exists but not for this method.
+     */
+    405: Error;
+    /**
+     * Coding agents are not wired yet — the base clone is still being made, say. Retryable.
+     *
+     */
+    503: Error;
+};
+
+export type ClearAgentGoalError = ClearAgentGoalErrors[keyof ClearAgentGoalErrors];
+
+export type ClearAgentGoalResponses = {
+    /**
+     * What became of the goal.
+     */
+    200: AgentGoalCleared;
+};
+
+export type ClearAgentGoalResponse = ClearAgentGoalResponses[keyof ClearAgentGoalResponses];
 
 export type SetAgentProjectsData = {
     body: AgentProjects;

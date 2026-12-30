@@ -2,9 +2,9 @@
  * The conversation, built from the socket's lines. Pure functions and no Angular, because this is
  * the part worth testing exhaustively and none of it needs a DOM.
  *
- * The wire is one JSON object per line: the harness's own `stream-json` events passed through (Kimi's
- * ACP events are normalized into the same envelope before they get here), plus three synthetic lines
- * qits adds — the user echo, the sub-agent anchor, and the closed notice.
+ * The wire is one JSON object per line: the harness's own `stream-json` events passed through,
+ * plus three synthetic lines qits adds — the user echo, the sub-agent anchor, and the closed
+ * notice.
  */
 
 /** How much of a tool result is worth reading before it stops being information. */

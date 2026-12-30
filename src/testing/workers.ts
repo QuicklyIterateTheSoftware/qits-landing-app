@@ -296,11 +296,11 @@ export const WORK_QUEUES = {
   /** Several harnesses take turns, and one of them is not signed in (qits-5618). */
   turns: {
     ...on,
-    settings: { ...on.settings, newWorkerAt: 1, harnesses: ['CLAUDE', 'KIMI', 'AGY'] },
+    settings: { ...on.settings, newWorkerAt: 1, harnesses: ['CLAUDE', 'AGY'] },
     nextWorker: {
-      harness: 'AGY',
+      harness: 'CLAUDE',
       itemsLeft: 3,
-      passedOver: [{ harness: 'KIMI', reason: 'it is not signed in' }],
+      passedOver: [{ harness: 'AGY', reason: 'it is not signed in' }],
       reason: null,
     },
   },
@@ -355,13 +355,12 @@ export function withoutQuotas(queue: WorkQueue): WorkQueue {
   return rest as WorkQueue;
 }
 
-/** What the harnesses last reported: Kimi Code is signed out, and nobody probed Antigravity. */
+/** What the harnesses last reported: Antigravity is signed out. */
 export const HARNESS_REPORTS: AgentCapabilityCatalogueDto = {
   harnesses: (
     [
       ['CLAUDE', 'Claude Code', true, false],
-      ['KIMI', 'Kimi Code', false, false],
-      ['AGY', 'Antigravity', false, true],
+      ['AGY', 'Antigravity', false, false],
     ] as const
   ).map(([harness, displayName, authenticated, shipped]) => ({
     harness,

@@ -139,17 +139,4 @@ describe('PluginsSection', () => {
     expect(element.textContent).toContain('installed, switched off');
     expect(element.querySelector('button')).toBeNull();
   });
-
-  it('says Kimi Code has no plugins, and reads none', async () => {
-    const fixture = TestBed.createComponent(Host);
-    fixture.componentInstance.harness.set('KIMI');
-    fixture.detectChanges();
-    await settle();
-    fixture.detectChanges();
-    http.expectNone(`${BASE}/agent-plugins`);
-    const element = fixture.nativeElement as HTMLElement;
-    expect(element.textContent).toContain('Kimi Code has no plugins.');
-    expect(element.textContent).not.toContain('shared agent home');
-    expect(element.querySelector('li')).toBeNull();
-  });
 });

@@ -519,15 +519,15 @@ describe('AgentsWorkersPage', () => {
   // qits-5618, criteria 1, 2 and 7.
   it('chooses one harness or several in the order of their turns, and never none', async () => {
     await open('on');
-    expect(chosen()).toEqual(['CLAUDE on fixed', 'KIMI', 'AGY']);
+    expect(chosen()).toEqual(['CLAUDE on fixed', 'AGY']);
     expect(shown('[data-turns]')).toBe('Every new worker is Claude Code.');
     await toggle('AGY');
-    expect(chosen()).toEqual(['CLAUDE on', 'KIMI', 'AGY on']);
+    expect(chosen()).toEqual(['CLAUDE on', 'AGY on']);
     expect(shown('[data-turns]')).toBe(
       'New workers take turns: Claude Code, then Antigravity, and then from the start.',
     );
     await toggle('CLAUDE');
-    expect(chosen()).toEqual(['CLAUDE', 'KIMI', 'AGY on fixed']);
+    expect(chosen()).toEqual(['CLAUDE', 'AGY on fixed']);
     await toggle('CLAUDE');
     await press('Save');
     const save = write('PATCH', QUEUE);
@@ -547,9 +547,9 @@ describe('AgentsWorkersPage', () => {
   it('says in names who changed the harnesses meanwhile', async () => {
     await open('on');
     await toggle('AGY');
-    await refresh(setBy('kim.lee', 'ON', { harnesses: ['KIMI'] }));
+    await refresh(setBy('kim.lee', 'ON', { harnesses: ['AGY'] }));
     expect(shown('[data-meanwhile=harnesses]')).toBe(
-      'kim.lee changed this to Kimi Code meanwhile. Save sets it to Claude Code, then Antigravity.',
+      'kim.lee changed this to Antigravity meanwhile. Save sets it to Claude Code, then Antigravity.',
     );
   });
 
@@ -559,20 +559,19 @@ describe('AgentsWorkersPage', () => {
     const labels = [...element().querySelectorAll('[data-harnesses] label')].map(textOf);
     expect(labels).toEqual([
       'Claude Code',
-      'Kimi Code – not signed in, so its turn is passed over',
-      'Antigravity',
+      'Antigravity – not signed in, so its turn is passed over',
     ]);
-    await toggle('KIMI');
-    expect(chosen()).toEqual(['CLAUDE on', 'KIMI on', 'AGY']);
+    await toggle('AGY');
+    expect(chosen()).toEqual(['CLAUDE on', 'AGY on']);
   });
 
   // Criteria 4, 5 and 6.
   it('says above all which worker comes next and when, and who is passed over', async () => {
     await open('turns');
     expect(shown('[data-next-worker] p')).toBe(
-      'Next worker: Antigravity, after 3 more tickets are finished.',
+      'Next worker: Claude Code, after 3 more tickets are finished.',
     );
-    expect(shown('[data-passed-over]')).toBe('Kimi Code is passed over: it is not signed in.');
+    expect(shown('[data-passed-over]')).toBe('Antigravity is passed over: it is not signed in.');
     const box = element().querySelector('[data-next-worker]')!;
     const settings = element().querySelector('#settings-heading')!;
     expect(box.compareDocumentPosition(settings)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
@@ -1019,7 +1018,7 @@ describe('AgentsWorkersPage', () => {
     // Target harnesses exclude worker-1's current harness (CLAUDE) and show sign-in / quota notes.
     const radios = [...dialog.querySelectorAll<HTMLInputElement>('input[type=radio]')];
     expect(radios.map((r) => r.value)).not.toContain('CLAUDE');
-    expect(textOf(dialog.querySelector('[data-harness-status=KIMI]'))).toContain('not signed in');
+    expect(textOf(dialog.querySelector('[data-harness-status=AGY]'))).toContain('not signed in');
     expect(textOf(dialog.querySelector('[data-harness-status=AGY]'))).toContain(
       'held back (62% 5-hour)',
     );

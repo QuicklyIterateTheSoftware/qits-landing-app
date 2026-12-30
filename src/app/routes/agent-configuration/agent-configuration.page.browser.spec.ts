@@ -7,6 +7,7 @@ import { openRoute, provideAppRoute, type OpenedRoute } from '../../../testing/b
 import { shootShellMenus } from '../../../testing/browser/shell-menus';
 
 const SURFACES = '/projects/api/agent-surfaces';
+const LOGINS = '/workspaces/api/logins';
 const CAPABILITIES = '/projects/api/agent-capabilities';
 const CATALOG = '/projects/api/agent-mcp-catalog';
 const FORBIDDEN = { status: 403, statusText: 'Forbidden' } as const;
@@ -39,6 +40,9 @@ describe('AgentConfigurationPage (screenshots)', () => {
     await page.viewport(1140, 900);
     const opened = await openRoute('/agent-configuration');
     http.expectOne(SURFACES).flush(null, FORBIDDEN);
+    http
+      .expectOne(LOGINS)
+      .flush(await goldenMaster('a configured workspace image', 'listLogins', 'qits-workspaces'));
     await opened.settled();
     return opened;
   }
@@ -85,9 +89,11 @@ describe('AgentConfigurationPage (screenshots)', () => {
           .toMatchScreenshot('loading', { kind: 'PENDING' });
       }
       http.expectOne(SURFACES).flush(null, { status: 500, statusText: 'Error' });
+      http.expectOne(LOGINS).flush(null, { status: 500, statusText: 'Error' });
       await opened.settled();
       await expect.element(view).toMatchTextContent('The session surfaces could not be read.');
-      await expect.element(view.getByRole('button', { name: 'Retry' })).toBeVisible();
+      await expect.element(view).toMatchTextContent('The harness logins could not be read.');
+      await expect.element(view.getByRole('button', { name: 'Retry' }).first()).toBeVisible();
       if (picture === 'unavailable') {
         await expect
           .element(page.elementLocator(opened.frame))

@@ -1,6 +1,5 @@
 import type {
   CreateTargetResponses,
-  GetTargetSignInResponses,
   ListTargetsResponses,
   RecalculateTargetSlotsResponses,
 } from '../../api/system';
@@ -73,11 +72,6 @@ export const LIST_TARGET_ROWS = [
   '[].maximums.desk',
   '[].used.workspace',
   '[].used.desk',
-  '[].login',
-  '[].harnessLogins',
-  '[].loginCommand',
-  '[].kimiLoginCommand',
-  '[].agyLoginCommand',
   '[].connected',
   '[].connectionState',
   '[].upgradingFrom',
@@ -122,11 +116,6 @@ export const TARGET_ROW = [
   'maximums.desk',
   'used.workspace',
   'used.desk',
-  'login',
-  'harnessLogins',
-  'loginCommand',
-  'kimiLoginCommand',
-  'agyLoginCommand',
   'connected',
   'connectionState',
   'upgradingFrom',
@@ -186,23 +175,6 @@ export const GET_TARGET_HEALTH = [
   'checks[].ok',
   'checks[].detail',
 ] as const;
-
-/**
- * The sign-in doors (qits-2351: `TARGET_SIGN_IN_START`, `TARGET_SIGN_IN`, `TARGET_SIGN_IN_CODE`,
- * `TARGET_SIGN_IN_CANCEL`): the sign-in by its id, its harness and state, the browser url and the
- * kimi device code while it waits for a person, and why on a terminal state.
- */
-export const TARGET_SIGN_IN = [
-  'signInId',
-  'harness',
-  'state',
-  'url',
-  'userCode',
-  'detail',
-] as const;
-
-/** A sign-in, cut to what the page reads. */
-export type TargetSignInState = Consumed<GetTargetSignInResponses[200], typeof TARGET_SIGN_IN>;
 
 /**
  * `RELEASE_CAPACITY` (qits-3532): how many RELEASE leases are queued for release memory on the

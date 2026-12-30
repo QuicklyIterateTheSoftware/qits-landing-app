@@ -70,6 +70,7 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
       <app-sign-in-notice
         [report]="report"
         [harness]="harness()"
+        [adhoc]="adhoc()"
         [commandId]="signInCommand()"
         [opening]="opening()"
         [problem]="problem()"

@@ -78,123 +78,6 @@
         "references": {
           "qits-call": {
             "app": "qits-system-goservice",
-            "operationId": "cancelTargetSignIn"
-          },
-          "qits-trigger": {
-            "app": "qits-landing-app",
-            "interaction": "cancel-target-sign-in",
-            "kind": "ui",
-            "route": "system/targets"
-          }
-        }
-      },
-      "description": "cancel-target-sign-in: cancelTargetSignIn",
-      "pending": false,
-      "providerStates": [
-        {
-          "name": "a connected target with a claude sign-in awaiting its code",
-          "params": {
-            "signInId": "00000000-0000-4000-8000-000000000003",
-            "targetId": "00000000-0000-4000-8000-000000000001"
-          }
-        }
-      ],
-      "request": {
-        "generators": {
-          "path": {
-            "expression": "/system/api/targets/${targetId}/sign-ins/${signInId}",
-            "type": "ProviderState"
-          }
-        },
-        "matchingRules": {
-          "path": {
-            "combine": "AND",
-            "matchers": [
-              {
-                "match": "regex",
-                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001/sign-ins/00000000-0000-4000-8000-000000000003$"
-              }
-            ]
-          }
-        },
-        "method": "DELETE",
-        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001/sign-ins/00000000-0000-4000-8000-000000000003"
-      },
-      "response": {
-        "body": {
-          "content": {
-            "detail": null,
-            "harness": "claude",
-            "signInId": "00000000-0000-4000-8000-000000000003",
-            "state": "CANCELLED",
-            "url": "https://claude.com/cai/oauth/authorize?code=true&client_id=contract&state=contract",
-            "userCode": null
-          },
-          "contentType": "application/json",
-          "encoded": false
-        },
-        "headers": {
-          "Content-Type": [
-            "application/json"
-          ]
-        },
-        "matchingRules": {
-          "body": {
-            "$.harness": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.signInId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
-            "$.state": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.url": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            }
-          },
-          "header": {
-            "Content-Type": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "application/json.*"
-                }
-              ]
-            }
-          }
-        },
-        "status": 202
-      },
-      "type": "Synchronous/HTTP"
-    },
-    {
-      "comments": {
-        "references": {
-          "qits-call": {
-            "app": "qits-system-goservice",
             "operationId": "createTarget"
           },
           "qits-trigger": {
@@ -1074,123 +957,6 @@
         "references": {
           "qits-call": {
             "app": "qits-system-goservice",
-            "operationId": "getTargetSignIn"
-          },
-          "qits-trigger": {
-            "app": "qits-landing-app",
-            "interaction": "follow-target-sign-in",
-            "kind": "ui",
-            "route": "system/targets"
-          }
-        }
-      },
-      "description": "follow-target-sign-in: getTargetSignIn",
-      "pending": false,
-      "providerStates": [
-        {
-          "name": "a connected target with a claude sign-in awaiting its code",
-          "params": {
-            "signInId": "00000000-0000-4000-8000-000000000003",
-            "targetId": "00000000-0000-4000-8000-000000000001"
-          }
-        }
-      ],
-      "request": {
-        "generators": {
-          "path": {
-            "expression": "/system/api/targets/${targetId}/sign-ins/${signInId}",
-            "type": "ProviderState"
-          }
-        },
-        "matchingRules": {
-          "path": {
-            "combine": "AND",
-            "matchers": [
-              {
-                "match": "regex",
-                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001/sign-ins/00000000-0000-4000-8000-000000000003$"
-              }
-            ]
-          }
-        },
-        "method": "GET",
-        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001/sign-ins/00000000-0000-4000-8000-000000000003"
-      },
-      "response": {
-        "body": {
-          "content": {
-            "detail": null,
-            "harness": "claude",
-            "signInId": "00000000-0000-4000-8000-000000000003",
-            "state": "AWAITING_CODE",
-            "url": "https://claude.com/cai/oauth/authorize?code=true&client_id=contract&state=contract",
-            "userCode": null
-          },
-          "contentType": "application/json",
-          "encoded": false
-        },
-        "headers": {
-          "Content-Type": [
-            "application/json"
-          ]
-        },
-        "matchingRules": {
-          "body": {
-            "$.harness": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.signInId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
-            "$.state": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.url": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            }
-          },
-          "header": {
-            "Content-Type": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "application/json.*"
-                }
-              ]
-            }
-          }
-        },
-        "status": 200
-      },
-      "type": "Synchronous/HTTP"
-    },
-    {
-      "comments": {
-        "references": {
-          "qits-call": {
-            "app": "qits-system-goservice",
             "operationId": "greenlightTarget"
           },
           "qits-trigger": {
@@ -1286,7 +1052,6 @@
       "response": {
         "body": {
           "content": {
-            "agyLoginCommand": null,
             "artifactsMirror": false,
             "capabilities": {
               "arch": "amd64",
@@ -1305,42 +1070,12 @@
             "connectionState": "DISCONNECTED",
             "description": "the lab box",
             "gitMirror": false,
-            "harnessLogins": [
-              {
-                "displayName": "Claude",
-                "harness": "claude",
-                "loginCommand": null,
-                "state": "PRESENT"
-              },
-              {
-                "displayName": "Claude",
-                "harness": "claude",
-                "loginCommand": null,
-                "state": "PRESENT"
-              },
-              {
-                "displayName": "Claude",
-                "harness": "claude",
-                "loginCommand": null,
-                "state": "PRESENT"
-              }
-            ],
             "hostname": "lab-host",
             "id": "00000000-0000-4000-8000-000000000001",
             "imageMirror": false,
-            "kimiLoginCommand": null,
             "lastHealthCheckAt": "2026-01-01T00:00:00Z",
             "lastHealthCheckOk": true,
             "lastSeenAt": "2026-01-01T00:00:00Z",
-            "login": {
-              "agy": "UNKNOWN",
-              "checkedAt": "2026-01-01T00:00:00Z",
-              "claude": "PRESENT",
-              "kimi": "ABSENT",
-              "readAt": null,
-              "unansweredSince": null
-            },
-            "loginCommand": null,
             "maintenance": {
               "active": false,
               "kind": null,
@@ -1526,58 +1261,6 @@
                 }
               ]
             },
-            "$.harnessLogins": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type",
-                  "max": 3,
-                  "min": 3
-                }
-              ]
-            },
-            "$.harnessLogins[*].displayName": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.harnessLogins[*].harness": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.harnessLogins[*].state": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$.hostname": {
               "combine": "AND",
               "matchers": [
@@ -1626,39 +1309,6 @@
                 {
                   "match": "regex",
                   "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                }
-              ]
-            },
-            "$.login.agy": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.login.checkedAt": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                }
-              ]
-            },
-            "$.login.claude": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.login.kimi": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
                 }
               ]
             },
@@ -1959,150 +1609,6 @@
           "content": {
             "code": "TARGET_UNAVAILABLE",
             "message": "Target lab is not connected, so it cannot run a health check now"
-          },
-          "contentType": "application/json",
-          "encoded": false
-        },
-        "headers": {
-          "Content-Type": [
-            "application/json"
-          ]
-        },
-        "matchingRules": {
-          "body": {
-            "$.code": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.message": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            }
-          },
-          "header": {
-            "Content-Type": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "application/json.*"
-                }
-              ]
-            }
-          }
-        },
-        "status": 409
-      },
-      "type": "Synchronous/HTTP"
-    },
-    {
-      "comments": {
-        "references": {
-          "qits-call": {
-            "app": "qits-system-goservice",
-            "operationId": "requestTargetLoginCheck"
-          },
-          "qits-trigger": {
-            "app": "qits-landing-app",
-            "interaction": "request-target-login-check",
-            "kind": "ui"
-          }
-        }
-      },
-      "description": "request-target-login-check: requestTargetLoginCheck",
-      "pending": false,
-      "providerStates": [
-        {
-          "name": "a connected target",
-          "params": {
-            "targetId": "00000000-0000-4000-8000-000000000001"
-          }
-        }
-      ],
-      "request": {
-        "generators": {
-          "path": {
-            "expression": "/system/api/targets/${targetId}/login-check",
-            "type": "ProviderState"
-          }
-        },
-        "matchingRules": {
-          "path": {
-            "combine": "AND",
-            "matchers": [
-              {
-                "match": "regex",
-                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001/login-check$"
-              }
-            ]
-          }
-        },
-        "method": "POST",
-        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001/login-check"
-      },
-      "response": {
-        "status": 202
-      },
-      "type": "Synchronous/HTTP"
-    },
-    {
-      "comments": {
-        "references": {
-          "qits-call": {
-            "app": "qits-system-goservice",
-            "operationId": "requestTargetLoginCheck"
-          },
-          "qits-trigger": {
-            "app": "qits-landing-app",
-            "interaction": "request-target-login-check",
-            "kind": "ui"
-          }
-        }
-      },
-      "description": "request-target-login-check: requestTargetLoginCheck",
-      "pending": false,
-      "providerStates": [
-        {
-          "name": "a declared target",
-          "params": {
-            "targetId": "00000000-0000-4000-8000-000000000001"
-          }
-        }
-      ],
-      "request": {
-        "generators": {
-          "path": {
-            "expression": "/system/api/targets/${targetId}/login-check",
-            "type": "ProviderState"
-          }
-        },
-        "matchingRules": {
-          "path": {
-            "combine": "AND",
-            "matchers": [
-              {
-                "match": "regex",
-                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001/login-check$"
-              }
-            ]
-          }
-        },
-        "method": "POST",
-        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001/login-check"
-      },
-      "response": {
-        "body": {
-          "content": {
-            "code": "TARGET_UNAVAILABLE",
-            "message": "Target lab is not connected, so it cannot check its sign-in now"
           },
           "contentType": "application/json",
           "encoded": false
@@ -4842,7 +4348,6 @@
         "body": {
           "content": [
             {
-              "agyLoginCommand": null,
               "artifactsMirror": false,
               "capabilities": {
                 "arch": "amd64",
@@ -4861,42 +4366,12 @@
               "connectionState": "CONNECTED",
               "description": "the lab box",
               "gitMirror": false,
-              "harnessLogins": [
-                {
-                  "displayName": "Claude",
-                  "harness": "claude",
-                  "loginCommand": null,
-                  "state": "PRESENT"
-                },
-                {
-                  "displayName": "Claude",
-                  "harness": "claude",
-                  "loginCommand": null,
-                  "state": "PRESENT"
-                },
-                {
-                  "displayName": "Claude",
-                  "harness": "claude",
-                  "loginCommand": null,
-                  "state": "PRESENT"
-                }
-              ],
               "hostname": "node-1",
               "id": "00000000-0000-4000-8000-000000000001",
               "imageMirror": false,
-              "kimiLoginCommand": null,
               "lastHealthCheckAt": "2026-01-01T00:00:00Z",
               "lastHealthCheckOk": true,
               "lastSeenAt": "2026-01-01T00:00:00Z",
-              "login": {
-                "agy": "UNKNOWN",
-                "checkedAt": "2026-01-01T00:00:00Z",
-                "claude": "PRESENT",
-                "kimi": "ABSENT",
-                "readAt": null,
-                "unansweredSince": null
-              },
-              "loginCommand": null,
               "maintenance": {
                 "active": false,
                 "kind": null,
@@ -5102,58 +4577,6 @@
                 }
               ]
             },
-            "$[*].harnessLogins": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type",
-                  "max": 3,
-                  "min": 3
-                }
-              ]
-            },
-            "$[*].harnessLogins[*].displayName": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].harnessLogins[*].harness": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].harnessLogins[*].state": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$[*].hostname": {
               "combine": "AND",
               "matchers": [
@@ -5202,39 +4625,6 @@
                 {
                   "match": "regex",
                   "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                }
-              ]
-            },
-            "$[*].login.agy": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].login.checkedAt": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                }
-              ]
-            },
-            "$[*].login.claude": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].login.kimi": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
                 }
               ]
             },
@@ -5392,7 +4782,6 @@
         "body": {
           "content": [
             {
-              "agyLoginCommand": null,
               "artifactsMirror": false,
               "capabilities": {
                 "arch": "amd64",
@@ -5411,42 +4800,12 @@
               "connectionState": "DISCONNECTED",
               "description": "the lab box",
               "gitMirror": false,
-              "harnessLogins": [
-                {
-                  "displayName": "Claude",
-                  "harness": "claude",
-                  "loginCommand": null,
-                  "state": "PRESENT"
-                },
-                {
-                  "displayName": "Claude",
-                  "harness": "claude",
-                  "loginCommand": null,
-                  "state": "PRESENT"
-                },
-                {
-                  "displayName": "Claude",
-                  "harness": "claude",
-                  "loginCommand": null,
-                  "state": "PRESENT"
-                }
-              ],
               "hostname": "lab-host",
               "id": "00000000-0000-4000-8000-000000000001",
               "imageMirror": false,
-              "kimiLoginCommand": null,
               "lastHealthCheckAt": "2026-01-01T00:00:00Z",
               "lastHealthCheckOk": true,
               "lastSeenAt": "2026-01-01T00:00:00Z",
-              "login": {
-                "agy": "UNKNOWN",
-                "checkedAt": "2026-01-01T00:00:00Z",
-                "claude": "PRESENT",
-                "kimi": "ABSENT",
-                "readAt": null,
-                "unansweredSince": null
-              },
-              "loginCommand": null,
               "maintenance": {
                 "active": false,
                 "kind": null,
@@ -5643,58 +5002,6 @@
                 }
               ]
             },
-            "$[*].harnessLogins": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type",
-                  "max": 3,
-                  "min": 3
-                }
-              ]
-            },
-            "$[*].harnessLogins[*].displayName": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].harnessLogins[*].harness": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].harnessLogins[*].state": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$[*].hostname": {
               "combine": "AND",
               "matchers": [
@@ -5743,39 +5050,6 @@
                 {
                   "match": "regex",
                   "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                }
-              ]
-            },
-            "$[*].login.agy": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].login.checkedAt": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                }
-              ]
-            },
-            "$[*].login.claude": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].login.kimi": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
                 }
               ]
             },
@@ -5933,7 +5207,6 @@
         "body": {
           "content": [
             {
-              "agyLoginCommand": null,
               "artifactsMirror": false,
               "capabilities": {
                 "arch": "amd64",
@@ -5952,42 +5225,12 @@
               "connectionState": "DISCONNECTED",
               "description": "the lab box",
               "gitMirror": false,
-              "harnessLogins": [
-                {
-                  "displayName": "Claude",
-                  "harness": "claude",
-                  "loginCommand": null,
-                  "state": "PRESENT"
-                },
-                {
-                  "displayName": "Claude",
-                  "harness": "claude",
-                  "loginCommand": null,
-                  "state": "PRESENT"
-                },
-                {
-                  "displayName": "Claude",
-                  "harness": "claude",
-                  "loginCommand": null,
-                  "state": "PRESENT"
-                }
-              ],
               "hostname": "lab-host",
               "id": "00000000-0000-4000-8000-000000000001",
               "imageMirror": false,
-              "kimiLoginCommand": null,
               "lastHealthCheckAt": "2026-01-01T00:00:00Z",
               "lastHealthCheckOk": true,
               "lastSeenAt": "2026-01-01T00:00:00Z",
-              "login": {
-                "agy": "UNKNOWN",
-                "checkedAt": "2026-01-01T00:00:00Z",
-                "claude": "PRESENT",
-                "kimi": "ABSENT",
-                "readAt": null,
-                "unansweredSince": null
-              },
-              "loginCommand": null,
               "maintenance": {
                 "active": false,
                 "kind": null,
@@ -6184,58 +5427,6 @@
                 }
               ]
             },
-            "$[*].harnessLogins": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type",
-                  "max": 3,
-                  "min": 3
-                }
-              ]
-            },
-            "$[*].harnessLogins[*].displayName": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].harnessLogins[*].harness": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].harnessLogins[*].state": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$[*].hostname": {
               "combine": "AND",
               "matchers": [
@@ -6284,39 +5475,6 @@
                 {
                   "match": "regex",
                   "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                }
-              ]
-            },
-            "$[*].login.agy": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].login.checkedAt": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                }
-              ]
-            },
-            "$[*].login.claude": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].login.kimi": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
                 }
               ]
             },
@@ -6492,7 +5650,6 @@
         "body": {
           "content": [
             {
-              "agyLoginCommand": null,
               "artifactsMirror": false,
               "capabilities": {
                 "arch": "amd64",
@@ -6511,42 +5668,12 @@
               "connectionState": "CONNECTED",
               "description": null,
               "gitMirror": false,
-              "harnessLogins": [
-                {
-                  "displayName": "Claude",
-                  "harness": "claude",
-                  "loginCommand": null,
-                  "state": "UNKNOWN"
-                },
-                {
-                  "displayName": "Claude",
-                  "harness": "claude",
-                  "loginCommand": null,
-                  "state": "UNKNOWN"
-                },
-                {
-                  "displayName": "Claude",
-                  "harness": "claude",
-                  "loginCommand": null,
-                  "state": "UNKNOWN"
-                }
-              ],
               "hostname": "node-1",
               "id": "00000000-0000-4000-8000-000000000001",
               "imageMirror": false,
-              "kimiLoginCommand": null,
               "lastHealthCheckAt": null,
               "lastHealthCheckOk": null,
               "lastSeenAt": "2026-01-01T00:00:00Z",
-              "login": {
-                "agy": "UNKNOWN",
-                "checkedAt": null,
-                "claude": "UNKNOWN",
-                "kimi": "UNKNOWN",
-                "readAt": null,
-                "unansweredSince": null
-              },
-              "loginCommand": null,
               "maintenance": {
                 "active": true,
                 "kind": "AD_HOC",
@@ -6752,58 +5879,6 @@
                 }
               ]
             },
-            "$[*].harnessLogins": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type",
-                  "max": 3,
-                  "min": 3
-                }
-              ]
-            },
-            "$[*].harnessLogins[*].displayName": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].harnessLogins[*].harness": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].harnessLogins[*].state": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$[*].hostname": {
               "combine": "AND",
               "matchers": [
@@ -6835,30 +5910,6 @@
                 {
                   "match": "regex",
                   "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                }
-              ]
-            },
-            "$[*].login.agy": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].login.claude": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].login.kimi": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
                 }
               ]
             },
@@ -7107,7 +6158,6 @@
         "body": {
           "content": [
             {
-              "agyLoginCommand": null,
               "artifactsMirror": false,
               "capabilities": {
                 "arch": "amd64",
@@ -7126,42 +6176,12 @@
               "connectionState": "DISCONNECTED",
               "description": "the lab box",
               "gitMirror": false,
-              "harnessLogins": [
-                {
-                  "displayName": "Claude",
-                  "harness": "claude",
-                  "loginCommand": null,
-                  "state": "PRESENT"
-                },
-                {
-                  "displayName": "Claude",
-                  "harness": "claude",
-                  "loginCommand": null,
-                  "state": "PRESENT"
-                },
-                {
-                  "displayName": "Claude",
-                  "harness": "claude",
-                  "loginCommand": null,
-                  "state": "PRESENT"
-                }
-              ],
               "hostname": "lab-host",
               "id": "00000000-0000-4000-8000-000000000001",
               "imageMirror": false,
-              "kimiLoginCommand": null,
               "lastHealthCheckAt": "2026-01-01T00:00:00Z",
               "lastHealthCheckOk": true,
               "lastSeenAt": "2026-01-01T00:00:00Z",
-              "login": {
-                "agy": "UNKNOWN",
-                "checkedAt": "2026-01-01T00:00:00Z",
-                "claude": "PRESENT",
-                "kimi": "ABSENT",
-                "readAt": null,
-                "unansweredSince": null
-              },
-              "loginCommand": null,
               "maintenance": {
                 "active": false,
                 "kind": null,
@@ -7358,58 +6378,6 @@
                 }
               ]
             },
-            "$[*].harnessLogins": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type",
-                  "max": 3,
-                  "min": 3
-                }
-              ]
-            },
-            "$[*].harnessLogins[*].displayName": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].harnessLogins[*].harness": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].harnessLogins[*].state": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                },
-                {
-                  "match": "type"
-                }
-              ]
-            },
             "$[*].hostname": {
               "combine": "AND",
               "matchers": [
@@ -7458,39 +6426,6 @@
                 {
                   "match": "regex",
                   "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                }
-              ]
-            },
-            "$[*].login.agy": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].login.checkedAt": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                }
-              ]
-            },
-            "$[*].login.claude": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$[*].login.kimi": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
                 }
               ]
             },
@@ -7734,255 +6669,6 @@
       },
       "response": {
         "status": 200
-      },
-      "type": "Synchronous/HTTP"
-    },
-    {
-      "comments": {
-        "references": {
-          "qits-call": {
-            "app": "qits-system-goservice",
-            "operationId": "startTargetSignIn"
-          },
-          "qits-trigger": {
-            "app": "qits-landing-app",
-            "interaction": "start-target-sign-in",
-            "kind": "ui",
-            "route": "system/targets"
-          }
-        }
-      },
-      "description": "start-target-sign-in: startTargetSignIn",
-      "pending": false,
-      "providerStates": [
-        {
-          "name": "a connected target",
-          "params": {
-            "targetId": "00000000-0000-4000-8000-000000000001"
-          }
-        }
-      ],
-      "request": {
-        "body": {
-          "content": {
-            "harness": "claude"
-          },
-          "contentType": "application/json",
-          "encoded": false
-        },
-        "generators": {
-          "path": {
-            "expression": "/system/api/targets/${targetId}/sign-ins",
-            "type": "ProviderState"
-          }
-        },
-        "headers": {
-          "Content-Type": [
-            "application/json"
-          ]
-        },
-        "matchingRules": {
-          "path": {
-            "combine": "AND",
-            "matchers": [
-              {
-                "match": "regex",
-                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001/sign-ins$"
-              }
-            ]
-          }
-        },
-        "method": "POST",
-        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001/sign-ins"
-      },
-      "response": {
-        "body": {
-          "content": {
-            "detail": null,
-            "harness": "claude",
-            "signInId": "00000000-0000-4000-8000-000000000003",
-            "state": "STARTING",
-            "url": null,
-            "userCode": null
-          },
-          "contentType": "application/json",
-          "encoded": false
-        },
-        "headers": {
-          "Content-Type": [
-            "application/json"
-          ]
-        },
-        "matchingRules": {
-          "body": {
-            "$.harness": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.signInId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
-            "$.state": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            }
-          },
-          "header": {
-            "Content-Type": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "application/json.*"
-                }
-              ]
-            }
-          }
-        },
-        "status": 202
-      },
-      "type": "Synchronous/HTTP"
-    },
-    {
-      "comments": {
-        "references": {
-          "qits-call": {
-            "app": "qits-system-goservice",
-            "operationId": "submitTargetSignInCode"
-          },
-          "qits-trigger": {
-            "app": "qits-landing-app",
-            "interaction": "submit-target-sign-in-code",
-            "kind": "ui",
-            "route": "system/targets"
-          }
-        }
-      },
-      "description": "submit-target-sign-in-code: submitTargetSignInCode",
-      "pending": false,
-      "providerStates": [
-        {
-          "name": "a connected target with a claude sign-in awaiting its code",
-          "params": {
-            "signInId": "00000000-0000-4000-8000-000000000003",
-            "targetId": "00000000-0000-4000-8000-000000000001"
-          }
-        }
-      ],
-      "request": {
-        "body": {
-          "content": {
-            "code": "contract-code#contract"
-          },
-          "contentType": "application/json",
-          "encoded": false
-        },
-        "generators": {
-          "path": {
-            "expression": "/system/api/targets/${targetId}/sign-ins/${signInId}/code",
-            "type": "ProviderState"
-          }
-        },
-        "headers": {
-          "Content-Type": [
-            "application/json"
-          ]
-        },
-        "matchingRules": {
-          "path": {
-            "combine": "AND",
-            "matchers": [
-              {
-                "match": "regex",
-                "regex": "^/system/api/targets/00000000-0000-4000-8000-000000000001/sign-ins/00000000-0000-4000-8000-000000000003/code$"
-              }
-            ]
-          }
-        },
-        "method": "POST",
-        "path": "/system/api/targets/00000000-0000-4000-8000-000000000001/sign-ins/00000000-0000-4000-8000-000000000003/code"
-      },
-      "response": {
-        "body": {
-          "content": {
-            "detail": null,
-            "harness": "claude",
-            "signInId": "00000000-0000-4000-8000-000000000003",
-            "state": "AWAITING_CODE",
-            "url": "https://claude.com/cai/oauth/authorize?code=true&client_id=contract&state=contract",
-            "userCode": null
-          },
-          "contentType": "application/json",
-          "encoded": false
-        },
-        "headers": {
-          "Content-Type": [
-            "application/json"
-          ]
-        },
-        "matchingRules": {
-          "body": {
-            "$.harness": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.signInId": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                }
-              ]
-            },
-            "$.state": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            },
-            "$.url": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "type"
-                }
-              ]
-            }
-          },
-          "header": {
-            "Content-Type": {
-              "combine": "AND",
-              "matchers": [
-                {
-                  "match": "regex",
-                  "regex": "application/json.*"
-                }
-              ]
-            }
-          }
-        },
-        "status": 202
       },
       "type": "Synchronous/HTTP"
     }

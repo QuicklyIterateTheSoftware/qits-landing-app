@@ -5,7 +5,6 @@ import { page, userEvent } from 'vitest/browser';
 import { EVENT_SOURCE, REOPEN_DEBOUNCE_MS } from '$core/events/domain-events';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import { TARGETS_POLL_MS } from '$core/system/target-events';
-import { SIGN_IN_POLL_MS } from '$core/system/sign-in';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
 import {
   openRoute,
@@ -17,7 +16,6 @@ import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 import { shootWidth, WIDTHS } from '../../../../testing/browser/shoot-width';
 import { BUSY_PREPARER, IDLE_PREPARER } from '../../../../testing/preparer-states';
 import {
-  AWAITING_CODE,
   CONNECTED,
   CONNECTED_WITH_LEASES,
   DECLARED,
@@ -44,8 +42,6 @@ const LEASES = `/system/api/leases?targetId=${ID}`;
 const PREPARERS = '/release/api/preparers';
 /** The RELEASE leases queued for release memory, read once for every card (qits-3532). */
 const CAPACITY = '/system/api/targets/capacity?slotType=RELEASE';
-/** The recorded claude sign-in's id ("a connected target", and the one awaiting its code). */
-const SIGN_IN = `${TARGET}/sign-ins/00000000-0000-4000-8000-000000000003`;
 /** The target's ad hoc maintenance window, and its recurring ones (qits-3705). */
 const MAINTENANCE = `${TARGET}/maintenance`;
 const SCHEDULES = `${MAINTENANCE}/schedules`;
@@ -206,19 +202,6 @@ describe('SystemTargetsPage (screenshots)', () => {
   const one = (method: string, url: string) =>
     http.expectOne((request) => request.method === method && request.urlWithParams === url);
 
-  /**
-   * Answers every open read of the followed sign-in with the recording awaiting its code; says how
-   * many there were.
-   */
-  async function answerFollows(opened: OpenedRoute): Promise<number> {
-    const follows = http.match((r) => r.method === 'GET' && r.url === SIGN_IN);
-    for (const read of follows) {
-      read.flush(await goldenMaster(AWAITING_CODE, 'getTargetSignIn', SYSTEM));
-    }
-    await opened.settled();
-    return follows.length;
-  }
-
   /** Answers the open Leases' read of the preparers from `state`. */
   const answerPreparers = async (state: string) =>
     one('GET', PREPARERS).flush(await goldenMaster(state, 'getReleasePreparers', 'qits-release'));
@@ -259,12 +242,6 @@ describe('SystemTargetsPage (screenshots)', () => {
       expect(slots[2]).toMatch(/desk\s*1\s*1\s*—/);
       // Release memory (qits-3532) is a row of its own, as memory; the recorded target offers none.
       expect(slots[3]).toMatch(/^release\s*none$/);
-      await expect.element(card.getByText('PRESENT', { exact: true })).toBeVisible();
-      await expect.element(card.getByText('ABSENT', { exact: true })).toBeVisible();
-      await expect
-        .element(card.getByRole('button', { name: 'Sign in to Claude again' }))
-        .toBeVisible();
-      await expect.element(card.getByRole('button', { name: 'Sign in to Kimi' })).toBeVisible();
       await expect.element(card.getByText('Passed', { exact: true })).toBeVisible();
       // The recorded memory reports nothing yet, so no Memory or Host memory line; the node memory
       // reserve is the service's own figure, there from the start.
@@ -1363,26 +1340,6 @@ describe('SystemTargetsPage (screenshots)', () => {
     await expect.element(card.getByRole('status')).toMatchTextContent('Health check requested');
   });
 
-  it('request-target-login-check sent: a refusal stays on the card', async () => {
-    const { opened, card } = await render();
-    await card.getByRole('button', { name: 'Check sign-in' }).click();
-    await opened.idle();
-    one('POST', `${TARGET}/login-check`).flush(
-      { code: 'TARGET_UNAVAILABLE', message: 'Target lab is not connected' },
-      { status: 409, statusText: 'Conflict' },
-    );
-    await opened.settled();
-    expect(reached()).toEqual(['request-target-login-check:sent']);
-    await expect
-      .element(card.getByRole('alert'))
-      .toMatchTextContent('The target’s runner is not connected.');
-    await shot(opened).toMatchScreenshot('login-check-refused', { kind: 'ERROR' });
-  });
-
-  // The login check's 202 is not shown here: qits-system answers it with no body, and the
-  // golden-master guard lets only a 204 flush nothing. Its pact row binds it, and the refusal
-  // above reaches `request-target-login-check:sent`.
-
   it.for(['quarantined', 'greenlit'])(
     'greenlight-target sent: Greenlight lifts a quarantine (%s)',
     async (picture, context) => {
@@ -1540,100 +1497,6 @@ describe('SystemTargetsPage (screenshots)', () => {
       .element(view.getByRole('region', { name: 'Install script' }))
       .toMatchTextContent('The install script could not be read.');
     await shot(opened).toMatchScreenshot('install-script-unavailable', { kind: 'ERROR' });
-  });
-
-  it.each(['sign-in-code', 'sign-in-cancelled'])(
-    'start-, submit-, cancel-target-sign-in sent: a sign-in is followed until it is cancelled (%s)',
-    async (picture) => {
-      const pass = movableClock();
-      const { opened, card } = await render();
-      await card.getByRole('button', { name: 'Sign in to Claude again' }).click();
-      await opened.idle();
-      const start = one('POST', `${TARGET}/sign-ins`);
-      expect(start.request.body).toEqual({ harness: 'claude' });
-      start.flush(await goldenMaster(CONNECTED, 'startTargetSignIn', SYSTEM), {
-        status: 202,
-        statusText: 'Accepted',
-      });
-      await opened.settled();
-      const signIn = card.getByRole('group', { name: 'Claude sign-in' });
-      await expect.element(signIn).toMatchTextContent('Starting the sign-in on the target…');
-      // No event follows a sign-in: it is read again every 2 s while it has not settled.
-      await pass(SIGN_IN_POLL_MS + 150);
-      await opened.idle();
-      expect(await answerFollows(opened)).toBe(1);
-      await expect.element(signIn).toMatchTextContent('paste the code the browser shows');
-      const link = signIn.getByRole('link', { name: 'Open the Claude sign-in page' });
-      await expect.element(link).toBeVisible();
-      expect(link.element().getAttribute('href')).toMatch(/^https:\/\/claude\.com\//);
-      await userEvent.fill(signIn.getByRole('textbox'), 'contract-code#contract');
-      if (picture === 'sign-in-code') {
-        await shot(opened).toMatchScreenshot('sign-in-code', { kind: 'DATA' });
-      }
-      await signIn.getByRole('button', { name: 'Submit' }).click();
-      await opened.idle();
-      const code = one('POST', `${SIGN_IN}/code`);
-      expect(code.request.body).toEqual({ code: 'contract-code#contract' });
-      code.flush(await goldenMaster(AWAITING_CODE, 'submitTargetSignInCode', SYSTEM), {
-        status: 202,
-        statusText: 'Accepted',
-      });
-      await answerFollows(opened);
-      // Once per state: the field waits until the sign-in moves.
-      await expect.element(signIn.getByRole('textbox')).toBeDisabled();
-      await expect
-        .element(signIn)
-        .toMatchTextContent('Code sent: waiting for the target to take it.');
-      await signIn.getByRole('button', { name: 'Cancel sign-in' }).click();
-      await opened.idle();
-      one('DELETE', SIGN_IN).flush(
-        await goldenMaster(AWAITING_CODE, 'cancelTargetSignIn', SYSTEM),
-        {
-          status: 202,
-          statusText: 'Accepted',
-        },
-      );
-      await answerFollows(opened);
-      expect(reached()).toEqual([
-        'start-target-sign-in:sent',
-        'submit-target-sign-in-code:sent',
-        'cancel-target-sign-in:sent',
-      ]);
-      await expect.element(signIn).toMatchTextContent('The sign-in was cancelled.');
-      if (picture === 'sign-in-cancelled') {
-        await shot(opened).toMatchScreenshot('sign-in-cancelled', { kind: 'DATA' });
-      }
-      // Settled: nothing reads it again.
-      await pass(SIGN_IN_POLL_MS + 150);
-      await opened.idle();
-      http.expectNone((r) => r.url === SIGN_IN);
-    },
-  );
-
-  it('follows the running sign-in a SIGN_IN_RUNNING refusal names', async () => {
-    const { opened, card } = await render();
-    await card.getByRole('button', { name: 'Sign in to Claude again' }).click();
-    await opened.idle();
-    one('POST', `${TARGET}/sign-ins`).flush(
-      {
-        code: 'SIGN_IN_RUNNING',
-        message: 'A claude sign-in is running: 00000000-0000-4000-8000-000000000003',
-      },
-      { status: 409, statusText: 'Conflict' },
-    );
-    await opened.idle();
-    one('GET', SIGN_IN).flush(await goldenMaster(AWAITING_CODE, 'getTargetSignIn', SYSTEM));
-    await opened.settled();
-    await expect
-      .element(card.getByRole('group', { name: 'Claude sign-in' }))
-      .toMatchTextContent('paste the code the browser shows');
-    await card.getByRole('button', { name: 'Cancel sign-in' }).click();
-    await opened.idle();
-    one('DELETE', SIGN_IN).flush(await goldenMaster(AWAITING_CODE, 'cancelTargetSignIn', SYSTEM), {
-      status: 202,
-      statusText: 'Accepted',
-    });
-    await answerFollows(opened);
   });
 
   it('reads the targets again on Refresh, and after a runner connected', async () => {

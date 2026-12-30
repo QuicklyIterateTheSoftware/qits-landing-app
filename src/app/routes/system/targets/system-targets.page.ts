@@ -72,7 +72,7 @@ const TARGET_PAGE_EVENTS = [
  * marked in the card); the count is derived from the whole answer.
  *
  * Staleness (qits-1270): the resource's `refreshOn`, `TARGET_EVENTS` (
- * `TargetLoginChanged`, `TargetConnectionChanged`, `TargetRenamed`), `TargetDeleted`, `TargetOomKilled`,
+ * `TargetConnectionChanged`, `TargetRenamed`), `TargetDeleted`, `TargetOomKilled`,
  * `TargetMaintenanceStarted` and `TargetMaintenanceEnded` (qits-3705) → the whole list, debounced
  * 1 s. What the leases move (a target's slots in use and its `releaseMemory`, the queued count, a
  * card's open Leases) no event tells (qits-5566): the list, the count and the open Leases are read
@@ -80,8 +80,7 @@ const TARGET_PAGE_EVENTS = [
  * patching (release memory included, qits-3532), greenlighting a target, rotating its token and a health check's result publish no
  * event, so the page reads the list again after each of its own writes (a slots recalculation,
  * qits-2940, answers the target, which replaces its row instead), and Refresh covers a
- * change made elsewhere (the CLI, another person). A running sign-in, which no event announces
- * either, is read again every 2 s while its card is open (`app-target-sign-in`, `pollWhile`).
+ * change made elsewhere (the CLI, another person).
  */
 @Component({
   selector: 'app-system-targets-page',

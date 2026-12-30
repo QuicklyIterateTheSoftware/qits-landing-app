@@ -19,6 +19,7 @@ import { AGENT_SURFACES } from '$core/agent-configuration/agent-configuration.op
 import { SURFACE_NAMES, surfaceName } from '$core/agent-configuration/surface-names';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
+import { HarnessLogins } from '$patterns/agent-configuration/harness-logins/harness-logins';
 import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
@@ -46,6 +47,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     Chip,
+    HarnessLogins,
     LoadFailure,
     PageLayoutComponent,
     QitsEntity,
@@ -147,6 +149,8 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
             </ul>
           </ui-spinner>
         }
+
+        <app-harness-logins class="mt-8" />
       </app-page-layout>
     </div>
   `,

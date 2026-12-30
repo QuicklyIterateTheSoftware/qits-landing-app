@@ -19,7 +19,6 @@ describe('signedOutHarness', () => {
 
   it('says nothing for a signed-in harness, or one the report does not hold', () => {
     expect(signedOutHarness(report(SIGNED_IN), 'CLAUDE')).toBeNull();
-    expect(signedOutHarness(report(SIGNED_OUT), 'KIMI')).toBeNull();
     expect(signedOutHarness(report(SIGNED_OUT), 'AGY')).toBeNull();
   });
 

@@ -8,7 +8,7 @@ describe('targetHealthOf (qits-2351)', () => {
         ok: true,
         checks: [
           { ok: true, data: {}, name: 'docker', detail: null },
-          { ok: false, data: {}, name: 'login', detail: 'kimi is ABSENT' },
+          { ok: false, data: {}, name: 'disk', detail: 'disk space low' },
         ],
         detail: '',
         requestId: null,
@@ -19,7 +19,7 @@ describe('targetHealthOf (qits-2351)', () => {
       detail: undefined,
       checks: [
         { name: 'docker', ok: true, detail: undefined },
-        { name: 'login', ok: false, detail: 'kimi is ABSENT' },
+        { name: 'disk', ok: false, detail: 'disk space low' },
       ],
     });
   });

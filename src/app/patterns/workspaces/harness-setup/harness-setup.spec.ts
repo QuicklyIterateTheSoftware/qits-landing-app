@@ -1,7 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Component, PLATFORM_ID } from '@angular/core';
+import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { client as workspaceDaemonClient } from '../../../api/workspace-daemon/client.gen';
 import { provideHeyApiClient } from '../../../api/workspace-daemon/client/client.gen';
 import { QITS_DOMAIN_EVENTS, type QitsDomainEvent } from '@qits/angular';
@@ -54,10 +55,11 @@ const BASE = `${ORIGIN}/workspaces/container/${ROW}`;
 
 @Component({
   imports: [HarnessSetup],
-  template: `<app-harness-setup [workspaceRowId]="row" harness="CLAUDE" />`,
+  template: `<app-harness-setup [workspaceRowId]="row" harness="CLAUDE" [adhoc]="adhoc()" />`,
 })
 class Host {
   readonly row = ROW;
+  readonly adhoc = signal(false);
 }
 
 /** `HarnessSetup` on qits-workspace-daemon's recorded states: the slot's harness install. */
@@ -73,6 +75,7 @@ describe('HarnessSetup', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: PLATFORM_ID, useValue: 'browser' },
+        provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(workspaceDaemonClient),
@@ -109,8 +112,9 @@ describe('HarnessSetup', () => {
     fixture.detectChanges();
   }
 
-  async function open(report = SIGNED_IN) {
+  async function open(report = SIGNED_IN, adhoc = false) {
     fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.adhoc.set(adhoc);
     fixture.detectChanges();
     await settle();
     http
@@ -133,8 +137,17 @@ describe('HarnessSetup', () => {
     expect(sockets).toEqual([]);
   });
 
-  it('says nobody signed the harness in, and attaches to the sign-in terminal it opens', async () => {
-    await open(SIGNED_OUT);
+  it('links platform workspaces to Agent configuration when signed out', async () => {
+    await open(SIGNED_OUT, false);
+    expect(text()).toContain('Nobody has signed Claude Code in');
+    expect(element().querySelector('app-sign-in-notice a')?.getAttribute('href')).toBe(
+      '/agent-configuration',
+    );
+    expect(button('Open the sign-in terminal')).toBeUndefined();
+  });
+
+  it('says nobody signed the harness in for ad-hoc workspaces, and attaches to the sign-in terminal it opens', async () => {
+    await open(SIGNED_OUT, true);
     expect(text()).toContain('Nobody has signed Claude Code in');
     button('Open the sign-in terminal').click();
     await settle();
@@ -165,8 +178,8 @@ describe('HarnessSetup', () => {
     expect(sockets).toHaveLength(1);
   });
 
-  it('says why the sign-in terminal did not open', async () => {
-    await open(SIGNED_OUT);
+  it('says why the sign-in terminal did not open for ad-hoc workspaces', async () => {
+    await open(SIGNED_OUT, true);
     button('Open the sign-in terminal').click();
     await settle();
     // No refused sign-in is recorded; an error answer is only a status and its message.
@@ -268,19 +281,6 @@ describe('HarnessSetup', () => {
       await settle();
       http.expectNone(`${BASE}/agent-plugins`);
       expect(text()).toContain('Go language server');
-    });
-
-    it('never reads them for Kimi', async () => {
-      (await openPending()).flush(reportFor('KIMI'));
-      await shown();
-      await settle();
-      http.expectNone(`${BASE}/agent-plugins`);
-      expect(text()).toContain('Kimi Code has no plugins.');
-      await burst('WorkspaceStarted');
-      http.expectOne(`${BASE}/agents/available`).flush(reportFor('KIMI'));
-      await shown();
-      await settle();
-      http.expectNone(`${BASE}/agent-plugins`);
     });
   });
 

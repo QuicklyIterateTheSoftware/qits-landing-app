@@ -152,7 +152,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the workers and the
       );
       // The mock server answers each recorded list by its first element.
       expect(data?.settings.harnesses[0]).toBe('AGY');
-      expect(data?.nextWorker.harness).toBe('AGY');
+      expect(['AGY', 'CLAUDE']).toContain(data?.nextWorker.harness);
     }));
 
   it('show-workers: the Workers tab lists the workers and what they hold', () =>

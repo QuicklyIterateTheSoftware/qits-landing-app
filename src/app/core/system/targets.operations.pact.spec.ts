@@ -10,7 +10,6 @@ import { provideHeyApiClient } from '../../api/system/client/client.gen';
 import { addGoldenInteraction, assertPactPart } from '@qits/angular/testing';
 import { isRecorded, systemGoldenMasters as masters } from '../../../testing/golden-masters';
 import {
-  AWAITING_CODE,
   CONNECTED,
   CONNECTED_WITH_LEASES,
   DECLARED,
@@ -31,7 +30,6 @@ import {
 } from '../../../testing/system-states';
 import { signInAs, stateBearer } from '../../../testing/state-bearer';
 import type { InteractionSlug } from '../../interactions';
-import { isTerminal } from './sign-in';
 import { targetHealthOf } from './target-health';
 import { STATUS_ONLY, TARGET_REFUSAL } from './targets.consumes';
 import {
@@ -42,14 +40,9 @@ import {
   TARGET_HEALTH,
   TARGET_HEALTH_CHECK,
   TARGET_INSTALL_SCRIPT,
-  TARGET_LOGIN_CHECK,
   TARGET_MIRROR_RESET,
   TARGET_PATCH,
   TARGET_ROWS,
-  TARGET_SIGN_IN_CANCEL,
-  TARGET_SIGN_IN_CODE,
-  TARGET_SIGN_IN_READ,
-  TARGET_SIGN_IN_START,
   TARGET_SLOTS_RECALCULATE,
   TARGET_TOKEN_ROTATE,
 } from './targets.operations';
@@ -125,11 +118,6 @@ const OPERATIONS = [
   'greenlightTarget',
   'getTargetHealth',
   'requestTargetHealthCheck',
-  'requestTargetLoginCheck',
-  'startTargetSignIn',
-  'getTargetSignIn',
-  'submitTargetSignInCode',
-  'cancelTargetSignIn',
   'recalculateTargetSlots',
   'resetTargetNodeMirror',
   'getTargetCapacity',
@@ -166,10 +154,6 @@ const LATE_FIELDS = [
   'upgradingSince',
   // qits-4171: what the runner's hello reported; binds once a pinned recording holds it.
   'capabilities',
-  // qits-5160: manual agy sign-in command; binds once a pinned recording holds it.
-  'agyLoginCommand',
-  // qits-5187: dynamic harness login list; binds once a pinned recording holds it.
-  'harnessLogins',
 ] as const;
 
 /** Whether `target`, one recorded target, holds `field`. */
@@ -251,11 +235,6 @@ describe('qits-landing-app → qits-system-goservice pact: the targets', () => {
       TARGET_GREENLIGHT,
       TARGET_HEALTH,
       TARGET_HEALTH_CHECK,
-      TARGET_LOGIN_CHECK,
-      TARGET_SIGN_IN_START,
-      TARGET_SIGN_IN_READ,
-      TARGET_SIGN_IN_CODE,
-      TARGET_SIGN_IN_CANCEL,
       TARGET_SLOTS_RECALCULATE,
     ]) {
       expect(operation.provider).toBe(PROVIDER);
@@ -276,7 +255,6 @@ describe('qits-landing-app → qits-system-goservice pact: the targets', () => {
       expect(target.name).toBe('lab');
       expect(target.connected).toBe(true);
       expect(target.hostname).toBe('node-1');
-      expect(target.login?.claude).toBe('PRESENT');
       expect(target.maximums?.workspace).toBeNull();
       expect(target.gitMirror).toBe(false);
     }));
@@ -688,21 +666,6 @@ describe('qits-landing-app → qits-system-goservice pact: the targets', () => {
       expect((error as { code?: string } | undefined)?.code).toBe('TARGET_UNAVAILABLE');
     }));
 
-  it('request-target-login-check: a disconnected target refuses, TARGET_UNAVAILABLE', () =>
-    given(
-      DECLARED,
-      'requestTargetLoginCheck',
-      'request-target-login-check',
-      TARGET_REFUSAL,
-    ).executeTest(async (server) => {
-      const id = param(DECLARED, 'requestTargetLoginCheck', 'targetId');
-      const { error, response } = await at(server.url, () =>
-        TARGET_LOGIN_CHECK.fetch({ path: { id } }),
-      );
-      expect(response?.status).toBe(409);
-      expect((error as { code?: string } | undefined)?.code).toBe('TARGET_UNAVAILABLE');
-    }));
-
   it.skipIf(!isRecorded(CONNECTED, 'requestTargetHealthCheck', masters))(
     'request-target-health-check: a connected target takes it',
     () =>
@@ -720,92 +683,4 @@ describe('qits-landing-app → qits-system-goservice pact: the targets', () => {
         expect(response?.status).toBe(202);
       }),
   );
-
-  it.skipIf(!isRecorded(CONNECTED, 'requestTargetLoginCheck', masters))(
-    'request-target-login-check: a connected target takes it',
-    () =>
-      given(
-        CONNECTED,
-        'requestTargetLoginCheck',
-        'request-target-login-check',
-        STATUS_ONLY,
-      ).executeTest(async (server) => {
-        const id = param(CONNECTED, 'requestTargetLoginCheck', 'targetId');
-        const { error, response } = await at(server.url, () =>
-          TARGET_LOGIN_CHECK.fetch({ path: { id } }),
-        );
-        expect(error).toBeUndefined();
-        expect(response?.status).toBe(202);
-      }),
-  );
-
-  it('start-target-sign-in: a sign-in starts, STARTING', () =>
-    given(
-      CONNECTED,
-      'startTargetSignIn',
-      'start-target-sign-in',
-      TARGET_SIGN_IN_START.consumes,
-    ).executeTest(async (server) => {
-      const id = param(CONNECTED, 'startTargetSignIn', 'targetId');
-      const body = sent<{ harness: string }>(CONNECTED, 'startTargetSignIn');
-      const { data, error } = await at(server.url, () =>
-        TARGET_SIGN_IN_START.fetch({ path: { id }, body }),
-      );
-      expect(error).toBeUndefined();
-      expect(data?.state).toBe('STARTING');
-      expect(data?.harness).toBe('claude');
-      expect(data?.signInId).toBeTruthy();
-    }));
-
-  it('follow-target-sign-in: a running sign-in reads as awaiting its code, with its link', () =>
-    given(
-      AWAITING_CODE,
-      'getTargetSignIn',
-      'follow-target-sign-in',
-      TARGET_SIGN_IN_READ.consumes,
-    ).executeTest(async (server) => {
-      const id = param(AWAITING_CODE, 'getTargetSignIn', 'targetId');
-      const signInId = param(AWAITING_CODE, 'getTargetSignIn', 'signInId');
-      const { data, error } = await at(server.url, () =>
-        TARGET_SIGN_IN_READ.fetch({ path: { id, signInId } }),
-      );
-      expect(error).toBeUndefined();
-      expect(data?.state).toBe('AWAITING_CODE');
-      expect(data?.url).toMatch(/^https:/);
-      expect(isTerminal(data?.state)).toBe(false);
-    }));
-
-  it('submit-target-sign-in-code: the code is handed over', () =>
-    given(
-      AWAITING_CODE,
-      'submitTargetSignInCode',
-      'submit-target-sign-in-code',
-      TARGET_SIGN_IN_CODE.consumes,
-    ).executeTest(async (server) => {
-      const id = param(AWAITING_CODE, 'submitTargetSignInCode', 'targetId');
-      const signInId = param(AWAITING_CODE, 'submitTargetSignInCode', 'signInId');
-      const body = sent<{ code: string }>(AWAITING_CODE, 'submitTargetSignInCode');
-      const { data, error } = await at(server.url, () =>
-        TARGET_SIGN_IN_CODE.fetch({ path: { id, signInId }, body }),
-      );
-      expect(error).toBeUndefined();
-      expect(data?.state).toBe('AWAITING_CODE');
-    }));
-
-  it('cancel-target-sign-in: Cancel ends the sign-in, CANCELLED', () =>
-    given(
-      AWAITING_CODE,
-      'cancelTargetSignIn',
-      'cancel-target-sign-in',
-      TARGET_SIGN_IN_CANCEL.consumes,
-    ).executeTest(async (server) => {
-      const id = param(AWAITING_CODE, 'cancelTargetSignIn', 'targetId');
-      const signInId = param(AWAITING_CODE, 'cancelTargetSignIn', 'signInId');
-      const { data, error } = await at(server.url, () =>
-        TARGET_SIGN_IN_CANCEL.fetch({ path: { id, signInId } }),
-      );
-      expect(error).toBeUndefined();
-      expect(data?.state).toBe('CANCELLED');
-      expect(isTerminal(data?.state)).toBe(true);
-    }));
 });

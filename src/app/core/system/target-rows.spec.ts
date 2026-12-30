@@ -3,11 +3,7 @@ import {
   ceilingValid,
   draftOf,
   gitMirrorLine,
-  harnessLoginsOf,
   imageMirrorLine,
-  loginCommandOf,
-  loginOf,
-  loginTone,
   dockerSize,
   memoryLine,
   nodeMemoryLine,
@@ -44,47 +40,6 @@ describe('a target’s card lines (qits-2351)', () => {
     expect(slotsInUse({ ...LAB, used: { ...LAB.used, desk: 2 } } as never)).toBe(
       '3/6 slots in use',
     );
-  });
-
-  it('reads a harness’s sign-in, UNKNOWN when unsaid, and its tone', () => {
-    const row = { login: { claude: 'PRESENT', kimi: 'ABSENT' } } as never;
-    expect(loginOf(row, 'claude')).toBe('PRESENT');
-    expect(loginOf(row, 'other')).toBe('UNKNOWN');
-    expect(loginTone('PRESENT')).toBe('ok');
-    expect(loginTone('ABSENT')).toBe('failed');
-    expect(loginTone('UNKNOWN')).toBe('waiting');
-  });
-
-  it('picks each harness’s manual command', () => {
-    const row = { loginCommand: 'docker run claude', kimiLoginCommand: null } as never;
-    expect(loginCommandOf(row, 'claude')).toBe('docker run claude');
-    expect(loginCommandOf(row, 'kimi')).toBeUndefined();
-    expect(loginCommandOf(row, 'agy')).toBeUndefined();
-    const agy = { loginCommand: 'docker run claude', agyLoginCommand: 'docker run agy' } as never;
-    expect(loginCommandOf(agy, 'agy')).toBe('docker run agy');
-  });
-
-  it('reads harnessLogins dynamically from the backend when present', () => {
-    const row = {
-      harnessLogins: [
-        {
-          harness: 'claude',
-          displayName: 'Claude',
-          state: 'PRESENT',
-          loginCommand: 'docker claude',
-        },
-        {
-          harness: 'codex',
-          displayName: 'Codex CLI',
-          state: 'ABSENT',
-          loginCommand: 'docker codex',
-        },
-      ],
-    } as never;
-    expect(harnessLoginsOf(row)).toEqual([
-      { harness: 'claude', displayName: 'Claude', state: 'PRESENT', loginCommand: 'docker claude' },
-      { harness: 'codex', displayName: 'Codex CLI', state: 'ABSENT', loginCommand: 'docker codex' },
-    ]);
   });
 
   it('says the node’s memory only when the runner reported some', () => {

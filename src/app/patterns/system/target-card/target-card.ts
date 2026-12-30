@@ -49,9 +49,7 @@ import {
   ceilingValid,
   draftOf,
   gitMirrorLine,
-  harnessLoginsOf,
   imageMirrorLine,
-  loginTone,
   memoryLine,
   nodeMemoryLine,
   optionalSlots,
@@ -75,7 +73,6 @@ import {
   TARGET_MIRROR_RESET,
   TARGET_HEALTH,
   TARGET_HEALTH_CHECK,
-  TARGET_LOGIN_CHECK,
   TARGET_PATCH,
   TARGET_SLOTS_RECALCULATE,
   TARGET_TOKEN_ROTATE,
@@ -83,7 +80,6 @@ import {
 import { CopyText } from '$patterns/workspaces/copy-text/copy-text';
 import { TargetMaintenance } from '$patterns/system/target-maintenance/target-maintenance';
 import { TargetPreparer } from '$patterns/system/target-preparer/target-preparer';
-import { TargetSignIn } from '$patterns/system/target-sign-in/target-sign-in';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { Chip } from '$ui/components/chip/chip';
@@ -112,10 +108,6 @@ import { Spinner } from '$ui/components/spinner/spinner';
  *   the target offers to RELEASE leases, as memory rather than slots (`4000 / 8000 MB leased ·
  *   4000 MB free`, then the platform's queued RELEASE leases the page hands in, `releaseQueued`),
  *   or a quiet `none`.
- * - Sign-in: each harness's PRESENT / ABSENT / UNKNOWN, when it was checked, **Check sign-in**
- *   (`request-target-login-check`; its answer arrives as `TargetLoginChanged`), each harness's
- *   sign-in flow (`app-target-sign-in`) and its manual command (`loginCommand`,
- *   `kimiLoginCommand`, `agyLoginCommand`) behind a disclosure, with Copy.
  * - Health: the last check passed or failed and when, **Run health check**
  *   (`request-target-health-check`), and Details, which read `TARGET_HEALTH` on opening: each check,
  *   or "No health check has settled yet." on a 204.
@@ -192,7 +184,6 @@ import { Spinner } from '$ui/components/spinner/spinner';
     Spinner,
     TargetMaintenance,
     TargetPreparer,
-    TargetSignIn,
   ],
   host: { class: 'block rounded-md border border-line bg-surface px-4 py-3' },
   template: `
@@ -319,51 +310,6 @@ import { Spinner } from '$ui/components/spinner/spinner';
             </tr>
           </tbody>
         </table>
-      </section>
-
-      <section class="flex flex-col gap-2" [attr.aria-label]="row.name + ' sign-in'">
-        <div class="flex flex-wrap items-center gap-2">
-          <h3 class="m-0 text-sm font-semibold text-fg">Sign-in</h3>
-          <span class="text-xs text-fg-soft" [fieldOf]="row" [qitsField]="marks.checked">{{
-            checked()
-          }}</span>
-          <ui-action-button [action]="loginCheck()" />
-        </div>
-        @for (entry of harnessLoginsOf(row); track entry.harness) {
-          <div class="flex flex-col gap-1.5 border-l-2 border-line pl-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-mono text-sm text-fg" [fieldOf]="row" [qitsField]="marks.login">{{
-                entry.harness
-              }}</span>
-              <ui-chip
-                [label]="entry.state"
-                [tone]="loginTone(entry.state)"
-                [fieldOf]="row"
-                [qitsField]="marks.login"
-              />
-            </div>
-            <app-target-sign-in
-              [targetId]="row.id ?? ''"
-              [harness]="entry.harness"
-              [displayName]="entry.displayName"
-              [connected]="!!row.connected"
-              [login]="entry.state"
-              (signedIn)="changed.emit()"
-            />
-            @if (entry.loginCommand; as command) {
-              <details class="text-sm">
-                <summary class="cursor-pointer text-fg-soft">Sign in by hand on the node</summary>
-                <app-copy-text
-                  class="mt-1"
-                  [text]="command"
-                  label="Copy command"
-                  [fieldOf]="row"
-                  [qitsField]="marks.command"
-                />
-              </details>
-            }
-          </div>
-        }
       </section>
 
       <section class="flex flex-col gap-2" [attr.aria-label]="row.name + ' health'">
@@ -963,7 +909,6 @@ export class TargetCard {
   });
   protected readonly resettingImages = outcomes('reset-target-images', { sent: stay() });
   protected readonly checkingHealth = outcomes('request-target-health-check', { sent: stay() });
-  protected readonly checkingLogin = outcomes('request-target-login-check', { sent: stay() });
   protected readonly recalculating = outcomes('recalculate-target-slots', { sent: stay() });
 
   private readonly patchRun = qitsMutation(TARGET_PATCH, { offline: 'online-only' });
@@ -972,7 +917,6 @@ export class TargetCard {
   private readonly deleteRun = qitsMutation(TARGET_DELETE, { offline: 'online-only' });
   private readonly resetRun = qitsMutation(TARGET_MIRROR_RESET, { offline: 'online-only' });
   private readonly healthCheckRun = qitsMutation(TARGET_HEALTH_CHECK, { offline: 'online-only' });
-  private readonly loginCheckRun = qitsMutation(TARGET_LOGIN_CHECK, { offline: 'online-only' });
   private readonly recalculateRun = qitsMutation(TARGET_SLOTS_RECALCULATE, {
     offline: 'online-only',
   });
@@ -980,8 +924,6 @@ export class TargetCard {
   protected readonly slotTypes = SLOT_TYPES;
   protected readonly marks = MARKS;
   protected readonly connectionChip = connectionChip;
-  protected readonly harnessLoginsOf = harnessLoginsOf;
-  protected readonly loginTone = loginTone;
 
   /** The health Details are open: the last settled check is read. */
   protected readonly healthOpen = signal(false);
@@ -1171,11 +1113,6 @@ export class TargetCard {
     () => this.reserveInvalid() || this.reserveRefusal() !== null,
   );
 
-  protected readonly checked = computed(() => {
-    const at = this.target().login?.checkedAt;
-    return at ? `checked ${formatRelativeTime(at)}` : 'never checked';
-  });
-
   protected readonly healthAt = computed(() => {
     const at = this.target().lastHealthCheckAt;
     return at ? `last checked ${formatRelativeTime(at)}` : 'no health check yet';
@@ -1191,14 +1128,6 @@ export class TargetCard {
     disabled: this.busy(),
     outcomes: [this.greenlighting.sent],
     callback: () => void this.lift(),
-  }));
-
-  protected readonly loginCheck = computed((): Action => ({
-    label: 'Check sign-in',
-    variant: 'muted',
-    disabled: this.busy(),
-    outcomes: [this.checkingLogin.sent],
-    callback: () => void this.checkLogin(),
   }));
 
   protected readonly healthCheck = computed((): Action => ({
@@ -1492,13 +1421,6 @@ export class TargetCard {
     this.confirmingReset.set(null);
   }
 
-  private checkLogin(): Promise<void> {
-    return this.write(this.checkingLogin.sent, 'check the sign-in', async () => {
-      await this.loginCheckRun.run({ path: { id: this.id() } });
-      return 'Sign-in check sent: the answer shows here when the runner reports it.';
-    });
-  }
-
   private checkHealth(): Promise<void> {
     return this.write(this.checkingHealth.sent, 'run a health check', async () => {
       await this.healthCheckRun.run({ path: { id: this.id() } });
@@ -1646,9 +1568,6 @@ const MARKS = {
   inUse: { derived: ['used', 'slotsTotal'] },
   total: { derived: ['slotsTotal', 'slots'] },
   slots: { derived: ['used', 'reservations', 'maximums'] },
-  checked: { derived: ['login.checkedAt'] },
-  login: { derived: ['login', 'harnessLogins'] },
-  command: { derived: ['loginCommand', 'kimiLoginCommand', 'agyLoginCommand', 'harnessLogins'] },
   health: { derived: ['lastHealthCheckOk'] },
   healthAt: { derived: ['lastHealthCheckAt'] },
   memory: { derived: ['memory'] },
