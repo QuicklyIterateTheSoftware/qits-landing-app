@@ -9,7 +9,7 @@ import { provideHeyApiClient } from '../../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../../testing/golden-masters';
 import { FakeLiveStreams } from '../../../../testing/live-release';
 import { localMinute } from '$core/nodes/node-maintenance';
-import type { NodeResourcesEntry } from '$core/nodes/nodes.consumes';
+import type { NodeDetails, NodeResourcesEntry } from '$core/nodes/nodes.consumes';
 import { EDIT_FORBIDDEN } from '$core/nodes/nodes-refusals';
 import { NodePage } from './node.page';
 
@@ -28,6 +28,7 @@ const RUNNING = 'a running container, asked by an admin';
 const ALLOTTED = 'a node with allotments, asked by an admin';
 const CLEANED = 'a node with unused images, asked by an admin';
 const MAINTAINED = 'a node in maintenance, asked by an admin';
+const UNWELL = 'a node whose health check fails, asked by an admin';
 const NO_SWARM = 'a node without a subnet for a swarm, asked by an admin';
 const WITH_SUBNET = 'a node with a subnet for a swarm, asked by an admin';
 const TWO_SWARMS = 'two swarms whose subnets conflict, asked by an admin';
@@ -207,6 +208,20 @@ describe('NodePage', () => {
     http.expectOne(`${API}/nodes/laptop`).flush(laptop());
     await redraw();
     expect(element().querySelector('[data-in-maintenance]')).toBeNull();
+  });
+
+  it('says why it gets no new containers, and takes it back once it is well (nodes-145)', async () => {
+    await open('laptop');
+    const unwell = nodesGoldenMaster<NodeDetails>(UNWELL, 'getNode');
+    await answer(unwell);
+    const said = text('[data-unwell]');
+    expect(said).toContain(
+      `no new containers since ${localMinute(unwell.health!.since)}: ${unwell.health!.reason}`,
+    );
+    expect(said).toContain('What runs there goes on.');
+    await press('Refresh');
+    await answer({ ...unwell, health: null });
+    expect(element().querySelector('[data-unwell]')).toBeNull();
   });
 
   it('shows all values of its machine, and names what cannot be measured', async () => {

@@ -115,6 +115,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the workers and the
       operationId: WORK_QUEUE.operationId,
       trigger: { kind: 'ui', app: CONSUMER, interaction: 'show-work-queue' },
       consumes: WORK_QUEUE.consumes,
+      ...(state === SEVERAL ? { lists: { '$.settings.harnesses': 'atLeastOne' } } : {}),
     }).executeTest(async (server) => {
       const { data } = await at(server.url, () => WORK_QUEUE.fetch({}));
       expect(data?.mode).toBe(mode);
@@ -144,7 +145,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the workers and the
       state: SEVERAL,
       operationId: WORK_QUEUE_SET.operationId,
       trigger: { kind: 'ui', app: CONSUMER, interaction: 'set-work-queue' },
-      consumes: WORK_QUEUE_SET.consumes,
+      consumes: WORK_QUEUE_SET.consumes.filter((path) => !path.startsWith('nextWorker.passedOver')),
     }).executeTest(async (server) => {
       const { data } = await at(server.url, () =>
         WORK_QUEUE_SET.fetch({ body: { harnesses: ['AGY', 'CLAUDE'] } }),

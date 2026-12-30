@@ -711,12 +711,9 @@ qits-2359), IdP admin and Toggles (below). Such a section may list its own pages
 while the URL is within the section (`openGlobalChildren`), with the same markup, each its own
 exit (a `GlobalPath`); the entry is then marked by `globalCurrentOf`, `currentOf`'s rule: `page`
 on its own page, `true` while one of its pages below it is the current one (that page `page`).
-System's are Services, Nodes, Configs, Secrets, Targets and Signing keys
-(`open-sidebar-system-page`, `services`/`nodes`/`configs`/`secrets`/`targets`/`signingKeys`,
-`exit('system/swarm/services')`, `exit('system/swarm/nodes')`, `exit('system/swarm/configs')`
-(qits-2348), `exit('system/swarm/secrets')` (qits-2350), `exit('system/targets')` (qits-2351),
-`exit('system/signing-keys')` (qits-4182));
-qits-2347…qits-2356 add one each.
+System's are Targets, Signing keys and Egress secrets (`open-sidebar-system-page`,
+`targets`/`signingKeys`/`egressSecrets`, `exit('system/targets')` (qits-2351),
+`exit('system/signing-keys')` (qits-4182), `exit('system/egress/secrets')` (qits-5777)).
 Mirror's are Caches and OCI upstreams (`open-sidebar-mirror-page`, `caches`/`upstreams`,
 `exit('mirror/repositories')`, `exit('mirror/upstreams')`, qits-2479); Caches stays current on one
 cache root's page below it. Orchestrator lists its processes (qits-2480): Garbage collection
@@ -787,9 +784,10 @@ lists the UIs below the path.
 
 The Nodes pages (qits-5015, epic qits-4986) are the platform's private network, from nodes-control
 (`core/nodes/`, `patterns/nodes/`): the overview (`/nodes`, `NodesPage`), one node (`/nodes/<node>`,
-`NodePage`) and the invite of a new one (`/nodes/-/add`, `NodeAddPage`, `?target=` preselects; `-` can
-be no node's name). A node is named by its target's name in URLs and joins, as qits-system keeps those
-unique. The overview shows the same pairs twice: as a graph (`ui-node-graph`, from 768px up) and as
+`NodePage`) and the invite of a machine (`/nodes/-/add`, `NodeAddPage`, `?target=` preselects; `-` can
+be no node's name): a new one by its name alone (`create`, nodes-143), or one for a node of the list. What is
+wrong with the name is said at its field (`nameProblem`, `refusedName`). A node is named by its `target`, a name that
+nodes-control keeps unique, in URLs and joins. The overview shows the same pairs twice: as a graph (`ui-node-graph`, from 768px up) and as
 a list (`app-node-links`), which does all the graph does. `node-links.ts` makes one entry of a pair
 from both nodes' reported paths, the direct connections and the open suggestions: `direct` once
 either side is, since one working direction is enough; `broken` only when neither is and a defined
@@ -854,6 +852,11 @@ its node and no `load` in its resources: the page then shows neither the table (
 of the load. The table's own browser spec shows it (`applied`); the page's cannot, as
 no recording lists the containers of one node.
 
+A node whose health check fails gets no new containers (nodes-145, nodes-control's contract §14.14): its page and its
+row in the list say since when and why (`app-node-health`, `healthTitle`), from its `health`, null while it is
+well. The text is the service's `reason`; nothing goes by `check`, as more checks can come. The graph does not mark it. No released
+recording of `listNodes` has one, so the list's plain spec derives it.
+
 Maintenance (qits-5349, nodes-control's contract §14.13): the page of a joined node shows whether it is in
 maintenance and until when, what a window has stopped, the one window by hand (start or plan, change, end)
 and the recurring ones (`app-node-maintenance`, `NODE_MAINTENANCE`); the list and the graph mark a node in
@@ -894,8 +897,7 @@ no screenshot shows a node with containers until nodes-control records `?node=` 
 The services in the Docker swarms of the nodes (qits-5769, nodes-control's contract §16) are at
 `/nodes/-/services` (`NodeServicesPage`), a block for each swarm (`app-swarm-services`, titled by its
 acting manager, as Docker names a swarm by an id alone): its machines, the services that nodes-control
-runs in it (`SERVICE_LIST`, `SWARM_LIST`), those it has not taken over (`unmanaged`, linking the swarm's
-old page `/system/swarm/services/<name>`), and how many are orphans, with the way to that page. A
+runs in it (`SERVICE_LIST`, `SWARM_LIST`), those it has not taken over (`unmanaged`), and how many are orphans, with the way to that page. A
 service is addressed by its id, `/nodes/-/services/<id>` (`NodeServicePage`): its state, what became of
 its last change with the failed tasks and the end of their output (`app-service-result`), its tasks,
 and, folded, the earlier changes (`SERVICE_RESULTS`, read when opened), the environment with the names of
@@ -1116,300 +1118,9 @@ specs join a derived answer (`src/testing/package-page-statuses.ts`, the recorde
 store's versions). A provider state recording the versions of a stored artifact
 (`eu.wohlben.qits:contract-maven` 2100.1.0/2100.2.0) would let the pages' screenshots show them.
 
-The System section (qits-2344) is qits-system's one swarm, which no project joins:
-`system/swarm/services` (`SwarmServicesPage`, replacing qits-system-frontend's `swarm/services`);
-`system` and `system/swarm` redirect to it, and qits-2345…qits-2356 add the section's other pages
-under `system/...`, each listed below the sidebar's System while the section is open (Services,
-Nodes, Configs, Secrets and Targets so far, `open-sidebar-system-page`; Nodes stays current on a
-terminal's page too). It is an entry point (`qitsEntry`): the old page
-hands off to it with a full-document load; the sidebar's System exit names `system`, which
-redirects, and Services below it names it; a service's page
-leads back to it by name (`leave-swarm-service`). It reads through `qitsResource` over `core/system/swarm.operations.ts`:
-`SWARM_SERVICE_LIST` (`listSwarmServices`, `docker service ls` on the manager qits-system runs on,
-one swarm, not per target), one table in the server's order: name (linking the service's page by
-its name, `open-swarm-service`, qits-2345), state, mode, replicas, image and ports ("—" when none published); no
-Updated column, as the list door answers `updatedAt: null` for every row. The state is derived
-from `replicas` alone (`swarmServiceState`, `core/system/swarm-service-state.ts`): a trailing
-` (…)` dropped, `R/D` with D > 0 and R = D is Running, 0 < R < D Degraded, R = 0 < D Down, D = 0
-Stopped, anything else (`global`, empty) "—"; it is marked derived from `replicas`. An empty swarm
-(`[]`) is one sentence; a 503 (swarm inactive, docker's socket missing or timing out: never an
-empty fallback) says the swarm cannot be read right now, with Retry; a 403 names the roles.
-Staleness: the resource's `refreshOn`, `DEPLOYMENT_EVENTS` (`core/updates/app-updates.ts`;
-`DeploymentFailed` is also what a swarm rollback sends) → the whole list, debounced 1 s.
-qits-system sends no event for a service, so a change outside a deployment (docker by hand, a
-scale) is not followed: Refresh reads again. The pact reads it in "a single-node swarm" (two
-replicated services, `1/1`) and "a swarm running no services" (`[]`; the interaction and the
-`empty` screenshot skip themselves until the `@qits/system-golden-masters` pin records it), in its
-own part of the system pact (`swarm.operations.pact.spec.ts`, `assertPactPart`).
-
-`system/swarm/services/<id>` (`SwarmServicePage`, qits-2345, replacing qits-system-frontend's
-`swarm/services/:id`, also an entry point) is one service, `<id>` its name or id (docker takes
-either). One read, `SWARM_SERVICE` (`getSwarmService`, `core/system/swarm-service.operations.ts`,
-its consumes in `swarm-service.consumes.ts`): "← Swarm services" (`leave-swarm-service`), the name
-(else the id) with the full id in monospace; facts (mode, replicas as served, image, ports or "—",
-created, updated, `formatInstant`); rollout (update order, parallelism, failure action, restart
-condition, the healthcheck joined); the environment's keys only (the door never serves a value,
-which the page says) and the labels as `key=value`; mounts (type, source, target, read-only; none
-is "This service mounts nothing."); networks (the id shortened to 12 characters, the whole in its
-title, and the VIP address); tasks in the served order, shut-down ones kept as the last rollout's
-history (the caption says so): slot, node hostname (plain text: `nodeId` is always null), state,
-desired state, the error (red only when non-empty), and an Image column only when some task runs
-another image than the service's; no Updated column (`updatedAt` is always null). No task is "Swarm
-has placed no task for this service…", a scheduling problem only when a replicated service asks for
-replicas (`asksForTasks`) and "it asks for none" when scaled to 0, a 404 "No swarm service <id>.", a 403 the roles, a 503 the
-swarm not answering, with Retry. Staleness: `DEPLOYMENT_EVENTS` of the application the service's
-`qits.platform.deployments.app-name` label names (`concernsSwarmService`, `core/system/swarm-service.ts`;
-every deployment while it has none or nothing is shown), debounced 1 s; Refresh reads again. The
-pact reads it in "a single-node swarm" (`dev-qits-artifacts`, two mounts, two tasks, one Failed),
-"a swarm service with no tasks" (`dev-qits-idle`, `0/0`) and "no such swarm service" (404, status
-only), the last two (and their screenshots) skipping themselves until the
-`@qits/system-golden-masters` pin records them, in its own part of the system pact
-(`swarm-service.operations.pact.spec.ts`, `assertPactPart`).
-
-`system/swarm/nodes` (`SwarmNodesPage`, qits-2346, replacing qits-system-frontend's `swarm/nodes`,
-an entry point too) is the same swarm's nodes: `SWARM_NODE_LIST` (`listSwarmNodes`, `docker node
-ls` on the manager), one table in the server's order: hostname (linking the node's page by its
-id, `open-swarm-node`, qits-2347) with a neutral "this node" chip on the one qits-system runs on (`self`), docker's
-12-character id (`shortSwarmId`, the whole id in `title`), role, status and availability (docker's
-own words, each on a chip), manager status and engine version ("—" when empty: a worker has no
-manager status). No Address column and no `address` in `LIST_SWARM_NODES`: the list door always
-answers it `null`. The chips' tones are `core/system/swarm-node-tones.ts`, case-insensitive:
-status Ready ok, Down failed, Unknown / Disconnected waiting, else neutral; availability Active ok,
-Pause waiting, Drain and else neutral. An empty listing is one sentence ("The swarm manager lists
-no nodes."), a 503 and a 403 as the services page. Staleness: no `refreshOn`. No event names a
-node change (a join, a leave, a drain, a node going Down), so the page is not followed at all:
-Refresh reads again; nothing polls. The pact reads it (`show-swarm-nodes`) in "a single-node swarm"
-(one node, `fake-host`, the manager and Leader, `self`) and "a swarm listing no nodes" (`[]`;
-the interaction and the `empty` screenshot skip themselves until the pin records it).
-
-`system/swarm/nodes/<id>` (`SwarmNodeLayout`, qits-2347, replacing qits-system-frontend's
-`swarm/nodes/:id`, an entry point too) is one node, `<id>` its id; the sidebar keeps System ›
-Nodes current on it. Two reads in parallel, by the address's id, nothing per row: `SWARM_NODE`
-(`getSwarmNode`, `docker node inspect`) and `SWARM_NODE_TASKS` (`listSwarmNodeTasks`, `docker node
-ps`), both in `swarm.operations.ts`. The title is the hostname, "← Nodes" leads back
-(`leave-swarm-node`); the full id in monospace with "this node" (neutral) when `self`; status and
-availability on chips toned by `swarm-node-tones.ts` (the detail door answers the list's words,
-`Ready`, `Active`, since qits-2347) and the manager status ("—" for a worker); facts: role, engine,
-OS, architecture, CPUs (`8`, never `8.0`), memory (`formatBytes`), address ("—" when none) and
-joined (`createdAt`, `formatInstant`; no `updatedAt`); the labels as `key=value` sorted by key,
-none "No labels."; the tasks in the served order (newest first per slot, shut-down ones kept as
-history, as the caption "N tasks …" says): name, slot ("—"), state as docker phrases it, desired
-state, the error (red only when non-empty) and the image. No task is "Swarm runs no task on this
-node.", a 404 "No swarm node <id>." (and nothing else), a 403 the roles, a 503 the swarm not
-answering, with Retry; the tasks read fails on its own (its failure and Retry in the Tasks
-section), the node's facts staying. Staleness: no `refreshOn`. No event names a node change or a
-task moving, so neither is followed: Refresh reads both again; nothing polls. The pact reads both
-(`show-swarm-node`) in "a single-node swarm" (`fake-host`, two labels, `self`, two tasks, the
-second Failed and shut down), "a swarm node running no tasks" (its tasks `[]`) and "no such swarm
-node" (`getSwarmNode` a 404, status only); its interactions and screenshots skip themselves until
-the `@qits/system-golden-masters` pin records the node's tasks. The page is a layout (qits-2354):
-its four resource tabs (`NODE_TABS`, `core/system/node-tabs.ts`: containers, images, volumes,
-networks, local to the node qits-system runs on, qits-2352…qits-2355) are each an entry there, a
-child route and a `switch-swarm-node-tab` exit, and read the node it read through `OPEN_SWARM_NODE`
-(`core/system/open-swarm-node.ts`, its `self` deciding whether they read at all). The tab row and
-the open tab sit below the labels, and the Tasks section shows on the bare node URL only.
-
-`system/swarm/nodes/<id>/containers` (`SwarmNodeContainersPage`, qits-2352, replacing
-qits-system-frontend's `NodeContainersTab` at `swarm/nodes/:id/containers`, an entry point too) is
-the node's first tab, Containers. Two doors, `core/system/node-containers.operations.ts` (consumes
-in `node-containers.consumes.ts`): `NODE_CONTAINER_LIST` (`listNodeContainers`, always `all=true`,
-`docker ps -a` on the local daemon, newest first; its `errorConsumes` read a 409's `code` and
-`message`) and, per Logs press, `NODE_CONTAINER_LOGS` (`getContainerLogs?tail=200`, by the
-container's id). The remote-node rule: qits-system reaches only the daemon it runs on, so the tab
-reads nothing while the open node (`OPEN_SWARM_NODE`) is not `self`, and says "Only the node
-qits-system runs on can be read; this is another node."; a 409 `NODE_REMOTE` says the same (with
-the service's `message`), never a load failure. The state filter ("Show", `aria-pressed`) is
-Running (the default), Stopped and All, each counted from the one read and filtered client-side;
-the caption follows it (`core/system/node-container-rows.ts`). The table in the server's order:
-name with docker's 12-character short id (the full id in `title`), image, state on a chip (running
-ok, restarting/paused waiting, dead failed, else neutral), health only while running (docker keeps
-a dead container's last probe, which painted 89 of 90 exited containers "unhealthy"; `—`
-otherwise and for `none`), docker's status sentence, created (`formatRelativeTime` of
-`dockerInstant`, `core/system/docker-date.ts`, which reads docker's Go date `2026-11-20 21:56:36
-+0000 UTC` by its numeric offset, never by `new Date()`'s leniency; the absolute instant in
-`title`, `—` when it does not parse), ports and Logs. Logs opens one panel under the table ("<name>,
-last 200 lines", `show-swarm-node-container-logs`), closed by Close or a second press; truncated,
-empty, a 404 (the container is gone) and other failures (with Retry) each say so, and Refresh
-leaves it open. `[]` under a filter is that filter's sentence, a 403 names the admin role, a 503 or
-anything else says the node's containers cannot be read right now, with Retry. Staleness: no
-`refreshOn`. No event names a container start, stop or death (qits-system publishes target events
-only), so the tab's Refresh reads again; nothing polls. Every running row has `bash` and `sh`
-(qits-2356, `aria-label` "Open bash in <name>"; a stopped row has neither): a press posts
-`OPEN_SYSTEM_TERMINAL` (`{kind: 'EXEC', container: <id>, shell}`) and goes to the terminal's page
-with `?node=` (`open-system-terminal`); only the pressed button is busy, one open runs at a time,
-and a refusal is an alert above the table, "Could not open <shell> in <name>: <the service's
-`message`>" (409 not running or the terminal limit, 404 gone). The pact (`node-containers.operations.pact.spec.ts`, its
-own part of the system pact) reads the list (`show-swarm-node-containers`) in "a single-node
-swarm" (one running and healthy row, one exited and unhealthy), "a node running no containers"
-(`[]`) and "a swarm node this service cannot reach" (409 `NODE_REMOTE` at `no-such-node`), and the
-logs (`show-swarm-node-container-logs`) in "a single-node swarm"; each skips itself until the
-`@qits/system-golden-masters` pin records the list at `?all=true`. A node that is not `self` is in
-no recording, so the plain spec derives it.
-
-`system/terminals/<id>` (`SystemTerminalPage`, qits-2356, replacing qits-system-frontend's
-`terminals/:id`, an entry point too) is one of qits-system's terminals: a shell in a container of
-the node qits-system runs on. Three doors, `core/system/terminals.operations.ts` (consumes in
-`terminals.consumes.ts`): `SYSTEM_TERMINAL` (`getTerminal`; not `attachedClients`, stale on read,
-nor `socketPath`; its `errorConsumes` the `message`), `OPEN_SYSTEM_TERMINAL` (`openTerminal`, the
-Containers tab's) and `CLOSE_SYSTEM_TERMINAL` (`closeTerminal`). The page reads the terminal once,
-in the browser only, and only after a 200 attaches the screen (`ui-terminal-screen`, labelled with
-the title) to its socket, `wss://system.<domain>/system/api/terminals/<id>`
-(`systemTerminalSocketUrl`, `core/system/terminal-socket-url.ts`), through `WEB_SOCKET` and the
-workspaces' `TerminalSocket` (same frames and reconnects as the agent's terminal; a close with 1000
-is final, "This terminal is no longer running."). Leaving detaches; it never ends the terminal. The
-title is `<shell> in <container name>` (`glances` for the overview's, `Terminal` while loading or
-failed), the lede in mono the 12-character container id, `opened by <createdBy>` and the relative
-`createdAt`. The back link (`leave-system-terminal`) is "Back to the containers" of `?node=`'s tab,
-else "Back to the nodes"; the sidebar keeps System › Nodes current on the page (the child's
-`alsoOn`). Terminate (`terminate-system-terminal`, one press) goes where the back link goes on a 204
-or a 404, and says "The terminal could not be ended right now." on anything else; it is disabled
-while it runs and once the socket says the terminal ended. A terminal lives in qits-system's memory
-only and ends 60 s after its last viewer detaches (`qits.system.terminals.linger`) and on every
-restart, so a bookmark almost always lands on a gone one: the 404 is the page's empty state, a
-note ("This terminal is no longer running. A terminal ends a minute after its last viewer leaves,
-and when qits-system restarts."), with no socket and no Terminate; a 403 says opening a terminal
-needs an admin role; a 503 or anything else cannot read it right now, with Retry. Staleness: no
-`refreshOn` (no event names a terminal): the row is read once, the socket is the live part. The
-page depends on qits-system's socket admitting this app's origin: `TerminalOriginUpgradeCheck`
-permits a handshake whose `https` `Origin` is `qits.<domain>` or a name under it (qits-2356), beside
-the same-host rule, and refuses every other site (the CSWSH guard of a root shell). The pact
-(`terminals.operations.pact.spec.ts`, its own part of the system pact) opens one in "no terminal"
-(`open-system-terminal`, 201, the recorded request), reads it in "an open exec terminal"
-(`show-system-terminal`) and ends it there (`terminate-system-terminal`, 204); `getTerminal` 404 in
-"no terminal" and `openTerminal` 409 in "a stopped container" are read there too.
-
-`system/swarm/nodes/<id>/images` (`SwarmNodeImagesPage`, qits-2353, replacing qits-system-frontend's
-`swarm/nodes/:id/images` tab, an entry point too) is the node page's Images tab. One read,
-`NODE_IMAGE_LIST` (`listNodeImages`, `core/system/node-images.operations.ts`, its consumes in
-`node-images.consumes.ts`: `docker image ls` on the daemon qits-system runs on), by the layout's
-node id, made only once the layout has read the node and found it `self`: the door reads the local
-daemon alone and answers any other node 409 `NODE_REMOTE`. So a node that is not `self` is not read
-and shows "Only the node qits-system runs on can be read; this is another node." (the wording the
-node's other tabs share), and a 409 shows the same note with the door's message, never a failure
-and with no Retry. The table is docker's order (newest first): repository and tag (a dangling
-image's `<none>` a neutral "dangling" chip, its tag "—"), docker's short id (`imageShortId`,
-`core/system/node-images.ts`: the 12 hex digits after `sha256:`, the whole id in `title`), created,
-size (`formatBytes`) and in use (`inUse`: docker's string count, `N/A` "—", 0 a neutral "unused"
-chip); the caption is "N images, <total>" (`totalBytes`, Σ `sizeBytes`). Created is docker's Go
-date (`2026-08-18 04:46:43 +0200 CEST`, never ISO), read by its numeric offset with `dockerInstant`
-(`core/system/docker-date.ts`) and drawn with `formatInstant`, "—" when it is no date; `new Date()`
-reads it only by luck (never with a zone like `CEST`). No digest (`<none>` on every row: the door
-does not ask for `--digests`), no `size` text and no "created since" (docker's phrase frozen at the
-read). None is "This node holds no images.", a 403 the roles, a 503 (the daemon not answering) and
-anything else "The node's images cannot be read right now." with Retry. Staleness: `refreshOn`
-`DEPLOYMENT_EVENTS`, debounced 1 s (an image arrives when something deploys); nothing announces an
-image leaving (runner housekeeping's dangling and lease image passes, a prune by hand), so "Refresh
-images" reads again; nothing polls. The pact reads it (`show-swarm-node-images`,
-`node-images.operations.pact.spec.ts`, its own part of the system pact) in "a single-node swarm"
-(one image, `qits-ci:3e501b6`, three containers), "a swarm node holding no images" (`[]`) and "a
-swarm node this service cannot reach" (the 409, binding `code` and `message`); the last two, and
-their `empty` and `remote` screenshots, skip themselves until the `@qits/system-golden-masters` pin
-records them.
-
-`system/swarm/nodes/<id>/volumes` (`SwarmNodeVolumesPage`, qits-2355, replacing
-qits-system-frontend's node volumes tab, an entry point too) is the node's Volumes tab. One read,
-`NODE_VOLUME_LIST` (`listNodeVolumes`, `core/system/node-volumes.operations.ts`, `docker volume ls`
-on the node qits-system runs on), by the layout's `:id`, in the browser only; its consumes leave out
-`createdAt` (always null: no Created column) and `scope`. Volumes are local to that node: while the
-open node is not `self`, the tab reads nothing and says "Only the node qits-system runs on can be
-read; this is another node."; a 409 `NODE_REMOTE` (its `errorConsumes`, `code` and `message`) says
-the same in the service's words, never as a failure. A volume is anonymous when its labels carry
-`com.docker.volume.anonymous` (`isAnonymousVolume`, `core/system/node-volumes.ts`); anonymous ones
-are hidden until "Show anonymous volumes" (`toggle-anonymous-volumes`, a stay), kept in the address
-as `?anonymous=1` (merged, replacing the entry), and the caption counts the shown rows ("N volumes",
-" · M anonymous hidden" while some are). Rows in the server's order: the name (mono; an anonymous
-one's first 12 characters, the whole in `title`, with an "anonymous" chip), an "unused" chip
-(`waiting`) when `unused`, the driver, the labels as `key=value` chips sorted by key without the
-anonymous marker ("—" when none), the mountpoint. `unused` is qits-system's: no container on the
-node references the volume right now, which is not "safe to delete" (nothing says it is no longer
-wanted). `[]` is "This node holds no volumes.", only anonymous ones hidden "This node
-holds only anonymous volumes." (the checkbox stays), a 403 the roles, a 503 or anything else "The
-node's volumes cannot be read right now." with Retry. Staleness: no `refreshOn`; no event names a
-volume change (a lease's work volume created or purged, a deploy's named volume), so the tab's own
-Refresh reads again; nothing polls. The pact (`node-volumes.operations.pact.spec.ts`,
-`show-swarm-node-volumes`, its own part of the system pact) reads it in "a single-node swarm" (three
-volumes, the runner's work volume and the anonymous one unused), "a node holding no volumes" (`[]`)
-and "a swarm node this service cannot reach" (409 `NODE_REMOTE`), each recorded with the node
-addressed as `local`; its rows, the page's plain cases and its screenshots skip themselves until the
-`@qits/system-golden-masters` pin records qits-2355's states (an older pin records "a single-node
-swarm"'s volumes with one row and no `unused`).
-
-`system/swarm/nodes/<id>/networks` (`SwarmNodeNetworksPage`, qits-2354, replacing
-qits-system-frontend's `swarm/nodes/:id/networks`, `NodeNetworksTab`, an entry point too) is the
-node's Networks tab: `NODE_NETWORK_LIST` (`listNodeNetworks`, `docker network ls`,
-`core/system/node-networks.operations.ts`, its consumes in `node-networks.consumes.ts`, not
-`ipv6`), by the layout's node id. Docker's networks are local to a daemon and qits-system reaches
-only its own: the tab reads nothing until the layout has read the node, and only while it is
-`self`; another node is one sentence ("Only the node qits-system runs on can be read; this is
-another node."), and so is the door's own 409 (`NODE_REMOTE`, its `message` beside it, the
-operation's `errorConsumes`), never a load failure. One table in the server's order: name (a
-neutral "internal" chip when `internal`), docker's id in monospace, driver, scope, the labels as
-`key=value` chips sorted by key (`nodeLabelPairs`, "—" for none) and created (`dockerInstant` then
-`formatInstant`, "—" when unparseable); "N networks". `[]` is one sentence (a running daemon always
-has bridge, host and none), a 403 the roles, a 503 or any other failure "The node's networks cannot
-be read right now." with Retry. Staleness: no `refreshOn`. No event names a network change (an
-overlay a deploy creates, a runner's lease bridge created or removed), so the tab has its own
-Refresh (the layout's reads the node and its tasks only); nothing polls. The pact reads it
-(`show-swarm-node-networks`, `node-networks.operations.pact.spec.ts`, `assertPactPart`) in "a
-single-node swarm", "a node listing no networks" (`[]`) and "a swarm node this service cannot reach"
-(409 `NODE_REMOTE`, binding `code` and `message`); the last two, and their screenshots (`empty`,
-`remote`), skip themselves until the `@qits/system-golden-masters` pin records them.
-
-`system/swarm/configs` (`SwarmConfigsPage`, qits-2348, replacing qits-system-frontend's
-`swarm/configs`, an entry point too) is the same swarm's configs: `SWARM_CONFIG_LIST`
-(`listSwarmConfigs`, `docker config ls` on the manager), one table in the server's order: name
-(linking the config's page by its id, `open-swarm-config`, qits-2349), docker's 12-character id (`shortSwarmId`, the
-whole id in `title`), the labels (each `key=value` on a neutral chip, sorted by key, "—" when `{}`;
-they say who owns a config, where the old page showed only their count), created and updated.
-Created and Updated are the door's text verbatim, through no date parser or formatter: real
-docker's `config ls` writes a humanized age (`2 months ago`), not an instant (only the fake docker
-ever printed a timestamp); the exact instants are the config's own page's (`config inspect`). An
-empty swarm is one sentence ("This swarm holds no configs.", what the estate shows today: nothing
-in it creates a config), a 503 and a 403 as the services page. Staleness: no `refreshOn`. No event
-names a config change, and no deployment creates or removes one, so the page is not followed at
-all: Refresh reads again; nothing polls. The pact reads it (`show-swarm-configs`) in "a single-node
-swarm" (one config, `qits-edge-vhosts`, labelled `qits.platform.deployments.target=platform`) and
-"a swarm holding no configs" (`[]`; the interaction and the `empty` screenshot skip themselves
-until the pin records it).
-
-`system/swarm/configs/<id>` (`SwarmConfigPage`, qits-2349, replacing qits-system-frontend's
-`swarm/configs/:id`, an entry point too) is one config, `<id>` its id (docker inspects by name too);
-the sidebar keeps System › Configs current on it (the section's prefix match). One read by the
-address's id: `SWARM_CONFIG` (`getSwarmConfig`, `docker config inspect` on the manager, in
-`swarm.operations.ts`). The title is the config's name (its id while the read is open), "← Configs"
-leads back (`leave-swarm-config`); facts: the full id in monospace, Created and Updated as inspect's
-exact instants (`formatInstant`, the served instant in `title`; unlike the list's humanized text),
-the labels as `key=value` neutral chips sorted by key ("—" when `{}`). The data is shown verbatim
-in a monospace `<pre>` that wraps: never truncated, parsed, pretty-printed or highlighted (a
-config is configuration by design). The door answers `data: ""` both for an empty config and,
-with `binary: true`, for bytes that are not UTF-8, which the old page read as empty: here a binary
-config says "This config holds binary data, which is not shown." and only `data: ""` without
-`binary` says "This config is empty.". A 404 is "No swarm config <id>." (and nothing else; the
-only answer the estate gives today, since it holds no configs), a 403 the roles, a 503 the swarm
-not answering, with Retry. Staleness: no `refreshOn`. No event names a config change, so Refresh
-reads again; nothing polls. The pact reads it (`show-swarm-config`) in "a single-node swarm"
-(`qits-edge-vhosts`, one label, one line of text, `binary: false`), "a swarm config holding no
-data" (`qits-empty-config`, `data: ""`, no labels), "a swarm config holding binary data"
-(`qits-binary-config`, `data: ""`, `binary: true`) and "no such swarm config" (a 404, status
-only); the screenshots (`config`, `empty`, `binary`, `not-found`) open each state's `configId`.
-
-`system/swarm/secrets` (`SwarmSecretsPage`, qits-2350, replacing qits-system-frontend's
-`swarm/secrets`, an entry point too) is the same swarm's secrets, never a value (a lede says so:
-the swarm returns a value to no one). `SWARM_SECRET_LIST` (`listSwarmSecrets`, `docker secret ls`
-on the manager; `LIST_SWARM_SECRETS` leaves out `driver`, always empty here), one table in the
-server's order: name, docker's 12-character id (`shortSwarmId`, the whole id in `title`), Used by
-(each service whose spec references the secret, a neutral chip; `Unused`, a waiting chip derived
-from `usedBy`, when none: qits-system reads the usage from the services' specs, never from the
-secret, which it never inspects), labels (`key=value` neutral chips, "—" for none), Created and
-Updated. Those two are docker's `secret ls` text ("2 months ago"), not timestamps: shown as given,
-never parsed (absolute dates would need `secret inspect`, which qits-system refuses by design). The
-caption is "N secrets", plus ", M unused" while any is. An empty swarm is one sentence ("This swarm
-holds no secrets."), a 503 and a 403 as the services page. Staleness: `DEPLOYMENT_EVENTS` → the
-whole list, debounced 1 s (a deployment changes which services use a secret); a secret created or
-removed by hand (or by bootstrap) sends no event, so Refresh reads again; nothing polls. The pact
-reads it (`show-swarm-secrets`) in "a single-node swarm" (`qits-dns-hetzner-token-…`, labelled and
-unused, and `qits-platform-idp-signing-key`, used by `dev-qits-artifacts`) and "a swarm holding no
-secrets" (`[]`).
+The System section (qits-2344) is `system/targets`, `system/signing-keys` and `system/egress/secrets`, which
+no project joins; `system` redirects to Targets. Its pages of a swarm and its terminals are gone (qits-5352):
+the Nodes pages show both from nodes-control.
 
 `system/targets` (`SystemTargetsPage`, qits-2351, replacing qits-system-frontend's `targets`, an
 entry point too) is qits-system's execution targets. One read, `TARGET_ROWS` (`listTargets` with
@@ -1495,8 +1206,8 @@ are read again every 5 s while the tab is shown (`pollRead`, `TARGETS_POLL_MS`).
 created, patched (release memory included) or greenlit target, a rotated token and a health check's result publish no event:
 the page reads the list again after each of its own writes, and Refresh covers a change made
 elsewhere (the CLI, another person). A sign-in that has not settled is read again every 2 s
-(`pollWhile`, above), never otherwise. The pact (`targets.operations.pact.spec.ts`, beside the
-nodes menu's rows; `leases.operations.pact.spec.ts` for the leases) reads the list in "a
+(`pollWhile`, above), never otherwise. The pact (`targets.operations.pact.spec.ts`;
+`leases.operations.pact.spec.ts` for the leases) reads the list in "a
 connected target with leases", "a declared target", "a quarantined target" and, empty, "no target";
 declaring and the install script (status and media type: the recording holds the script as a JSON
 string, so no screenshot shows it) in "no target"; patch, delete (204) and health in "a declared
@@ -1774,10 +1485,11 @@ contract; the screenshots and the pact use the recordings.
 
 The nodes menu (`app-nodes-menu`, `patterns/system/nodes-menu/`, qits-3963) reads nodes-control alone
 (qits-5959), so it works while qits-system is away: `NODE_RESOURCES` (interaction `show-nodes-usage`), one
-call that has every node once, from the start, since its icon's ring shows the busiest machine's CPU closed.
+call that has every node once, from the start, since its icon's ring shows the busiest machine's CPU closed (over 30 s, `steadyCpu`).
 Its panel has a row per machine with bars for CPU, memory, the fullest file system and the memory for
 containers (`useBars`, `busiestCpu`, `core/nodes/node-use.ts`). Values that are out of date say since when
-and do not count for the ring; a node that has sent none says so. Leases, slots and release memory are
+and do not count for the ring, also when nodes-control stops answering (`answerAge`); a node that has sent none says so. A machine
+that is itself a container says in a tooltip that the memory is its own, not its host's (`inContainer`). Leases, slots and release memory are
 qits-system's: only the Targets page shows them. It reads again every 15 s while the page is visible, one request at a
 time (`pollWhile`, `NODE_RESOURCES_POLL_MS`: no event tells of measurements); a 403 ends that until the menu
 is opened again, and a failed read again keeps the last figures and says so in the panel. `openRoute` answers

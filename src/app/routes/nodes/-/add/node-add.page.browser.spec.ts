@@ -13,6 +13,7 @@ import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
 const PROVIDER = 'nodes-control';
 const NODES = 'nodes, asked by an admin';
 const NOT_JOINED = 'a target that has not joined, asked by an admin';
+const TAKEN = 'a node to create or rename whose name another has, asked by an admin';
 const NO_OUTSIDE = 'a service without a public address, asked by an admin for a machine outside';
 
 /**
@@ -51,12 +52,12 @@ describe('NodeAddPage (screenshots)', () => {
   }
 
   it.each(['form', 'shell menus'])(
-    'asks for the target, the lifetime and the memory limit (%s)',
+    'asks for the machine, the lifetime and the memory limit (%s)',
     async (picture) => {
       const opened = await render('/nodes/-/add?target=laptop');
       const view = page.elementLocator(opened.page);
-      await expect.element(view.getByRole('combobox', { name: 'Target' })).toHaveValue('laptop');
-      await expect.element(view.getByText('This target is a node already.')).toBeVisible();
+      await expect.element(view.getByRole('combobox', { name: 'Machine' })).toHaveValue('laptop');
+      await expect.element(view.getByText('This node has a machine already.')).toBeVisible();
       if (picture === 'form') {
         await expect
           .element(page.elementLocator(opened.frame))
@@ -69,6 +70,26 @@ describe('NodeAddPage (screenshots)', () => {
       await leftForOverview(opened);
     },
   );
+
+  it('asks for the name of a new machine, and says at it that it is taken (nodes-143)', async () => {
+    const opened = await render('/nodes/-/add');
+    const view = page.elementLocator(opened.page);
+    const name = view.getByRole('textbox', { name: 'Name of the machine' });
+    await userEvent.fill(name, 'laptop');
+    await userEvent.click(view.getByRole('button', { name: 'Make the invite' }));
+    await opened.settled();
+    reads('/nodes/api/join-tokens').flush(await goldenMaster(TAKEN, 'createJoinToken', PROVIDER), {
+      status: 409,
+      statusText: 'Conflict',
+    });
+    await opened.settled();
+    await expect.element(view.getByText('There is a node of this name already.')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('name-taken', { kind: 'DATA' });
+    await userEvent.click(view.getByRole('link', { name: 'Back to the overview' }));
+    await leftForOverview(opened);
+  });
 
   it('says beside the checkbox why no machine outside can join', async () => {
     const opened = await render('/nodes/-/add?target=spare');

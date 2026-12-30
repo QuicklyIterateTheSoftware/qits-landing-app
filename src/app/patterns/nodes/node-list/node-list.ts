@@ -9,6 +9,7 @@ import type { NodeEntry } from '$core/nodes/nodes.consumes';
 import { utcMinute } from '$core/projects/release-requests';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
 import { InMaintenance } from '$patterns/nodes/in-maintenance/in-maintenance';
+import { NodeHealth } from '$patterns/nodes/node-health/node-health';
 import { NodeMirrorSummaryLine } from '$patterns/nodes/node-mirror/node-mirror-summary';
 import { NodeSwarmSubnet } from '$patterns/nodes/node-swarm-subnet/node-swarm-subnet';
 import { NodeUsage } from '$patterns/nodes/node-usage/node-usage';
@@ -18,7 +19,7 @@ import { Chip } from '$ui/components/chip/chip';
  * Nodes as a list (qits-5015): of one that joined what its card in the graph shows (name, address,
  * last contact, whether it is a gateway) and its CPU, memory and storage
  * (`app-node-usage`, qits-5331), the subnet of its swarm and its conflicts (`app-node-swarm-subnet`,
- * qits-5336); a node in maintenance says so with its end and reason (qits-5349); of a target that has not joined its invite, if any. Each name opens the node's
+ * qits-5336); a node in maintenance says so with its end and reason (qits-5349), and one that gets no new containers why (nodes-145); of a target that has not joined its invite, if any. Each name opens the node's
  * page.
  *
  * It reads nothing itself: the page provides `NodeNetwork`, `NodeResourcesRead` and `NodeSubnetsRead`,
@@ -30,6 +31,7 @@ import { Chip } from '$ui/components/chip/chip';
   imports: [
     Chip,
     InMaintenance,
+    NodeHealth,
     NodeMirrorSummaryLine,
     NodeSwarmSubnet,
     NodeUsage,
@@ -70,6 +72,9 @@ import { Chip } from '$ui/components/chip/chip';
           </p>
           @if (node.maintenance) {
             <app-in-maintenance [node]="node" [read]="network.nodes" />
+          }
+          @if (node.health) {
+            <app-node-health [node]="node" [read]="network.nodes" />
           }
           @if (node.joinedAt) {
             <p class="mt-1 mb-0 flex flex-wrap items-baseline gap-x-3 text-xs text-fg-soft">

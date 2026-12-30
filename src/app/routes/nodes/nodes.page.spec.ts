@@ -155,6 +155,21 @@ describe('NodesPage', () => {
     expect(element().querySelector('[data-maintenance]')).toBeNull();
   });
 
+  it('says in the list which node gets no new containers, since when and why (nodes-145)', async () => {
+    const { health } = nodesGoldenMaster<NodeEntry>(
+      'a node whose health check fails, asked by an admin',
+      'getNode',
+    );
+    const nodes = (list(NODES, 'listNodes') as NodeEntry[]).map((node) =>
+      node.target === 'laptop' ? { ...node, health } : node,
+    );
+    await open(undefined, nodes);
+    expect(row('laptop')).toContain(
+      `no new containers since ${localMinute(health!.since)}: ${health!.reason}`,
+    );
+    expect(row('platform')).not.toContain('no new containers');
+  });
+
   it('lists the nodes, the pair with why its direct connection fails, and who has not joined', async () => {
     await open();
     const rows = [...element().querySelectorAll('[data-node-row]')];

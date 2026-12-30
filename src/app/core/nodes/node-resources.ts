@@ -63,13 +63,15 @@ export function cpuShare(entry: NodeResourcesEntry): string | null {
   return busy === null || busy === undefined ? null : `${Number(busy.toFixed(1))}%`;
 }
 
-/** `12.5% of 4 cores`, `not known, 4 cores`. */
-export function cpuLine(entry: NodeResourcesEntry): string {
+/** `12.5% of 4 cores`, `not known, 4 cores`: of the last few seconds, or of `percent`. */
+export function cpuLine(
+  entry: NodeResourcesEntry,
+  percent: number | null = entry.cpu?.busyPercent ?? null,
+): string {
   if (!entry.cpu) return NOT_KNOWN;
   const { cores } = entry.cpu;
   const counted = `${cores} ${cores === 1 ? 'core' : 'cores'}`;
-  const share = cpuShare(entry);
-  return share === null ? `${NOT_KNOWN}, ${counted}` : `${share} of ${counted}`;
+  return percent === null ? `${NOT_KNOWN}, ${counted}` : `${share(percent)} of ${counted}`;
 }
 
 /**
@@ -99,6 +101,35 @@ export function busyLine({ load }: NodeResourcesEntry): string {
   if (!load?.busy || load.seconds === null) return NOT_KNOWN;
   return `${share(load.busy.percent)} in the last ${load.seconds} s${WHOSE[load.busy.of]}`;
 }
+
+/** The CPU share to compare machines by, and what it leaves open. */
+export interface SteadyCpu {
+  /** From 0 to 100; null when it is not known. */
+  readonly percent: number | null;
+  /** `The average of the last 30 s, of the host of its container`; null for a momentary share. */
+  readonly title: string | null;
+}
+
+/**
+ * The CPU share over the last 30 s, which one short burst does not move, where the agent sends it
+ * (nodes-71); else the share of the last few seconds.
+ */
+export function steadyCpu({ cpu, load }: NodeResourcesEntry): SteadyCpu {
+  if (!load?.busy || load.seconds === null) {
+    return { percent: cpu?.busyPercent ?? null, title: null };
+  }
+  const { percent, of } = load.busy;
+  return { percent, title: `The average of the last ${load.seconds} s${WHOSE[of]}` };
+}
+
+/**
+ * Whether the node is itself a container, such as an LXC: only then a figure of its load is of a
+ * `host` or a `container`. Its memory is then what the container may use, not the host's.
+ */
+export const inContainer = ({ load }: NodeResourcesEntry): boolean =>
+  [load?.average?.of, load?.busy?.of, load?.waiting?.of].some(
+    (of) => of === 'host' || of === 'container',
+  );
 
 /**
  * `93.4% of the last 30 s, 71.5% with nothing else going on, of the container alone`: how long work

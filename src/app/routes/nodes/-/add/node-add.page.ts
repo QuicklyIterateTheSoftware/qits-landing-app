@@ -21,12 +21,13 @@ import {
   qitsResource,
 } from '@qits/angular';
 import { map } from 'rxjs';
-import { LIFETIME, LIFETIMES, MEMORY, memoryOf } from '$core/nodes/node-settings';
+import { LIFETIME, LIFETIMES, MEMORY, memoryOf, nameProblem } from '$core/nodes/node-settings';
 import { followChanged, readSettled } from '$core/events/live-changes';
 import { followNodes, nodesRefresh } from '$core/nodes/nodes-live';
 import {
   nodesRefusal,
   outsideUnavailable,
+  refusedName,
   READ_FORBIDDEN,
   readForbidden,
 } from '$core/nodes/nodes-refusals';
@@ -46,18 +47,20 @@ const FIELD =
   'h-9 w-full min-w-0 rounded-md border border-line-strong bg-surface px-2 text-sm text-fg';
 
 /**
- * Adding a node, at `/nodes/-/add` (qits-5015; `-` is no node's name): choose a target, how long the
- * invite is valid and the agent's memory limit, then copy the one line that nodes-control answers and
- * run it on the machine.
+ * Adding a node, at `/nodes/-/add` (qits-5015; `-` is no node's name): name a new machine or choose a
+ * node of the list, how long the invite is valid and the agent's memory limit, then copy the one line
+ * that nodes-control answers and run it on the machine.
+ *
+ * A new machine needs nothing but its name (nodes-143, qits-5959): `create` makes the node and its
+ * token together, or none of them. Why a name is refused is said at its field.
  *
  * The line carries the join token and is shown once. It is this page's state alone: never stored, never
  * in a URL, a log or a data mark, and gone with Done or on leaving. The app never composes it.
  *
- * The targets are nodes-control's own list, which has every target of qits-system. `?target=` names
- * the one a node's page came from.
+ * The list is nodes-control's own. `?target=` names the node whose page led here.
  *
  * Staleness (qits-1270): nodes-control's live stream (`followNodes`), and `NODES_EVENTS` without it,
- * read the targets again.
+ * read the list again.
  */
 @Component({
   selector: 'app-node-add-page',
@@ -118,20 +121,20 @@ const FIELD =
             </p>
           }
           <ui-load-failure
-            message="The targets could not be read."
+            message="The nodes could not be read."
             [class.hidden]="state() !== 'error'"
             (retry)="nodes.reload()"
           />
           <ui-spinner [state]="state()" class="min-h-16" [class.hidden]="state() === 'error'">
             <form class="grid gap-4" (submit)="$event.preventDefault(); invite()">
               <p class="m-0 text-sm text-fg-soft">
-                A node is a target of the platform that joined the private network. The invite works
-                once, for the chosen target. A new one ends an unused one before it.
+                A node is a machine in the private network. The invite works once, for this machine
+                only. Another one for the same node ends it, if it is unused.
               </p>
               <label class="grid gap-1 text-sm text-fg-soft">
-                Target
+                Machine
                 <select [class]="field" name="target" (change)="target.set(value($event))">
-                  <option value="" [selected]="target() === ''">Choose a target</option>
+                  <option value="" [selected]="target() === ''">A new machine</option>
                   @for (node of targets(); track node.target) {
                     <option
                       [value]="node.target"
@@ -147,10 +150,37 @@ const FIELD =
                   }
                 </select>
               </label>
+              @if (target() === '') {
+                <div class="grid gap-1">
+                  <label class="grid gap-1 text-sm text-fg-soft">
+                    Name of the machine
+                    <input
+                      [class]="field"
+                      name="name"
+                      type="text"
+                      autocomplete="off"
+                      autocapitalize="none"
+                      spellcheck="false"
+                      [attr.aria-describedby]="
+                        nameRefusal() ? 'name-hint name-refusal' : 'name-hint'
+                      "
+                      [attr.aria-invalid]="nameRefusal() ? true : null"
+                      [value]="name()"
+                      (input)="setName(value($event))"
+                    />
+                  </label>
+                  <p id="name-hint" class="m-0 text-xs text-fg-muted">
+                    Small letters, digits and hyphens, such as build-box.
+                  </p>
+                  @if (nameRefusal(); as text) {
+                    <p id="name-refusal" class="m-0 text-sm text-danger" role="alert">{{ text }}</p>
+                  }
+                </div>
+              }
               @if (rejoining()) {
                 <p class="m-0 text-sm text-warning-strong" data-rejoin>
-                  This target is a node already. When a machine joins with the new invite, it takes
-                  the place of the one there now, which loses its connection.
+                  This node has a machine already. When another one joins with the new invite, it
+                  takes the place of the one there now, which loses its connection.
                 </p>
               }
               <div class="grid gap-1">
@@ -238,7 +268,7 @@ export class NodeAddPage {
   protected readonly forbidden = computed(() => readForbidden(this.nodes));
   protected readonly readForbiddenText = READ_FORBIDDEN;
 
-  /** Every target, those that have not joined first. */
+  /** Every node, those that have not joined first. */
   protected readonly targets = computed(() =>
     [...(this.nodes.hasValue() ? (this.nodes.value() ?? []) : [])].sort(
       (a, b) => Number(!!a.joinedAt) - Number(!!b.joinedAt),
@@ -249,7 +279,10 @@ export class NodeAddPage {
     inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.get('target') ?? '')),
     { initialValue: '' },
   );
-  /** The chosen target: the one the address names, once it is listed. A read again keeps the choice. */
+  /**
+   * The chosen node: the one the address names, once it is listed; empty for a new machine. A read again
+   * keeps the choice.
+   */
   protected readonly target = linkedSignal<{ asked: string; listed: readonly string[] }, string>({
     source: () => ({ asked: this.asked(), listed: this.targets().map(({ target }) => target) }),
     computation: ({ asked, listed }, previous) => {
@@ -257,6 +290,10 @@ export class NodeAddPage {
       return listed.includes(chosen) ? chosen : '';
     },
   });
+  /** The name of a new machine, as typed. */
+  protected readonly name = signal('');
+  /** Why that name cannot be, at its field. */
+  protected readonly nameRefusal = signal<string | null>(null);
   protected readonly rejoining = computed(
     () => !!this.targets().find(({ target }) => target === this.target())?.joinedAt,
   );
@@ -296,6 +333,11 @@ export class NodeAddPage {
     inject(DestroyRef).onDestroy(() => this.made.set(null));
   }
 
+  protected setName(name: string): void {
+    this.name.set(name);
+    this.nameRefusal.set(null);
+  }
+
   protected setOutside(event: Event): void {
     this.outside.set((event.target as HTMLInputElement).checked);
     this.outsideRefusal.set(null);
@@ -309,10 +351,10 @@ export class NodeAddPage {
 
   protected async invite(): Promise<void> {
     if (this.pending()) return;
-    if (!this.target()) {
-      this.refusal.set('Choose a target first.');
-      return;
-    }
+    const chosen = this.target();
+    const target = chosen || this.name().trim();
+    this.nameRefusal.set(chosen ? null : nameProblem(target));
+    if (this.nameRefusal()) return;
     const memoryLimitMb = memoryOf(this.memory());
     if (memoryLimitMb === null) {
       this.refusal.set(`The memory limit is a number of MB from ${MEMORY.min} to ${MEMORY.max}.`);
@@ -325,16 +367,24 @@ export class NodeAddPage {
     try {
       const made = await this.creating.run({
         body: {
-          target: this.target(),
+          target,
+          ...(chosen ? {} : { create: true }),
           ttlMinutes: this.lifetime(),
           memoryLimitMb,
           ...(this.outside() ? { outside: true } : {}),
         },
       });
-      if (made?.line) this.made.set(made);
-      else this.refusal.set('The control service of the nodes answered no line to run.');
+      if (made?.line) {
+        this.made.set(made);
+        // The node is there from now on, so another invite is for that one.
+        this.target.set(target);
+        this.setName('');
+      } else this.refusal.set('The control service of the nodes answered no line to run.');
     } catch (error) {
-      (outsideUnavailable(error) ? this.outsideRefusal : this.refusal).set(nodesRefusal(error));
+      const name = chosen ? null : refusedName(error);
+      if (name) this.nameRefusal.set(name);
+      else
+        (outsideUnavailable(error) ? this.outsideRefusal : this.refusal).set(nodesRefusal(error));
     } finally {
       this.pending.set(false);
     }

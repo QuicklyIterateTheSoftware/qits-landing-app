@@ -39,7 +39,7 @@ function titleOf(link: NodeLink): string {
  *   the dialog (`app-connect-dialog`) for "the first calls the second".
  * - The list: the nodes, then the connections (`app-node-links`) with Accept and Dismiss for a
  *   suggestion, Connect directly, Change and Delete.
- * - The targets that have not joined, each leading to its invite.
+ * - The nodes that have not joined, each leading to its invite.
  *
  * Each joined node shows its memory, CPU and storage in the list, and its CPU in the graph
  * (qits-5331), and the subnet of its swarm in the list (qits-5336). A node whose subnets conflict with
@@ -191,9 +191,9 @@ function titleOf(link: NodeLink): string {
               >
                 <h2 class="mt-0 mb-1 text-base font-semibold">No node has joined yet</h2>
                 <p class="mt-0 mb-3 max-w-[45rem] text-sm text-fg-soft">
-                  To add the first, make an invite for a target and run its line on that machine.
-                  Then record its public address on its page: that makes it a gateway, which the
-                  next nodes connect through.
+                  To add the first, make an invite for a machine and run its line there. Then record
+                  its public address on its page: that makes it a gateway, which the next nodes
+                  connect through.
                 </p>
                 <a
                   class="inline-block rounded-md border border-success bg-success px-3 py-1.5 text-sm text-fg-on-accent no-underline hover:bg-success/90"
@@ -209,7 +209,7 @@ function titleOf(link: NodeLink): string {
                   Not joined yet
                 </h2>
                 <p class="mt-0 mb-2 text-sm text-fg-soft">
-                  Targets of the platform that are no node of this network.
+                  Nodes whose machine is not in the network.
                 </p>
                 <app-node-list
                   label="Not joined yet"

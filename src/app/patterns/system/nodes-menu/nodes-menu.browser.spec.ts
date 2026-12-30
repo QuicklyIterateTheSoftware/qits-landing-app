@@ -89,7 +89,7 @@ describe('NodesMenu (screenshots)', () => {
     await open(fixture);
     await expect
       .element(page.getByRole('meter', { name: 'laptop CPU' }))
-      .toHaveAttribute('aria-valuenow', '13');
+      .toHaveAttribute('aria-valuenow', '17');
     await expect.element(page.getByText('Out of date, received 2m ago')).toBeVisible();
     await expect.element(page.getByText('nothing received yet')).toBeVisible();
     await expect.element(frame).toMatchScreenshot('open', { kind: 'DATA' });
