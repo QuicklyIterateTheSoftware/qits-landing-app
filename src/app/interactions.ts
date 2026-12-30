@@ -1247,12 +1247,6 @@ export const INTERACTIONS = {
    */
   'show-target-preparer': 'A target’s leases show its release preparer and what it runs',
   /**
-   * `system-targets.page.ts` via `RELEASE_CAPACITY` (qits-3532): the Targets page counts the
-   * RELEASE leases queued for release memory (`getTargetCapacity?slotType=RELEASE`), shown on every
-   * card's release row; again every 5 s.
-   */
-  'show-release-queue': 'The Targets page counts the release leases waiting for release memory',
-  /**
    * `system-targets.page.ts` via `TARGET_INSTALL_SCRIPT` (qits-2351): View install script reads the
    * script the install line pipes into `sh`.
    */

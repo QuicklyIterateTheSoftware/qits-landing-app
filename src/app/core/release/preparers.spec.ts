@@ -67,7 +67,14 @@ describe('what a preparer does', () => {
   });
 
   it('says its lease’s state', () => {
-    expect(preparerState('RUNNING').label).toBe('Running');
     expect(preparerState('QUEUED')).toEqual({ label: 'Queued', tone: 'waiting' });
+    expect(preparerState('GRANTED')).toEqual({ label: 'Granted', tone: 'ok' });
+    expect(preparerState('RUNNING')).toEqual({ label: 'Running', tone: 'ok' });
+    expect(preparerState('ENDING')).toEqual({ label: 'Ending', tone: 'neutral' });
+    expect(preparerState('EXITED')).toEqual({ label: 'Exited', tone: 'neutral' });
+    expect(preparerState('FAILED')).toEqual({ label: 'Failed', tone: 'failed' });
+    expect(preparerState('ENDED')).toEqual({ label: 'Ended', tone: 'neutral' });
+    expect(preparerState('NEW')).toEqual({ label: 'NEW', tone: 'neutral' });
+    expect(preparerState(null)).toEqual({ label: 'Unknown', tone: 'neutral' });
   });
 });

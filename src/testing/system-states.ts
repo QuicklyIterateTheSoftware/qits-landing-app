@@ -88,8 +88,7 @@ export const KEEPING_IMAGE_MIRROR = 'a target keeping an image mirror';
 
 /**
  * A RELEASE lease running on `lab` (qits-3371): 4000 MB of release memory held, work key
- * `rel-rr-1`, step `rr-1-build`. Its `getTargetCapacity?slotType=RELEASE` (held 4000 MB, 0 queued)
- * is the Targets page's queued count (qits-3532), asked with the release tenant's bearer.
+ * `rel-rr-1`, step `rr-1-build`. The Targets page shows none of it (qits-6002).
  */
 export const RUNNING_RELEASE_LEASE = 'a running release lease';
 
