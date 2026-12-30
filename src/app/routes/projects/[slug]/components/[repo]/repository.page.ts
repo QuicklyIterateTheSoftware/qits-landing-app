@@ -28,6 +28,7 @@ import { PROJECT_REPOSITORY_PAGE } from '$core/repositories/repository-records.o
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import { loadState } from '$core/resources/load-state';
 import { MemoryLimitsCard } from '$patterns/maintenance/memory-limits-card/memory-limits-card';
+import { ComponentBackupCard } from '$patterns/orchestrator/component-backup-card/component-backup-card';
 import { RepositoryPages } from '$patterns/repositories/repository-pages/repository-pages';
 import { RepositoryPublished } from '$patterns/repositories/repository-published/repository-published';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
@@ -67,6 +68,7 @@ const NO_REPOSITORY: Partial<NonNullable<RepositoryEntry['repository']>> = {};
   selector: 'app-repository-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ComponentBackupCard,
     LoadFailure,
     MemoryLimitsCard,
     PageLayoutComponent,
@@ -154,6 +156,8 @@ const NO_REPOSITORY: Partial<NonNullable<RepositoryEntry['repository']>> = {};
             <app-repository-published [repo]="repo()" [slug]="slug()" />
 
             <app-memory-limits-card [repo]="repo()" [slug]="slug()" />
+
+            <app-component-backup-card [repo]="repo()" [slug]="slug()" />
           </div>
         </ui-spinner>
       </app-page-layout>
@@ -205,6 +209,9 @@ export class RepositoryPage {
 
   /** The repository's memory limits, for Refresh. */
   private readonly memory = viewChild(MemoryLimitsCard);
+
+  /** The component's backup detail, for Refresh. */
+  private readonly backup = viewChild(ComponentBackupCard);
 
   /** The open project's repositories, read again after a commit to its wrapper's main branch. */
   protected readonly repositories = qitsResource(
@@ -260,6 +267,7 @@ export class RepositoryPage {
         this.repositories.reload();
         this.published()?.reload();
         this.memory()?.reload();
+        this.backup()?.reload();
       },
     },
   ];

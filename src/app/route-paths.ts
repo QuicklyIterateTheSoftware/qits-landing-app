@@ -101,6 +101,7 @@ export type RoutePath =
   | 'releases/requests'
   | 'releases/requests/:requestId'
   | 'system'
+  | 'system/backups'
   | 'system/egress/secrets'
   | 'system/signing-keys'
   | 'system/targets'

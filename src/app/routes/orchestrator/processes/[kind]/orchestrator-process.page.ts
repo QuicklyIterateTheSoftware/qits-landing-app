@@ -789,10 +789,13 @@ export class OrchestratorProcessPage {
    * and dropped when another run is shown.
    */
   protected readonly shownRun = linkedSignal<ShownRunSource, ProcessRun | undefined>({
-    source: () => ({
-      id: this.shownRunId(),
-      value: this.runRead.hasValue() ? this.runRead.value() : undefined,
-    }),
+    source: () => {
+      const value = this.runRead.hasValue() ? this.runRead.value() : undefined;
+      return {
+        id: this.shownRunId(),
+        value: value && 'steps' in value ? (value as ProcessRun) : undefined,
+      };
+    },
     computation: (source, previous) => {
       if (source.value && source.value.id === source.id) return source.value;
       const kept = previous?.value;

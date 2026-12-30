@@ -113,6 +113,7 @@ export type GlobalPath =
   | 'system/targets'
   | 'system/signing-keys'
   | 'system/egress/secrets'
+  | 'system/backups'
   | 'mirror'
   | 'mirror/repositories'
   | 'mirror/upstreams'
@@ -899,6 +900,7 @@ export class ShellLayout {
     targets: exit('system/targets'),
     signingKeys: exit('system/signing-keys'),
     egressSecrets: exit('system/egress/secrets'),
+    backups: exit('system/backups'),
   });
 
   /**
@@ -1066,6 +1068,11 @@ export class ShellLayout {
             label: 'Egress secrets',
             exit: system.egressSecrets,
             path: system.egressSecrets.url(),
+          },
+          {
+            label: 'Backups',
+            exit: system.backups,
+            path: system.backups.url(),
           },
         ],
       },

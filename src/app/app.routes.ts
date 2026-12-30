@@ -1113,6 +1113,15 @@ export const routes: Routes = [
                 (m) => m.SystemEgressSecretsPage,
               ),
           },
+          {
+            path: 'backups',
+            // Platform-wide backup overview (qits-6000): shared-once repository total, components
+            // largest-first, neverBackedUp, nothingToBackUp, and latest backup/restore-test runs.
+            loadComponent: () =>
+              import('./routes/system/backups/system-backups.page').then(
+                (m) => m.SystemBackupsPage,
+              ),
+          },
         ],
       },
       {

@@ -56,6 +56,7 @@ import { NodeTerminalPage } from './routes/nodes/-/terminals/[terminal]/node-ter
 import { SystemTargetsPage } from './routes/system/targets/system-targets.page';
 import { SystemSigningKeysPage } from './routes/system/signing-keys/system-signing-keys.page';
 import { SystemEgressSecretsPage } from './routes/system/egress/secrets/system-egress-secrets.page';
+import { SystemBackupsPage } from './routes/system/backups/system-backups.page';
 
 /** The work section's own routes, under the layout, without its session guard. */
 const work = routes.find((route) => route.path === '')?.children ?? [];
@@ -501,6 +502,11 @@ describe('system routes (qits-2344)', () => {
       SystemEgressSecretsPage,
     ]);
     expect(TestBed.inject(Router).url).toBe('/system/egress/secrets#PROJECT_QITS_GITHUB_BACKUP');
+  });
+
+  it('opens the platform backups overview at system/backups (qits-6000)', async () => {
+    expect(await pages('/system/backups')).toEqual([SystemBackupsPage]);
+    expect(TestBed.inject(Router).url).toBe('/system/backups');
   });
 
   it('opens a node terminal at nodes/-/terminals/:terminal, keeping its query (qits-5352)', async () => {

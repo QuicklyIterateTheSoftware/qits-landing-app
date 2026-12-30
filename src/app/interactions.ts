@@ -2902,6 +2902,31 @@ export const INTERACTIONS = {
    * its terminal output (qits-4009). Navigates only, and names no pact.
    */
   'open-fold-step': 'A step on a release request’s Builds tab opens its page with its output',
+  /**
+   * `system-backups.page.ts` via `BACKUP_OVERVIEW` (qits-6000): the System section's Backups page
+   * lists every component's backup status and space usage largest-first, plus the shared-once
+   * repository total and latest backup and restore-test runs.
+   */
+  'show-backups-overview':
+    'The System Backups page shows platform backup space and every component’s backup status',
+  /**
+   * `component-backup-card.ts` via `COMPONENT_BACKUP` (qits-6000): a component's page shows what
+   * is backed up, its retention copies, whether each setting is a default or declared, what is left
+   * out with its reason, recent snapshots, and the last restore test.
+   */
+  'show-component-backup':
+    'A component page shows its backup declaration, copies, space, and excluded items',
+  /**
+   * `component-backup-card.ts`: All backups on a component page opens the platform Backups
+   * overview (`/system/backups`, qits-6000). Navigates only, and names no pact.
+   */
+  'open-repository-backups': 'All backups on a component page opens the platform Backups overview',
+  /**
+   * `system-backups.page.ts`: a component row on the platform Backups overview opens that
+   * component's page (`projects/:slug/components/:repo`, qits-6000). Navigates only, and names no
+   * pact.
+   */
+  'open-backup-component': 'A component on the Backups overview opens its component page',
 } as const;
 
 /** A slug from {@link INTERACTIONS}. A slug that is not in the catalog does not compile. */

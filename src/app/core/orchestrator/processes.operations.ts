@@ -50,9 +50,10 @@ export const PROCESS_RUNS = qitsOperation({
 
 /**
  * One run with its steps (`getProcessRun`, `GET /runs/{id}`). The page always sends
- * `bodies=false`: a gc run's steps carry megabytes of request and response bodies (2.8 MB measured
- * for one read of a running run), which the board never shows; a step's bodies come from
- * `PROCESS_RUN_STEP` when it is opened. 404: no such run.
+ * `bodies=false` (never `?step=`, so the 200 body is always `RunDetailDto`): a gc run's steps carry
+ * megabytes of request and response bodies (2.8 MB measured for one read of a running run), which
+ * the board never shows; a step's bodies come from `PROCESS_RUN_STEP` when it is opened. 404: no
+ * such run.
  */
 export const PROCESS_RUN = qitsOperation({
   provider: 'qits-orchestrator-goservice',
