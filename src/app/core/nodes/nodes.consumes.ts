@@ -9,6 +9,7 @@ import type {
   GetNodeMaintenanceResponses,
   GetNodeMirrorResponses,
   GetNodeResponses,
+  GetServiceLogsResponses,
   GetServiceResponses,
   GetTerminalResponses,
   ListAllotmentsResponses,
@@ -528,6 +529,35 @@ export const LIST_SERVICE_RESULTS = [
   '[].failedTasks[].exitCode',
   '[].failedTasks[].log',
 ] as const;
+
+/**
+ * `SERVICE_LOGS` (nodes-76): the end of the log of a running swarm service, from each active task
+ * or one `?task=`, with any top-level or per-task problem. Secret values are redacted by the agent.
+ */
+export const READ_SERVICE_LOGS = [
+  'tasks[].id',
+  'tasks[].slot',
+  'tasks[].node.hostname',
+  'tasks[].node.target',
+  'tasks[].state',
+  'tasks[].problem',
+  'lines[].at',
+  'lines[].task',
+  'lines[].slot',
+  'lines[].node',
+  'lines[].stream',
+  'lines[].text',
+  'problem',
+] as const;
+
+/** The end of a service's log, cut to what its page reads. */
+export type ServiceLogsAnswer = Consumed<GetServiceLogsResponses[200], typeof READ_SERVICE_LOGS>;
+
+/** One queried task in a service log answer. */
+export type ServiceLogTaskEntry = ServiceLogsAnswer['tasks'][number];
+
+/** One log line in a service log answer. */
+export type ServiceLogLineEntry = ServiceLogsAnswer['lines'][number];
 
 /** The refusal's fields a write reads: the service's code and its own words. */
 export const NODES_REFUSAL = ['code', 'message'] as const;

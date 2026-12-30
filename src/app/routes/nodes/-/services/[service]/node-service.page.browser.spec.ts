@@ -24,6 +24,8 @@ const TAKEOVER_FAILED = 'a service whose takeover failed, asked by an admin';
 const AWAY = 'a healthy service in a swarm that is away, asked by an admin';
 const PUT_BACK = 'a service whose version before was put back, asked by an admin';
 const GONE = 'no such service, asked by an admin';
+const LOGS_OK = 'a healthy service whose manager answers about logs, asked by an admin';
+const LOGS_OLD_AGENT = 'a healthy service whose manager has an older agent, asked by an admin';
 const APPLICATIONS = 'an application running in an environment';
 const DEPLOYMENTS = 'the deployments of an environment asked for by its name';
 const ID = '00000000-0000-4000-8000-000000000001';
@@ -265,5 +267,57 @@ describe('NodeServicePage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('forbidden', { kind: 'ERROR' });
+  });
+
+  it('shows all-tasks and per-task running service logs inline (nodes-76)', async () => {
+    const opened = await render(HEALTHY, 1400);
+    const view = page.elementLocator(opened.page);
+
+    await userEvent.click(view.getByRole('button', { name: 'Logs of all running tasks' }));
+    http
+      .expectOne(`${SERVICE}/logs`)
+      .flush(await goldenMaster(LOGS_OK, 'getServiceLogs', PROVIDER));
+    await opened.settled();
+    await expect.element(view.getByText('Logs — all running tasks')).toBeVisible();
+    await expect.element(view.getByText('listening on :8080')).toBeVisible();
+    await toTop(opened);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('service-logs', { kind: 'DATA' });
+
+    const service = await goldenMaster<{ tasks: { id: string }[] }>(
+      HEALTHY,
+      'getService',
+      PROVIDER,
+    );
+    await userEvent.click(view.getByRole('button', { name: 'Logs of task 1' }));
+    http
+      .expectOne(`${SERVICE}/logs?task=${service.tasks[0].id}`)
+      .flush(await goldenMaster(LOGS_OK, 'getServiceLogs', PROVIDER));
+    await opened.settled();
+    await expect.element(view.getByText('Logs — Task slot 1 on laptop')).toBeVisible();
+    await toTop(opened);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('task-logs', { kind: 'DATA' });
+  });
+
+  it('shows refusals in the service logs panel (nodes-76)', async () => {
+    const opened = await render(HEALTHY, 1400);
+    const view = page.elementLocator(opened.page);
+
+    await userEvent.click(view.getByRole('button', { name: 'Logs of all running tasks' }));
+    http
+      .expectOne(`${SERVICE}/logs`)
+      .flush(await goldenMaster(LOGS_OLD_AGENT, 'getServiceLogs', PROVIDER), {
+        status: 409,
+        statusText: 'Conflict',
+      });
+    await opened.settled();
+    await expect.element(view.getByText(/cannot read service logs yet/)).toBeVisible();
+    await toTop(opened);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('service-logs-error', { kind: 'ERROR' });
   });
 });

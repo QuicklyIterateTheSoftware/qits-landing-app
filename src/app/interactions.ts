@@ -2281,6 +2281,8 @@ export const INTERACTIONS = {
   'show-node-service': 'A service’s page shows its state, its last change and its tasks',
   /** `service-results.ts` via `SERVICE_RESULTS` (qits-5769): its fold opened. */
   'show-node-service-results': 'A service’s page shows what became of its earlier changes',
+  /** `node-service.page.ts` via `SERVICE_LOGS` (nodes-76): on-demand running service logs. */
+  'show-node-service-logs': 'A service’s page shows the end of the log of its running tasks',
   /**
    * `deployed-services.ts` via `SERVICE_NAMES` (qits-5769): which services of the deployments have a
    * page in the Nodes UI, for the links of a deployment request and of a component.

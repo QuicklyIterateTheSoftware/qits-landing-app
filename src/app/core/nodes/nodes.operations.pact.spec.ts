@@ -23,6 +23,7 @@ import type {
   OrphanEntry,
   ServiceDetails,
   ServiceEntry,
+  ServiceLogsAnswer,
   ServiceName,
   ServiceResultEntry,
   SwarmEntry,
@@ -84,6 +85,7 @@ import {
   ORPHAN_REMOVE,
   PUBLIC_ADDRESSES_PUT,
   SERVICE_LIST,
+  SERVICE_LOGS,
   SERVICE_NAMES,
   SERVICE_READ,
   SERVICE_RESULTS,
@@ -204,6 +206,12 @@ const KEPT_TASKS = 'a service whose tasks were kept, asked by an admin';
 const STOPPED_SERVICE = 'a stopped service, asked by an admin';
 const PUT_BACK = 'a service whose version before was put back, asked by an admin';
 const NO_SERVICE = 'no such service, asked by an admin';
+const SERVICE_REMOVED = 'a service that was removed, asked by an admin';
+const SERVICE_LOGS_OK = 'a healthy service whose manager answers about logs, asked by an admin';
+const SERVICE_LOGS_TIMEOUT =
+  'a healthy service whose manager does not answer about logs, asked by an admin';
+const SERVICE_LOGS_OLD_AGENT =
+  'a healthy service whose manager has an older agent, asked by an admin';
 const SERVICE_ORPHAN = 'a service that nobody requested, asked by an admin';
 const SERVICE_STRANGER = 'services, asked by somebody without a role';
 
@@ -272,7 +280,9 @@ function paramsOf(op: AnyOperation, state: string) {
   const kind = /\/orphans\/\{node\}\/([a-z]+)\//.exec(recorded.path)?.[1];
   // The page always asks for the removed ones too, which one state recorded.
   if (op === NODE_TERMINAL || op === CLOSE_NODE_TERMINAL) return { path: { terminal } };
-  if (op === SERVICE_READ || op === SERVICE_RESULTS) return { path: { service } };
+  if (op === SERVICE_READ || op === SERVICE_RESULTS || op === SERVICE_LOGS) {
+    return { path: { service } };
+  }
   if (op.operationId === 'listServices' || op.operationId === 'listSwarms') return {};
   if (op === MAINTENANCE_SCHEDULE_REMOVE || op === MAINTENANCE_OCCURRENCE_END) {
     // The refusals have an id that no window has, in the recorded path.
@@ -1004,6 +1014,35 @@ const CASES: readonly Case[] = [
     interaction: 'show-node-service-results',
     refused: [404, 'unknown-service'],
   },
+  // Running swarm service logs (nodes-76).
+  {
+    op: SERVICE_LOGS,
+    state: SERVICE_LOGS_OK,
+    interaction: 'show-node-service-logs',
+    answers: ({ tasks, lines, problem }: ServiceLogsAnswer) => {
+      expect(tasks).toHaveLength(1);
+      expect(tasks[0].slot).toBe(1);
+      expect(lines).toHaveLength(2);
+      expect(lines[0].stream).toBe('stdout');
+      expect(lines[0].text).toBe('listening on :8080');
+      expect(problem).toBeNull();
+    },
+  },
+  ...(
+    [
+      [SERVICE_STRANGER, 403, null],
+      [NO_SERVICE, 404, 'unknown-service'],
+      [SERVICE_REMOVED, 409, 'ended'],
+      [SERVICE_LOGS_OLD_AGENT, 409, 'agent-too-old'],
+      [AWAY_SWARM, 503, 'node-away'],
+      [SERVICE_LOGS_TIMEOUT, 504, 'no-answer'],
+    ] as const
+  ).map(([state, status, code]): Case => ({
+    op: SERVICE_LOGS,
+    state,
+    interaction: 'show-node-service-logs',
+    refused: [status, code],
+  })),
   {
     op: ORPHAN_REMOVE,
     state: GIVEN_UP,

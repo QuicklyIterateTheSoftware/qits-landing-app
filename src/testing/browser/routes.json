@@ -840,6 +840,12 @@
     },
     {
       "provider": "nodes-control-goservice",
+      "state": "a healthy service whose manager answers about logs, asked by an admin",
+      "operationId": "getServiceLogs",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "nodes-control-goservice",
       "state": "a healthy service, asked by an admin",
       "operationId": "getService",
       "route": "nodes/-/services/:service"
