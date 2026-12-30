@@ -427,7 +427,7 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
                 class="mt-6"
                 kind="deployment"
                 [owned]="request.applicationName ?? undefined"
-                [version]="request.version"
+                [version]="deployment()?.commitSha ?? null"
                 [expected]="deployment()?.status === 'ACTIVE'"
               />
             }

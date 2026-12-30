@@ -3,14 +3,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   inject,
   input,
   PLATFORM_ID,
-  untracked,
   type Signal,
 } from '@angular/core';
 import { QitsApiError, QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
+import { rereadForStream } from '$core/events/reread-for-stream';
 import { followUse } from '$core/nodes/use-live';
 import type { OwnerKind, Use } from '$core/observability/container-use';
 import { missingIn, withLive, type LiveUse } from '$core/observability/live-use';
@@ -18,12 +17,6 @@ import type { UsageContainer } from '$core/observability/observability.consumes'
 import { CONTAINER_USAGE } from '$core/observability/observability.operations';
 import { isMissing } from '$core/resources/resource-family';
 import { UseFigures } from './use-figures';
-
-/**
- * How long after the stream tells of something that the read lacks it is read again: qits-observability
- * hears of it a moment later than the stream. After the last one it stays as it is.
- */
-const REREAD_AFTER_MS = [2_000, 10_000, 60_000] as const;
 
 /** The containers that the page is about, and their sum. */
 interface Part {
@@ -107,18 +100,21 @@ interface Part {
                   [containers]="part.containers"
                   [from]="part.from"
                   [idle]="
-                    version()
-                      ? 'This version no longer runs. These are its last figures.'
-                      : 'None of its containers runs. These are their last figures.'
+                    !version()
+                      ? 'None of its containers runs. These are their last figures.'
+                      : expected()
+                        ? 'None of its containers runs at the moment. These are its last figures.'
+                        : 'This version no longer runs. These are its last figures.'
                   "
                 />
               } @else {
-                <p class="m-0 text-sm text-fg-soft" data-gone>
-                  {{
-                    expected()
-                      ? 'Not known yet: a node reports once a minute.'
-                      : 'This version no longer runs.'
-                  }}
+                <p
+                  class="m-0 text-sm text-fg-soft"
+                  data-gone
+                  [fieldOf]="owner"
+                  [qitsField]="{ derived: ['containers'] }"
+                >
+                  {{ gone() }}
                 </p>
               }
             }
@@ -137,6 +133,7 @@ interface Part {
                   [use]="use"
                   [containers]="containers()"
                   [calm]="true"
+                  [named]="true"
                   idle="None of its containers runs. These are their last figures."
                 />
               </section>
@@ -157,9 +154,16 @@ export class ContainerUse {
   /** What the containers belong to. Without an id nothing is read. */
   readonly kind = input.required<OwnerKind>();
   readonly owned = input.required<string | undefined>();
-  /** Only the containers of this version of a deployment, with the sum of all beside them. */
+  /**
+   * Only the containers of this version of a deployment, with the sum of all beside them. A container
+   * names what it was built from, which is the deployment's commit and not its release version. Null when
+   * the commit is not known.
+   */
   readonly version = input<string | null>();
-  /** `version` is the one that is deployed now: none of its containers there means not measured yet. */
+  /**
+   * `version` is the one that is deployed now. Without containers of its own it runs on those of the version
+   * before, when nothing changed that they run, or was not measured yet.
+   */
   readonly expected = input(false);
   /** How many agents work in it. */
   readonly agents = input(0);
@@ -189,7 +193,10 @@ export class ContainerUse {
     const error = this.read.status() === 'error' ? this.read.error() : undefined;
     return (
       (error instanceof QitsApiError && error.status === 403) ||
-      (!!this.answer()?.deploymentsOnly && !this.measured() && this.kind() !== 'deployment')
+      (!this.measured() &&
+        !!this.answer()?.measuredAt &&
+        !!this.answer()?.deploymentsOnly &&
+        this.kind() !== 'deployment')
     );
   });
   protected readonly failed = computed(
@@ -202,6 +209,7 @@ export class ContainerUse {
     const owner = this.owner();
     const version = this.version();
     if (!owner) return undefined;
+    if (version === null) return { use: undefined, containers: [], from: undefined };
     if (!version) return { use: owner.use, containers: this.containers(), from: undefined };
     return {
       use: owner.versions?.find((each) => each.version === version)?.use,
@@ -210,40 +218,27 @@ export class ContainerUse {
     };
   });
   constructor() {
-    let lost = false;
-    let asked = '';
-    let tries = 0;
-    effect((onCleanup) => {
-      const row = this.stream();
-      if (row === undefined) {
-        // It told something, and does not any more: what was read is from before it.
-        if (lost) untracked(() => this.read.reload());
-        lost = false;
-        return;
-      }
-      lost = true;
-      if (!this.answer()) return;
-      const missing = missingIn(this.measured(), row);
-      if (!missing) return;
-      if (missing !== asked) {
-        asked = missing;
-        tries = 0;
-      }
-      const wait = REREAD_AFTER_MS[tries];
-      if (wait === undefined) return;
-      const timer = setTimeout(() => {
-        tries++;
-        this.read.reload();
-      }, wait);
-      onCleanup(() => clearTimeout(timer));
-    });
+    rereadForStream(
+      this.read,
+      () => this.stream() !== undefined,
+      () => (this.answer() ? missingIn(this.measured(), this.stream() ?? null) : ''),
+    );
   }
 
   /** The sum of all versions, when there are others than the one shown. */
   protected readonly whole = computed(() => {
     const version = this.version();
-    return version && this.containers().some((each) => each.version !== version)
+    return version !== undefined && this.containers().some((each) => each.version !== version)
       ? this.owner()?.use
       : undefined;
+  });
+  /** Why there are no figures of `version`. */
+  protected readonly gone = computed(() => {
+    if (this.version() === null)
+      return 'The commit of this version is not known, and so not which of the containers are its own.';
+    if (!this.expected()) return 'This version no longer runs.';
+    return this.containers().some((each) => each.state === 'running')
+      ? 'It runs on the containers of an earlier version. After a new start its own can take a minute to show here.'
+      : 'Not known yet: a node reports once a minute.';
   });
 }

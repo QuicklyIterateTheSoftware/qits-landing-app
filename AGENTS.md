@@ -114,6 +114,13 @@ own (qits-5566, qits-5603), one per subject and tab, shared and counted by `Live
 | `/projects/api/live?refinement=` or `?agent=` | `followRoom`, `followNamedAgent` | which part of a room changed; a named agent's state |
 | `/nodes/api/live?of=nodes`                    | `followNodes`                    | the ids of the nodes that changed                   |
 
+One stream is a WebSocket and has the figures themselves (nodes-153): `followUse` (`core/nodes/use-live.ts`),
+nodes-control's `/nodes/api/use/live`, with what deployments, workspaces and nodes use. The tab has one connection
+for all that it shows: each `followUse` adds its subject to the list, which is sent anew on the same connection. It is
+a `LiveStream` as well (`USE_SOURCE`, `core/nodes/use-source.ts`), so its pauses and the closing in a hidden tab are the
+same, which matters here: the agents measure for it only while somebody watches. After three handshakes in a row that
+failed it counts as a nodes-control without the stream, as a browser does not tell a 404 from a restart.
+
 All but `followRequest` only say what to read again (`LiveChanges`). A reader has three parts
 (`core/events/live-changes.ts`): `readSettled` around its operation, so that its first read waits for
 the stream; `followChanged`, which reads again for what the stream names, at most every 2 s, and once
@@ -931,8 +938,10 @@ an agent's being those of its workspace. How many agents share the container is 
 not split. An amount nobody measured is "not known", never 0, and a real 0 is `0 B`. `version` narrows a deployment to
 one version, with the sum of all versions beside it, whose kills are not red: they may be of a version
 before. A container of a node that was not heard of (`state` silent) has not ended: it is in no sum, and that
-is said. It says when the figures were read. It is read on opening and with Read again, and does not poll;
-nodes-153 brings a live stream. It shows nothing with a qits-observability from before the read (404) and
+is said. It says when the figures were read. It is read on opening, and does not poll: from then on
+`followUse` (nodes-153) tells what runs now, about every 5 s, and `withLive` puts that into the read, which keeps
+the highest of the day, all kills, and what ended. While the stream lacks a container that the read has as running, the read
+alone is shown, and `rereadForStream` reads again. Without the stream there is Read again. It shows nothing with a qits-observability from before the read (404) and
 while no node measures at all (`measuredAt` null); to a caller who may not see it (403, or `deploymentsOnly`
 for a workspace) it says so. An agent that has ended shows nothing: others may use its workspace now.
 `openRoute` answers the read in every page that has the piece, with the recorded deployment or workspace.

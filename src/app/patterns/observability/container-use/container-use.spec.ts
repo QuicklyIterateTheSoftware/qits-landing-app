@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { client } from '../../../api/observability/client.gen';
 import { provideHeyApiClient } from '../../../api/observability/client/client.gen';
+import { FakeUseStreams } from '../../../../testing/use-stream';
 import { ContainerUse } from './container-use';
 
 const GIB = 1024 ** 3;
@@ -35,10 +36,17 @@ const container = (id: string, more: object = {}, use: object = {}) => ({
 /** What it says of the figures of one owner, on answers written out here (nodes-146). */
 describe('ContainerUse', () => {
   let http: HttpTestingController;
+  let streams: FakeUseStreams;
 
   async function show(inputs: object, answer?: object, failure?: { status: number }) {
+    streams = new FakeUseStreams();
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideHeyApiClient(client)],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideHeyApiClient(client),
+        streams.provider,
+      ],
     });
     http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(ContainerUse);
@@ -215,6 +223,43 @@ describe('ContainerUse', () => {
     expect(fresh.element.querySelector('[data-gone]')?.textContent).toContain('Not known yet');
   });
 
+  // As it was live on 2026-12-30: release 2026.1230.122914 of qits-gateway changed nothing that its
+  // container runs, so the one of the commit before went on.
+  it('says that a release runs on the containers of an earlier version, and shows those', async () => {
+    const before = 'a6e830f25fbb0c5d1f0f4c1f5f0f8b7d2c3e4a51';
+    const answer = twoVersions([container('kept', { version: before })]);
+    answer.owners[0].containers.pop();
+    const { element } = await show(
+      { kind: 'deployment', owned: 'qits-gateway', version: 'b'.repeat(40), expected: true },
+      answer,
+    );
+    expect(element.querySelector('[data-gone]')?.textContent).toContain(
+      'It runs on the containers of an earlier version.',
+    );
+    const whole = element.querySelector('[data-whole]')!;
+    expect(rowsOf(whole.querySelector('ul'))[0]).toContain('box-kept alpha · a6e830f25f');
+    expect(whole.textContent).not.toContain(before);
+  });
+
+  it('does not take all containers for those of a version whose commit is not known', async () => {
+    const { element } = await show(
+      { kind: 'deployment', owned: 'shop', version: null, expected: true },
+      twoVersions([container('new', { version: '2' })], {}),
+    );
+    expect(element.querySelector('[data-gone]')?.textContent).toContain('is not known');
+    expect(element.querySelectorAll('app-use-figures')).toHaveLength(1);
+    expect(element.querySelector('[data-whole] app-use-figures')).not.toBeNull();
+  });
+
+  it('does not say that the version of now no longer runs while it starts again', async () => {
+    const { element } = await show(
+      { kind: 'deployment', owned: 'shop', version: '1', expected: true },
+      twoVersions([]),
+    );
+    const idle = element.querySelector('[data-idle]')?.textContent;
+    expect(idle).toContain('None of its containers runs at the moment.');
+  });
+
   it('tells a container that is not heard of from one that ended', async () => {
     const silent = container('b', {
       node: 'beta',
@@ -306,6 +351,9 @@ describe('ContainerUse', () => {
     });
     expect(bound.text()).toBe('You may not see what it uses.');
     TestBed.resetTestingModule();
+    const nothing = await show(inputs, { measuredAt: null, deploymentsOnly: true, owners: [] });
+    expect(nothing.text()).toBe('');
+    TestBed.resetTestingModule();
     const deployment = await show(
       { kind: 'deployment', owned: 'shop' },
       { measuredAt: '2026-12-30T11:00:05Z', deploymentsOnly: true, owners: [] },
@@ -319,5 +367,80 @@ describe('ContainerUse', () => {
     });
     expect(text()).toBe('');
     expect(element.classList).toContain('hidden');
+  });
+
+  describe('with the stream of nodes-control (nodes-153)', () => {
+    const inputs = { kind: 'workspace', owned: 'ws-7' };
+    const row = (containers: object[], use: object = {}) => ({
+      ...{ kind: 'workspace', id: 'ws-7', versions: [] },
+      use: figures({ workingSetBytes: 2 * GIB, workingSetPeakBytes: 1, ...use }),
+      containers,
+    });
+    const reads = () => http.match((request) => request.url.includes('/memory/containers'));
+    const later = '2026-12-30T11:20:00Z';
+
+    it('shows each new figure as it comes, without a new read', async () => {
+      const { element, text } = await show(inputs, owner({}, [container('a')]));
+      expect(streams.opened[0].asked).toEqual([['workspace/ws-7']]);
+      expect(text()).toContain('Read again');
+      streams.opened[0].answer(row([container('a', { seenAt: later })]));
+      await settle();
+      expect(text()).toContain('Memory 2.00 GiB of 4.00 GiB (50%)');
+      expect(text()).toContain('Read 30 Dec 2026 11:20:00Z');
+      expect(text()).toContain('Highest memory 2.00 GiB');
+      expect(element.querySelector('[data-live]')).not.toBeNull();
+      expect(text()).not.toContain('Read again');
+      streams.opened[0].tell({
+        ...{ kind: 'workspace', id: 'ws-7' },
+        row: row([container('a')], { workingSetBytes: 3 * GIB, workingSetPeakBytes: 3 * GIB }),
+      });
+      await settle();
+      expect(text()).toContain('Memory 3.00 GiB of 4.00 GiB (75%)');
+      expect(text()).toContain('Highest memory 3.00 GiB');
+      expect(reads()).toHaveLength(0);
+    });
+
+    it('reads again for a container that ended, and shows the read until then', async () => {
+      const { text } = await show(inputs, owner({}, [container('a')]));
+      vi.useFakeTimers();
+      try {
+        const pass = async (ms: number) => {
+          TestBed.tick();
+          await vi.advanceTimersByTimeAsync(ms);
+          TestBed.tick();
+        };
+        streams.opened[0].answer(row([container('b')]));
+        await pass(0);
+        expect(text()).toContain('Memory 1.00 GiB of 4.00 GiB (25%)');
+        expect(reads()).toHaveLength(0);
+        await pass(2_000);
+        await pass(0);
+        const [again] = reads();
+        again.flush(owner({}, [container('b'), container('a', { state: 'ended' })]));
+        await pass(0);
+        expect(text()).toContain('Memory 2.00 GiB of 4.00 GiB (50%)');
+        expect(text()).toContain('1 that ended');
+        await pass(30_000);
+        expect(reads()).toHaveLength(0);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('reads again when the stream is lost', async () => {
+      const { text } = await show(inputs, owner({}, [container('a')]));
+      streams.opened[0].answer(row([container('a')]));
+      await settle();
+      streams.opened[0].fail(400);
+      await settle();
+      expect(reads()).toHaveLength(1);
+      expect(text()).toContain('Read again');
+    });
+
+    it('asks the stream for nothing that the caller may not see', async () => {
+      await show(inputs, { measuredAt: later, deploymentsOnly: true, owners: [] });
+      await new Promise((resolve) => setTimeout(resolve, 2_100));
+      expect(streams.opened.every(({ closed }) => closed)).toBe(true);
+    });
   });
 });

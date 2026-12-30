@@ -4,6 +4,9 @@ import { containerFigures } from '$core/observability/container-use';
 import type { UsageContainer } from '$core/observability/observability.consumes';
 import { formatInstant } from '$core/release-requests/release-request-model';
 
+/** A version that is a commit is shown by its first ten characters. */
+const COMMIT = /^([0-9a-f]{10})[0-9a-f]{30}$/;
+
 /** One container of `app-use-figures`: where it is and what it uses itself (nodes-146). */
 @Component({
   selector: 'li[app-use-row]',
@@ -53,5 +56,5 @@ export class UseRow {
   protected readonly instant = formatInstant;
   protected readonly figures = containerFigures;
   protected readonly place = (container: UsageContainer) =>
-    [container.node, container.version].filter(Boolean).join(' · ');
+    [container.node, container.version?.replace(COMMIT, '$1')].filter(Boolean).join(' · ');
 }

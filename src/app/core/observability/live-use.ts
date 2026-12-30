@@ -42,7 +42,7 @@ const highest = (a: number | null | undefined, b: number | null | undefined) =>
 
 /** The containers that the read has as running, and the stream does not know. */
 const unknown = (read: UsageOwner | undefined, live: LiveUse | null) => {
-  const told = new Set(live?.containers.map(({ id }) => id));
+  const told = new Set<string | undefined>(live?.containers.map(({ id }) => id));
   return (read?.containers ?? []).filter(({ id, state }) => state === 'running' && !told.has(id));
 };
 
