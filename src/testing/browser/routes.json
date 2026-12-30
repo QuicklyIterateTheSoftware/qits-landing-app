@@ -362,12 +362,6 @@
     },
     {
       "provider": "qits-projects-goservice",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "agents/workers"
-    },
-    {
-      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
       "route": "agents/workers"
@@ -424,12 +418,6 @@
       "provider": "qits-projects-goservice",
       "state": "a queue with several harnesses",
       "operationId": "getWorkQueue",
-      "route": "agents/workers"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a project with workspaces bound to work items",
-      "operationId": "listOpenWorkspaces",
       "route": "agents/workers"
     },
     {
@@ -5422,30 +5410,6 @@
     },
     {
       "provider": "qits-system-goservice",
-      "state": "a connected target",
-      "operationId": "startTargetSignIn",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a connected target with a claude sign-in awaiting its code",
-      "operationId": "cancelTargetSignIn",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a connected target with a claude sign-in awaiting its code",
-      "operationId": "getTargetSignIn",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a connected target with a claude sign-in awaiting its code",
-      "operationId": "submitTargetSignInCode",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
       "state": "a connected target with leases",
       "operationId": "listLeases",
       "route": "system/targets"
@@ -5490,12 +5454,6 @@
       "provider": "qits-system-goservice",
       "state": "a registered runner",
       "operationId": "rotateTargetRegistrationToken",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a running release lease",
-      "operationId": "getTargetCapacity",
       "route": "system/targets"
     },
     {
