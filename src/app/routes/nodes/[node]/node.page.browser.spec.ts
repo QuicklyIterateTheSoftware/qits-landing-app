@@ -426,7 +426,10 @@ describe('NodePage (screenshots)', () => {
     const opened = await renderWithMirror(['qits:admin'], MIRROR_RUNNER);
     const view = page.elementLocator(opened.page);
     const section = view.getByRole('region', { name: 'Mirror' });
-    await expect.element(section.getByText('http://172.20.0.1:47380/git/')).toBeVisible();
+    await expect
+      .element(section.getByText('http://172.20.0.1:47380/artifacts/registry/'))
+      .toBeVisible();
+    expect(opened.page.querySelector('[data-mirror-address="git"]')).toBeNull();
 
     await userEvent.click(section.getByRole('button', { name: 'Switch to agent…' }));
     const switchDialog = section.getByRole('alertdialog', { name: 'Switch mirror to agent' });
@@ -475,7 +478,10 @@ describe('NodePage (screenshots)', () => {
     const opened = await renderWithMirror(['qits:desk'], MIRROR_AGENT);
     const view = page.elementLocator(opened.page);
     const section = view.getByRole('region', { name: 'Mirror' });
-    await expect.element(section.getByText('http://172.20.0.1:47380/git/')).toBeVisible();
+    await expect
+      .element(section.getByText('http://172.20.0.1:47380/artifacts/registry/'))
+      .toBeVisible();
+    expect(opened.page.querySelector('[data-mirror-address="git"]')).toBeNull();
     expect(opened.page.querySelector('[data-mirror-actions]')).toBeNull();
     const actionButtons = [
       ...opened.page.querySelectorAll('[data-node-mirror-section] button'),

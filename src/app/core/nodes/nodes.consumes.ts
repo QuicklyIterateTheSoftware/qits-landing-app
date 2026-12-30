@@ -759,7 +759,6 @@ export const READ_NODE_MIRROR = [
   'reported.manager',
   'reported.state',
   'reported.image',
-  'reported.addresses.git',
   'reported.addresses.packages',
   'reported.addresses.images',
   'reported.serves.git',

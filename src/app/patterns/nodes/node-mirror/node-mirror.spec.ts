@@ -131,9 +131,7 @@ describe('NodeMirror', () => {
     expect(element().querySelector('[data-mirror-part="packages"]')?.textContent).toContain(
       'packages: not ready',
     );
-    expect(element().querySelector('[data-mirror-address="git"]')?.textContent?.trim()).toBe(
-      'http://172.20.0.1:47380/git/',
-    );
+    expect(element().querySelector('[data-mirror-address="git"]')).toBeNull();
     expect(element().querySelector('[data-mirror-address="packages"]')?.textContent?.trim()).toBe(
       'http://172.20.0.1:47380/artifacts/registry/',
     );

@@ -577,7 +577,10 @@ describe('NodePage', () => {
     await open('laptop');
     await answer(nodesGoldenMaster<object>(DOCKER, 'getNode'));
     expect(element().querySelector('app-node-mirror')).not.toBeNull();
-    expect(text('[data-mirror-address="git"]')).toBe('http://172.20.0.1:47380/git/');
+    expect(element().querySelector('[data-mirror-address="git"]')).toBeNull();
+    expect(text('[data-mirror-address="packages"]')).toBe(
+      'http://172.20.0.1:47380/artifacts/registry/',
+    );
 
     await press('Refresh');
     await answer(nodesGoldenMaster<object>(DOCKER, 'getNode'));

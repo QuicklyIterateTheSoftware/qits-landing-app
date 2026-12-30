@@ -38,9 +38,9 @@ import { Spinner } from '$ui/components/spinner/spinner';
 
 /**
  * The mirror of one node, for its page (`/nodes/:node`, qits-5792, nodes-control contract §23):
- * who runs it (`agent` or `runner`), whether it serves and which parts are ready, the three
- * addresses containers on the node reach it at, any replacement wait, failed image or error, and
- * open resets.
+ * who runs it (`agent` or `runner`), whether it serves and which parts are ready, the packages and
+ * images addresses containers on the node reach it at, any replacement wait, failed image or error,
+ * and open resets.
  *
  * Administrators (`qits:admin`, `qits:admin-agent`, `qits:desk-admin`, decoded from the access
  * token's `groups` claim) can switch between runner and agent (with an inline confirmation warning
@@ -199,16 +199,6 @@ import { Spinner } from '$ui/components/spinner/spinner';
                         [attr.data-mirror-part]="part"
                       />
                     }
-                  </dd>
-
-                  <dt class="text-fg-muted">Git address</dt>
-                  <dd
-                    class="m-0 font-mono break-all"
-                    [fieldOf]="shown"
-                    [qitsField]="{ derived: ['reported.addresses.git'] }"
-                    data-mirror-address="git"
-                  >
-                    {{ reported.addresses?.git ?? '–' }}
                   </dd>
 
                   <dt class="text-fg-muted">Packages address</dt>
