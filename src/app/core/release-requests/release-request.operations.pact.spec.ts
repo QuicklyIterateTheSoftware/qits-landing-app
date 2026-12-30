@@ -2,14 +2,14 @@ import { mergedDoors } from '../../../testing/merged-doors';
 import { PLATFORM_ID } from '@angular/core';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { MatchersV3, PactV4 } from '@pact-foundation/pact';
+import { PactV4 } from '@pact-foundation/pact';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { client as releaseClient } from '../../api/release/client.gen';
 import { provideHeyApiClient as provideReleaseClient } from '../../api/release/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
-import { addGoldenInteraction, type GoldenMasters } from '@qits/angular/testing';
+import { addGoldenInteraction, exampleBody } from '@qits/angular/testing';
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
 import { heldBy, releaseGoldenMasters } from '../../../testing/golden-masters';
 import { foldFolderNote } from './release-builds';
@@ -151,48 +151,18 @@ function atRelease<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
-/**
- * Expands `{param}` placeholders in recorded request bodies from `op.params` into Pact
- * `ProviderState` generators (`${param}` with the recorded example), so the pact sends real
- * examples to the mock server and provider verification substitutes the runtime state values.
- */
-const recordings = mergedDoors(releaseGoldenMasters);
+const masters = mergedDoors(releaseGoldenMasters);
 
-const masters: GoldenMasters = {
-  operation(state, operationId) {
-    const op = recordings.operation(state, operationId);
-    if (!op.body || typeof op.body !== 'object' || Array.isArray(op.body)) return op;
-    const body = Object.fromEntries(
-      Object.entries(op.body as Record<string, unknown>).map(([key, value]) => {
-        if (typeof value !== 'string' || !/\{\w+}/.test(value)) return [key, value];
-        const example = value.replace(/\{(\w+)}/g, (_, name: string) => op.params[name]);
-        return [key, MatchersV3.fromProviderState(value.replace(/\{(\w+)}/g, '$${$1}'), example)];
-      }),
-    );
-    return { ...op, body: body as typeof op.body };
-  },
-  body: (state, operationId) => recordings.body(state, operationId),
-  text: (state, operationId) => recordings.text(state, operationId),
-};
-
+/** What the call for `operationId` sends in `state`: its address and body, with the state's values. */
 function recorded(state: string, operationId: string) {
-  const op = recordings.operation(state, operationId);
-  const raw = (op.body ?? {}) as Record<string, string>;
-  const body = Object.fromEntries(
-    Object.entries(raw).map(([key, value]) => [
-      key,
-      typeof value === 'string'
-        ? value.replace(/\{(\w+)}/g, (_, name: string) => op.params[name])
-        : value,
-    ]),
-  );
+  const op = masters.operation(state, operationId);
   return {
     address: {
       path: { repoId: op.params['repoId'], requestId: op.params['requestId'] },
       query: {},
     },
     path: op.path,
-    body,
+    body: (exampleBody(op) ?? {}) as Record<string, string>,
   };
 }
 

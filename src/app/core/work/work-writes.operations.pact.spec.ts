@@ -5,7 +5,7 @@ import { PactV4 } from '@pact-foundation/pact';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { addGoldenInteraction, type GoldenMasters } from '@qits/angular/testing';
+import { addGoldenInteraction, exampleBody, type GoldenMasters } from '@qits/angular/testing';
 import { client as projectsClient } from '../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import {
@@ -111,6 +111,10 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
+/** The recorded request body with the state's own values, which the mock server requires. */
+const sentBody = (state: string, operationId: string) =>
+  exampleBody(masters.operation(state, operationId)) as Record<string, string>;
+
 /** A create of `draft`, as the create form sends it. */
 const create = (url: string, draft: WorkDraft) =>
   at(url, () => CREATE_WORK.fetch(createWorkParams(draft)));
@@ -144,9 +148,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the work write oper
       trigger: { kind: 'ui', app: CONSUMER, interaction: 'create-work-item' },
       consumes: CREATE_WORK.consumes,
     }).executeTest(async (server) => {
-      // The body as the recording sent it, its project included: the provider's verification fills
-      // in `{projectId}` from the state's params.
-      const sent = masters.operation(NO_WORK, 'createWork').body as Record<string, string>;
+      const sent = sentBody(NO_WORK, 'createWork');
       const { data, error } = await create(server.url, {
         archetype: 'TICKET',
         project: sent['project'],
@@ -166,9 +168,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the work write oper
       trigger: { kind: 'ui', app: CONSUMER, interaction: 'create-work-item' },
       consumes: CREATE_WORK.consumes,
     }).executeTest(async (server) => {
-      // The body as the recording sent it: the provider's verification fills in `{projectId}` and
-      // `{errorIssue}` from the state's params.
-      const sent = masters.operation(FROM_ERROR_ISSUE, 'createWork').body as Record<string, string>;
+      const sent = sentBody(FROM_ERROR_ISSUE, 'createWork');
       const { data, error } = await create(server.url, {
         archetype: 'TICKET',
         project: sent['project'],
@@ -189,7 +189,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the work write oper
       trigger: { kind: 'ui', app: CONSUMER, interaction: 'create-work-item' },
       consumes: CREATE_WORK.errorConsumes,
     }).executeTest(async (server) => {
-      const sent = masters.operation(IDEAS, 'createWork').body as Record<string, string>;
+      const sent = sentBody(IDEAS, 'createWork');
       const { error, response } = await create(server.url, {
         archetype: 'TICKET',
         project: sent['project'],
@@ -226,10 +226,8 @@ describe('qits-landing-app → qits-projects-goservice pact: the work write oper
       trigger: { kind: 'ui', app: CONSUMER, interaction: 'reprioritize-work-item' },
       consumes: REPRIORITIZE_WORK.consumes,
     }).executeTest(async (server) => {
-      // The anchor as the recording sent it: the provider's verification fills in `{anchor}` from
-      // the state's params.
-      const { params, body } = masters.operation(RANKED, 'reprioritizeWork');
-      const sent = body as Record<string, string>;
+      const { params } = masters.operation(RANKED, 'reprioritizeWork');
+      const sent = sentBody(RANKED, 'reprioritizeWork');
       const { data, error } = await at(server.url, () =>
         REPRIORITIZE_WORK.fetch(
           reprioritizeParams(params['qualifiedId'], { below: sent['below'] }),

@@ -5,7 +5,7 @@ import { PactV4 } from '@pact-foundation/pact';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { addGoldenInteraction, exampleQuery } from '@qits/angular/testing';
+import { addGoldenInteraction, exampleBody, exampleQuery } from '@qits/angular/testing';
 import { client as projectsClient } from '../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
@@ -125,8 +125,9 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
 }
 
 const params = (state: string, operationId: string) => masters.operation(state, operationId).params;
+/** The recorded request body with the state's own values, which the mock server requires. */
 const sent = (state: string, operationId: string) =>
-  masters.operation(state, operationId).body as Record<string, string>;
+  exampleBody(masters.operation(state, operationId)) as Record<string, string>;
 
 describe('qits-landing-app → qits-projects-goservice pact: ideas', () => {
   afterAll(() => {
@@ -251,8 +252,6 @@ describe('qits-landing-app → qits-projects-goservice pact: ideas', () => {
 
   it('reprioritize-idea: an idea dropped directly below the ranked one', () =>
     given(RANKED, REPRIORITIZE, 'reprioritize-idea').executeTest(async (server) => {
-      // The anchor as the recording sent it: the provider's verification fills in `{anchor}`
-      // from the state's params.
       const below = sent(RANKED, 'reprioritizeIdea')['below'];
       const { data } = await at(server.url, () =>
         REPRIORITIZE.fetch(

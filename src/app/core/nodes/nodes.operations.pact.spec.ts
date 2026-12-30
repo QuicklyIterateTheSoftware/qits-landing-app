@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import type { QitsOperationIdentity } from '@qits/angular';
-import { addGoldenInteraction, assertPactFile } from '@qits/angular/testing';
+import { addGoldenInteraction, assertPactFile, exampleBody } from '@qits/angular/testing';
 import { client as nodesClient } from '../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../api/nodes/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
@@ -291,7 +291,7 @@ function paramsOf(op: AnyOperation, state: string) {
   }
   if (op === DEVICE_LIST) return recorded.query['removed'] ? { query: { removed: true } } : {};
   if (op === DEVICE_ENTRANCE) return {};
-  if (op === DEVICE_CREATE) return { body: recorded.body };
+  if (op === DEVICE_CREATE) return { body: exampleBody(recorded) };
   if (op === DEVICE_REMOVE || op === DEVICE_CONNECTION) return { path: { device } };
   if (op === MIRROR_LIST) return {};
   if (op === DELETE_MIRROR_RESET) {
@@ -314,7 +314,7 @@ function paramsOf(op: AnyOperation, state: string) {
   return {
     ...(path ? { path } : {}),
     ...query,
-    ...(recorded.body === undefined ? {} : { body: recorded.body }),
+    ...(recorded.body === undefined ? {} : { body: exampleBody(recorded) }),
   };
 }
 

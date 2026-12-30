@@ -198,46 +198,13 @@ export const togglesGoldenMasters = goldenMasters('@qits/toggles-golden-masters'
 export const releaseGoldenMasters = goldenMasters('@qits/release-golden-masters', 'qits-release');
 
 /**
- * `masters` with each `{param}` in a recorded JSON request body replaced by the state's value of
- * that param. `addGoldenInteraction` sends a recorded body as it is, so a body naming a param
- * (nodes-control's `"target": "{node}"`) would otherwise pact the placeholder
- * itself, which the provider refuses. The params are frozen in the provider's index, so the value
- * the pact holds is the one the provider's state sets up.
+ * nodes-control's golden masters (epic qits-4986, qits-5015: the Nodes pages). The service is
+ * another project's, so they are a committed copy and no package (qits-5163;
+ * `src/testing/foreign/README.md`).
  */
-function paramsInBody(masters: GoldenMasters): GoldenMasters {
-  const fill = (value: unknown, params: Record<string, string>): unknown => {
-    if (typeof value === 'string') {
-      const whole = /^\{(\w+)}$/.exec(value);
-      return whole && whole[1] in params ? params[whole[1]] : value;
-    }
-    if (Array.isArray(value)) return value.map((v) => fill(v, params));
-    if (value !== null && typeof value === 'object') {
-      return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fill(v, params)]));
-    }
-    return value;
-  };
-  return {
-    operation(state, operationId) {
-      const op = masters.operation(state, operationId);
-      return op.body === undefined
-        ? op
-        : { ...op, body: fill(op.body, op.params) as GoldenOperation['body'] };
-    },
-    body: (state, operationId) => masters.body(state, operationId),
-    text: (state, operationId) => masters.text(state, operationId),
-  };
-}
-
-/**
- * nodes-control's golden masters (epic qits-4986, qits-5015: the Nodes pages), a request body's
- * `{node}`, `{address}` and `{subnet}` filled from its state (`paramsInBody`). The service is another project's,
- * so they are a committed copy and no package (qits-5163; `src/testing/foreign/README.md`).
- */
-export const nodesGoldenMasters = paramsInBody(
-  committedMasters(
-    resolve(process.cwd(), 'src/testing/foreign/nodes-control-goservice/golden-masters'),
-    "nodes-control's copied recordings (src/testing/foreign/README.md)",
-  ),
+export const nodesGoldenMasters = committedMasters(
+  resolve(process.cwd(), 'src/testing/foreign/nodes-control-goservice/golden-masters'),
+  "nodes-control's copied recordings (src/testing/foreign/README.md)",
 );
 
 /** qits-projects' frozen repository id in the recorded release states. */
