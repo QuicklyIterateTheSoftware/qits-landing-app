@@ -463,13 +463,53 @@
                 "name": "Disk usage before",
                 "request": {
                   "method": "GET",
-                  "url": "http://dev-qits-system:8080/system/api/targets/{id}/docker/disk-usage"
+                  "url": "http://nodes-control:8080/nodes/api/resources"
                 },
-                "responseBytes": 742,
+                "responseBytes": 169,
                 "startedAt": "2026-01-01T00:00:00Z",
                 "status": "SUCCEEDED",
-                "summary": "1 of 2 targets answered — localhost (NODE): images 2.1GB (1.4GB reclaimable), build cache 0B; workstation (OWN): failed — answered 502: DOCKER_FAILED Error response from daemon: failed to retrieve container list: snapshotter.Usage failed for 844dc8ec96510915fd17c150be0cdef809c8215e6707893b8d390ba89f8ba87c: lstat /var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/210094/fs/tmp/qits-auto-baselines-2018372612/blob-10727: no such file or directory",
+                "summary": "laptop: / 138.0 GB of 250.0 GB free",
+                "target": "nodes"
+              },
+              {
+                "dependsOn": [],
+                "error": "the images in use come from the nodes alone",
+                "finishedAt": "2026-01-01T00:00:00Z",
+                "httpStatus": null,
+                "id": "pins.runner-images",
+                "name": "Runner image pins",
+                "request": null,
+                "responseBytes": null,
+                "startedAt": "2026-01-01T00:00:00Z",
+                "status": "SKIPPED",
+                "summary": null,
                 "target": "system"
+              },
+              {
+                "dependsOn": [
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments"
+                ],
+                "error": null,
+                "finishedAt": "2026-01-01T00:00:00Z",
+                "httpStatus": 200,
+                "id": "pins.comparison",
+                "name": "Compare the images in use with those of the nodes",
+                "request": {
+                  "method": "POST",
+                  "url": "http://dev-qits-artifacts:8080/artifacts/api/gc/plan"
+                },
+                "responseBytes": 135,
+                "startedAt": "2026-01-01T00:00:00Z",
+                "status": "SUCCEEDED",
+                "summary": "0 images in both lists, 0 only of qits-system, 1 only of the nodes; nodes that are no target: laptop",
+                "target": "artifacts"
               },
               {
                 "dependsOn": [
@@ -496,31 +536,7 @@
               },
               {
                 "dependsOn": [
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments"
-                ],
-                "error": null,
-                "finishedAt": "2026-01-01T00:00:00Z",
-                "httpStatus": 200,
-                "id": "artifacts.plan",
-                "name": "Plan the registry collection",
-                "request": {
-                  "method": "POST",
-                  "url": "http://dev-qits-artifacts:8080/artifacts/api/gc/plan"
-                },
-                "responseBytes": 31,
-                "startedAt": "2026-01-01T00:00:00Z",
-                "status": "SUCCEEDED",
-                "summary": "plan executable",
-                "target": "artifacts"
-              },
-              {
-                "dependsOn": [
+                  "artifacts.plan",
                   "artifacts.plan",
                   "artifacts.plan",
                   "artifacts.plan",
@@ -560,10 +576,10 @@
                   "method": "POST",
                   "url": "http://dev-qits-system:8080/system/api/targets/{id}/docker/gc/build-cache"
                 },
-                "responseBytes": 229,
+                "responseBytes": 672,
                 "startedAt": "2026-01-01T00:00:00Z",
                 "status": "SUCCEEDED",
-                "summary": "1 of 1 target answered — localhost (NODE): host 0 B reclaimed, 0 builders 0 B reclaimed",
+                "summary": "1 of 2 targets answered — localhost (NODE): host 0 B reclaimed, 0 builders 0 B reclaimed; workstation (OWN): failed — answered 502: DOCKER_FAILED Error response from daemon: failed to retrieve container list: snapshotter.Usage failed for 844dc8ec96510915fd17c150be0cdef809c8215e6707893b8d390ba89f8ba87c: lstat /var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/210094/fs/tmp/qits-auto-baselines-2018372612/blob-10727: no such file or directory",
                 "target": "system"
               },
               {
@@ -597,13 +613,13 @@
                 "name": "Disk usage after",
                 "request": {
                   "method": "GET",
-                  "url": "http://dev-qits-system:8080/system/api/targets/{id}/docker/disk-usage"
+                  "url": "http://nodes-control:8080/nodes/api/resources"
                 },
-                "responseBytes": 299,
+                "responseBytes": 169,
                 "startedAt": "2026-01-01T00:00:00Z",
                 "status": "SUCCEEDED",
-                "summary": "1 of 1 target answered — localhost (NODE): images 2.1GB (1.4GB reclaimable), build cache 0B",
-                "target": "system"
+                "summary": "laptop: / 138.0 GB of 250.0 GB free",
+                "target": "nodes"
               }
             ],
             "trigger": "manual"
@@ -782,16 +798,7 @@
                     {
                       "index": 1,
                       "rules": {
-                        "$.dependsOn": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "min": 0
-                            }
-                          ]
-                        },
-                        "$.dependsOn[*]": {
+                        "$.error": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -808,14 +815,6 @@
                             }
                           ]
                         },
-                        "$.httpStatus": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
                         "$.id": {
                           "combine": "AND",
                           "matchers": [
@@ -825,30 +824,6 @@
                           ]
                         },
                         "$.name": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.request.method": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.request.url": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.responseBytes": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -873,7 +848,7 @@
                             }
                           ]
                         },
-                        "$.summary": {
+                        "$.target": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -881,7 +856,16 @@
                             }
                           ]
                         },
-                        "$.target": {
+                        "$.dependsOn": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "min": 0
+                            }
+                          ]
+                        },
+                        "$.dependsOn[*]": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -1023,86 +1007,6 @@
                             }
                           ]
                         },
-                        "$.error": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.finishedAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.id": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.name": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.startedAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.status": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.target": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    },
-                    {
-                      "index": 4,
-                      "rules": {
-                        "$.dependsOn": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "min": 0
-                            }
-                          ]
-                        },
-                        "$.dependsOn[*]": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
                         "$.finishedAt": {
                           "combine": "AND",
                           "matchers": [
@@ -1178,6 +1082,86 @@
                           ]
                         },
                         "$.summary": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.target": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 4,
+                      "rules": {
+                        "$.dependsOn": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "min": 0
+                            }
+                          ]
+                        },
+                        "$.dependsOn[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.error": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.finishedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.startedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.status": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -1309,6 +1293,118 @@
                     },
                     {
                       "index": 6,
+                      "rules": {
+                        "$.dependsOn": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "min": 0
+                            }
+                          ]
+                        },
+                        "$.dependsOn[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.finishedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.httpStatus": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.request.method": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.request.url": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.responseBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.startedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.summary": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.target": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 7,
                       "rules": {
                         "$.dependsOn": {
                           "combine": "AND",
@@ -2207,13 +2303,13 @@
                 "name": "Disk usage before",
                 "request": {
                   "method": "GET",
-                  "url": "http://dev-qits-system:8080/system/api/targets/{id}/docker/disk-usage"
+                  "url": "http://nodes-control:8080/nodes/api/resources"
                 },
-                "responseBytes": 742,
+                "responseBytes": 169,
                 "startedAt": "2026-01-01T00:00:00Z",
                 "status": "SUCCEEDED",
-                "summary": "1 of 2 targets answered — localhost (NODE): images 2.1GB (1.4GB reclaimable), build cache 0B; workstation (OWN): failed — answered 502: DOCKER_FAILED Error response from daemon: failed to retrieve container list: snapshotter.Usage failed for 844dc8ec96510915fd17c150be0cdef809c8215e6707893b8d390ba89f8ba87c: lstat /var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/210094/fs/tmp/qits-auto-baselines-2018372612/blob-10727: no such file or directory",
-                "target": "system"
+                "summary": "laptop: / 138.0 GB of 250.0 GB free",
+                "target": "nodes"
               },
               {
                 "dependsOn": [],
@@ -2249,6 +2345,29 @@
                   "pins.deployments",
                   "pins.deployments",
                   "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments"
+                ],
+                "error": null,
+                "finishedAt": null,
+                "httpStatus": null,
+                "id": "pins.comparison",
+                "name": "Compare the images in use with those of the nodes",
+                "request": null,
+                "responseBytes": null,
+                "startedAt": null,
+                "status": "PENDING",
+                "summary": null,
+                "target": "artifacts"
+              },
+              {
+                "dependsOn": [
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
                   "pins.deployments"
                 ],
                 "error": null,
@@ -2265,28 +2384,7 @@
               },
               {
                 "dependsOn": [
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments"
-                ],
-                "error": null,
-                "finishedAt": null,
-                "httpStatus": null,
-                "id": "artifacts.plan",
-                "name": "Plan the registry collection",
-                "request": null,
-                "responseBytes": null,
-                "startedAt": null,
-                "status": "PENDING",
-                "summary": null,
-                "target": "artifacts"
-              },
-              {
-                "dependsOn": [
+                  "artifacts.plan",
                   "artifacts.plan",
                   "artifacts.plan",
                   "artifacts.plan",
@@ -2360,7 +2458,7 @@
                 "startedAt": null,
                 "status": "PENDING",
                 "summary": null,
-                "target": "system"
+                "target": "nodes"
               }
             ],
             "trigger": "manual"
@@ -3054,7 +3152,7 @@
               "id": "00000000-0000-4000-8000-000000000001",
               "startedAt": "2026-01-01T00:00:00Z",
               "status": "SUCCEEDED",
-              "summary": "usage.before SUCCEEDED (1 of 2 targets answered — localhost (NODE): images 2.1GB (1.4GB reclaimable), build cache 0B; workstation (OWN): failed — answered 502: DOCKER_FAILED Error response from daemon: failed to retrieve container list: snapshotter.Usage failed for 844dc8ec96510915fd17c150be0cdef809c8215e6707893b8d390ba89f8ba87c: lstat /var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/210094/fs/tmp/qits-auto-baselines-2018372612/blob-10727: no such file or directory); artifacts.usage.before SUCCEEDED (store 10 B: oci 8 B, docs 1 B, sbom 1 B); pins.deployments SUCCEEDED (1 deployment pin across 1 application); pins.dependencies SUCCEEDED (0 manifest pins across 1 repository); pins.workspaces SUCCEEDED (0 workspace launch pins); pins.projects SUCCEEDED (0 project launch pins); pins.runner-images SUCCEEDED (0 runner images (0 targets)); pins.images-in-use SUCCEEDED (0 images in use on 0 targets); pins.agent-images SUCCEEDED (0 images of the agents of 0 nodes); pins.baselines SUCCEEDED (2 test baselines pinned by 7 refs (branches and kept tags)); pins.mirror-images SUCCEEDED (1 image pin — what qits-mirror keeps its mirrored tags by); artifacts.plan SUCCEEDED (plan executable); artifacts.sweep SKIPPED (dry run); containers.build-cache SUCCEEDED (1 of 1 target answered — localhost (NODE): host 0 B reclaimed, 0 builders 0 B reclaimed); repos.catalogue SUCCEEDED (0 repositories); branches.sweep SUCCEEDED (removed 0 of 0 branches); branches.stale SUCCEEDED (would remove 22 of 30 branches across 3 repositories; would remove: qits/qits-ci ticket/qits-7 (qits-7, commit 0000000000000000000000000000000000000001), qits/qits-ci epic/qits-12 (qits-12, commit 0000000000000000000000000000000000000002), qits/qits-ci ticket/qits-3658-verify (qits-3658, commit 0000000000000000000000000000000000000003), qits/qits-ci ticket/qits-241 (qits-241, commit 0000000000000000000000000000000000000004), qits/qits-ci ticket/qits-1086-retry (qits-1086, commit 0000000000000000000000000000000000000005), qits/qits-ci ticket/qits-1532 (qits-1532, commit 0000000000000000000000000000000000000006), qits/qits-ci epic/qits-1900 (qits-1900, commit 0000000000000000000000000000000000000007), qits/qits-ci ticket/qits-2077 (qits-2077, commit 0000000000000000000000000000000000000008), qits/qits-projects-service ticket/qits-7 (qits-7, commit 0000000000000000000000000000000000000009), qits/qits-projects-service epic/qits-12 (qits-12, commit 000000000000000000000000000000000000000a), qits/qits-projects-service ticket/qits-418 (qits-418, commit 000000000000000000000000000000000000000b), qits/qits-projects-service ticket/qits-902-follow-up (qits-902, commit 000000000000000000000000000000000000000c), qits/qits-projects-service ticket/qits-1311 (qits-1311, commit 000000000000000000000000000000000000000d), qits/qits-projects-service ticket/qits-2645 (qits-2645, commit 000000000000000000000000000000000000000e), qits/qits-projects-service epic/qits-2800 (qits-2800, commit 000000000000000000000000000000000000000f), qits/qits-projects-service ticket/qits-3014 (qits-3014, commit 0000000000000000000000000000000000000010), qits/archived_qits-ci-service ticket/qits-95 (qits-95, commit 0000000000000000000000000000000000000011), qits/archived_qits-ci-service ticket/qits-377 (qits-377, commit 0000000000000000000000000000000000000012), qits/archived_qits-ci-service epic/qits-640 (qits-640, commit 0000000000000000000000000000000000000013), qits/archived_qits-ci-service ticket/qits-1203 (qits-1203, commit 0000000000000000000000000000000000000014), and 2 more in the answer; kept 8: 8 with a commit of the last 14 days); tags.sweep SUCCEEDED (0 tags decommissioned); claims.idp-clients SUCCEEDED (0 service-client claims); idp.service-clients SUCCEEDED (removed 0 service clients); mirror.sweep SUCCEEDED (would delete 0 cached entries); artifacts.usage.after SUCCEEDED (store 10 B: oci 8 B, docs 1 B, sbom 1 B); usage.after SUCCEEDED (1 of 1 target answered — localhost (NODE): images 2.1GB (1.4GB reclaimable), build cache 0B); toggles.retirement SUCCEEDED (would file 1 removal ticket (toggles-smoke); kept 0; would drop 0; 0 toggles used by a deployed pact; 0 failed)",
+              "summary": "usage.before SUCCEEDED (laptop: / 138.0 GB of 250.0 GB free); artifacts.usage.before SUCCEEDED (store 10 B: oci 8 B, docs 1 B, sbom 1 B); pins.deployments SUCCEEDED (1 deployment pin across 1 application); pins.dependencies SUCCEEDED (0 manifest pins across 1 repository); pins.workspaces SUCCEEDED (0 workspace launch pins); pins.projects SUCCEEDED (0 project launch pins); pins.runner-images SKIPPED (the images in use come from the nodes alone); pins.images-in-use SKIPPED (the images in use come from the nodes alone); pins.agent-images SUCCEEDED (0 images of the agents of 0 nodes); pins.node-images SUCCEEDED (1 images by tag and 1 by digest on 1 node); pins.comparison SUCCEEDED (0 images in both lists, 0 only of qits-system, 1 only of the nodes; nodes that are no target: laptop); pins.baselines SUCCEEDED (2 test baselines pinned by 7 refs (branches and kept tags)); pins.mirror-images SUCCEEDED (1 image pin — what qits-mirror keeps its mirrored tags by); artifacts.plan SUCCEEDED (plan executable); artifacts.sweep SKIPPED (dry run); containers.build-cache SUCCEEDED (1 of 2 targets answered — localhost (NODE): host 0 B reclaimed, 0 builders 0 B reclaimed; workstation (OWN): failed — answered 502: DOCKER_FAILED Error response from daemon: failed to retrieve container list: snapshotter.Usage failed for 844dc8ec96510915fd17c150be0cdef809c8215e6707893b8d390ba89f8ba87c: lstat /var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/210094/fs/tmp/qits-auto-baselines-2018372612/blob-10727: no such file or directory); repos.catalogue SUCCEEDED (0 repositories); branches.sweep SUCCEEDED (removed 0 of 0 branches); branches.stale SUCCEEDED (would remove 22 of 30 branches across 3 repositories; would remove: qits/qits-ci ticket/qits-7 (qits-7, commit 0000000000000000000000000000000000000001), qits/qits-ci epic/qits-12 (qits-12, commit 0000000000000000000000000000000000000002), qits/qits-ci ticket/qits-3658-verify (qits-3658, commit 0000000000000000000000000000000000000003), qits/qits-ci ticket/qits-241 (qits-241, commit 0000000000000000000000000000000000000004), qits/qits-ci ticket/qits-1086-retry (qits-1086, commit 0000000000000000000000000000000000000005), qits/qits-ci ticket/qits-1532 (qits-1532, commit 0000000000000000000000000000000000000006), qits/qits-ci epic/qits-1900 (qits-1900, commit 0000000000000000000000000000000000000007), qits/qits-ci ticket/qits-2077 (qits-2077, commit 0000000000000000000000000000000000000008), qits/qits-projects-service ticket/qits-7 (qits-7, commit 0000000000000000000000000000000000000009), qits/qits-projects-service epic/qits-12 (qits-12, commit 000000000000000000000000000000000000000a), qits/qits-projects-service ticket/qits-418 (qits-418, commit 000000000000000000000000000000000000000b), qits/qits-projects-service ticket/qits-902-follow-up (qits-902, commit 000000000000000000000000000000000000000c), qits/qits-projects-service ticket/qits-1311 (qits-1311, commit 000000000000000000000000000000000000000d), qits/qits-projects-service ticket/qits-2645 (qits-2645, commit 000000000000000000000000000000000000000e), qits/qits-projects-service epic/qits-2800 (qits-2800, commit 000000000000000000000000000000000000000f), qits/qits-projects-service ticket/qits-3014 (qits-3014, commit 0000000000000000000000000000000000000010), qits/archived_qits-ci-service ticket/qits-95 (qits-95, commit 0000000000000000000000000000000000000011), qits/archived_qits-ci-service ticket/qits-377 (qits-377, commit 0000000000000000000000000000000000000012), qits/archived_qits-ci-service epic/qits-640 (qits-640, commit 0000000000000000000000000000000000000013), qits/archived_qits-ci-service ticket/qits-1203 (qits-1203, commit 0000000000000000000000000000000000000014), and 2 more in the answer; kept 8: 8 with a commit of the last 14 days); tags.sweep SUCCEEDED (0 tags decommissioned); claims.idp-clients SUCCEEDED (0 service-client claims); idp.service-clients SUCCEEDED (removed 0 service clients); mirror.sweep SUCCEEDED (would delete 0 cached entries); artifacts.usage.after SUCCEEDED (store 10 B: oci 8 B, docs 1 B, sbom 1 B); usage.after SUCCEEDED (laptop: / 138.0 GB of 250.0 GB free); toggles.retirement SUCCEEDED (would file 1 removal ticket (toggles-smoke); kept 0; would drop 0; 0 toggles used by a deployed pact; 0 failed)",
               "trigger": "manual"
             }
           ],
