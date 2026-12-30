@@ -453,6 +453,15 @@ export const LIST_SERVICE_NAMES = ['[].id', '[].consumer', '[].name', '[].wanted
 /** One service, cut to its name. */
 export type ServiceName = Consumed<ListServicesResponses[200], typeof LIST_SERVICE_NAMES>[number];
 
+/** `SERVICE_STATES` (qits-5959): the same list, with how each service is, for a component's tile. */
+export const LIST_SERVICE_STATES = [...LIST_SERVICE_NAMES, '[].state', '[].running'] as const;
+
+/** One service, cut to its name and how it is. */
+export type ServiceStanding = Consumed<
+  ListServicesResponses[200],
+  typeof LIST_SERVICE_STATES
+>[number];
+
 /**
  * `SERVICE_READ` (qits-5769): one service, with its last result, its tasks and Docker's own inspect
  * document, in which nodes-control puts `***` for each secret value.

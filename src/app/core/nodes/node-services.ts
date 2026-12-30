@@ -6,6 +6,7 @@ import type {
   ServiceEntry,
   ServiceName,
   ServiceResultEntry,
+  ServiceStanding,
   ServiceTaskEntry,
   SwarmEntry,
   SwarmMachine,
@@ -232,17 +233,41 @@ export function unreportedNodes(
 }
 
 /**
- * The ids of the services that qits-deployments runs through nodes-control, by their name in Docker:
- * how the pages of a deployment and of a component find the page of theirs. While a service moves to
- * another swarm two have its name: the one that is to run counts.
+ * The services that qits-deployments runs through nodes-control, by their name in Docker: how the
+ * pages of a deployment and of a component find theirs. While a service moves to another swarm two
+ * have its name: the one that is to run counts.
  */
-export function serviceIds(services: readonly ServiceName[]): ReadonlyMap<string, string> {
-  const ids = new Map<string, string>();
-  for (const { id, consumer, name, wanted } of services) {
+export function deployedByName<T extends ServiceName>(
+  services: readonly T[],
+): ReadonlyMap<string, T> {
+  const byName = new Map<string, T>();
+  for (const service of services) {
+    const { consumer, name, wanted } = service;
     if (consumer !== DEPLOYMENTS || name === null) continue;
-    if (wanted === 'running' || !ids.has(name)) ids.set(name, id);
+    if (wanted === 'running' || !byName.has(name)) byName.set(name, service);
   }
-  return ids;
+  return byName;
+}
+
+/** The ids of {@link deployedByName}, which address their pages. */
+export function serviceIds(services: readonly ServiceName[]): ReadonlyMap<string, string> {
+  return new Map([...deployedByName(services)].map(([name, { id }]) => [name, id]));
+}
+
+/** How a service is, as a component's tile shows it. */
+export interface ServiceChip {
+  readonly label: string;
+  readonly tone: ChipTone;
+}
+
+/**
+ * A service's state in one or two words for a component's tile (qits-5959), such as `Running` or
+ * `Swarm away`. `Down` is one that has too few tasks and not even one.
+ */
+export function serviceChip(service: Pick<ServiceStanding, 'state' | 'running'>): ServiceChip {
+  const { state, running } = service;
+  const words = state === 'degraded' && running === 0 ? 'down' : spoken(state);
+  return { label: words.charAt(0).toUpperCase() + words.slice(1), tone: serviceTone(service) };
 }
 
 /** Whether the swarm of an orphaned service is away, so that its removal waits for the manager. */

@@ -26,11 +26,14 @@ import type {
   ServiceLogsAnswer,
   ServiceName,
   ServiceResultEntry,
+  ServiceStanding,
   SwarmEntry,
 } from './nodes.consumes';
 import type { NodeResourcesEntry } from './nodes.consumes';
 import type { DeviceEntranceEntry, DeviceEntry } from './nodes.consumes';
 import type { SetSubnetAnswer, SubnetsAnswer } from './nodes.consumes';
+import { serviceChip } from './node-services';
+import { busiestCpu } from './node-use';
 import * as operations from './nodes.operations';
 import {
   ALLOTMENT_DELETE,
@@ -87,6 +90,7 @@ import {
   SERVICE_LIST,
   SERVICE_LOGS,
   SERVICE_NAMES,
+  SERVICE_STATES,
   SERVICE_READ,
   SERVICE_RESULTS,
   SUBNET_LIST,
@@ -403,6 +407,15 @@ const CASES: readonly Case[] = [
       expect(nodes[1].load).toBeNull();
       expect(nodes[1].cpu?.busyPercent).toBeNull();
       expect(nodes[2].memory).toBeNull();
+    },
+  },
+  {
+    op: NODE_RESOURCES,
+    state: RESOURCES,
+    interaction: 'show-nodes-usage',
+    answers: (nodes: NodeResourcesEntry[]) => {
+      expect(nodes.map(({ target }) => target)).toEqual(['laptop', 'platform', 'spare']);
+      expect(busiestCpu(nodes)).toBe(13);
     },
   },
   {
@@ -983,6 +996,24 @@ const CASES: readonly Case[] = [
     state: NO_SERVICES,
     interaction: 'find-deployed-services',
     answers: (services: unknown[]) => expect(services).toEqual([]),
+  },
+  ...(
+    [
+      [TAKEN_OVER, 'Running'],
+      [UPDATING, 'Updating'],
+      [AWAY_SWARM, 'Swarm away'],
+    ] as const
+  ).map(([state, label]): Case => ({
+    op: SERVICE_STATES,
+    state,
+    interaction: 'show-component-facts',
+    answers: ([service]: ServiceStanding[]) => expect(serviceChip(service).label).toBe(label),
+  })),
+  {
+    op: SERVICE_STATES,
+    state: SERVICE_STRANGER,
+    interaction: 'show-component-facts',
+    refused: [403, null],
   },
   ...(
     [

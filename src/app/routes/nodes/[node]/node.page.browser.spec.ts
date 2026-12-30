@@ -16,7 +16,6 @@ const NODES = 'nodes, asked by an admin';
 const NONE = 'no nodes, asked by an admin';
 const NOT_JOINED = 'a target that has not joined, asked by an admin';
 const UNKNOWN = 'no such target, asked by an admin';
-const RESOURCES = 'the resources of nodes, asked by an agent of the platform';
 const NO_SWARM = 'a node without a subnet for a swarm, asked by an admin';
 const TWO_SWARMS = 'two swarms whose subnets conflict, asked by an admin';
 const WITH_SUBNET = 'a node with a subnet for a swarm, asked by an admin';
@@ -72,9 +71,6 @@ describe('NodePage (screenshots)', () => {
           : await goldenMaster(NONE, 'listDirectConnections', PROVIDER),
       );
     http.expectOne(`${API}/nodes`).flush(await goldenMaster(NODES, 'listNodes', PROVIDER));
-    http
-      .expectOne(`${API}/resources`)
-      .flush(await goldenMaster(RESOURCES, 'listNodeResources', PROVIDER));
     http.expectOne(`${API}/subnets`).flush(await goldenMaster(subnets, 'listSubnets', PROVIDER));
     http
       .expectOne(`${API}/direct-connections`)
@@ -316,9 +312,6 @@ describe('NodePage (screenshots)', () => {
         statusText: 'Not Found',
       });
     http.expectOne(`${API}/nodes`).flush(await goldenMaster(NODES, 'listNodes', PROVIDER));
-    http
-      .expectOne(`${API}/resources`)
-      .flush(await goldenMaster(RESOURCES, 'listNodeResources', PROVIDER));
     http.expectOne(`${API}/subnets`).flush(await goldenMaster(NO_SWARM, 'listSubnets', PROVIDER));
     http
       .expectOne(`${API}/direct-connections`)
@@ -352,9 +345,6 @@ describe('NodePage (screenshots)', () => {
       .expectOne(`${API}/nodes/laptop/paths`)
       .flush(await goldenMaster(NODES, 'listNodePaths', PROVIDER));
     http.expectOne(`${API}/nodes`).flush(await goldenMaster(NODES, 'listNodes', PROVIDER));
-    http
-      .expectOne(`${API}/resources`)
-      .flush(await goldenMaster(RESOURCES, 'listNodeResources', PROVIDER));
     http.expectOne(`${API}/subnets`).flush(await goldenMaster(NO_SWARM, 'listSubnets', PROVIDER));
     http
       .expectOne(`${API}/direct-connections`)

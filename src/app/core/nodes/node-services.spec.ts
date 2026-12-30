@@ -5,6 +5,7 @@ import {
   outcomeTone,
   reasonLabel,
   runningLabel,
+  serviceChip,
   serviceIds,
   serviceName,
   serviceStateLabel,
@@ -150,6 +151,20 @@ describe('unreportedNodes', () => {
     ];
     expect(unreportedNodes(nodes, [SWARM]).map(({ target }) => target)).toEqual(['nas']);
   });
+});
+
+describe('serviceChip', () => {
+  it.each([
+    ['running', 1, 'Running', 'ok'],
+    ['updating', 1, 'Updating', 'waiting'],
+    ['rolling-back', 1, 'Rolling back', 'failed'],
+    ['degraded', 1, 'Degraded', 'failed'],
+    ['degraded', 0, 'Down', 'failed'],
+    ['stopped', 0, 'Stopped', 'neutral'],
+    ['swarm-away', 1, 'Swarm away', 'failed'],
+  ] as const)('%s with %s running reads %s', (state, running, label, tone) =>
+    expect(serviceChip({ state, running })).toEqual({ label, tone }),
+  );
 });
 
 describe('serviceIds', () => {

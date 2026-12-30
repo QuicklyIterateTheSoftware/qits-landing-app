@@ -60,11 +60,11 @@ nodes-control announces none; and how many tests a running release step ran so f
 `STEP_TESTS_POLL_MS`, `core/release/live-step-tests.ts`, qits-5228); and the passes of the queue of
 work with what holds a worker that ends, read again every 15 s while the Workers page is visible
 (`WORKERS_POLL_MS`, `core/work/workers.ts`, qits-5552); and since qits-5566, as
-measurements and progress are no events: the use of the nodes, read again every 5 s while the top
-bar's nodes menu is on a visible page (`USAGE_POLL_MS`), and the process run on show, every 5 s while
+measurements and progress are no events: the use of the nodes, read again every 15 s while the top
+bar's nodes menu is on a visible page (`NODE_RESOURCES_POLL_MS`, qits-5959), and the process run on show, every 5 s while
 it is RUNNING and the page visible (`PROCESS_RUN_POLL_MS`), and a target's preparer, every 5 s while its block is on a visible page
-(`PREPARERS_EVERY_MS`): the project streams tell nothing of a target; and what the leases move, on the Targets page and in
-the open nodes menu (`TARGETS_POLL_MS`); and what a change to a new desk waits for, every 5 s while one is
+(`PREPARERS_EVERY_MS`): the project streams tell nothing of a target; and what the leases move, on the Targets page
+(`TARGETS_POLL_MS`); and what a change to a new desk waits for, every 5 s while one is
 open and the Desk page visible (`DESK_CHANGE_POLL_MS`, qits-5859); and the services in the Docker swarms
 of the nodes, with the orphans, read again every 15 s while their page is visible and every 5 s while a
 change or a removal is under way (`pollServices`, `SERVICES_POLL_MS`, `SERVICES_BUSY_POLL_MS`,
@@ -907,8 +907,8 @@ list (`unreportedNodes`). Both pages poll (`pollServices`) and follow `SERVICE_E
 A service of the consumer `qits-deployments` leads to its component and its project's deployment requests
 (`app-service-links`, `serviceApplication`). The other way, the container of a deployment request and the
 deployment on a component's tile open the service's page when nodes-control has one of that name
-(`app-deployment-container`, `deployedServices`), and the swarm's old page when it has none or does not
-answer. No recording of qits-deployments names a service of nodes-control's recordings, so the pages'
+(`app-deployment-container`, `deployedServices`; `ComponentFacts`, `SERVICE_STATES`, whose tile also says
+how the service is, `serviceChip`, qits-5959); without one the container is plain text and the tile a dash. No recording of qits-deployments names a service of nodes-control's recordings, so the pages'
 plain specs derive one, and the components' browser specs (`app-service-links`, `app-deployment-container`,
 `app-unreported-node`) shoot and follow these links with a name or a node as their input.
 
@@ -1400,8 +1400,7 @@ secrets" (`[]`).
 
 `system/targets` (`SystemTargetsPage`, qits-2351, replacing qits-system-frontend's `targets`, an
 entry point too) is qits-system's execution targets. One read, `TARGET_ROWS` (`listTargets` with
-its own consumes, `LIST_TARGET_ROWS`, beside the nodes menu's `TARGET_LIST`,
-`show-node-slots`; never `credentialVolume` or `engineId`), one card per target
+its own consumes, `LIST_TARGET_ROWS`; never `credentialVolume` or `engineId`), one card per target
 in the server's order (`li[app-target-card]`, `patterns/system/target-card/`, the row as its
 input): name, description and hostname; Connected / Disconnected, since when or last seen
 (`formatRelativeTime`), the runner's version; a Quarantined chip with its reason and time and
@@ -1760,22 +1759,16 @@ section may depend on the desk answering. The first 403 takes the controls away,
 would take `force` for a change that waits. The plain specs answer from `src/testing/desk-conversation.ts`, typed by the
 contract; the screenshots and the pact use the recordings.
 
-The nodes menu (`app-nodes-menu`, `patterns/system/nodes-menu/`, qits-3963) reads qits-system's
-`getTargetsUsage` (`TARGETS_USAGE`, interaction `show-nodes-usage`) from the start, since its icon's
-ring shows the busiest online node's CPU closed; its panel starts with the fleet line (qits-4006:
-connected runners and their slots used of total, `runnerSlots`; the online nodes' release memory
-leased of offered, `fleetReleaseUse`), then has a row per node with its leases and CPU, memory,
-storage, release memory (while it offers any) and slots bars (in use of its total, each slot type's
-used / reserved: workspaces, desk, `nodeSlots`). The slots are qits-system's targets
-(`TARGET_LIST`, interaction `show-node-slots`), read on the first opening and joined to the use by
-the target's name; while they load, or when they are refused, the rows show no slots bar and the
-fleet line no slots. It reads the use again every 5 s while the page is visible, one request at a
-time (`pollWhile`, `USAGE_POLL_MS`, qits-5566: the figures are measurements, so no event tells them),
-and after no event; a 403 ends that until the menu is opened again, and a failed read again keeps the
-last figures and says so in the panel. The targets, once read, it reads again with the use while
-the panel is open, on each opening, and after `TARGET_EVENTS`. `openRoute` answers its use
-read as a frame read (`nodes`, default "a target reporting its usage"); nothing opens its panel
-there, so the targets read is its own spec's. The agents menu sits at the
+The nodes menu (`app-nodes-menu`, `patterns/system/nodes-menu/`, qits-3963) reads nodes-control alone
+(qits-5959), so it works while qits-system is away: `NODE_RESOURCES` (interaction `show-nodes-usage`), one
+call that has every node once, from the start, since its icon's ring shows the busiest machine's CPU closed.
+Its panel has a row per machine with bars for CPU, memory, the fullest file system and the memory for
+containers (`useBars`, `busiestCpu`, `core/nodes/node-use.ts`). Values that are out of date say since when
+and do not count for the ring; a node that has sent none says so. Leases, slots and release memory are
+qits-system's: only the Targets page shows them. It reads again every 15 s while the page is visible, one request at a
+time (`pollWhile`, `NODE_RESOURCES_POLL_MS`: no event tells of measurements); a 403 ends that until the menu
+is opened again, and a failed read again keeps the last figures and says so in the panel. `openRoute` answers
+its read as a frame read (`nodes`), which on the Nodes pages answers the page's own read of the same too. The agents menu sits at the
 sidebar's foot on every page (qits-5418), below it, while a project is open, in every layer, Settings (the gear's
 `open-project-settings` exit); the theme is on the project's Setup page,
 or, with no project open, in the sidebar below Network access.

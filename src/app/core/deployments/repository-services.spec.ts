@@ -1,13 +1,14 @@
 import { deploymentsGoldenMaster } from '../../../testing/golden-masters';
 import type { ApplicationContainer, DeployedApplication } from './deployments.consumes';
+import type { ServiceStanding } from '$core/nodes/nodes.consumes';
 import { repositoryServices, type ServiceOwner } from './repository-services';
 
 /**
  * qits-deployments' recorded application ("an application running in an environment") and its
  * deployment ("the deployments of an environment asked for by
  * its name"): `contract-app-00000001`, built from the
- * repository of that name in `contract-project`, runs as `contract-00000001-contract-app-00000001`. qits-system's
- * recordings name other services, so the swarm's list is written here, by that name.
+ * repository of that name in `contract-project`, runs as `contract-00000001-contract-app-00000001`.
+ * nodes-control's recordings name other services, so its list is written here, by that name.
  */
 const APPLICATIONS: readonly DeployedApplication[] = deploymentsGoldenMaster(
   'an application running in an environment',
@@ -23,19 +24,27 @@ const REPOSITORY = {
 };
 const SERVICE = DEPLOYMENTS[0].containerName!;
 
+/** A running service of qits-deployments called `name`, its id `id-<name>`. */
+const standing = (name: string, more: Partial<ServiceStanding> = {}): ServiceStanding => ({
+  id: `id-${name}`,
+  consumer: 'qits-deployments',
+  name,
+  wanted: 'running',
+  state: 'running',
+  running: 1,
+  ...more,
+});
+
 describe('repositoryServices', () => {
   it('finds the repository’s swarm service through its application’s deployment', () => {
-    const services = [
-      { name: 'dev-other', replicas: '1/1' },
-      { name: SERVICE, replicas: '1/2' },
-    ];
+    const services = [standing('dev-other'), standing(SERVICE, { state: 'degraded' })];
     expect(repositoryServices(REPOSITORY, APPLICATIONS, DEPLOYMENTS, services)).toEqual([
-      { name: SERVICE, state: { label: 'Degraded', tone: 'waiting' } },
+      { name: SERVICE, id: `id-${SERVICE}`, state: { label: 'Degraded', tone: 'failed' } },
     ]);
   });
 
   it('never takes an application of another project’s repository of the same name', () => {
-    const services = [{ name: SERVICE, replicas: '1/1' }];
+    const services = [standing(SERVICE)];
     const elsewhere = { ...REPOSITORY, projectSlug: 'another-project' };
     const clues = { images: new Map([[APPLICATIONS[0].name!, new Set([REPOSITORY.name!])]]) };
     expect(repositoryServices(elsewhere, APPLICATIONS, DEPLOYMENTS, services, clues)).toEqual([]);
@@ -52,23 +61,31 @@ describe('repositoryServices', () => {
       { ...deployment, environmentName: 'staging', containerName: 'staging-service' },
       deployment,
     ];
-    const services = [
-      { name: SERVICE, replicas: '1/1' },
-      { name: 'staging-service', replicas: '1/1' },
-    ];
+    const services = [standing(SERVICE), standing('staging-service')];
     const names = (owner: ServiceOwner) =>
       repositoryServices(owner, applications, deployments, services).map((found) => found.name);
     expect(names(REPOSITORY)).toEqual([SERVICE]);
     expect(names({ ...REPOSITORY, name: 'other-service' })).toEqual(['staging-service']);
   });
 
-  it('shows nothing when the swarm does not run the service', () => {
-    const services = [{ name: 'dev-other', replicas: '1/1' }];
+  it('shows nothing when nodes-control does not know the service', () => {
+    const services = [standing('dev-other')];
     expect(repositoryServices(REPOSITORY, APPLICATIONS, DEPLOYMENTS, services)).toEqual([]);
   });
 
+  it('shows a service once while it moves to another swarm, and never somebody else’s', () => {
+    const services = [
+      standing(SERVICE, { id: 'old', wanted: 'ended', state: 'ending' }),
+      standing(SERVICE, { id: 'new', state: 'updating' }),
+      standing(SERVICE, { id: 'stranger', consumer: 'somebody-else' }),
+    ];
+    expect(repositoryServices(REPOSITORY, APPLICATIONS, DEPLOYMENTS, services)).toEqual([
+      { name: SERVICE, id: 'new', state: { label: 'Updating', tone: 'waiting' } },
+    ]);
+  });
+
   it('shows nothing for a repository no application is built from', () => {
-    const services = [{ name: SERVICE, replicas: '1/1' }];
+    const services = [standing(SERVICE)];
     expect(
       repositoryServices({ ...REPOSITORY, name: 'y' }, APPLICATIONS, DEPLOYMENTS, services),
     ).toEqual([]);
@@ -77,8 +94,8 @@ describe('repositoryServices', () => {
   it('takes the service the newest deployment names', () => {
     const older = { ...DEPLOYMENTS[0], containerName: 'retired-service' };
     const services = [
-      { name: SERVICE, replicas: '1/1' },
-      { name: 'retired-service', replicas: '0/0' },
+      standing(SERVICE),
+      standing('retired-service', { state: 'stopped', running: 0 }),
     ];
     const found = repositoryServices(REPOSITORY, APPLICATIONS, [...DEPLOYMENTS, older], services);
     expect(found.map((service) => service.name)).toEqual([SERVICE]);
@@ -91,13 +108,13 @@ describe('repositoryServices', () => {
       projectSlug: null,
     }));
     const NAME = APPLICATIONS[0].name!;
-    const services = [{ name: SERVICE, replicas: '1/1' }];
+    const services = [standing(SERVICE)];
     const owner = { name: 'contract-app-service', projectSlug: 'contract-project' };
     const clues = { images: new Map([[NAME, new Set(['contract-app-service'])]]) };
 
     it('is the repository’s that publishes the image of the application’s name', () => {
       expect(repositoryServices(owner, UNNAMED, DEPLOYMENTS, services, clues)).toEqual([
-        { name: SERVICE, state: { label: 'Running', tone: 'ok' } },
+        { name: SERVICE, id: `id-${SERVICE}`, state: { label: 'Running', tone: 'ok' } },
       ]);
     });
 

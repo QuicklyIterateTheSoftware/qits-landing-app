@@ -89,6 +89,7 @@ import {
   LIST_RESOURCES,
   LIST_SERVICE_NAMES,
   LIST_SERVICE_RESULTS,
+  LIST_SERVICE_STATES,
   LIST_SERVICES,
   LIST_SUBNETS,
   LIST_SUGGESTED,
@@ -599,6 +600,16 @@ export const SERVICE_NAMES = qitsOperation({
   method: 'GET',
   call: listServices,
   consumes: LIST_SERVICE_NAMES,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/** The same services with how each is (qits-5959), for the components' tiles (`ComponentFacts`). */
+export const SERVICE_STATES = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'listServices',
+  method: 'GET',
+  call: listServices,
+  consumes: LIST_SERVICE_STATES,
   errorConsumes: NODES_REFUSAL,
 });
 

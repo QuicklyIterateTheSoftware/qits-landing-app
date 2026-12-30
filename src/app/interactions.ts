@@ -1065,16 +1065,11 @@ export const INTERACTIONS = {
    */
   'open-version-bumps': 'Opening the bumps menu lists the platform’s owed version bumps',
   /**
-   * `nodes-menu.ts` via `TARGET_LIST` (qits-4006; the lightning menu's runners and slots line
-   * until then): opening the nodes menu shows each node's slots and the connected runners.
+   * `nodes-menu.ts` via `NODE_RESOURCES` (qits-3963, qits-5959): the top bar's nodes icon shows the
+   * busiest machine's CPU, and its panel each machine's CPU, memory, storage and memory for
+   * containers, read again every 15 s while the page is visible.
    */
-  'show-node-slots': 'Opening the nodes menu shows each node’s slots and the connected runners',
-  /**
-   * `nodes-menu.ts` via `TARGETS_USAGE` (qits-3963): the top bar's nodes icon shows the busiest
-   * node's CPU, and its panel each node's CPU, memory, storage, online state and leases, read again
-   * every 5 s while the page is visible (qits-5566).
-   */
-  'show-nodes-usage': 'The nodes menu shows each node’s live CPU, memory, storage and leases',
+  'show-nodes-usage': 'The nodes menu shows how busy each machine is',
   /**
    * `mirror-upstreams.page.ts` via `UPSTREAM_LIST` (qits-2357): the Mirror section's upstreams
    * page lists the image registries qits-mirror fronts, each with its namespace, cached images and
@@ -1427,8 +1422,8 @@ export const INTERACTIONS = {
   'open-repository-docs': 'A repository’s card or page opens its Docs page',
   /**
    * `repository-card.ts`: a tile's `Artifacts <n> →` opens the repository's Artifacts page, its
-   * pipeline its CI runs, its deployment's state the page of its service (`nodesService`
-   * for one that nodes-control runs, qits-5769, else `service`), its release the
+   * pipeline its CI runs, its deployment's state the page of its service (`nodesService`,
+   * qits-5769), its release the
    * repository's release requests, a library's adoption count its newest release's adoption page
    * (qits-3653). Navigates only, and names no pact.
    */
@@ -1436,7 +1431,7 @@ export const INTERACTIONS = {
     'A repository’s tile opens its Artifacts, CI runs, swarm service, release requests or adoption',
   /**
    * `component-facts.ts` via `LOC_LIST`, `REPOSITORY_SUMMARIES`, `ARTIFACT_PUBLISHERS`,
-   * `DEPLOYED_APPLICATIONS`, `APPLICATION_CONTAINERS`, `SWARM_SERVICE_STATES`, `PROJECT_RELEASES`
+   * `DEPLOYED_APPLICATIONS`, `APPLICATION_CONTAINERS`, `SERVICE_STATES`, `PROJECT_RELEASES`
    * and `LIBRARY_ADOPTION`, and `repository.page.ts` via `LOC_LIST` (qits-3653): each repository's
    * lines of code, CI pipeline, how many artifacts it publishes, its swarm service's state, its
    * open or last release request and how far its newest release got adopted; the repository
@@ -2285,7 +2280,7 @@ export const INTERACTIONS = {
   'show-node-service-logs': 'A service’s page shows the end of the log of its running tasks',
   /**
    * `deployed-services.ts` via `SERVICE_NAMES` (qits-5769): which services of the deployments have a
-   * page in the Nodes UI, for the links of a deployment request and of a component.
+   * page in the Nodes UI, for the link of a deployment request.
    */
   'find-deployed-services': 'A deployment’s container and a component’s service find their page',
   /** `service-move.ts` via `SERVICE_MOVES` (qits-5941): the newest move of the shown service. */

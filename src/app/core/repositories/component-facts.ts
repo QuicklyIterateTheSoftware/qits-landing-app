@@ -21,7 +21,7 @@ import { LinesOfCode, type LineTotals } from '$core/loc/lines-of-code';
 import { ADOPTION_EVENTS } from '$core/maintenance/adoption-events';
 import { ARTIFACT_PUBLISHERS, LIBRARY_ADOPTION } from '$core/maintenance/maintenance.operations';
 import { sameProjects } from '$core/projects/project-scope';
-import { deployedServices } from '$core/nodes/deployed-services';
+import { SERVICE_STATES } from '$core/nodes/nodes.operations';
 import { SelectedProject } from '$core/projects/selected-project';
 import {
   lastRelease,
@@ -35,7 +35,6 @@ import { PROJECT_RELEASES } from '$core/release/project-releases.operations';
 import { unmatchedCounts } from '$core/release/parity';
 import { PROJECT_PARITY } from '$core/release/parity.operations';
 import { ResourceFamily } from '$core/resources/resource-family';
-import { SWARM_SERVICE_STATES } from '$core/system/swarm.operations';
 import { DEPLOYMENT_EVENTS } from '$core/updates/app-updates';
 import { artifactCounts, imagePublishers } from './repository-artifacts';
 import { refOf } from './repository-ref';
@@ -97,10 +96,9 @@ const DEPLOYMENT_DEBOUNCE_MS = 1_000;
  *   repository publishing them (`artifactCounts`).
  * - Deployment: qits-deployments' applications (`DEPLOYED_APPLICATIONS`, which repository builds
  *   each), each of their tiers' deployments (`APPLICATION_CONTAINERS`, one read per tier, which
- *   swarm service each application runs as) and qits-system's services (`SWARM_SERVICE_STATES`),
- *   joined by `repositoryServices`; an application whose row names no repository is found by its
- *   image among the artifacts (`imagePublishers`), unless those are refused. The ones that
- *   nodes-control runs (`deployedServices`, qits-5769) link their page of the Nodes UI.
+ *   swarm service each application runs as) and nodes-control's services (`SERVICE_STATES`,
+ *   qits-5959), joined by `repositoryServices`; an application whose row names no repository is found by its
+ *   image among the artifacts (`imagePublishers`), unless those are refused.
  * - Release: qits-release-service's last release request of each repository of the project
  *   (`PROJECT_RELEASES`, `listProjectLastReleases`, qits-4011): its open request, else its newest
  *   released one (`lastRelease`). One read, one request a repository; not the project's whole
@@ -115,7 +113,7 @@ const DEPLOYMENT_DEBOUNCE_MS = 1_000;
  * unknown (undefined or none) until its read answers.
  *
  * Staleness (qits-1270): `DEPLOYMENT_EVENTS` (`DeploymentActive`, `DeploymentFailed`) → the
- * applications, each tier's deployments and the swarm's services, debounced 1 s; a service changed
+ * applications, each tier's deployments and the services, debounced 1 s; a service changed
  * outside a deployment is not followed. `ReleaseRequestStateChanged` of one of the page's
  * repositories, or one naming none (`movesLastRelease`) → the repositories' last releases and the
  * parity counts (a release of either app moves them). The project's live stream of qits-release
@@ -155,8 +153,8 @@ export class ComponentFacts {
     debounceMs: DEPLOYMENT_DEBOUNCE_MS,
   });
 
-  /** The swarm's services, by name and replicas. */
-  readonly services = qitsResource(SWARM_SERVICE_STATES, () => (this.browser ? {} : undefined), {
+  /** nodes-control's services, by name and state (qits-5959). */
+  readonly services = qitsResource(SERVICE_STATES, () => (this.browser ? {} : undefined), {
     refreshOn: { names: DEPLOYMENT_EVENTS, debounceMs: DEPLOYMENT_DEBOUNCE_MS },
   });
 
@@ -168,9 +166,6 @@ export class ComponentFacts {
     },
     { equal: sameProjects },
   );
-
-  /** Which of them nodes-control runs, for the page their link opens (qits-5769). */
-  private readonly nodeServices = deployedServices();
 
   /** The open project's live stream. */
   private readonly live = followProjects(this.projects);
@@ -318,7 +313,6 @@ export class ComponentFacts {
             deployed.deployments,
             deployed.services,
             { images: this.images() },
-            this.nodeServices(),
           )
         : [],
       release: this.releaseOf(repository.name),

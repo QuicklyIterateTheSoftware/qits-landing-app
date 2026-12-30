@@ -1,70 +1,19 @@
 import type {
   CreateTargetResponses,
   GetTargetSignInResponses,
-  GetTargetsUsageResponses,
   ListTargetsResponses,
   RecalculateTargetSlotsResponses,
 } from '../../api/system';
 import type { Consumed } from '@qits/angular';
 
 /**
- * What the app reads from qits-system's answer (epic qits-112): `TARGET_LIST`
- * (`targets.operations.ts`) declares it as `consumes`, so nothing else can be read, and its pact
+ * What the app reads from qits-system's answers about its targets (epic qits-112): each operation
+ * (`targets.operations.ts`) declares its list as `consumes`, so nothing else can be read, and its pact
  * spec binds the same list. To read another field, add it here.
  */
 
 /**
- * `TARGET_LIST`: every execution target, for the nodes menu's slots (qits-4006; the lightning
- * menu's runners and slots line until then): `name` joins a target to its node's use.
- * `used` and `reservations` are read by slot type (`workspace`, `desk`; qits-4010 removed
- * `ci`, qits-4213 removed `agent`). `targetOf` maps `reservations` to `reserved`. Release memory is the use's (`TARGETS_USAGE`).
- */
-export const LIST_TARGETS = [
-  '[].name',
-  '[].connected',
-  '[].slotsTotal',
-  '[].used.workspace',
-  '[].used.desk',
-  '[].reservations.workspace',
-  '[].reservations.desk',
-] as const;
-
-/**
- * `TARGETS_USAGE` (qits-3963): every node's live use, for the top bar's nodes menu. Its CPU busy
- * share and cores, memory and storage used of total (bytes), its release memory (MB, null while it
- * offers none), its running and queued leases, whether its runner is online, and when the runner
- * sent the figures. A figure the runner has not sent is null.
- */
-export const TARGETS_USAGE_FIELDS = [
-  'targets[].name',
-  'targets[].online',
-  'targets[].connectionState',
-  'targets[].cpu.busyPercent',
-  'targets[].cpu.cores',
-  'targets[].memory.usedBytes',
-  'targets[].memory.totalBytes',
-  'targets[].storage.usedBytes',
-  'targets[].storage.totalBytes',
-  'targets[].releaseMemory.total',
-  'targets[].releaseMemory.used',
-  'targets[].leases.running',
-  'targets[].leases.queued',
-  'targets[].sampledAt',
-  'unplacedQueued',
-] as const;
-
-/** Every node's use, cut to what the nodes menu reads. */
-export type TargetsUsage = Consumed<GetTargetsUsageResponses[200], typeof TARGETS_USAGE_FIELDS>;
-
-/** One node's use. */
-export type TargetUsage = NonNullable<TargetsUsage['targets']>[number];
-
-/** One target, cut to what the store reads. */
-export type TargetEntry = Consumed<ListTargetsResponses[200], typeof LIST_TARGETS>[number];
-
-/**
- * `TARGET_ROWS` (qits-2351): every execution target, for the System section's Targets page, a
- * second read of `listTargets` beside `TARGET_LIST` (the nodes menu's, `show-node-slots`).
+ * `TARGET_ROWS` (qits-2351): every execution target, for the System section's Targets page.
  * Everything a target's card shows: who it is (name, description, the runner's hostname), its
  * connection (since when, last seen, the runner's version), its quarantine, its slots (the
  * effective total, and per type the reservation, the ceiling and the use), each harness's

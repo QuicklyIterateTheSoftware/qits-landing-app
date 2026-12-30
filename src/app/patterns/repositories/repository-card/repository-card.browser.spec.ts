@@ -27,7 +27,13 @@ const FACTS: RepositoryFacts = {
     ],
   },
   artifacts: 3,
-  services: [{ name: 'qits-contract-service', state: { label: 'Running', tone: 'ok' } }],
+  services: [
+    {
+      name: 'qits-contract-service',
+      id: 'a-service',
+      state: { label: 'Running', tone: 'ok' },
+    },
+  ],
   release: { label: '2026.1209.104500', tone: 'ok', seconds: 1800 },
   adoption: undefined,
   unmatched: 2,
@@ -202,15 +208,8 @@ describe('RepositoryCard (screenshots)', () => {
     expect(fired()).toEqual(['open-repository-facts:releases']);
   });
 
-  it('renders a non-nodes-control service chip without a link', async () => {
-    const locator = await shown();
-    await expect.element(locator.getByText('Running', { exact: true })).toBeVisible();
-    expect(locator.getByRole('link', { name: 'Running' }).elements()).toHaveLength(0);
-  });
-
-  it('open-repository-facts nodesService: one that nodes-control runs opens its page in Nodes (qits-5769)', async () => {
-    const [service] = FACTS.services;
-    const locator = await shown([{ ...FACTS, services: [{ ...service, id: 'a-service' }] }]);
+  it('open-repository-facts nodesService: a service opens its page in Nodes (qits-5769)', async () => {
+    const locator = await shown([FACTS]);
     await expect.element(locator).toMatchScreenshot('nodes-service', { kind: 'DATA' });
     await userEvent.click(locator.getByRole('link', { name: 'Running' }));
     await settle();

@@ -1,15 +1,15 @@
-import { swarmServiceState, type SwarmServiceState } from '$core/system/swarm-service-state';
-import type { SwarmServiceReplicas } from '$core/system/swarm.consumes';
+import { deployedByName, serviceChip, type ServiceChip } from '$core/nodes/node-services';
+import type { ServiceStanding } from '$core/nodes/nodes.consumes';
 import type { ApplicationContainer, DeployedApplication } from './deployments.consumes';
 
 /** A repository's swarm service as its Components tile shows it (qits-3653). */
 export interface RepositoryService {
-  /** The swarm service's name, which its page is addressed by. */
+  /** The swarm service's name. */
   readonly name: string;
-  /** Its id in nodes-control when that runs it (qits-5769): its page is the one of the Nodes UI. */
-  readonly id?: string;
-  /** Its state, as the System section's services page words it. */
-  readonly state: SwarmServiceState;
+  /** Its id in nodes-control, which its page in the Nodes UI is addressed by (qits-5769). */
+  readonly id: string;
+  /** How it is, in nodes-control's words. */
+  readonly state: ServiceChip;
 }
 
 /** The repository a tile shows: its name, and its project's slug (a name is unique in one only). */
@@ -45,21 +45,19 @@ const applicationKey = (environment: string, application: string) =>
  * 2. each tier's deployments (`listDeployments`): the swarm service an application runs as is its
  *    deployments' `containerName`, the newest first. A deployment is the application's of its
  *    `applicationName` in its `environmentName`: two tiers may each have one of that name;
- * 3. qits-system's services (`listSwarmServices`): the one of that name, whose `replicas` give the
- *    state (`swarmServiceState`).
+ * 3. nodes-control's services (`SERVICE_STATES`, qits-5959): the one of that name that
+ *    qits-deployments runs (`deployedByName`), with its id and state (`serviceChip`).
  *
  * The service's name is never made from the application's: only `containerName` says it. An
- * application with no deployment, or whose service the swarm does not run, adds nothing; so does a
- * repository with no application. `ids` has the ones that nodes-control runs (`deployedServices`). A
- * service two applications name is listed once.
+ * application with no deployment, or whose service nodes-control does not know, adds nothing; so does
+ * a repository with no application. A service two applications name is listed once.
  */
 export function repositoryServices(
   owner: ServiceOwner,
   applications: readonly DeployedApplication[],
   deployments: readonly ApplicationContainer[],
-  services: readonly SwarmServiceReplicas[],
+  services: readonly ServiceStanding[],
   clues: ServiceClues = {},
-  ids: ReadonlyMap<string, string> = new Map(),
 ): readonly RepositoryService[] {
   const builds = (application: DeployedApplication) => {
     const { repositoryName, projectSlug } = application;
@@ -86,15 +84,7 @@ export function repositoryServices(
     // The newest deployment names the application's service; older ones may name a retired one.
     mine.delete(key);
   }
-  return services.flatMap((service) =>
-    service.name && names.has(service.name)
-      ? [
-          {
-            name: service.name,
-            id: ids.get(service.name),
-            state: swarmServiceState(service.replicas),
-          },
-        ]
-      : [],
+  return [...deployedByName(services)].flatMap(([name, service]) =>
+    names.has(name) ? [{ name, id: service.id, state: serviceChip(service) }] : [],
   );
 }
