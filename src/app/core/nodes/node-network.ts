@@ -74,11 +74,17 @@ export class NodeNetwork {
   /** The nodes in the network, the gateways first. */
   readonly joined = computed(() =>
     this.all()
-      .filter((node) => node.joinedAt)
+      .filter((node) => node.kind !== 'public-endpoint' && node.joinedAt)
       .sort((a, b) => Number(b.publicAddresses.length > 0) - Number(a.publicAddresses.length > 0)),
   );
-  /** The targets that are no node yet. */
-  readonly waiting = computed(() => this.all().filter((node) => !node.joinedAt));
+  /** The ordinary targets that are no node yet. */
+  readonly waiting = computed(() =>
+    this.all().filter((node) => node.kind !== 'public-endpoint' && !node.joinedAt),
+  );
+  /** Standalone public-ingress hosts without WireGuard, Docker or node agent (qits-5995). */
+  readonly publicEndpoints = computed(() =>
+    this.all().filter((node) => node.kind === 'public-endpoint'),
+  );
 
   /** The nodes whose paths the page shows; one that was removed is none of them any more. */
   private readonly followed = signal<readonly string[]>([]);

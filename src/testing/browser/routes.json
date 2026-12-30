@@ -864,6 +864,12 @@
   "src/app/routes/nodes/-/add/node-add.page.browser.spec.ts": [
     {
       "provider": "nodes-control-goservice",
+      "state": "a signed public-ingress release, asked by an admin",
+      "operationId": "createPublicEndpoint",
+      "route": "nodes/-/add"
+    },
+    {
+      "provider": "nodes-control-goservice",
       "state": "a target that has not joined, asked by an admin",
       "operationId": "createJoinToken",
       "route": "nodes/-/add"
@@ -1344,6 +1350,12 @@
       "provider": "nodes-control-goservice",
       "state": "a node without a subnet for a swarm, asked by an admin",
       "operationId": "listSubnets",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a signed public-ingress release, asked by an admin",
+      "operationId": "createPublicEndpoint",
       "route": "nodes/:node"
     },
     {

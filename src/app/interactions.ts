@@ -2246,6 +2246,11 @@ export const INTERACTIONS = {
    */
   'invite-node': 'Making a join token for a new node',
   /**
+   * `node-add.page.ts` via `PUBLIC_ENDPOINT_CREATE` (qits-5995): creates a public-endpoint node
+   * without WireGuard, Docker or node agent, and returns its one-time install command.
+   */
+  'add-public-endpoint': 'Adding a public-endpoint node for the public ingress',
+  /**
    * `take-back-invite.ts` via `JOIN_TOKEN_REVOKE` (qits-5015), on the Add page and a node’s.
    */
   'take-back-node-invite': 'Taking a node’s unused invite back',

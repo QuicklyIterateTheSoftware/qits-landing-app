@@ -632,4 +632,65 @@ describe('NodePage', () => {
     expect(element().textContent).toContain('tcp/22, udp/53');
     expect(streams.opened).toHaveLength(1);
   });
+
+  it('renders a filtered detail view for a public-endpoint node and removes it via deleteNode (qits-5995)', async () => {
+    const peInvite = nodesGoldenMaster<{
+      node: {
+        target: string;
+        kind: string;
+        publicEndpoint: {
+          managementPort: number;
+          certFingerprint: string | null;
+          pinnedAt: string | null;
+          enrollExpiresAt: string | null;
+          pinnedVersion: string | null;
+        };
+      };
+    }>('a signed public-ingress release, asked by an admin', 'createPublicEndpoint');
+    const enrolled = {
+      ...peInvite.node,
+      publicEndpoint: {
+        ...peInvite.node.publicEndpoint,
+        certFingerprint: 'a'.repeat(64),
+        pinnedAt: '2026-12-30T19:00:00Z',
+        enrollExpiresAt: null,
+      },
+    };
+
+    await open('edge-eu');
+    await answer(enrolled);
+
+    expect(element().querySelector('[data-public-endpoint]')).not.toBeNull();
+    const content = element().textContent!.replace(/\s+/g, ' ');
+    expect(content).toContain('public-endpoint');
+    expect(content).toContain('enrolled');
+    expect(content).toContain('203.0.113.10');
+    expect(content).toContain('8443');
+    expect(content).toContain('a'.repeat(64));
+
+    // Ordinary-node sections are hidden.
+    expect(element().querySelector('app-node-resources')).toBeNull();
+    expect(element().querySelector('app-node-maintenance')).toBeNull();
+    expect(element().querySelector('app-node-subnets')).toBeNull();
+    expect(element().querySelector('app-node-containers')).toBeNull();
+    expect(element().querySelector('app-node-mirror')).toBeNull();
+    expect(element().querySelector('app-node-cleanup')).toBeNull();
+    expect(content).not.toContain('Paths to the other nodes');
+    expect(content).not.toContain('Allowed ports');
+    expect(content).not.toContain('Memory limit');
+    expect(content).not.toContain('Load (glances)');
+
+    // Two-step remove calls DELETE /nodes/api/nodes/edge-eu/entry and navigates to /nodes.
+    const go = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    await press('Remove…');
+    expect(element().querySelector('[role="alertdialog"]')?.textContent).toContain(
+      'Remove edge-eu from the list of nodes?',
+    );
+    await press('Remove edge-eu');
+    const del = http.expectOne(`${API}/nodes/edge-eu/entry`);
+    expect(del.request.method).toBe('DELETE');
+    del.flush(null, { status: 204, statusText: 'No Content' });
+    await redraw();
+    expect(go).toHaveBeenCalledOnce();
+  });
 });

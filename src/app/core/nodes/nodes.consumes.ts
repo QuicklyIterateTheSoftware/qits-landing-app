@@ -3,6 +3,7 @@ import type {
   CreateDeviceResponses,
   CreateJoinTokenResponses,
   CreateNodeSwarmResponses,
+  CreatePublicEndpointResponses,
   GetContainerResponses,
   GetDeviceEntranceResponses,
   GetNodeCleanupResponses,
@@ -44,6 +45,12 @@ import type {
  * the connect dialog offers.
  */
 export const LIST_NODES = [
+  '[].kind',
+  '[].publicEndpoint.managementPort',
+  '[].publicEndpoint.certFingerprint',
+  '[].publicEndpoint.pinnedAt',
+  '[].publicEndpoint.enrollExpiresAt',
+  '[].publicEndpoint.pinnedVersion',
   '[].target',
   '[].nameProblem',
   '[].address',
@@ -73,6 +80,12 @@ export const LIST_NODE_NAMES = ['[].target'] as const;
 
 /** `NODE_READ`: one node, for its own page. */
 export const READ_NODE = [
+  'kind',
+  'publicEndpoint.managementPort',
+  'publicEndpoint.certFingerprint',
+  'publicEndpoint.pinnedAt',
+  'publicEndpoint.enrollExpiresAt',
+  'publicEndpoint.pinnedVersion',
   'target',
   'nameProblem',
   'address',
@@ -230,6 +243,26 @@ export const CREATE_JOIN_TOKEN = ['line', 'expiresAt', 'node.target'] as const;
 
 /** The join token just made. */
 export type JoinTokenAnswer = Consumed<CreateJoinTokenResponses[201], typeof CREATE_JOIN_TOKEN>;
+
+/**
+ * `PUBLIC_ENDPOINT_CREATE` (qits-5995): creates a public-endpoint node and returns its one-time
+ * install line (or SSH fallback when `outside` is false). The service writes the command; the app
+ * never composes one.
+ */
+export const CREATE_PUBLIC_ENDPOINT = [
+  'node.target',
+  'node.kind',
+  'enrollExpiresAt',
+  'pinnedVersion',
+  'line',
+  'sshFallback',
+] as const;
+
+/** The public-endpoint invitation just made. */
+export type PublicEndpointInvitationAnswer = Consumed<
+  CreatePublicEndpointResponses[201],
+  typeof CREATE_PUBLIC_ENDPOINT
+>;
 
 /**
  * `CONTAINER_LIST` (qits-5341): the containers that consumers requested on one node (`?node=`), for its

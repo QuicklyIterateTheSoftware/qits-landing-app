@@ -3,6 +3,7 @@ import {
   memoryOf,
   parseAddresses,
   parsePorts,
+  parsePublicIpv4Addresses,
   portOf,
   portsLine,
 } from './node-settings';
@@ -47,5 +48,19 @@ describe('the Nodes pages’ forms', () => {
     );
     expect(parseAddresses('203.0.113.7')).toHaveProperty('problem');
     expect(parseAddresses('2001:db8::7:27812')).toHaveProperty('problem');
+  });
+
+  it('reads 1 to 8 public IPv4 addresses for a public endpoint (qits-5995)', () => {
+    expect(parsePublicIpv4Addresses('203.0.113.10, 198.51.100.4')).toEqual({
+      value: ['203.0.113.10', '198.51.100.4'],
+    });
+    expect(parsePublicIpv4Addresses('  ')).toHaveProperty('problem');
+    expect(parsePublicIpv4Addresses('203.0.113.999')).toHaveProperty('problem');
+    expect(parsePublicIpv4Addresses('2001:db8::1')).toHaveProperty('problem');
+    expect(
+      parsePublicIpv4Addresses(
+        '203.0.113.1 203.0.113.2 203.0.113.3 203.0.113.4 203.0.113.5 203.0.113.6 203.0.113.7 203.0.113.8 203.0.113.9',
+      ),
+    ).toHaveProperty('problem');
   });
 });

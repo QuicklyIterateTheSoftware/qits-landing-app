@@ -21,7 +21,16 @@ import {
   qitsResource,
 } from '@qits/angular';
 import { map } from 'rxjs';
-import { LIFETIME, LIFETIMES, MEMORY, memoryOf, nameProblem } from '$core/nodes/node-settings';
+import {
+  LIFETIME,
+  LIFETIMES,
+  MEMORY,
+  memoryOf,
+  nameProblem,
+  parsePublicIpv4Addresses,
+  portOf,
+  PUBLIC_ENDPOINT_PORT,
+} from '$core/nodes/node-settings';
 import { followChanged, readSettled } from '$core/events/live-changes';
 import { followNodes, nodesRefresh } from '$core/nodes/nodes-live';
 import {
@@ -31,8 +40,13 @@ import {
   READ_FORBIDDEN,
   readForbidden,
 } from '$core/nodes/nodes-refusals';
-import type { JoinTokenAnswer } from '$core/nodes/nodes.consumes';
-import { JOIN_TOKEN_CREATE, NODE_DELETE, NODE_LIST } from '$core/nodes/nodes.operations';
+import type { JoinTokenAnswer, PublicEndpointInvitationAnswer } from '$core/nodes/nodes.consumes';
+import {
+  JOIN_TOKEN_CREATE,
+  NODE_DELETE,
+  NODE_LIST,
+  PUBLIC_ENDPOINT_CREATE,
+} from '$core/nodes/nodes.operations';
 import { utcMinute } from '$core/projects/release-requests';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
@@ -112,6 +126,47 @@ const FIELD =
               <app-take-back-invite [node]="invite.node.target" (taken)="takenBack(invite)" />
             </div>
           </div>
+        } @else if (madePublicEndpoint(); as invite) {
+          <div class="grid gap-5" data-made-public-endpoint>
+            <p class="m-0 text-sm text-fg-soft">
+              <strong class="text-fg">{{ invite.node.target }}</strong> (public-endpoint) can be
+              enrolled once, until {{ minute(invite.enrollExpiresAt) }} (public-ingress
+              {{ invite.pinnedVersion }}).
+            </p>
+            <section aria-labelledby="pe-line-heading">
+              <h2 id="pe-line-heading" class="m-0 mb-1 text-base font-semibold">
+                @if (invite.line) {
+                  Run this on the machine
+                } @else {
+                  Run these commands from your workstation (SSH fallback)
+                }
+              </h2>
+              <p class="mt-0 mb-2 text-sm text-fg-soft">
+                @if (invite.line) {
+                  It installs the standalone public ingress on Linux without Docker, swarm or
+                  WireGuard. It needs root.
+                } @else {
+                  Use this when no public ingress is running yet to serve the installer.
+                }
+              </p>
+              <p
+                class="mt-0 mb-2 rounded-md border border-warning-line bg-warning-soft px-3 py-2 text-sm text-warning-strong"
+                role="note"
+              >
+                The command carries a one-time enrollment secret, so give it to nobody else. It is
+                shown only now and stored nowhere.
+              </p>
+              <app-copy-text
+                [text]="invite.line ?? invite.sshFallback ?? ''"
+                label="Copy"
+                data-public-endpoint-line
+                data-qits-capture-redact
+              />
+            </section>
+            <div class="flex flex-wrap items-start gap-2">
+              <ui-action-button [action]="done" />
+            </div>
+          </div>
         } @else if (forbidden()) {
           <p
             class="m-0 rounded-md border border-warning-line bg-warning-soft px-3 py-2 text-sm text-warning-strong"
@@ -145,118 +200,270 @@ const FIELD =
             (retry)="nodes.reload()"
           />
           <ui-spinner [state]="state()" class="min-h-16" [class.hidden]="state() === 'error'">
-            <form class="grid gap-4" (submit)="$event.preventDefault(); invite()">
-              <p class="m-0 text-sm text-fg-soft">
-                A node is a machine in the private network. The invite works once, for this machine
-                only. Another one for the same node ends it, if it is unused.
-              </p>
-              <label class="grid gap-1 text-sm text-fg-soft">
-                Machine
-                <select [class]="field" name="target" (change)="target.set(value($event))">
-                  <option value="" [selected]="target() === ''">A new machine</option>
-                  @for (node of targets(); track node.target) {
-                    <option
-                      [value]="node.target"
-                      [selected]="node.target === target()"
-                      [qitsEntity]="node"
-                      entityKey="target"
-                      [entitySource]="nodes"
-                      [fieldOf]="node"
-                      [qitsField]="{ derived: ['target', 'joinedAt'] }"
-                    >
-                      {{ node.target }}{{ node.joinedAt ? ' (joined)' : '' }}
-                    </option>
-                  }
-                </select>
+            <fieldset class="m-0 mb-4 flex flex-wrap gap-4 border-0 p-0">
+              <legend class="sr-only">Node type</legend>
+              <label class="flex items-center gap-2 text-sm font-medium text-fg">
+                <input
+                  type="radio"
+                  name="kind"
+                  value="node"
+                  class="size-4 accent-success"
+                  [checked]="kind() === 'node'"
+                  (change)="kind.set('node')"
+                />
+                Node
               </label>
-              @if (target() === '') {
+              <label class="flex items-center gap-2 text-sm font-medium text-fg">
+                <input
+                  type="radio"
+                  name="kind"
+                  value="public-endpoint"
+                  class="size-4 accent-success"
+                  [checked]="kind() === 'public-endpoint'"
+                  (change)="kind.set('public-endpoint')"
+                />
+                Public endpoint
+              </label>
+            </fieldset>
+            @if (kind() === 'public-endpoint') {
+              <form class="grid gap-4" (submit)="$event.preventDefault(); createPublicEndpoint()">
+                <p class="m-0 text-sm text-fg-soft">
+                  A public endpoint runs only the public ingress, without WireGuard, Docker or a
+                  node agent. The platform connects to it over its management port.
+                </p>
                 <div class="grid gap-1">
                   <label class="grid gap-1 text-sm text-fg-soft">
-                    Name of the machine
+                    Name of the public endpoint
                     <input
                       [class]="field"
-                      name="name"
+                      name="pe-name"
                       type="text"
                       autocomplete="off"
                       autocapitalize="none"
                       spellcheck="false"
                       [attr.aria-describedby]="
-                        nameRefusal() ? 'name-hint name-refusal' : 'name-hint'
+                        peNameRefusal() ? 'pe-name-hint pe-name-refusal' : 'pe-name-hint'
                       "
-                      [attr.aria-invalid]="nameRefusal() ? true : null"
-                      [value]="name()"
-                      (input)="setName(value($event))"
+                      [attr.aria-invalid]="peNameRefusal() ? true : null"
+                      [value]="peName()"
+                      (input)="setPeName(value($event))"
                     />
                   </label>
-                  <p id="name-hint" class="m-0 text-xs text-fg-muted">
-                    Small letters, digits and hyphens, such as build-box.
+                  <p id="pe-name-hint" class="m-0 text-xs text-fg-muted">
+                    Small letters, digits and hyphens, such as edge-eu.
                   </p>
-                  @if (nameRefusal(); as text) {
-                    <p id="name-refusal" class="m-0 text-sm text-danger" role="alert">{{ text }}</p>
+                  @if (peNameRefusal(); as text) {
+                    <p id="pe-name-refusal" class="m-0 text-sm text-danger" role="alert">
+                      {{ text }}
+                    </p>
                   }
                 </div>
-              }
-              @if (rejoining()) {
-                <p class="m-0 text-sm text-warning-strong" data-rejoin>
-                  This node has a machine already. When another one joins with the new invite, it
-                  takes the place of the one there now, which loses its connection.
-                </p>
-              }
-              <div class="grid gap-1">
-                <label class="flex items-start gap-2 text-sm text-fg">
-                  <input
-                    type="checkbox"
-                    name="outside"
-                    class="mt-0.5 size-4 shrink-0 accent-success"
-                    [checked]="outside()"
-                    [attr.aria-describedby]="outsideRefusal() ? 'outside-refusal' : null"
-                    (change)="setOutside($event)"
-                  />
-                  This machine is outside: it has no way to the private network
-                </label>
-                @if (outsideRefusal(); as text) {
-                  <p id="outside-refusal" class="m-0 pl-6 text-sm text-danger" role="alert">
-                    {{ text }}
+                <div class="grid gap-1">
+                  <label class="grid gap-1 text-sm text-fg-soft">
+                    Public IPv4 addresses
+                    <input
+                      [class]="field"
+                      name="pe-addresses"
+                      type="text"
+                      autocomplete="off"
+                      autocapitalize="none"
+                      spellcheck="false"
+                      placeholder="203.0.113.10"
+                      [attr.aria-describedby]="
+                        peAddressesRefusal()
+                          ? 'pe-addresses-hint pe-addresses-refusal'
+                          : 'pe-addresses-hint'
+                      "
+                      [attr.aria-invalid]="peAddressesRefusal() ? true : null"
+                      [value]="peAddresses()"
+                      (input)="setPeAddresses(value($event))"
+                    />
+                  </label>
+                  <p id="pe-addresses-hint" class="m-0 text-xs text-fg-muted">
+                    1 to 8 public IPv4 addresses, separated by spaces or commas.
                   </p>
+                  @if (peAddressesRefusal(); as text) {
+                    <p id="pe-addresses-refusal" class="m-0 text-sm text-danger" role="alert">
+                      {{ text }}
+                    </p>
+                  }
+                </div>
+                <div class="grid gap-1">
+                  <label class="flex items-start gap-2 text-sm text-fg">
+                    <input
+                      type="checkbox"
+                      name="pe-outside"
+                      class="mt-0.5 size-4 shrink-0 accent-success"
+                      [checked]="peOutside()"
+                      [attr.aria-describedby]="peOutsideRefusal() ? 'pe-outside-refusal' : null"
+                      (change)="setPeOutside($event)"
+                    />
+                    Download the installer from the platform (uncheck for SSH fallback)
+                  </label>
+                  @if (peOutsideRefusal(); as text) {
+                    <p id="pe-outside-refusal" class="m-0 pl-6 text-sm text-danger" role="alert">
+                      {{ text }}
+                    </p>
+                  }
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <label class="grid gap-1 text-sm text-fg-soft">
+                    The enrollment is valid for
+                    <select
+                      [class]="field"
+                      name="pe-lifetime"
+                      (change)="peLifetime.set(+value($event))"
+                    >
+                      @for (choice of lifetimes; track choice.minutes) {
+                        <option
+                          [value]="choice.minutes"
+                          [selected]="choice.minutes === peLifetime()"
+                        >
+                          {{ choice.label }}
+                        </option>
+                      }
+                    </select>
+                  </label>
+                  <label class="grid gap-1 text-sm text-fg-soft">
+                    Management port
+                    <input
+                      [class]="field"
+                      name="pe-port"
+                      type="text"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      [value]="pePort()"
+                      (input)="pePort.set(value($event))"
+                    />
+                  </label>
+                </div>
+                @if (peRefusal(); as text) {
+                  <p class="m-0 text-sm text-danger" role="alert">{{ text }}</p>
                 }
-              </div>
-              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="flex flex-wrap items-center gap-3">
+                  <ui-action-button [action]="addingPublicEndpoint()" />
+                  <a class="text-sm text-accent" [qitsExit]="leaving.overview"
+                    >Back to the overview</a
+                  >
+                </div>
+              </form>
+            } @else {
+              <form class="grid gap-4" (submit)="$event.preventDefault(); invite()">
+                <p class="m-0 text-sm text-fg-soft">
+                  A node is a machine in the private network. The invite works once, for this
+                  machine only. Another one for the same node ends it, if it is unused.
+                </p>
                 <label class="grid gap-1 text-sm text-fg-soft">
-                  The invite is valid for
-                  <select [class]="field" name="lifetime" (change)="lifetime.set(+value($event))">
-                    @for (choice of lifetimes; track choice.minutes) {
-                      <option [value]="choice.minutes" [selected]="choice.minutes === lifetime()">
-                        {{ choice.label }}
+                  Machine
+                  <select [class]="field" name="target" (change)="target.set(value($event))">
+                    <option value="" [selected]="target() === ''">A new machine</option>
+                    @for (node of targets(); track node.target) {
+                      <option
+                        [value]="node.target"
+                        [selected]="node.target === target()"
+                        [qitsEntity]="node"
+                        entityKey="target"
+                        [entitySource]="nodes"
+                        [fieldOf]="node"
+                        [qitsField]="{ derived: ['target', 'joinedAt'] }"
+                      >
+                        {{ node.target }}{{ node.joinedAt ? ' (joined)' : '' }}
                       </option>
                     }
                   </select>
                 </label>
-                <label class="grid gap-1 text-sm text-fg-soft">
-                  Memory limit of the agent, in MB
-                  <input
-                    [class]="field"
-                    name="memory"
-                    type="text"
-                    inputmode="numeric"
-                    autocomplete="off"
-                    [value]="memory()"
-                    (input)="memory.set(value($event))"
-                  />
-                </label>
-              </div>
-              <p class="m-0 text-xs text-fg-muted">
-                {{ limits.min }} to {{ limits.max }} MB. It can be changed later on the node’s page.
-              </p>
-              @if (refusal(); as text) {
-                <p class="m-0 text-sm text-danger" role="alert">{{ text }}</p>
-              }
-              <div class="flex flex-wrap items-center gap-3">
-                <ui-action-button [action]="inviting()" />
-                <a class="text-sm text-accent" [qitsExit]="leaving.overview"
-                  >Back to the overview</a
-                >
-              </div>
-            </form>
+                @if (target() === '') {
+                  <div class="grid gap-1">
+                    <label class="grid gap-1 text-sm text-fg-soft">
+                      Name of the machine
+                      <input
+                        [class]="field"
+                        name="name"
+                        type="text"
+                        autocomplete="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        [attr.aria-describedby]="
+                          nameRefusal() ? 'name-hint name-refusal' : 'name-hint'
+                        "
+                        [attr.aria-invalid]="nameRefusal() ? true : null"
+                        [value]="name()"
+                        (input)="setName(value($event))"
+                      />
+                    </label>
+                    <p id="name-hint" class="m-0 text-xs text-fg-muted">
+                      Small letters, digits and hyphens, such as build-box.
+                    </p>
+                    @if (nameRefusal(); as text) {
+                      <p id="name-refusal" class="m-0 text-sm text-danger" role="alert">
+                        {{ text }}
+                      </p>
+                    }
+                  </div>
+                }
+                @if (rejoining()) {
+                  <p class="m-0 text-sm text-warning-strong" data-rejoin>
+                    This node has a machine already. When another one joins with the new invite, it
+                    takes the place of the one there now, which loses its connection.
+                  </p>
+                }
+                <div class="grid gap-1">
+                  <label class="flex items-start gap-2 text-sm text-fg">
+                    <input
+                      type="checkbox"
+                      name="outside"
+                      class="mt-0.5 size-4 shrink-0 accent-success"
+                      [checked]="outside()"
+                      [attr.aria-describedby]="outsideRefusal() ? 'outside-refusal' : null"
+                      (change)="setOutside($event)"
+                    />
+                    This machine is outside: it has no way to the private network
+                  </label>
+                  @if (outsideRefusal(); as text) {
+                    <p id="outside-refusal" class="m-0 pl-6 text-sm text-danger" role="alert">
+                      {{ text }}
+                    </p>
+                  }
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <label class="grid gap-1 text-sm text-fg-soft">
+                    The invite is valid for
+                    <select [class]="field" name="lifetime" (change)="lifetime.set(+value($event))">
+                      @for (choice of lifetimes; track choice.minutes) {
+                        <option [value]="choice.minutes" [selected]="choice.minutes === lifetime()">
+                          {{ choice.label }}
+                        </option>
+                      }
+                    </select>
+                  </label>
+                  <label class="grid gap-1 text-sm text-fg-soft">
+                    Memory limit of the agent, in MB
+                    <input
+                      [class]="field"
+                      name="memory"
+                      type="text"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      [value]="memory()"
+                      (input)="memory.set(value($event))"
+                    />
+                  </label>
+                </div>
+                <p class="m-0 text-xs text-fg-muted">
+                  {{ limits.min }} to {{ limits.max }} MB. It can be changed later on the node’s
+                  page.
+                </p>
+                @if (refusal(); as text) {
+                  <p class="m-0 text-sm text-danger" role="alert">{{ text }}</p>
+                }
+                <div class="flex flex-wrap items-center gap-3">
+                  <ui-action-button [action]="inviting()" />
+                  <a class="text-sm text-accent" [qitsExit]="leaving.overview"
+                    >Back to the overview</a
+                  >
+                </div>
+              </form>
+            }
           </ui-spinner>
         }
       </app-page-layout>
@@ -287,17 +494,28 @@ export class NodeAddPage {
   protected readonly forbidden = computed(() => readForbidden(this.nodes));
   protected readonly readForbiddenText = READ_FORBIDDEN;
 
-  /** Every node, those that have not joined first. */
+  /** Every ordinary node, those that have not joined first. */
   protected readonly targets = computed(() =>
-    [...(this.nodes.hasValue() ? (this.nodes.value() ?? []) : [])].sort(
-      (a, b) => Number(!!a.joinedAt) - Number(!!b.joinedAt),
-    ),
+    [...(this.nodes.hasValue() ? (this.nodes.value() ?? []) : [])]
+      .filter((node) => node.kind !== 'public-endpoint')
+      .sort((a, b) => Number(!!a.joinedAt) - Number(!!b.joinedAt)),
   );
 
+  private readonly route = inject(ActivatedRoute);
   private readonly asked = toSignal(
-    inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.get('target') ?? '')),
+    this.route.queryParamMap.pipe(map((params) => params.get('target') ?? '')),
     { initialValue: '' },
   );
+  private readonly askedKind = toSignal(
+    this.route.queryParamMap.pipe(
+      map((params): 'node' | 'public-endpoint' =>
+        params.get('kind') === 'public-endpoint' ? 'public-endpoint' : 'node',
+      ),
+    ),
+    { initialValue: 'node' as const },
+  );
+  /** Whether the form adds an ordinary WireGuard node or a standalone public endpoint. */
+  protected readonly kind = linkedSignal<'node' | 'public-endpoint'>(() => this.askedKind());
   /**
    * The chosen node: the one the address names, once it is listed; empty for a new machine. A read again
    * keeps the choice.
@@ -320,8 +538,10 @@ export class NodeAddPage {
   protected readonly memory = signal(String(MEMORY.standard));
 
   private readonly creating = qitsMutation(JOIN_TOKEN_CREATE);
+  private readonly creatingPublicEndpoint = qitsMutation(PUBLIC_ENDPOINT_CREATE);
   private readonly deleting = qitsMutation(NODE_DELETE);
   private readonly pending = signal(false);
+  private readonly pePending = signal(false);
   private readonly deletePending = signal(false);
   protected readonly refusal = signal<string | null>(null);
   protected readonly deleteRefusal = signal<string | null>(null);
@@ -331,6 +551,18 @@ export class NodeAddPage {
   protected readonly outsideRefusal = signal<string | null>(null);
   /** The invite just made, whose line carries its token, until Done or leaving the page. */
   protected readonly made = signal<JoinTokenAnswer | null>(null);
+  /** The public-endpoint invitation just made, until Done or leaving the page. */
+  protected readonly madePublicEndpoint = signal<PublicEndpointInvitationAnswer | null>(null);
+  /** Public-endpoint form fields. */
+  protected readonly peName = signal('');
+  protected readonly peNameRefusal = signal<string | null>(null);
+  protected readonly peAddresses = signal('');
+  protected readonly peAddressesRefusal = signal<string | null>(null);
+  protected readonly peOutside = signal(true);
+  protected readonly peOutsideRefusal = signal<string | null>(null);
+  protected readonly peLifetime = signal<number>(LIFETIME);
+  protected readonly pePort = signal(String(PUBLIC_ENDPOINT_PORT));
+  protected readonly peRefusal = signal<string | null>(null);
   /** The node whose invite was just taken back, and whether it has never joined. */
   protected readonly back = signal<{ target: string; unjoined: boolean } | null>(null);
   /** The unjoined node just removed from the list. */
@@ -352,11 +584,18 @@ export class NodeAddPage {
     disabled: this.pending(),
     callback: () => void this.invite(),
   }));
+  protected readonly addingPublicEndpoint = computed((): Action => ({
+    label: this.pePending() ? 'Adding public endpoint…' : 'Add public endpoint',
+    variant: 'success',
+    disabled: this.pePending(),
+    callback: () => void this.createPublicEndpoint(),
+  }));
   protected readonly done: Action = {
     label: 'Done',
     variant: 'success',
     callback: () => {
       this.made.set(null);
+      this.madePublicEndpoint.set(null);
       void this.leaving.overview.go();
     },
     outcomes: [this.leaving.overview],
@@ -364,7 +603,10 @@ export class NodeAddPage {
 
   constructor() {
     followChanged(this.live, this.nodes);
-    inject(DestroyRef).onDestroy(() => this.made.set(null));
+    inject(DestroyRef).onDestroy(() => {
+      this.made.set(null);
+      this.madePublicEndpoint.set(null);
+    });
   }
 
   protected setName(name: string): void {
@@ -375,6 +617,21 @@ export class NodeAddPage {
   protected setOutside(event: Event): void {
     this.outside.set((event.target as HTMLInputElement).checked);
     this.outsideRefusal.set(null);
+  }
+
+  protected setPeName(name: string): void {
+    this.peName.set(name);
+    this.peNameRefusal.set(null);
+  }
+
+  protected setPeAddresses(addresses: string): void {
+    this.peAddresses.set(addresses);
+    this.peAddressesRefusal.set(null);
+  }
+
+  protected setPeOutside(event: Event): void {
+    this.peOutside.set((event.target as HTMLInputElement).checked);
+    this.peOutsideRefusal.set(null);
   }
 
   protected takenBack(invite: JoinTokenAnswer): void {
@@ -401,6 +658,51 @@ export class NodeAddPage {
       this.deleteRefusal.set(nodesRefusal(error));
     } finally {
       this.deletePending.set(false);
+    }
+  }
+
+  protected async createPublicEndpoint(): Promise<void> {
+    if (this.pePending()) return;
+    const name = this.peName().trim();
+    const badName = nameProblem(name);
+    this.peNameRefusal.set(badName);
+    const parsedAddresses = parsePublicIpv4Addresses(this.peAddresses());
+    this.peAddressesRefusal.set('problem' in parsedAddresses ? parsedAddresses.problem : null);
+    if (badName || 'problem' in parsedAddresses) return;
+    const managementPort = portOf(this.pePort());
+    if (managementPort === null) {
+      this.peRefusal.set('The management port is a number from 1 to 65535.');
+      return;
+    }
+    this.peRefusal.set(null);
+    this.peOutsideRefusal.set(null);
+    this.pePending.set(true);
+    try {
+      const made = await this.creatingPublicEndpoint.run({
+        body: {
+          name,
+          addresses: [...parsedAddresses.value],
+          managementPort,
+          ttlMinutes: this.peLifetime(),
+          outside: this.peOutside(),
+        },
+      });
+      if (made?.line || made?.sshFallback) {
+        this.madePublicEndpoint.set(made);
+        this.setPeName('');
+        this.setPeAddresses('');
+      } else {
+        this.peRefusal.set('The control service of the nodes answered no command to run.');
+      }
+    } catch (error) {
+      const nameError = refusedName(error);
+      if (nameError) this.peNameRefusal.set(nameError);
+      else
+        (outsideUnavailable(error) ? this.peOutsideRefusal : this.peRefusal).set(
+          nodesRefusal(error),
+        );
+    } finally {
+      this.pePending.set(false);
     }
   }
 

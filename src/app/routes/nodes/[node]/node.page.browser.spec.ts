@@ -516,4 +516,21 @@ describe('NodePage (screenshots)', () => {
     await opened.idle();
     http.match(() => true).forEach((read) => read.flush(null, { status: 404, statusText: '' }));
   });
+
+  it('shows a filtered detail view for a public-endpoint node (qits-5995)', async () => {
+    const peInvite = (await goldenMaster(
+      'a signed public-ingress release, asked by an admin',
+      'createPublicEndpoint',
+      PROVIDER,
+    )) as { node: object };
+    const opened = await render('edge-eu', async (read) => read.flush(peInvite.node));
+    const view = page.elementLocator(opened.page);
+    await expect.element(view.getByRole('heading', { name: 'edge-eu' })).toBeVisible();
+    await expect.element(view.getByText('public-endpoint')).toBeVisible();
+    await expect.element(view.getByText('203.0.113.10')).toBeVisible();
+    await expect.element(view.getByText('8443')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('public-endpoint', { kind: 'DATA' });
+  });
 });

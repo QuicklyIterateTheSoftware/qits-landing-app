@@ -9,6 +9,9 @@ import { endpoint } from './node-links';
 /** The memory limit of a node's agent, in MB. */
 export const MEMORY = { min: 64, max: 4096, standard: 128 } as const;
 
+/** Default mTLS management port for a public-endpoint node (qits-5995). */
+export const PUBLIC_ENDPOINT_PORT = 8443;
+
 /** A name of a node: a DNS label, and no UUID, which would read as an id (nodes-control's contract §25). */
 const NAME = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -88,3 +91,18 @@ export function parseAddresses(line: string): Typed<PublicAddress> {
 
 export const addressesLine = (addresses: readonly PublicAddress[]) =>
   addresses.map(({ address, port }) => endpoint(address, port)).join(', ');
+
+/** 1 to 8 public IPv4 addresses for a public-endpoint node (qits-5995). */
+export function parsePublicIpv4Addresses(line: string): Typed<string> {
+  const list = entries(line);
+  if (list.length === 0) return { problem: 'Give at least one public IPv4 address.' };
+  if (list.length > 8) return { problem: 'At most 8 public IPv4 addresses may be given.' };
+  for (const entry of list) {
+    const match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(entry);
+    const valid = match !== null && match.slice(1).every((octet) => Number(octet) <= 255);
+    if (!valid) {
+      return { problem: `“${entry}” is no IPv4 address. Write it as 203.0.113.10.` };
+    }
+  }
+  return { value: list };
+}

@@ -1122,6 +1122,56 @@
           }
         },
         {
+          "operationId": "putNodeMaintenance",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/maintenance",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "until": "2h",
+            "reason": "kernel upgrade",
+            "containers": "stop"
+          },
+          "status": 200,
+          "file": "nodes-asked-by-an-admin/putNodeMaintenance.json",
+          "frozen": {
+            "ids": [
+              "$.node.id",
+              "$.window.setBy"
+            ],
+            "instants": [
+              "$.maintenance.since",
+              "$.maintenance.until",
+              "$.window.setAt",
+              "$.window.startsAt",
+              "$.window.until"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "publishes": [
+            "NodeMaintenanceStarted"
+          ],
+          "events": [
+            {
+              "name": "NodeMaintenanceStarted",
+              "file": "nodes-asked-by-an-admin/putNodeMaintenance.NodeMaintenanceStarted.json",
+              "frozen": {
+                "ids": [
+                  "$.nodeId",
+                  "$.startedBy"
+                ],
+                "instants": [
+                  "$.startedAt",
+                  "$.until"
+                ],
+                "strings": []
+              }
+            }
+          ]
+        },
+        {
           "operationId": "deleteNode",
           "method": "DELETE",
           "path": "/nodes/api/nodes/{node}/entry?leaveBehind=true",
@@ -3441,7 +3491,26 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          }
+          },
+          "publishes": [
+            "NodeMaintenanceEnded"
+          ],
+          "events": [
+            {
+              "name": "NodeMaintenanceEnded",
+              "file": "a-node-in-maintenance-asked-by-an-admin/endNodeMaintenance.NodeMaintenanceEnded.json",
+              "frozen": {
+                "ids": [
+                  "$.endedBy",
+                  "$.nodeId"
+                ],
+                "instants": [
+                  "$.endedAt"
+                ],
+                "strings": []
+              }
+            }
+          ]
         },
         {
           "operationId": "addMaintenanceSchedule",
@@ -3577,6 +3646,31 @@
             "strings": [],
             "listFilteredTo": null
           }
+        },
+        {
+          "operationId": "listNodes",
+          "method": "GET",
+          "path": "/nodes/api/nodes",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-in-maintenance-asked-by-an-admin/listNodes.json",
+          "frozen": {
+            "ids": [
+              "$[*].id"
+            ],
+            "instants": [
+              "$[*].capabilities.dockerReportedAt",
+              "$[*].joinedAt",
+              "$[*].lastContactAt",
+              "$[*].maintenance.since",
+              "$[*].maintenance.until",
+              "$[*].report.reportedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
         }
       ]
     },
@@ -3609,6 +3703,30 @@
               "$.joinedAt",
               "$.lastContactAt",
               "$.report.reportedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "listNodes",
+          "method": "GET",
+          "path": "/nodes/api/nodes",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-whose-health-check-fails-asked-by-an-admin/listNodes.json",
+          "frozen": {
+            "ids": [
+              "$[*].id"
+            ],
+            "instants": [
+              "$[*].capabilities.dockerReportedAt",
+              "$[*].health.since",
+              "$[*].joinedAt",
+              "$[*].lastContactAt",
+              "$[*].report.reportedAt"
             ],
             "strings": [],
             "listFilteredTo": null
@@ -3652,7 +3770,26 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          }
+          },
+          "publishes": [
+            "NodeMaintenanceEnded"
+          ],
+          "events": [
+            {
+              "name": "NodeMaintenanceEnded",
+              "file": "a-node-whose-recurring-maintenance-holds-asked-by-an-admin/endMaintenanceOccurrence.NodeMaintenanceEnded.json",
+              "frozen": {
+                "ids": [
+                  "$.endedBy",
+                  "$.nodeId"
+                ],
+                "instants": [
+                  "$.endedAt"
+                ],
+                "strings": []
+              }
+            }
+          ]
         }
       ]
     },
@@ -3695,7 +3832,26 @@
             ],
             "strings": [],
             "listFilteredTo": null
-          }
+          },
+          "publishes": [
+            "NodeMaintenanceEnded"
+          ],
+          "events": [
+            {
+              "name": "NodeMaintenanceEnded",
+              "file": "a-node-whose-recurring-maintenance-holds-asked-by-an-admin-for-this-occurrence/endMaintenanceOccurrence.NodeMaintenanceEnded.json",
+              "frozen": {
+                "ids": [
+                  "$.endedBy",
+                  "$.nodeId"
+                ],
+                "instants": [
+                  "$.endedAt"
+                ],
+                "strings": []
+              }
+            }
+          ]
         }
       ]
     },
@@ -4455,6 +4611,22 @@
           }
         },
         {
+          "operationId": "getContainerUsage",
+          "method": "GET",
+          "path": "/nodes/api/containers/{container}/usage",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 404,
+          "file": "no-such-container-asked-by-an-admin/getContainerUsage.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
           "operationId": "stopContainer",
           "method": "POST",
           "path": "/nodes/api/containers/{container}/stop",
@@ -4614,6 +4786,22 @@
           "operationId": "stopContainer",
           "method": "POST",
           "path": "/nodes/api/containers/{container}/stop",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "getContainerUsage",
+          "method": "GET",
+          "path": "/nodes/api/containers/{container}/usage",
           "headers": {
             "Authorization": "{authorization}"
           },
@@ -7740,7 +7928,8 @@
           "frozen": {
             "ids": [],
             "instants": [
-              "$.images[*].createdAt"
+              "$.images[*].createdAt",
+              "$.lookedAt"
             ],
             "strings": [],
             "listFilteredTo": null
@@ -8297,6 +8486,257 @@
             "instants": [],
             "strings": [],
             "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a signed public-ingress release, asked by an admin",
+      "slug": "a-signed-public-ingress-release-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "certDer": "MIHmMIGZoAMCAQICAWMwBQYDK2VwMB0xGzAZBgNVBAMTEmNvbnRyYWN0LW1nbXQtaG9zdDAeFw0yNTAxMDEwMDAwMDBaFw0zNTAxMDEwMDAwMDBaMB0xGzAZBgNVBAMTEmNvbnRyYWN0LW1nbXQtaG9zdDAqMAUGAytlcAMhAMaCJjfH0xDsV2J74AuiWdJTdJ9Kr2REcM/75To19zJCMAUGAytlcANBAGGPDuU9IWBkmgVba0k0d5mzdEJVnPhthrj163ENNZdhyHDWPLu7nLzawcxqyoNDlxGtTGgqhGWv0qMwj9JnQgs="
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "createPublicEndpoint",
+          "method": "POST",
+          "path": "/nodes/api/public-endpoints",
+          "status": 201,
+          "frozen": {
+            "ids": [
+              "$.node.id"
+            ],
+            "instants": [
+              "$.enrollExpiresAt",
+              "$.node.publicEndpoint.enrollExpiresAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "name": "edge-eu",
+            "addresses": [
+              "203.0.113.10"
+            ],
+            "outside": true
+          },
+          "file": "a-signed-public-ingress-release-asked-by-an-admin/createPublicEndpoint.json"
+        }
+      ]
+    },
+    {
+      "name": "a signed public-ingress release, asked without role",
+      "slug": "a-signed-public-ingress-release-asked-without-role",
+      "params": {
+        "authorization": "Bearer contract-no-role"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "createPublicEndpoint",
+          "method": "POST",
+          "path": "/nodes/api/public-endpoints",
+          "status": 403,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "name": "edge-eu",
+            "addresses": [
+              "203.0.113.10"
+            ]
+          },
+          "file": null
+        }
+      ]
+    },
+    {
+      "name": "a signed public-ingress release without a public address, asked by an admin",
+      "slug": "a-signed-public-ingress-release-without-a-public-address-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "certDer": "MIHmMIGZoAMCAQICAWMwBQYDK2VwMB0xGzAZBgNVBAMTEmNvbnRyYWN0LW1nbXQtaG9zdDAeFw0yNTAxMDEwMDAwMDBaFw0zNTAxMDEwMDAwMDBaMB0xGzAZBgNVBAMTEmNvbnRyYWN0LW1nbXQtaG9zdDAqMAUGAytlcAMhAMaCJjfH0xDsV2J74AuiWdJTdJ9Kr2REcM/75To19zJCMAUGAytlcANBAGGPDuU9IWBkmgVba0k0d5mzdEJVnPhthrj163ENNZdhyHDWPLu7nLzawcxqyoNDlxGtTGgqhGWv0qMwj9JnQgs="
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "createPublicEndpoint",
+          "method": "POST",
+          "path": "/nodes/api/public-endpoints",
+          "status": 409,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "name": "edge-eu",
+            "addresses": [
+              "203.0.113.10"
+            ],
+            "outside": true
+          },
+          "file": "a-signed-public-ingress-release-without-a-public-address-asked-by-an-admin/createPublicEndpoint.json"
+        }
+      ]
+    },
+    {
+      "name": "no signed public-ingress release, asked by an admin",
+      "slug": "no-signed-public-ingress-release-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "createPublicEndpoint",
+          "method": "POST",
+          "path": "/nodes/api/public-endpoints",
+          "status": 503,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "name": "edge-eu",
+            "addresses": [
+              "203.0.113.10"
+            ],
+            "outside": false
+          },
+          "file": "no-signed-public-ingress-release-asked-by-an-admin/createPublicEndpoint.json"
+        }
+      ]
+    },
+    {
+      "name": "the gateway limit is reached for public endpoints, asked by an admin",
+      "slug": "the-gateway-limit-is-reached-for-public-endpoints-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "createPublicEndpoint",
+          "method": "POST",
+          "path": "/nodes/api/public-endpoints",
+          "status": 409,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "name": "edge-extra",
+            "addresses": [
+              "203.0.113.99"
+            ],
+            "outside": false
+          },
+          "file": "the-gateway-limit-is-reached-for-public-endpoints-asked-by-an-admin/createPublicEndpoint.json"
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "container-oom-killed",
+      "events": [
+        {
+          "name": "NodeContainerOomKilled",
+          "file": "events/container-oom-killed.NodeContainerOomKilled.json",
+          "frozen": {
+            "ids": [
+              "$.containerId",
+              "$.nodeId"
+            ],
+            "instants": [
+              "$.killedAt"
+            ],
+            "strings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "maintenance-over",
+      "events": [
+        {
+          "name": "NodeMaintenanceEnded",
+          "file": "events/maintenance-over.NodeMaintenanceEnded.json",
+          "frozen": {
+            "ids": [
+              "$.nodeId"
+            ],
+            "instants": [
+              "$.endedAt"
+            ],
+            "strings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "node-back",
+      "events": [
+        {
+          "name": "NodeBack",
+          "file": "events/node-back.NodeBack.json",
+          "frozen": {
+            "ids": [
+              "$.nodeId"
+            ],
+            "instants": [
+              "$.backAt",
+              "$.lostSince",
+              "$.maintenance.since",
+              "$.maintenance.until"
+            ],
+            "strings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "node-lost",
+      "events": [
+        {
+          "name": "NodeLost",
+          "file": "events/node-lost.NodeLost.json",
+          "frozen": {
+            "ids": [
+              "$.nodeId"
+            ],
+            "instants": [
+              "$.lastContactAt",
+              "$.maintenance.since",
+              "$.maintenance.until"
+            ],
+            "strings": []
           }
         }
       ]

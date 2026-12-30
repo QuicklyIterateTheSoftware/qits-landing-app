@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AcceptSuggestionData, AcceptSuggestionResponse, AddMaintenanceScheduleData, AddMaintenanceScheduleResponse, AskAgentUpdateData, AskAgentUpdateResponse, AskOwnAgentUpdateData, AskOwnAgentUpdateResponse, CloseTerminalData, CloseTerminalResponse, CompareServiceData, CompareServiceResponse, CreateDeviceData, CreateDeviceResponse, CreateJoinTokenData, CreateJoinTokenResponse, CreateNodeData, CreateNodeResponse, CreateNodeSwarmData, CreateNodeSwarmResponse, DeleteAllotmentData, DeleteAllotmentResponse, DeleteDeviceEntranceData, DeleteDeviceEntranceResponse, DeleteDirectConnectionData, DeleteDirectConnectionResponse, DeleteMirrorResetData, DeleteMirrorResetResponse, DeleteNodeData, DeleteNodeResponse, DeleteShareData, DeleteShareResponse, DeleteUsableMemoryData, DeleteUsableMemoryResponse, DismissSuggestionData, DismissSuggestionResponse, EndMaintenanceOccurrenceData, EndMaintenanceOccurrenceResponse, EndNodeMaintenanceData, EndNodeMaintenanceResponse, GetAgentContainersData, GetAgentContainersResponse, GetAgentPeersData, GetAgentPeersResponse, GetAgentProgramData, GetAgentProgramResponse, GetAgentRolloutData, GetAgentRolloutResponse, GetContainerData, GetContainerLogsData, GetContainerLogsResponse, GetContainerResponse, GetDeviceConnectionData, GetDeviceConnectionResponse, GetDeviceData, GetDeviceEntranceData, GetDeviceEntranceResponse, GetDeviceResponse, GetJoinScriptData, GetNodeCleanupData, GetNodeCleanupResponse, GetNodeData, GetNodeMaintenanceData, GetNodeMaintenanceResponse, GetNodeMirrorData, GetNodeMirrorResponse, GetNodeResponse, GetServiceData, GetServiceLogsData, GetServiceLogsResponse, GetServiceResponse, GetTerminalData, GetTerminalResponse, GiveUpContainerData, GiveUpContainerResponse, HandBackServiceData, HandBackServiceResponse, JoinData, JoinResponse, ListAgentPinsData, ListAgentPinsResponse, ListAllotmentsData, ListAllotmentsResponse, ListCleanupRunsData, ListCleanupRunsResponse, ListCleanupsData, ListCleanupsResponse, ListContainersData, ListContainersResponse, ListDevicesData, ListDevicesResponse, ListDirectConnectionsData, ListDirectConnectionsResponse, ListImagePinsData, ListImagePinsResponse, ListMaintenanceSchedulesData, ListMaintenanceSchedulesResponse, ListMirrorsData, ListMirrorsResponse, ListNamesData, ListNamesResponse, ListNodeConfigsData, ListNodeConfigsResponse, ListNodeImagesData, ListNodeImagesResponse, ListNodePathsData, ListNodePathsResponse, ListNodeResourcesData, ListNodeResourcesResponse, ListNodesData, ListNodeSecretsData, ListNodeSecretsResponse, ListNodesResponse, ListNodeVolumesData, ListNodeVolumesResponse, ListOrphansData, ListOrphansResponse, ListServiceResultsData, ListServiceResultsResponse, ListServicesData, ListServicesResponse, ListSharesData, ListSharesResponse, ListSubnetsData, ListSubnetsResponse, ListSuggestionsData, ListSuggestionsResponse, ListSwarmsData, ListSwarmsResponse, ListSwarmVolumeNodesData, ListSwarmVolumeNodesResponse, ListTerminalsData, ListTerminalsResponse, OpenAgentTerminalData, OpenAgentTerminalResponse, OpenTerminalData, OpenTerminalResponse, PutAgentContainerInspectData, PutAgentContainerInspectResponse, PutAgentContainerLogsData, PutAgentContainerLogsResponse, PutAgentContainersData, PutAgentContainersResponse, PutAgentContainerUsageData, PutAgentContainerUsageResponse, PutAgentReportData, PutAgentReportResponse, PutAgentResourcesData, PutAgentResourcesResponse, PutAgentServiceComparisonData, PutAgentServiceComparisonResponse, PutAgentServiceInspectData, PutAgentServiceInspectResponse, PutAgentServiceLogsData, PutAgentServiceLogsResponse, PutAllotmentData, PutAllotmentResponse, PutAllotmentsStateData, PutAllotmentsStateResponse, PutAllowedPortsData, PutAllowedPortsResponse, PutContainerData, PutContainerMemoryData, PutContainerMemoryResponse, PutContainerResponse, PutDeviceEntranceData, PutDeviceEntranceResponse, PutDirectConnectionData, PutDirectConnectionResponse, PutMemoryLimitData, PutMemoryLimitResponse, PutNodeMaintenanceData, PutNodeMaintenanceResponse, PutNodeMirrorData, PutNodeMirrorResponse, PutNodeNameData, PutNodeNameResponse, PutProxyData, PutProxyResponse, PutPublicAddressesData, PutPublicAddressesResponse, PutServiceData, PutServiceReplicasData, PutServiceReplicasResponse, PutServiceResponse, PutShareData, PutShareResponse, PutShareUploadLimitData, PutShareUploadLimitResponse, PutShareUseData, PutShareUseResponse, PutSwarmSubnetData, PutSwarmSubnetResponse, PutUsableMemoryData, PutUsableMemoryResponse, RemoveContainerVolumeData, RemoveContainerVolumeResponse, RemoveDeviceData, RemoveDeviceResponse, RemoveMaintenanceScheduleData, RemoveMaintenanceScheduleResponse, RemoveNodeData, RemoveNodeResponse, RemoveOrphanData, RemoveOrphanResponse, RemoveServiceData, RemoveServiceResponse, ResetNodeMirrorData, ResetNodeMirrorResponse, RestartServiceData, RestartServiceResponse, RetryAgentRolloutData, RetryAgentRolloutResponse, RevokeJoinTokenData, RevokeJoinTokenResponse, RollBackServiceData, RollBackServiceResponse, RunCleanupData, RunCleanupResponse, StartContainerData, StartContainerResponse, StopContainerData, StopContainerResponse, StreamLiveData, StreamLiveResponse, TakeOverServiceData, TakeOverServiceResponse } from '../types.gen';
+import type { AcceptSuggestionData, AcceptSuggestionResponse, AddMaintenanceScheduleData, AddMaintenanceScheduleResponse, AskAgentUpdateData, AskAgentUpdateResponse, AskOwnAgentUpdateData, AskOwnAgentUpdateResponse, CloseTerminalData, CloseTerminalResponse, CompareServiceData, CompareServiceResponse, CreateDeviceData, CreateDeviceResponse, CreateJoinTokenData, CreateJoinTokenResponse, CreateNodeData, CreateNodeResponse, CreateNodeSwarmData, CreateNodeSwarmResponse, CreatePublicEndpointData, CreatePublicEndpointResponse, DeleteAllotmentData, DeleteAllotmentResponse, DeleteDeviceEntranceData, DeleteDeviceEntranceResponse, DeleteDirectConnectionData, DeleteDirectConnectionResponse, DeleteMirrorResetData, DeleteMirrorResetResponse, DeleteNodeData, DeleteNodeResponse, DeleteShareData, DeleteShareResponse, DeleteUsableMemoryData, DeleteUsableMemoryResponse, DismissSuggestionData, DismissSuggestionResponse, EndMaintenanceOccurrenceData, EndMaintenanceOccurrenceResponse, EndNodeMaintenanceData, EndNodeMaintenanceResponse, GetAgentContainersData, GetAgentContainersResponse, GetAgentPeersData, GetAgentPeersResponse, GetAgentProgramByVersionData, GetAgentProgramByVersionResponse, GetAgentProgramData, GetAgentProgramResponse, GetAgentRolloutData, GetAgentRolloutResponse, GetContainerData, GetContainerLogsData, GetContainerLogsResponse, GetContainerResponse, GetContainerUsageData, GetContainerUsageResponse, GetDeviceConnectionData, GetDeviceConnectionResponse, GetDeviceData, GetDeviceEntranceData, GetDeviceEntranceResponse, GetDeviceResponse, GetJoinScriptByHashData, GetJoinScriptData, GetNodeCleanupData, GetNodeCleanupResponse, GetNodeData, GetNodeDiskHistoryData, GetNodeDiskHistoryResponse, GetNodeMaintenanceData, GetNodeMaintenanceResponse, GetNodeMirrorData, GetNodeMirrorResponse, GetNodeResponse, GetPublicIngressProgramData, GetPublicIngressProgramResponse, GetServiceData, GetServiceLogsData, GetServiceLogsResponse, GetServiceResponse, GetTerminalData, GetTerminalResponse, GiveUpContainerData, GiveUpContainerResponse, HandBackServiceData, HandBackServiceResponse, JoinData, JoinResponse, ListAgentPinsData, ListAgentPinsResponse, ListAllotmentsData, ListAllotmentsResponse, ListCleanupRunsData, ListCleanupRunsResponse, ListCleanupsData, ListCleanupsResponse, ListContainersData, ListContainersResponse, ListDevicesData, ListDevicesResponse, ListDirectConnectionsData, ListDirectConnectionsResponse, ListImagePinsData, ListImagePinsResponse, ListMaintenanceSchedulesData, ListMaintenanceSchedulesResponse, ListMirrorsData, ListMirrorsResponse, ListNamesData, ListNamesResponse, ListNodeConfigsData, ListNodeConfigsResponse, ListNodeImagesData, ListNodeImagesResponse, ListNodePathsData, ListNodePathsResponse, ListNodeResourcesData, ListNodeResourcesResponse, ListNodesData, ListNodeSecretsData, ListNodeSecretsResponse, ListNodesResponse, ListNodeVolumesData, ListNodeVolumesResponse, ListOrphansData, ListOrphansResponse, ListServiceResultsData, ListServiceResultsResponse, ListServicesData, ListServicesResponse, ListSharesData, ListSharesResponse, ListSubnetsData, ListSubnetsResponse, ListSuggestionsData, ListSuggestionsResponse, ListSwarmsData, ListSwarmsResponse, ListSwarmVolumeNodesData, ListSwarmVolumeNodesResponse, ListTerminalsData, ListTerminalsResponse, OpenAgentTerminalData, OpenAgentTerminalResponse, OpenTerminalData, OpenTerminalResponse, PinPublicEndpointData, PinPublicEndpointResponse, PutAgentContainerInspectData, PutAgentContainerInspectResponse, PutAgentContainerLogsData, PutAgentContainerLogsResponse, PutAgentContainersData, PutAgentContainersResponse, PutAgentContainerUsageData, PutAgentContainerUsageResponse, PutAgentReportData, PutAgentReportResponse, PutAgentResourcesData, PutAgentResourcesResponse, PutAgentServiceComparisonData, PutAgentServiceComparisonResponse, PutAgentServiceInspectData, PutAgentServiceInspectResponse, PutAgentServiceLogsData, PutAgentServiceLogsResponse, PutAllotmentData, PutAllotmentResponse, PutAllotmentsStateData, PutAllotmentsStateResponse, PutAllowedPortsData, PutAllowedPortsResponse, PutContainerData, PutContainerMemoryData, PutContainerMemoryResponse, PutContainerResponse, PutDeviceEntranceData, PutDeviceEntranceResponse, PutDirectConnectionData, PutDirectConnectionResponse, PutMemoryLimitData, PutMemoryLimitResponse, PutNodeMaintenanceData, PutNodeMaintenanceResponse, PutNodeMirrorData, PutNodeMirrorResponse, PutNodeNameData, PutNodeNameResponse, PutProxyData, PutProxyResponse, PutPublicAddressesData, PutPublicAddressesResponse, PutServiceData, PutServiceReplicasData, PutServiceReplicasResponse, PutServiceResponse, PutShareData, PutShareResponse, PutShareUploadLimitData, PutShareUploadLimitResponse, PutShareUseData, PutShareUseResponse, PutSwarmSubnetData, PutSwarmSubnetResponse, PutUsableMemoryData, PutUsableMemoryResponse, RemoveContainerVolumeData, RemoveContainerVolumeResponse, RemoveDeviceData, RemoveDeviceResponse, RemoveMaintenanceScheduleData, RemoveMaintenanceScheduleResponse, RemoveNodeData, RemoveNodeResponse, RemoveOrphanData, RemoveOrphanResponse, RemoveServiceData, RemoveServiceResponse, ResetNodeMirrorData, ResetNodeMirrorResponse, RestartServiceData, RestartServiceResponse, RetryAgentRolloutData, RetryAgentRolloutResponse, RevokeJoinTokenData, RevokeJoinTokenResponse, RollBackServiceData, RollBackServiceResponse, RunCleanupData, RunCleanupResponse, StartContainerData, StartContainerResponse, StopContainerData, StopContainerResponse, StreamLiveData, StreamLiveResponse, StreamUseData, TakeOverServiceData, TakeOverServiceResponse } from '../types.gen';
 
 /**
  * The agent that was built with this service, for a machine that joins
@@ -17,6 +17,26 @@ export const getAgentProgramRequest = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
+ * A pinned release of the agent, for a machine whose invitation script names that version
+ */
+export const getAgentProgramByVersionRequest = <ThrowOnError extends boolean = false>(options: Options<GetAgentProgramByVersionData, ThrowOnError>): HttpRequest<GetAgentProgramByVersionResponse> => (options?.client ?? client).requestOptions<GetAgentProgramByVersionResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/join/nodes-agent/{version}/{platform}',
+    ...options
+});
+
+/**
+ * A pinned public-ingress binary or detached Ed25519 signature, streamed from private qits-artifacts during an open invitation
+ */
+export const getPublicIngressProgramRequest = <ThrowOnError extends boolean = false>(options: Options<GetPublicIngressProgramData, ThrowOnError>): HttpRequest<GetPublicIngressProgramResponse> => (options?.client ?? client).requestOptions<GetPublicIngressProgramResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/join/public-ingress/{version}/{file}',
+    ...options
+});
+
+/**
  * The script that makes a machine a node. The line that runs it is in the answer of createJoinToken
  *
  * It downloads the agent, checks it against its SHA-256, and runs its join.
@@ -25,6 +45,18 @@ export const getJoinScriptRequest = <ThrowOnError extends boolean = false>(optio
     responseStyle: 'data',
     method: 'GET',
     url: '/join/sh',
+    ...options
+});
+
+/**
+ * The immutable join script stored for an invitation, addressed by its SHA-256
+ *
+ * Serves the rendered join script stored when the invitation was created, so open invitations keep working across nodes-control releases.
+ */
+export const getJoinScriptByHashRequest = <ThrowOnError extends boolean = false>(options: Options<GetJoinScriptByHashData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/join/sh/{sha256}',
     ...options
 });
 
@@ -73,6 +105,30 @@ export const createNodeRequest = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
+ * Create a public-endpoint node and return its one-time enrollment credentials
+ *
+ * Creates a public-endpoint node (without WireGuard, Docker, swarm, or node agent) and pins the latest signed public-ingress release. When outside is true (default), opens the public /join door and returns a script-hash one-liner embedding the management CA and daemon signing public keys. When outside is false, skips the public door and returns an SSH fallback for day-0/DR installation.
+ */
+export const createPublicEndpointRequest = <ThrowOnError extends boolean = false>(options: Options<CreatePublicEndpointData, ThrowOnError>): HttpRequest<CreatePublicEndpointResponse> => (options?.client ?? client).requestOptions<CreatePublicEndpointResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/nodes/api/public-endpoints',
+    ...options
+});
+
+/**
+ * Pin the management certificate of a public-endpoint node after HMAC-verified enrollment
+ *
+ * Verifies HMAC-SHA256(SHA-256(enrollToken), certDer) against the unexpired enrollment token hash, derives certFingerprint = hex(SHA-256(certDer)), pins it on the public endpoint, clears enrollment state, and revokes the download key.
+ */
+export const pinPublicEndpointRequest = <ThrowOnError extends boolean = false>(options: Options<PinPublicEndpointData, ThrowOnError>): HttpRequest<PinPublicEndpointResponse> => (options?.client ?? client).requestOptions<PinPublicEndpointResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/nodes/api/public-endpoints/{node}/pin',
+    ...options
+});
+
+/**
  * What the agent of each node last measured of its machine
  *
  * Memory, processors, load and file systems, as the agents send them every 15 seconds. They do not count as a change: the live stream of the nodes does not tell of them.
@@ -99,7 +155,7 @@ export const listAgentPinsRequest = <ThrowOnError extends boolean = false>(optio
 /**
  * The images that the agents run
  *
- * For the clean-up of the registry, which must keep them: the images of the mirrors, containers and services that the agents run or are to run, also while a node is away. The runners of qits-system have others, in GET /system/api/pins.
+ * For the clean-up of the registry, which must keep them: the images of the mirrors, containers and services that the agents run or are to run, also while a node is away, those that a service can go back to, the agent that a node was told to install, and for 24 hours what a machine had whose node was removed. The runners of qits-system have others, in GET /system/api/pins.
  */
 export const listImagePinsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListImagePinsData, ThrowOnError>): HttpRequest<ListImagePinsResponse> => (options?.client ?? client).requestOptions<ListImagePinsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -559,6 +615,18 @@ export const listCleanupsRequest = <ThrowOnError extends boolean = false>(option
 });
 
 /**
+ * The free disk of a node over the last hours, up to 10 days
+ *
+ * The lowest free bytes in every five minutes on the file system backing /var/lib/docker, oldest first. Five minutes in which the node sent nothing are missing. GET /nodes/api/resources has the disk as it is now.
+ */
+export const getNodeDiskHistoryRequest = <ThrowOnError extends boolean = false>(options: Options<GetNodeDiskHistoryData, ThrowOnError>): HttpRequest<GetNodeDiskHistoryResponse> => (options?.client ?? client).requestOptions<GetNodeDiskHistoryResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/nodes/{node}/disk-history',
+    ...options
+});
+
+/**
  * What is unused on a node, and what its agent has removed
  *
  * found is what the last report has. removals are those of the last 30 days, also of a machine that was the node before.
@@ -703,7 +771,7 @@ export const listNodePathsRequest = <ThrowOnError extends boolean = false>(optio
 /**
  * The platform images on a node
  *
- * The images of the platform on this node, as its agent last reported them. Images that belong to somebody else are not listed.
+ * The images of the platform on this node, as its agent last reported them, and when it looked. Images that belong to somebody else are not listed. After an agent has started, the list is that of before until it has looked again. For 24 hours after a node was removed it is what its machine had.
  */
 export const listNodeImagesRequest = <ThrowOnError extends boolean = false>(options: Options<ListNodeImagesData, ThrowOnError>): HttpRequest<ListNodeImagesResponse> => (options?.client ?? client).requestOptions<ListNodeImagesResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -890,6 +958,22 @@ export const streamLiveRequest = <ThrowOnError extends boolean = false>(options?
 });
 
 /**
+ * A WebSocket with what containers and nodes use, as it is measured
+ *
+ * One connection for all that a view shows (nodes-153). The client sends {"subscribe":[{"kind":"deployment","id":"shop"},{"kind":"workspace","id":"ws-7"},{"kind":"node","id":"laptop"}]}, always the whole list, at most 200, and may send another one at any time. The kinds are those of getContainerUsage of qits-observability (deployment, workspace, release, other, unknown) and node, by its name.
+ *
+ * Each message of the service is one JSON object: {"kind":"deployment","id":"shop","row":{...}}, a LiveUse, or a LiveNodeUse for a node; {"kind":"deployment","id":"shop","gone":true}: none of its containers is heard of any more, or it left the list; {"kind":"refused","id":"workspace/ws-7","row":{"kind":"workspace","id":"ws-7"}}: the caller may not see it, or this service does not know the kind; {"kind":"ready","list":7} after the rows of each new list, with the number that the client gave beside "subscribe", if any: what has no row then uses nothing that is known; {"kind":"ping"} every 25 s.
+ *
+ * While somebody watches, a row comes about every 5 s, otherwise nothing is measured more often. A slow client gets only the newest row of each. There is no replay: connect again and send the list. The stream has what runs now; qits-observability has the last 24 hours. A caller whom getContainerUsage tells of deployments only gets deployments and nodes. It is closed with 1008 when the list cannot be read or does not come within 10 s, 1012 when the service ends, 1013 when too many are open, and 1000 when the caller's token expires.
+ */
+export const streamUseRequest = <ThrowOnError extends boolean = false>(options?: Options<StreamUseData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/use/live',
+    ...options
+});
+
+/**
  * The containers of all nodes
  *
  * Without their inspect documents.
@@ -992,6 +1076,18 @@ export const getContainerLogsRequest = <ThrowOnError extends boolean = false>(op
     responseStyle: 'data',
     method: 'GET',
     url: '/nodes/api/containers/{container}/logs',
+    ...options
+});
+
+/**
+ * The 5 s usage series of a managed container and its node
+ *
+ * Returns the 5 s course over time of a managed container and its node, thinned to at most 200 points while preserving peak container and node memory and the newest or closing sample. Kept for 24 h after the container ends so consumers can snapshot it after give-up and across restarts.
+ */
+export const getContainerUsageRequest = <ThrowOnError extends boolean = false>(options: Options<GetContainerUsageData, ThrowOnError>): HttpRequest<GetContainerUsageResponse> => (options?.client ?? client).requestOptions<GetContainerUsageResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/containers/{container}/usage',
     ...options
 });
 
@@ -1342,6 +1438,22 @@ export const getAgentProgramResource = <ThrowOnError extends boolean = false>(op
 });
 
 /**
+ * A pinned release of the agent, for a machine whose invitation script names that version
+ */
+export const getAgentProgramByVersionResource = <ThrowOnError extends boolean = false>(options: () => Options<GetAgentProgramByVersionData, ThrowOnError> | undefined) => httpResource<GetAgentProgramByVersionResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getAgentProgramByVersionRequest(opts) : undefined;
+});
+
+/**
+ * A pinned public-ingress binary or detached Ed25519 signature, streamed from private qits-artifacts during an open invitation
+ */
+export const getPublicIngressProgramResource = <ThrowOnError extends boolean = false>(options: () => Options<GetPublicIngressProgramData, ThrowOnError> | undefined) => httpResource<GetPublicIngressProgramResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getPublicIngressProgramRequest(opts) : undefined;
+});
+
+/**
  * The script that makes a machine a node. The line that runs it is in the answer of createJoinToken
  *
  * It downloads the agent, checks it against its SHA-256, and runs its join.
@@ -1349,6 +1461,16 @@ export const getAgentProgramResource = <ThrowOnError extends boolean = false>(op
 export const getJoinScriptResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetJoinScriptData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
     const opts = options ? options() : undefined;
     return opts ? getJoinScriptRequest(opts) : undefined;
+});
+
+/**
+ * The immutable join script stored for an invitation, addressed by its SHA-256
+ *
+ * Serves the rendered join script stored when the invitation was created, so open invitations keep working across nodes-control releases.
+ */
+export const getJoinScriptByHashResource = <ThrowOnError extends boolean = false>(options: () => Options<GetJoinScriptByHashData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getJoinScriptByHashRequest(opts) : undefined;
 });
 
 /**
@@ -1388,6 +1510,26 @@ export const createNodeResource = <ThrowOnError extends boolean = false>(options
 });
 
 /**
+ * Create a public-endpoint node and return its one-time enrollment credentials
+ *
+ * Creates a public-endpoint node (without WireGuard, Docker, swarm, or node agent) and pins the latest signed public-ingress release. When outside is true (default), opens the public /join door and returns a script-hash one-liner embedding the management CA and daemon signing public keys. When outside is false, skips the public door and returns an SSH fallback for day-0/DR installation.
+ */
+export const createPublicEndpointResource = <ThrowOnError extends boolean = false>(options: () => Options<CreatePublicEndpointData, ThrowOnError> | undefined) => httpResource<CreatePublicEndpointResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? createPublicEndpointRequest(opts) : undefined;
+});
+
+/**
+ * Pin the management certificate of a public-endpoint node after HMAC-verified enrollment
+ *
+ * Verifies HMAC-SHA256(SHA-256(enrollToken), certDer) against the unexpired enrollment token hash, derives certFingerprint = hex(SHA-256(certDer)), pins it on the public endpoint, clears enrollment state, and revokes the download key.
+ */
+export const pinPublicEndpointResource = <ThrowOnError extends boolean = false>(options: () => Options<PinPublicEndpointData, ThrowOnError> | undefined) => httpResource<PinPublicEndpointResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? pinPublicEndpointRequest(opts) : undefined;
+});
+
+/**
  * What the agent of each node last measured of its machine
  *
  * Memory, processors, load and file systems, as the agents send them every 15 seconds. They do not count as a change: the live stream of the nodes does not tell of them.
@@ -1410,7 +1552,7 @@ export const listAgentPinsResource = <ThrowOnError extends boolean = false>(opti
 /**
  * The images that the agents run
  *
- * For the clean-up of the registry, which must keep them: the images of the mirrors, containers and services that the agents run or are to run, also while a node is away. The runners of qits-system have others, in GET /system/api/pins.
+ * For the clean-up of the registry, which must keep them: the images of the mirrors, containers and services that the agents run or are to run, also while a node is away, those that a service can go back to, the agent that a node was told to install, and for 24 hours what a machine had whose node was removed. The runners of qits-system have others, in GET /system/api/pins.
  */
 export const listImagePinsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListImagePinsData, ThrowOnError> | undefined) => httpResource<ListImagePinsResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1788,6 +1930,16 @@ export const listCleanupsResource = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
+ * The free disk of a node over the last hours, up to 10 days
+ *
+ * The lowest free bytes in every five minutes on the file system backing /var/lib/docker, oldest first. Five minutes in which the node sent nothing are missing. GET /nodes/api/resources has the disk as it is now.
+ */
+export const getNodeDiskHistoryResource = <ThrowOnError extends boolean = false>(options: () => Options<GetNodeDiskHistoryData, ThrowOnError> | undefined) => httpResource<GetNodeDiskHistoryResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getNodeDiskHistoryRequest(opts) : undefined;
+});
+
+/**
  * What is unused on a node, and what its agent has removed
  *
  * found is what the last report has. removals are those of the last 30 days, also of a machine that was the node before.
@@ -1908,7 +2060,7 @@ export const listNodePathsResource = <ThrowOnError extends boolean = false>(opti
 /**
  * The platform images on a node
  *
- * The images of the platform on this node, as its agent last reported them. Images that belong to somebody else are not listed.
+ * The images of the platform on this node, as its agent last reported them, and when it looked. Images that belong to somebody else are not listed. After an agent has started, the list is that of before until it has looked again. For 24 hours after a node was removed it is what its machine had.
  */
 export const listNodeImagesResource = <ThrowOnError extends boolean = false>(options: () => Options<ListNodeImagesData, ThrowOnError> | undefined) => httpResource<ListNodeImagesResponse>(() => {
     const opts = options ? options() : undefined;
@@ -2065,6 +2217,20 @@ export const streamLiveResource = <ThrowOnError extends boolean = false>(options
 });
 
 /**
+ * A WebSocket with what containers and nodes use, as it is measured
+ *
+ * One connection for all that a view shows (nodes-153). The client sends {"subscribe":[{"kind":"deployment","id":"shop"},{"kind":"workspace","id":"ws-7"},{"kind":"node","id":"laptop"}]}, always the whole list, at most 200, and may send another one at any time. The kinds are those of getContainerUsage of qits-observability (deployment, workspace, release, other, unknown) and node, by its name.
+ *
+ * Each message of the service is one JSON object: {"kind":"deployment","id":"shop","row":{...}}, a LiveUse, or a LiveNodeUse for a node; {"kind":"deployment","id":"shop","gone":true}: none of its containers is heard of any more, or it left the list; {"kind":"refused","id":"workspace/ws-7","row":{"kind":"workspace","id":"ws-7"}}: the caller may not see it, or this service does not know the kind; {"kind":"ready","list":7} after the rows of each new list, with the number that the client gave beside "subscribe", if any: what has no row then uses nothing that is known; {"kind":"ping"} every 25 s.
+ *
+ * While somebody watches, a row comes about every 5 s, otherwise nothing is measured more often. A slow client gets only the newest row of each. There is no replay: connect again and send the list. The stream has what runs now; qits-observability has the last 24 hours. A caller whom getContainerUsage tells of deployments only gets deployments and nodes. It is closed with 1008 when the list cannot be read or does not come within 10 s, 1012 when the service ends, 1013 when too many are open, and 1000 when the caller's token expires.
+ */
+export const streamUseResource = <ThrowOnError extends boolean = false>(options?: () => Options<StreamUseData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? streamUseRequest(opts) : undefined;
+});
+
+/**
  * The containers of all nodes
  *
  * Without their inspect documents.
@@ -2150,6 +2316,16 @@ export const removeContainerVolumeResource = <ThrowOnError extends boolean = fal
 export const getContainerLogsResource = <ThrowOnError extends boolean = false>(options: () => Options<GetContainerLogsData, ThrowOnError> | undefined) => httpResource<GetContainerLogsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getContainerLogsRequest(opts) : undefined;
+});
+
+/**
+ * The 5 s usage series of a managed container and its node
+ *
+ * Returns the 5 s course over time of a managed container and its node, thinned to at most 200 points while preserving peak container and node memory and the newest or closing sample. Kept for 24 h after the container ends so consumers can snapshot it after give-up and across restarts.
+ */
+export const getContainerUsageResource = <ThrowOnError extends boolean = false>(options: () => Options<GetContainerUsageData, ThrowOnError> | undefined) => httpResource<GetContainerUsageResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getContainerUsageRequest(opts) : undefined;
 });
 
 /**

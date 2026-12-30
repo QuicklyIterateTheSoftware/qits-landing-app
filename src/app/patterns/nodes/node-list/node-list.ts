@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
-import { isGateway } from '$core/nodes/node-links';
+import { isGateway, isPublicEndpoint } from '$core/nodes/node-links';
 import { NodeMirrorsRead } from '$core/nodes/node-mirrors-read';
 import { NodeSubnetsRead } from '$core/nodes/node-subnets-read';
 import { NodeNetwork } from '$core/nodes/node-network';
@@ -61,7 +61,9 @@ import { Chip } from '$ui/components/chip/chip';
               qitsField="target"
               >{{ node.target }}</a
             >
-            @if (gateway(node)) {
+            @if (publicEndpoint(node)) {
+              <ui-chip label="public-endpoint" tone="neutral" [fieldOf]="node" qitsField="kind" />
+            } @else if (gateway(node)) {
               <ui-chip
                 label="gateway"
                 tone="ok"
@@ -70,44 +72,73 @@ import { Chip } from '$ui/components/chip/chip';
               />
             }
           </p>
-          @if (node.maintenance) {
-            <app-in-maintenance [node]="node" [read]="network.nodes" />
-          }
-          @if (node.health) {
-            <app-node-health [node]="node" [read]="network.nodes" />
-          }
-          @if (node.joinedAt) {
+          @if (publicEndpoint(node)) {
             <p class="mt-1 mb-0 flex flex-wrap items-baseline gap-x-3 text-xs text-fg-soft">
-              <span class="font-mono" [fieldOf]="node" [qitsField]="{ derived: ['address'] }">{{
-                node.address
-              }}</span>
-              <span
-                [title]="instant(node.lastContactAt)"
+              @if (node.publicAddresses.length > 0) {
+                <span
+                  class="font-mono"
+                  [fieldOf]="node"
+                  [qitsField]="{ derived: ['publicAddresses'] }"
+                  >{{ publicIps(node) }}</span
+                >
+              }
+              @if (node.publicEndpoint; as pe) {
+                <span
+                  [fieldOf]="node"
+                  [qitsField]="{
+                    derived: ['publicEndpoint.certFingerprint', 'publicEndpoint.enrollExpiresAt'],
+                  }"
+                >
+                  @if (pe.certFingerprint) {
+                    enrolled
+                  } @else if (pe.enrollExpiresAt) {
+                    awaiting enrollment until {{ minute(pe.enrollExpiresAt) }}
+                  } @else {
+                    not enrolled
+                  }
+                </span>
+              }
+            </p>
+          } @else {
+            @if (node.maintenance) {
+              <app-in-maintenance [node]="node" [read]="network.nodes" />
+            }
+            @if (node.health) {
+              <app-node-health [node]="node" [read]="network.nodes" />
+            }
+            @if (node.joinedAt) {
+              <p class="mt-1 mb-0 flex flex-wrap items-baseline gap-x-3 text-xs text-fg-soft">
+                <span class="font-mono" [fieldOf]="node" [qitsField]="{ derived: ['address'] }">{{
+                  node.address
+                }}</span>
+                <span
+                  [title]="instant(node.lastContactAt)"
+                  [fieldOf]="node"
+                  [qitsField]="{ derived: ['lastContactAt'] }"
+                  >last contact {{ ago(node.lastContactAt) }}</span
+                >
+              </p>
+              <app-node-usage
+                class="mt-1.5"
+                [node]="node.target"
+                [entry]="resources.entry(node.target)"
+              />
+              <app-node-swarm-subnet
+                class="mt-1.5"
+                [node]="node.target"
+                [entry]="subnets.of(node.target)"
+                [conflicts]="conflicts(node)"
+              />
+              <app-node-mirror-summary class="mt-1.5" [entry]="mirrors.of(node.target)" />
+            } @else if (node.joinTokenExpiresAt) {
+              <p
+                class="mt-1 mb-0 text-xs text-fg-soft"
                 [fieldOf]="node"
-                [qitsField]="{ derived: ['lastContactAt'] }"
-                >last contact {{ ago(node.lastContactAt) }}</span
+                [qitsField]="{ derived: ['joinTokenExpiresAt'] }"
               >
-            </p>
-            <app-node-usage
-              class="mt-1.5"
-              [node]="node.target"
-              [entry]="resources.entry(node.target)"
-            />
-            <app-node-swarm-subnet
-              class="mt-1.5"
-              [node]="node.target"
-              [entry]="subnets.of(node.target)"
-              [conflicts]="conflicts(node)"
-            />
-            <app-node-mirror-summary class="mt-1.5" [entry]="mirrors.of(node.target)" />
-          } @else if (node.joinTokenExpiresAt) {
-            <p
-              class="mt-1 mb-0 text-xs text-fg-soft"
-              [fieldOf]="node"
-              [qitsField]="{ derived: ['joinTokenExpiresAt'] }"
-            >
-              invited until {{ minute(node.joinTokenExpiresAt) }}
-            </p>
+                invited until {{ minute(node.joinTokenExpiresAt) }}
+              </p>
+            }
           }
         </li>
       }
@@ -127,6 +158,9 @@ export class NodeList {
   protected readonly opening = outcomes('open-listed-node', { node: exit('nodes/:node') });
 
   protected readonly gateway = isGateway;
+  protected readonly publicEndpoint = isPublicEndpoint;
+  protected readonly publicIps = (node: NodeEntry) =>
+    node.publicAddresses.map(({ address }) => address).join(', ');
   protected readonly conflicts = (node: NodeEntry) => this.subnets.conflictsOf(node.target);
   protected readonly minute = utcMinute;
   protected readonly instant = formatInstant;

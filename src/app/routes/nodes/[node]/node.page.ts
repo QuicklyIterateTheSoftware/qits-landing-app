@@ -23,7 +23,7 @@ import {
 } from '@qits/angular';
 import { map } from 'rxjs';
 import { capabilityList, NOT_REPORTED } from '$core/nodes/node-containers';
-import { isGateway, nameProblemOf, type NodeLink } from '$core/nodes/node-links';
+import { isGateway, isPublicEndpoint, nameProblemOf, type NodeLink } from '$core/nodes/node-links';
 import { maintenanceTitle } from '$core/nodes/node-maintenance';
 import { followChanged, readSettled } from '$core/events/live-changes';
 import { followNodes, nodesRefresh } from '$core/nodes/nodes-live';
@@ -182,381 +182,537 @@ const KINDS: Readonly<Record<string, string>> = {
           />
           <ui-spinner [state]="state()" class="min-h-16" [class.hidden]="state() === 'error'">
             @if (node(); as shown) {
-              <div
-                [qitsEntity]="shown"
-                entityKey="target"
-                class="grid grid-cols-[minmax(0,1fr)] gap-8"
-              >
-                <div class="grid gap-3">
-                  <p class="m-0 flex flex-wrap items-center gap-2 text-sm text-fg-soft">
-                    @if (shown.joinedAt) {
+              @if (publicEndpoint(shown)) {
+                <div
+                  [qitsEntity]="shown"
+                  entityKey="target"
+                  class="grid grid-cols-[minmax(0,1fr)] gap-8"
+                  data-public-endpoint
+                >
+                  <div class="grid gap-3">
+                    <p class="m-0 flex flex-wrap items-center gap-2 text-sm text-fg-soft">
                       <ui-chip
-                        [label]="gateway(shown) ? 'gateway' : 'node'"
-                        [tone]="gateway(shown) ? 'ok' : 'neutral'"
+                        label="public-endpoint"
+                        tone="neutral"
                         [fieldOf]="shown"
-                        [qitsField]="{ derived: ['publicAddresses'] }"
+                        qitsField="kind"
                       />
-                      <span [fieldOf]="shown" [qitsField]="{ derived: ['lastContactAt'] }"
-                        >last contact
-                        {{ minute(shown.lastContactAt ?? undefined) || 'never' }}</span
-                      >
-                      @if (shown.maintenance; as held) {
-                        <span
-                          class="font-semibold wrap-anywhere text-warning-strong"
-                          [fieldOf]="shown"
-                          [qitsField]="{ derived: ['maintenance'] }"
-                          data-in-maintenance
-                          >{{ maintenanceTitle(held) }}</span
-                        >
+                      @if (shown.publicEndpoint; as pe) {
+                        @if (pe.certFingerprint) {
+                          <ui-chip
+                            label="enrolled"
+                            tone="ok"
+                            [fieldOf]="shown"
+                            [qitsField]="{ derived: ['publicEndpoint.certFingerprint'] }"
+                          />
+                        } @else if (pe.enrollExpiresAt) {
+                          <ui-chip
+                            label="awaiting enrollment"
+                            tone="waiting"
+                            [fieldOf]="shown"
+                            [qitsField]="{ derived: ['publicEndpoint.enrollExpiresAt'] }"
+                          />
+                        } @else {
+                          <ui-chip
+                            label="not enrolled"
+                            tone="waiting"
+                            [fieldOf]="shown"
+                            [qitsField]="{ derived: ['publicEndpoint'] }"
+                          />
+                        }
                       }
-                    } @else {
-                      <ui-chip
-                        label="not joined"
-                        tone="waiting"
-                        [fieldOf]="shown"
-                        [qitsField]="{ derived: ['joinedAt'] }"
-                      />
-                      <a
-                        class="text-accent"
-                        [qitsExit]="leaving.add"
-                        [exitQueryParams]="{ target: name() }"
-                        >Invite it</a
-                      >
-                    }
-                  </p>
-                  @if (shown.health) {
-                    <app-node-health [node]="shown" [read]="read" explain />
-                  }
-                  @if (nameProblem(shown); as problem) {
-                    <p
-                      class="m-0 text-sm text-warning-strong"
-                      [fieldOf]="shown"
-                      [qitsField]="{ derived: ['nameProblem'] }"
-                    >
-                      {{ problem }}
                     </p>
-                  }
-                  @if (shown.joinTokenExpiresAt; as until) {
-                    <div
-                      class="flex flex-wrap items-center gap-3 rounded-md border border-line bg-surface-subtle px-3 py-2 text-sm"
-                      data-invite
-                    >
-                      <span [fieldOf]="shown" [qitsField]="{ derived: ['joinTokenExpiresAt'] }"
-                        >It has an unused invite, valid until {{ minute(until) }}.</span
-                      >
-                      <app-take-back-invite [node]="name()" (taken)="inviteTaken(shown)" />
-                    </div>
-                  } @else if (inviteTakenBack() && !shown.joinedAt) {
-                    <div
-                      class="grid gap-2 rounded-md border border-line bg-surface-subtle px-3 py-2 text-sm"
-                      role="status"
-                      data-invite-taken-back
-                    >
-                      <div class="flex flex-wrap items-center gap-3">
-                        <span>The invite is taken back.</span>
-                        <ui-action-button [action]="removeFromList()" />
-                      </div>
-                      @if (deleteRefusal(); as text) {
-                        <p class="m-0 text-sm text-danger" role="alert">{{ text }}</p>
-                      }
-                    </div>
-                  }
-                </div>
+                  </div>
 
-                @if (shown.joinedAt) {
-                  <section aria-labelledby="paths-heading">
-                    <h2 id="paths-heading" class="m-0 mb-2 text-base font-semibold">
-                      Paths to the other nodes
+                  <section aria-labelledby="public-endpoint-heading">
+                    <h2 id="public-endpoint-heading" class="m-0 mb-1 text-base font-semibold">
+                      Public endpoint
                     </h2>
-                    <ui-load-failure
-                      message="The connections could not be read."
-                      [class.hidden]="network.linksState() !== 'error'"
-                      (retry)="reload()"
-                    />
-                    <ui-spinner
-                      class="min-h-12"
-                      [state]="network.linksState()"
-                      [class.hidden]="network.linksState() === 'error'"
-                    >
-                      @if (network.unread().length > 0) {
-                        <p class="mt-0 mb-2 text-sm text-warning-strong" role="status">
-                          Its paths could not be read.
-                        </p>
-                      }
-                      @if (links().length > 0) {
-                        <app-node-links
-                          label="Paths to the other nodes"
-                          [links]="links()"
-                          (connect)="change($event)"
-                        />
-                      } @else {
-                        <p uiEmptyText class="m-0 text-sm text-fg-muted">
-                          It has not reported a path to another node yet.
-                        </p>
-                      }
-                    </ui-spinner>
+                    <p class="mt-0 mb-3 text-sm text-fg-soft">
+                      Standalone host for the public ingress without WireGuard, Docker or a node
+                      agent.
+                    </p>
+                    <dl class="m-0 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[12rem_minmax(0,1fr)]">
+                      <dt class="text-fg-muted">Public addresses</dt>
+                      <dd class="m-0">
+                        <ul class="m-0 list-none p-0">
+                          @for (addr of shown.publicAddresses; track addr.address) {
+                            <li
+                              class="font-mono"
+                              [qitsEntity]="addr"
+                              entityKey="address"
+                              [fieldOf]="addr"
+                              qitsField="address"
+                            >
+                              {{ addr.address }}
+                            </li>
+                          } @empty {
+                            <li class="text-fg-muted">None</li>
+                          }
+                        </ul>
+                      </dd>
+                      <dt class="text-fg-muted">Management port</dt>
+                      <dd
+                        class="m-0 font-mono"
+                        [fieldOf]="shown"
+                        [qitsField]="{ derived: ['publicEndpoint.managementPort'] }"
+                      >
+                        {{ shown.publicEndpoint?.managementPort ?? '–' }}
+                      </dd>
+                      <dt class="text-fg-muted">Enrollment</dt>
+                      <dd
+                        class="m-0"
+                        [fieldOf]="shown"
+                        [qitsField]="{
+                          derived: [
+                            'publicEndpoint.certFingerprint',
+                            'publicEndpoint.pinnedAt',
+                            'publicEndpoint.enrollExpiresAt',
+                            'publicEndpoint.pinnedVersion',
+                          ],
+                        }"
+                      >
+                        @if (shown.publicEndpoint; as pe) {
+                          @if (pe.certFingerprint) {
+                            Enrolled{{ pe.pinnedAt ? ' at ' + minute(pe.pinnedAt) : '' }}
+                          } @else if (pe.enrollExpiresAt) {
+                            Awaiting enrollment until {{ minute(pe.enrollExpiresAt) }}
+                            @if (pe.pinnedVersion) {
+                              (public-ingress {{ pe.pinnedVersion }})
+                            }
+                          } @else {
+                            Not enrolled
+                          }
+                        } @else {
+                          –
+                        }
+                      </dd>
+                      <dt class="text-fg-muted">Certificate fingerprint</dt>
+                      <dd
+                        class="m-0 font-mono break-all"
+                        [fieldOf]="shown"
+                        [qitsField]="{ derived: ['publicEndpoint.certFingerprint'] }"
+                      >
+                        {{ shown.publicEndpoint?.certFingerprint ?? 'Not pinned yet' }}
+                      </dd>
+                    </dl>
                   </section>
 
-                  <app-node-resources
-                    [node]="name()"
-                    [entry]="resources.entry(name())"
-                    [virtualDisk]="shown.report?.wsl2Nat === true"
-                  />
-
-                  <app-node-maintenance [node]="name()" (changed)="read.reload()" />
-
-                  <app-node-subnets
-                    [node]="name()"
-                    [entry]="subnets.of(name())"
-                    [conflicts]="subnets.conflictsOf(name())"
-                  />
-
-                  @if (shown.capabilities.dockerReportedAt) {
-                    @if (hasAllotments(shown)) {
-                      <app-node-allotments
-                        [node]="name()"
-                        [applies]="shown.allotmentsApply"
-                        (switched)="reload()"
-                      />
-                    }
-
-                    @if (inSwarm(shown.capabilities.dockerSwarm)) {
-                      <section aria-labelledby="services-heading">
-                        <h2 id="services-heading" class="m-0 mb-1 text-base font-semibold">
-                          Services
-                        </h2>
-                        <p
-                          class="m-0 text-sm text-fg-soft"
-                          [fieldOf]="shown"
-                          [qitsField]="{ derived: ['capabilities.dockerSwarm'] }"
-                          data-in-swarm
-                        >
-                          It is one of the machines of a Docker swarm.
-                          <a class="text-accent" [qitsExit]="leaving.services"
-                            >See the services of the swarms</a
-                          >
-                        </p>
-                      </section>
-                    }
-
-                    <app-node-mirror [node]="name()" />
-
-                    <app-node-containers [node]="name()" />
-
-                    <app-node-managed [node]="name()" />
-
-                    <app-node-cleanup [node]="name()" />
-                  } @else {
-                    <section aria-labelledby="no-containers-heading">
-                      <h2 id="no-containers-heading" class="m-0 mb-1 text-base font-semibold">
-                        Containers
-                      </h2>
-                      <p
-                        class="m-0 text-sm text-fg-muted"
-                        [fieldOf]="shown"
-                        [qitsField]="{ derived: ['capabilities.dockerReportedAt'] }"
-                        data-no-docker
-                      >
-                        Its agent has not reported Docker yet, so no container can run here.
-                      </p>
-                    </section>
-                  }
-                }
-
-                <section aria-labelledby="machine-heading">
-                  <h2 id="machine-heading" class="m-0 mb-2 text-base font-semibold">Machine</h2>
-                  <dl class="m-0 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[12rem_minmax(0,1fr)]">
-                    <dt class="text-fg-muted">Address in the network</dt>
-                    <dd
-                      class="m-0 font-mono"
-                      [fieldOf]="shown"
-                      [qitsField]="{ derived: ['address'] }"
+                  <section aria-labelledby="remove-public-endpoint-heading">
+                    <h2
+                      id="remove-public-endpoint-heading"
+                      class="m-0 mb-1 text-base font-semibold"
                     >
-                      {{ shown.address ?? '–' }}
-                    </dd>
-                    <dt class="text-fg-muted">Joined</dt>
-                    <dd class="m-0" [fieldOf]="shown" [qitsField]="{ derived: ['joinedAt'] }">
-                      {{ minute(shown.joinedAt ?? undefined) || '–' }}
-                    </dd>
-                    <dt class="text-fg-muted">Agent</dt>
-                    <dd
-                      class="m-0"
-                      [fieldOf]="shown"
-                      [qitsField]="{
-                        derived: ['report.agentVersion', 'report.port', 'report.reportedAt'],
-                      }"
-                    >
-                      @if (shown.report; as report) {
-                        {{ report.agentVersion }}, UDP port {{ report.port }}, reported
-                        {{ minute(report.reportedAt) }}
-                      } @else {
-                        No report yet
-                      }
-                    </dd>
-                    <dt class="text-fg-muted">Can do</dt>
-                    <dd class="m-0 flex flex-wrap items-center gap-1.5" data-capabilities>
-                      @for (can of capabilities(shown); track can.label) {
-                        <ui-chip
-                          [label]="can.on ? can.label : 'no ' + can.label"
-                          [tone]="can.on ? 'ok' : 'neutral'"
-                          [attr.data-capability]="can.label"
-                          [fieldOf]="shown"
-                          [qitsField]="marks.capabilities"
-                        />
-                      }
-                    </dd>
-                    <dt class="text-fg-muted">Architecture</dt>
-                    <dd
-                      class="m-0"
-                      [fieldOf]="shown"
-                      [qitsField]="{ derived: ['capabilities.architecture'] }"
-                    >
-                      {{ shown.capabilities.architecture || notReported }}
-                    </dd>
-                    <dt class="text-fg-muted">Docker reported</dt>
-                    <dd
-                      class="m-0"
-                      [fieldOf]="shown"
-                      [qitsField]="{ derived: ['capabilities.dockerReportedAt'] }"
-                    >
-                      {{ minute(shown.capabilities.dockerReportedAt ?? undefined) || 'never' }}
-                    </dd>
-                    <dt class="text-fg-muted">Reported addresses</dt>
-                    <dd class="m-0">
-                      @if (shown.report?.wsl2Nat) {
-                        <p class="mt-0 mb-1 text-warning-strong">
-                          It runs in WSL2 behind its host, so other nodes cannot call it. It can
-                          call them.
-                        </p>
-                      }
-                      <ul class="m-0 list-none p-0">
-                        @for (from of shown.report?.addresses ?? []; track from.address) {
-                          <li
-                            class="break-all"
-                            [qitsEntity]="from"
-                            entityKey="address"
-                            [fieldOf]="from"
-                            [qitsField]="{ derived: ['address', 'interface', 'kind'] }"
-                          >
-                            <span class="font-mono">{{ from.address }}</span>
-                            <span class="text-fg-muted">
-                              {{ from.interface }}, {{ kinds[from.kind] ?? from.kind }}</span
-                            >
-                          </li>
-                        } @empty {
-                          <li class="text-fg-muted">None</li>
-                        }
-                      </ul>
-                    </dd>
-                  </dl>
-                </section>
-
-                <section aria-labelledby="settings-heading">
-                  <h2 id="settings-heading" class="m-0 mb-1 text-base font-semibold">Settings</h2>
-                  <p class="mt-0 mb-3 text-sm text-fg-soft">
-                    Only an administrator may change them.
-                  </p>
-                  <div class="grid gap-5">
-                    <div>
-                      <h3 class="m-0 text-sm font-semibold">Allowed ports</h3>
-                      <p class="mt-0 mb-1 text-xs text-fg-muted">
-                        What other nodes may reach on this one. Everything else is closed.
-                      </p>
-                      <app-edit-line
-                        label="Allowed ports"
-                        example="tcp/22, udp/53"
-                        [value]="ports(shown.allowedPorts)"
-                        [save]="savePorts"
-                        [fieldOf]="shown"
-                        [qitsField]="{ derived: ['allowedPorts'] }"
-                      />
-                    </div>
-                    <div>
-                      <h3 class="m-0 text-sm font-semibold">Public addresses</h3>
-                      <p class="mt-0 mb-1 text-xs text-fg-muted">
-                        Where the internet reaches it. A node with one is a gateway: it passes
-                        encrypted packets on for nodes that cannot reach each other.
-                      </p>
-                      <app-edit-line
-                        label="Public addresses"
-                        example="203.0.113.7:27812"
-                        [value]="addresses(shown.publicAddresses)"
-                        [save]="saveAddresses"
-                        [fieldOf]="shown"
-                        [qitsField]="{ derived: ['publicAddresses'] }"
-                      />
-                    </div>
-                    <div>
-                      <h3 class="m-0 text-sm font-semibold">Usable memory</h3>
-                      <p class="mt-0 mb-1 max-w-[45rem] text-xs text-fg-muted">
-                        How much of the machine’s memory is given out, for a machine that reports
-                        more than it has or has to keep some for itself. What else runs there comes
-                        out of it too, so what is set aside is room for that to grow. Empty: all but
-                        {{ usableMemory.kept }} MiB. It stops nothing that runs. A value above what
-                        the machine has does nothing.
-                      </p>
-                      <app-edit-line
-                        label="Usable memory"
-                        unit=" MiB"
-                        [none]="'Not set: all but ' + usableMemory.kept + ' MiB'"
-                        [value]="'' + (shown.usableMemoryMb ?? '')"
-                        [save]="saveUsableMemory"
-                        [fieldOf]="shown"
-                        qitsField="usableMemoryMb"
-                      />
-                    </div>
-                    <div>
-                      <h3 class="m-0 text-sm font-semibold">Memory limit</h3>
-                      <p class="mt-0 mb-1 text-xs text-fg-muted">
-                        The most memory its agent may use, {{ memory.min }} to {{ memory.max }} MB.
-                      </p>
-                      <app-edit-line
-                        label="Memory limit"
-                        unit=" MB"
-                        [value]="'' + shown.memoryLimitMb"
-                        [save]="saveMemory"
-                        [fieldOf]="shown"
-                        qitsField="memoryLimitMb"
-                      />
-                    </div>
-                  </div>
-                </section>
-
-                @if (shown.joinedAt) {
-                  <section aria-labelledby="remove-heading">
-                    <h2 id="remove-heading" class="m-0 mb-1 text-base font-semibold">
-                      Remove from the network
+                      Remove public endpoint
                     </h2>
                     @if (removing()) {
                       <div
                         class="max-w-[45rem] rounded-md border border-danger-line bg-danger-soft px-4 py-3 text-sm text-fg"
                         role="alertdialog"
-                        aria-labelledby="remove-heading"
-                        aria-describedby="remove-text"
+                        aria-labelledby="remove-public-endpoint-heading"
+                        aria-describedby="remove-public-endpoint-text"
                       >
-                        <p id="remove-text" class="mt-0 mb-3">
-                          No other node reaches {{ name() }} any more, at once. It loses its key,
-                          its address, its allowed ports, its memory limit and an unused invite. Its
-                          public addresses and direct connections stay. To bring it back, invite it
-                          again.
+                        <p id="remove-public-endpoint-text" class="mt-0 mb-3">
+                          Remove {{ name() }} from the list of nodes? Its entry, pinned certificate
+                          and any open enrollment are deleted. Nothing on the host itself is
+                          stopped.
                         </p>
                         <div class="flex flex-wrap gap-2">
-                          <ui-action-button [action]="confirmRemove()" />
+                          <ui-action-button [action]="confirmDelete()" />
                           <ui-action-button [action]="keep" />
                         </div>
                       </div>
                     } @else {
                       <p class="mt-0 mb-2 text-sm text-fg-soft">
-                        The machine and its entry in the list stay; it is only out of the network.
+                        Removes this public endpoint from the list. Nothing on the host itself is
+                        stopped.
                       </p>
                       <ui-action-button [action]="askRemove" />
                     }
-                    @if (removeRefusal(); as text) {
+                    @if (deleteRefusal(); as text) {
                       <p class="mt-2 mb-0 text-sm text-danger" role="alert">{{ text }}</p>
                     }
                   </section>
-                }
-              </div>
+                </div>
+              } @else {
+                <div
+                  [qitsEntity]="shown"
+                  entityKey="target"
+                  class="grid grid-cols-[minmax(0,1fr)] gap-8"
+                >
+                  <div class="grid gap-3">
+                    <p class="m-0 flex flex-wrap items-center gap-2 text-sm text-fg-soft">
+                      @if (shown.joinedAt) {
+                        <ui-chip
+                          [label]="gateway(shown) ? 'gateway' : 'node'"
+                          [tone]="gateway(shown) ? 'ok' : 'neutral'"
+                          [fieldOf]="shown"
+                          [qitsField]="{ derived: ['publicAddresses'] }"
+                        />
+                        <span [fieldOf]="shown" [qitsField]="{ derived: ['lastContactAt'] }"
+                          >last contact
+                          {{ minute(shown.lastContactAt ?? undefined) || 'never' }}</span
+                        >
+                        @if (shown.maintenance; as held) {
+                          <span
+                            class="font-semibold wrap-anywhere text-warning-strong"
+                            [fieldOf]="shown"
+                            [qitsField]="{ derived: ['maintenance'] }"
+                            data-in-maintenance
+                            >{{ maintenanceTitle(held) }}</span
+                          >
+                        }
+                      } @else {
+                        <ui-chip
+                          label="not joined"
+                          tone="waiting"
+                          [fieldOf]="shown"
+                          [qitsField]="{ derived: ['joinedAt'] }"
+                        />
+                        <a
+                          class="text-accent"
+                          [qitsExit]="leaving.add"
+                          [exitQueryParams]="{ target: name() }"
+                          >Invite it</a
+                        >
+                      }
+                    </p>
+                    @if (shown.health) {
+                      <app-node-health [node]="shown" [read]="read" explain />
+                    }
+                    @if (nameProblem(shown); as problem) {
+                      <p
+                        class="m-0 text-sm text-warning-strong"
+                        [fieldOf]="shown"
+                        [qitsField]="{ derived: ['nameProblem'] }"
+                      >
+                        {{ problem }}
+                      </p>
+                    }
+                    @if (shown.joinTokenExpiresAt; as until) {
+                      <div
+                        class="flex flex-wrap items-center gap-3 rounded-md border border-line bg-surface-subtle px-3 py-2 text-sm"
+                        data-invite
+                      >
+                        <span [fieldOf]="shown" [qitsField]="{ derived: ['joinTokenExpiresAt'] }"
+                          >It has an unused invite, valid until {{ minute(until) }}.</span
+                        >
+                        <app-take-back-invite [node]="name()" (taken)="inviteTaken(shown)" />
+                      </div>
+                    } @else if (inviteTakenBack() && !shown.joinedAt) {
+                      <div
+                        class="grid gap-2 rounded-md border border-line bg-surface-subtle px-3 py-2 text-sm"
+                        role="status"
+                        data-invite-taken-back
+                      >
+                        <div class="flex flex-wrap items-center gap-3">
+                          <span>The invite is taken back.</span>
+                          <ui-action-button [action]="removeFromList()" />
+                        </div>
+                        @if (deleteRefusal(); as text) {
+                          <p class="m-0 text-sm text-danger" role="alert">{{ text }}</p>
+                        }
+                      </div>
+                    }
+                  </div>
+
+                  @if (shown.joinedAt) {
+                    <section aria-labelledby="paths-heading">
+                      <h2 id="paths-heading" class="m-0 mb-2 text-base font-semibold">
+                        Paths to the other nodes
+                      </h2>
+                      <ui-load-failure
+                        message="The connections could not be read."
+                        [class.hidden]="network.linksState() !== 'error'"
+                        (retry)="reload()"
+                      />
+                      <ui-spinner
+                        class="min-h-12"
+                        [state]="network.linksState()"
+                        [class.hidden]="network.linksState() === 'error'"
+                      >
+                        @if (network.unread().length > 0) {
+                          <p class="mt-0 mb-2 text-sm text-warning-strong" role="status">
+                            Its paths could not be read.
+                          </p>
+                        }
+                        @if (links().length > 0) {
+                          <app-node-links
+                            label="Paths to the other nodes"
+                            [links]="links()"
+                            (connect)="change($event)"
+                          />
+                        } @else {
+                          <p uiEmptyText class="m-0 text-sm text-fg-muted">
+                            It has not reported a path to another node yet.
+                          </p>
+                        }
+                      </ui-spinner>
+                    </section>
+
+                    <app-node-resources
+                      [node]="name()"
+                      [entry]="resources.entry(name())"
+                      [virtualDisk]="shown.report?.wsl2Nat === true"
+                    />
+
+                    <app-node-maintenance [node]="name()" (changed)="read.reload()" />
+
+                    <app-node-subnets
+                      [node]="name()"
+                      [entry]="subnets.of(name())"
+                      [conflicts]="subnets.conflictsOf(name())"
+                    />
+
+                    @if (shown.capabilities.dockerReportedAt) {
+                      @if (hasAllotments(shown)) {
+                        <app-node-allotments
+                          [node]="name()"
+                          [applies]="shown.allotmentsApply"
+                          (switched)="reload()"
+                        />
+                      }
+
+                      @if (inSwarm(shown.capabilities.dockerSwarm)) {
+                        <section aria-labelledby="services-heading">
+                          <h2 id="services-heading" class="m-0 mb-1 text-base font-semibold">
+                            Services
+                          </h2>
+                          <p
+                            class="m-0 text-sm text-fg-soft"
+                            [fieldOf]="shown"
+                            [qitsField]="{ derived: ['capabilities.dockerSwarm'] }"
+                            data-in-swarm
+                          >
+                            It is one of the machines of a Docker swarm.
+                            <a class="text-accent" [qitsExit]="leaving.services"
+                              >See the services of the swarms</a
+                            >
+                          </p>
+                        </section>
+                      }
+
+                      <app-node-mirror [node]="name()" />
+
+                      <app-node-containers [node]="name()" />
+
+                      <app-node-managed [node]="name()" />
+
+                      <app-node-cleanup [node]="name()" />
+                    } @else {
+                      <section aria-labelledby="no-containers-heading">
+                        <h2 id="no-containers-heading" class="m-0 mb-1 text-base font-semibold">
+                          Containers
+                        </h2>
+                        <p
+                          class="m-0 text-sm text-fg-muted"
+                          [fieldOf]="shown"
+                          [qitsField]="{ derived: ['capabilities.dockerReportedAt'] }"
+                          data-no-docker
+                        >
+                          Its agent has not reported Docker yet, so no container can run here.
+                        </p>
+                      </section>
+                    }
+                  }
+
+                  <section aria-labelledby="machine-heading">
+                    <h2 id="machine-heading" class="m-0 mb-2 text-base font-semibold">Machine</h2>
+                    <dl class="m-0 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[12rem_minmax(0,1fr)]">
+                      <dt class="text-fg-muted">Address in the network</dt>
+                      <dd
+                        class="m-0 font-mono"
+                        [fieldOf]="shown"
+                        [qitsField]="{ derived: ['address'] }"
+                      >
+                        {{ shown.address ?? '–' }}
+                      </dd>
+                      <dt class="text-fg-muted">Joined</dt>
+                      <dd class="m-0" [fieldOf]="shown" [qitsField]="{ derived: ['joinedAt'] }">
+                        {{ minute(shown.joinedAt ?? undefined) || '–' }}
+                      </dd>
+                      <dt class="text-fg-muted">Agent</dt>
+                      <dd
+                        class="m-0"
+                        [fieldOf]="shown"
+                        [qitsField]="{
+                          derived: ['report.agentVersion', 'report.port', 'report.reportedAt'],
+                        }"
+                      >
+                        @if (shown.report; as report) {
+                          {{ report.agentVersion }}, UDP port {{ report.port }}, reported
+                          {{ minute(report.reportedAt) }}
+                        } @else {
+                          No report yet
+                        }
+                      </dd>
+                      <dt class="text-fg-muted">Can do</dt>
+                      <dd class="m-0 flex flex-wrap items-center gap-1.5" data-capabilities>
+                        @for (can of capabilities(shown); track can.label) {
+                          <ui-chip
+                            [label]="can.on ? can.label : 'no ' + can.label"
+                            [tone]="can.on ? 'ok' : 'neutral'"
+                            [attr.data-capability]="can.label"
+                            [fieldOf]="shown"
+                            [qitsField]="marks.capabilities"
+                          />
+                        }
+                      </dd>
+                      <dt class="text-fg-muted">Architecture</dt>
+                      <dd
+                        class="m-0"
+                        [fieldOf]="shown"
+                        [qitsField]="{ derived: ['capabilities.architecture'] }"
+                      >
+                        {{ shown.capabilities.architecture || notReported }}
+                      </dd>
+                      <dt class="text-fg-muted">Docker reported</dt>
+                      <dd
+                        class="m-0"
+                        [fieldOf]="shown"
+                        [qitsField]="{ derived: ['capabilities.dockerReportedAt'] }"
+                      >
+                        {{ minute(shown.capabilities.dockerReportedAt ?? undefined) || 'never' }}
+                      </dd>
+                      <dt class="text-fg-muted">Reported addresses</dt>
+                      <dd class="m-0">
+                        @if (shown.report?.wsl2Nat) {
+                          <p class="mt-0 mb-1 text-warning-strong">
+                            It runs in WSL2 behind its host, so other nodes cannot call it. It can
+                            call them.
+                          </p>
+                        }
+                        <ul class="m-0 list-none p-0">
+                          @for (from of shown.report?.addresses ?? []; track from.address) {
+                            <li
+                              class="break-all"
+                              [qitsEntity]="from"
+                              entityKey="address"
+                              [fieldOf]="from"
+                              [qitsField]="{ derived: ['address', 'interface', 'kind'] }"
+                            >
+                              <span class="font-mono">{{ from.address }}</span>
+                              <span class="text-fg-muted">
+                                {{ from.interface }}, {{ kinds[from.kind] ?? from.kind }}</span
+                              >
+                            </li>
+                          } @empty {
+                            <li class="text-fg-muted">None</li>
+                          }
+                        </ul>
+                      </dd>
+                    </dl>
+                  </section>
+
+                  <section aria-labelledby="settings-heading">
+                    <h2 id="settings-heading" class="m-0 mb-1 text-base font-semibold">Settings</h2>
+                    <p class="mt-0 mb-3 text-sm text-fg-soft">
+                      Only an administrator may change them.
+                    </p>
+                    <div class="grid gap-5">
+                      <div>
+                        <h3 class="m-0 text-sm font-semibold">Allowed ports</h3>
+                        <p class="mt-0 mb-1 text-xs text-fg-muted">
+                          What other nodes may reach on this one. Everything else is closed.
+                        </p>
+                        <app-edit-line
+                          label="Allowed ports"
+                          example="tcp/22, udp/53"
+                          [value]="ports(shown.allowedPorts)"
+                          [save]="savePorts"
+                          [fieldOf]="shown"
+                          [qitsField]="{ derived: ['allowedPorts'] }"
+                        />
+                      </div>
+                      <div>
+                        <h3 class="m-0 text-sm font-semibold">Public addresses</h3>
+                        <p class="mt-0 mb-1 text-xs text-fg-muted">
+                          Where the internet reaches it. A node with one is a gateway: it passes
+                          encrypted packets on for nodes that cannot reach each other.
+                        </p>
+                        <app-edit-line
+                          label="Public addresses"
+                          example="203.0.113.7:27812"
+                          [value]="addresses(shown.publicAddresses)"
+                          [save]="saveAddresses"
+                          [fieldOf]="shown"
+                          [qitsField]="{ derived: ['publicAddresses'] }"
+                        />
+                      </div>
+                      <div>
+                        <h3 class="m-0 text-sm font-semibold">Usable memory</h3>
+                        <p class="mt-0 mb-1 max-w-[45rem] text-xs text-fg-muted">
+                          How much of the machine’s memory is given out, for a machine that reports
+                          more than it has or has to keep some for itself. What else runs there
+                          comes out of it too, so what is set aside is room for that to grow. Empty:
+                          all but
+                          {{ usableMemory.kept }} MiB. It stops nothing that runs. A value above
+                          what the machine has does nothing.
+                        </p>
+                        <app-edit-line
+                          label="Usable memory"
+                          unit=" MiB"
+                          [none]="'Not set: all but ' + usableMemory.kept + ' MiB'"
+                          [value]="'' + (shown.usableMemoryMb ?? '')"
+                          [save]="saveUsableMemory"
+                          [fieldOf]="shown"
+                          qitsField="usableMemoryMb"
+                        />
+                      </div>
+                      <div>
+                        <h3 class="m-0 text-sm font-semibold">Memory limit</h3>
+                        <p class="mt-0 mb-1 text-xs text-fg-muted">
+                          The most memory its agent may use, {{ memory.min }} to
+                          {{ memory.max }} MB.
+                        </p>
+                        <app-edit-line
+                          label="Memory limit"
+                          unit=" MB"
+                          [value]="'' + shown.memoryLimitMb"
+                          [save]="saveMemory"
+                          [fieldOf]="shown"
+                          qitsField="memoryLimitMb"
+                        />
+                      </div>
+                    </div>
+                  </section>
+
+                  @if (shown.joinedAt) {
+                    <section aria-labelledby="remove-heading">
+                      <h2 id="remove-heading" class="m-0 mb-1 text-base font-semibold">
+                        Remove from the network
+                      </h2>
+                      @if (removing()) {
+                        <div
+                          class="max-w-[45rem] rounded-md border border-danger-line bg-danger-soft px-4 py-3 text-sm text-fg"
+                          role="alertdialog"
+                          aria-labelledby="remove-heading"
+                          aria-describedby="remove-text"
+                        >
+                          <p id="remove-text" class="mt-0 mb-3">
+                            No other node reaches {{ name() }} any more, at once. It loses its key,
+                            its address, its allowed ports, its memory limit and an unused invite.
+                            Its public addresses and direct connections stay. To bring it back,
+                            invite it again.
+                          </p>
+                          <div class="flex flex-wrap gap-2">
+                            <ui-action-button [action]="confirmRemove()" />
+                            <ui-action-button [action]="keep" />
+                          </div>
+                        </div>
+                      } @else {
+                        <p class="mt-0 mb-2 text-sm text-fg-soft">
+                          The machine and its entry in the list stay; it is only out of the network.
+                        </p>
+                        <ui-action-button [action]="askRemove" />
+                      }
+                      @if (removeRefusal(); as text) {
+                        <p class="mt-2 mb-0 text-sm text-danger" role="alert">{{ text }}</p>
+                      }
+                    </section>
+                  }
+                </div>
+              }
             }
           </ui-spinner>
         }
@@ -611,6 +767,7 @@ export class NodePage {
 
   protected readonly readForbiddenText = READ_FORBIDDEN;
   protected readonly gateway = isGateway;
+  protected readonly publicEndpoint = isPublicEndpoint;
   protected readonly nameProblem = nameProblemOf;
   protected readonly minute = utcMinute;
   protected readonly maintenanceTitle = maintenanceTitle;
@@ -654,7 +811,12 @@ export class NodePage {
   protected readonly actions = computed((): readonly Action[] => {
     const shown = this.node();
     const list: Action[] = [];
-    if (shown?.joinedAt && shown.capabilities.dockerReportedAt) {
+    if (
+      shown &&
+      !isPublicEndpoint(shown) &&
+      shown.joinedAt &&
+      shown.capabilities.dockerReportedAt
+    ) {
       list.push({
         label: this.glancesPending() ? 'Opening glances…' : 'Load (glances)',
         variant: 'muted',
@@ -713,6 +875,13 @@ export class NodePage {
     variant: 'danger',
     disabled: this.removePending(),
     callback: () => void this.remove(),
+  }));
+  protected readonly confirmDelete = computed((): Action => ({
+    label: this.deletePending() ? 'Removing…' : `Remove ${this.name()}`,
+    variant: 'danger',
+    disabled: this.deletePending(),
+    outcomes: [this.leaving.overview],
+    callback: () => void this.deleteFromList(),
   }));
 
   constructor() {
