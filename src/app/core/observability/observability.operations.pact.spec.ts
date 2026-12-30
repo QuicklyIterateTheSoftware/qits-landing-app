@@ -84,9 +84,8 @@ import {
  * (`workingSetPeakBytes`, qits-4289, from 2026.1220.160711 on), cgroup peak and its day, OOM kills
  * and limit hits, and the same per version.
  *
- * What the containers of one workspace use now (nodes-146), as the pages of a workspace and an agent ask
- * for it. The page of a deployment request asks the same with `kind=deployment`, which no recording does: the
- * interaction binds the list of all, whose first owner is a deployment.
+ * What the containers of one workspace use now (nodes-146), as the pages of a workspace and an agent
+ * ask for it, and those of one deployment, by version, as the page of a deployment request does.
  *
  * Each interaction comes from the operation itself (`OP.operationId`, `OP.consumes`; `OP.provider`
  * checked against the spec's literal provider), and each test runs the operation's own `fetch`.
@@ -106,7 +105,7 @@ const RULE_BY_NAMES = 'metric rules asked for by the names of project and reposi
 const OPEN_ISSUE =
   'a metric rule with an open issue asked for by the names of project and repository';
 const MEMORY = 'daily memory of two platform services';
-const CONTAINERS = 'containers of a deployment, a workspace and nobody';
+const TWO_VERSIONS = 'containers of a deployment in two versions, one of them not heard of';
 const ONE_OF_THEM = 'containers of a deployment, a workspace and nobody, one of them';
 
 /** Whether the installed golden masters record `operationId` in the stored issues' state. */
@@ -689,15 +688,19 @@ describe('qits-landing-app → qits-observability-goservice pact: the Observabil
       expect(owner?.containers?.[0]?.use?.oomKills).toBe(1);
     }));
 
-  it('show-container-use: a deployment’s containers, with node and version', () =>
-    given(CONTAINER_USAGE, CONTAINERS, 'show-container-use').executeTest(async (server) => {
-      const { data, error } = await at(server.url, () => CONTAINER_USAGE.fetch({}));
+  it('show-container-use: a deployment’s containers by version, one of them not heard of', () =>
+    given(CONTAINER_USAGE, TWO_VERSIONS, 'show-container-use').executeTest(async (server) => {
+      const { id } = masters.operation(TWO_VERSIONS, 'getContainerUsage').params;
+      const { data, error } = await at(server.url, () =>
+        CONTAINER_USAGE.fetch({ query: { kind: 'deployment', id } }),
+      );
       expect(error).toBeUndefined();
-      const owner = data?.owners?.find((each) => each.kind === 'deployment');
-      expect(owner?.use?.running).toBe(1);
-      expect(owner?.use?.diskReadBytes).toBeGreaterThan(0);
-      expect(owner?.containers?.[0]?.node).toBeTruthy();
-      expect(owner?.containers?.[0]?.version).toBeTruthy();
+      expect(data?.measuredAt).toBeTruthy();
+      expect(data?.deploymentsOnly).toBe(false);
+      const [owner] = data?.owners ?? [];
+      expect(owner?.versions?.map((each) => each.use?.silent)).toEqual([1, 0]);
+      expect(owner?.containers?.[0]?.state).toBe('running');
+      expect(owner?.containers?.[0]?.seenAt).toBeTruthy();
     }));
 
   it('open-metric-rule: a rule names its open issue (qits-4748)', () =>

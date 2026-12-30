@@ -316,9 +316,13 @@ export class AgentOverviewPage {
     () => this.active.agents().find((a) => a.agentId === this.assigneeId())?.waits ?? [],
   );
 
-  /** The container the agent works in: that of its workspace (nodes-146). */
+  /**
+   * The container the agent works in: that of its workspace (nodes-146). An agent that has ended has
+   * none: others may work in that workspace now.
+   */
   protected readonly container = computed(() => {
-    const workspace = this.open.agent()?.workspaceRowId;
+    const agent = this.open.agent();
+    const workspace = agent?.state === 'ACTIVE' ? agent.workspaceRowId : undefined;
     return workspace ? `ws-${workspace}` : undefined;
   });
   /** How many agents work in it. */

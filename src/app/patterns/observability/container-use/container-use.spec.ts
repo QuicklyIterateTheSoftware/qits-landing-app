@@ -26,7 +26,8 @@ const container = (id: string, more: object = {}, use: object = {}) => ({
   name: `box-${id}`,
   node: 'alpha',
   version: '1',
-  running: true,
+  state: 'running',
+  seenAt: '2026-12-30T11:00:05Z',
   use: figures(use),
   ...more,
 });
@@ -58,8 +59,32 @@ describe('ContainerUse', () => {
     };
   }
   const owner = (use: object, containers: object[]) => ({
-    owners: [{ kind: 'workspace', id: 'ws-7', use: figures(use), containers }],
+    measuredAt: '2026-12-30T11:00:05Z',
+    deploymentsOnly: false,
+    owners: [{ kind: 'workspace', id: 'ws-7', use: figures(use), versions: [], containers }],
   });
+  /** Version 2 with what is given, and what is left of version 1, which was killed twice. */
+  const twoVersions = (now: object[], sum?: object) => ({
+    measuredAt: '2026-12-30T11:00:05Z',
+    owners: [
+      {
+        kind: 'deployment',
+        id: 'shop',
+        use: figures({ oomKills: 2 }),
+        versions: [
+          ...(sum ? [{ version: '2', use: figures(sum) }] : []),
+          { version: '1', use: figures({ running: 0, oomKills: 2 }) },
+        ],
+        containers: [...now, container('old', { state: 'ended' }, { oomKills: 2 })],
+      },
+    ],
+  });
+  const rowsOf = (list: Element | null) =>
+    [...(list?.querySelectorAll('li') ?? [])].map((row) =>
+      [...row.querySelectorAll('span:not(:has(span))')]
+        .map((span) => span.textContent?.trim())
+        .join(' '),
+    );
 
   it('asks for one owner by kind and id, once', async () => {
     TestBed.configureTestingModule({
@@ -106,41 +131,186 @@ describe('ContainerUse', () => {
     );
   });
 
-  it('lists several containers, each with its node and version', async () => {
+  it('says when and where it was read', async () => {
     const { element } = await show(
-      { kind: 'deployment', owned: 'shop' },
-      owner({ running: 1, limitBytes: null }, [
+      { kind: 'workspace', owned: 'ws-7' },
+      owner({}, [container('a')]),
+    );
+    expect(element.querySelector('[data-read-at]')?.textContent?.trim()).toBe(
+      'Read 30 Dec 2026 11:00:05Z on alpha',
+    );
+  });
+
+  it('takes the oldest reading of a sum as its time', async () => {
+    const { element } = await show(
+      { kind: 'workspace', owned: 'ws-7' },
+      owner({ running: 2 }, [
         container('a'),
-        container('b', { running: false, node: 'beta' }, { oomKills: 1 }),
+        container('b', { seenAt: '2026-12-30T10:59:00Z' }),
+        container('c', { state: 'ended', seenAt: '2026-12-29T10:59:00Z' }),
       ]),
     );
-    const rows = [...element.querySelectorAll('li')].map((row) =>
-      [...row.querySelectorAll('span')].map((span) => span.textContent?.trim()),
+    expect(element.querySelector('[data-read-at]')?.textContent?.trim()).toBe(
+      'Read 30 Dec 2026 10:59:00Z',
     );
-    expect(rows).toEqual([
-      ['box-a', 'alpha · 1', '1.00 GiB of 4.00 GiB (25%)'],
-      ['box-b', 'beta · 1', 'ended, highest 2.00 GiB', 'killed for memory'],
+  });
+
+  it('shows what each container uses, and folds those that ended', async () => {
+    const { element } = await show(
+      { kind: 'deployment', owned: 'shop' },
+      owner({ running: 2 }, [
+        container('a', {}, { diskReadBytes: 0, diskWriteBytes: 2048 }),
+        container('b', { node: 'beta' }, { cpuCores: 1, workingSetPeakBytes: 3 * GIB }),
+        container('c', { state: 'ended' }, { oomKills: 1 }),
+      ]),
+    );
+    expect(rowsOf(element.querySelector('ul[aria-label="Its containers"]'))).toEqual([
+      'box-a alpha · 1 1.00 GiB of 4.00 GiB (25%) highest 2.00 GiB 0.50 processors disk 0 B read, 2.00 KiB written',
+      'box-b beta · 1 1.00 GiB of 4.00 GiB (25%) highest 3.00 GiB 1.00 processor disk not known',
     ]);
-    expect(element.textContent).toContain('1.00 GiB, no limit');
+    const ended = element.querySelector<HTMLDetailsElement>('details[data-ended]')!;
+    expect(ended.open).toBe(false);
+    expect(ended.querySelector('summary')?.textContent?.trim()).toBe('1 that ended');
+    expect(rowsOf(ended)).toEqual(['box-c alpha · 1 ended highest 2.00 GiB killed for memory']);
+  });
+
+  it('shows the containers of one version, and the sum of all beside them without red', async () => {
+    const { element } = await show(
+      { kind: 'deployment', owned: 'shop', version: '2' },
+      twoVersions([container('new', { version: '2' })], { workingSetBytes: 0, cpuCores: 0.004 }),
+    );
+    const whole = element.querySelector('[data-whole]')!;
+    const text = (of: Element) => of.textContent?.replace(/\s+/g, ' ').trim();
+    expect(text(whole)).toContain('All versions of shop');
+    expect(text(whole)).toContain('Killed for memory 2 times');
+    expect(whole.querySelector('.text-danger-strong')).toBeNull();
+    whole.remove();
+    expect(text(element)).toContain('Memory 0 B of 4.00 GiB (0%)');
+    expect(text(element)).toContain('Processors less than 0.01');
+    expect(text(element)).toContain('Killed for memory never');
+    expect(text(element)).not.toContain('box-old');
+  });
+
+  it('has no sum beside the only version', async () => {
+    const answer = twoVersions([container('new', { version: '2' })], {});
+    answer.owners[0].containers.pop();
+    const { element } = await show({ kind: 'deployment', owned: 'shop', version: '2' }, answer);
+    expect(element.querySelector('[data-whole]')).toBeNull();
+  });
+
+  it('says that a version no longer runs, or is not measured yet', async () => {
+    const inputs = { kind: 'deployment', owned: 'shop', version: '0' };
+    const gone = await show(inputs, twoVersions([]));
+    expect(gone.element.querySelector('[data-gone]')?.textContent?.trim()).toBe(
+      'This version no longer runs.',
+    );
+    expect(gone.element.querySelector('[data-whole]')).not.toBeNull();
+    TestBed.resetTestingModule();
+    const ended = await show({ ...inputs, version: '1' }, twoVersions([]));
+    expect(ended.element.querySelector('[data-idle]')?.textContent).toContain(
+      'This version no longer runs. These are its last figures.',
+    );
+    TestBed.resetTestingModule();
+    const fresh = await show({ ...inputs, expected: true }, twoVersions([]));
+    expect(fresh.element.querySelector('[data-gone]')?.textContent).toContain('Not known yet');
+  });
+
+  it('tells a container that is not heard of from one that ended', async () => {
+    const silent = container('b', {
+      node: 'beta',
+      state: 'silent',
+      seenAt: '2026-12-30T10:31:00Z',
+    });
+    const some = await show(
+      { kind: 'workspace', owned: 'ws-7' },
+      owner({ silent: 1 }, [container('a'), silent]),
+    );
+    expect(some.element.querySelector('[data-silent]')?.textContent?.trim()).toBe(
+      '1 container was not heard of since 30 Dec 2026 10:31:00Z, and neither was beta. The sums are without it.',
+    );
+    expect(rowsOf(some.element)[1]).toContain(
+      'not heard of since 30 Dec 2026 10:31:00Z, then 1.00 GiB of',
+    );
+    TestBed.resetTestingModule();
+    const all = await show(
+      { kind: 'workspace', owned: 'ws-7' },
+      owner({ running: 0, silent: 1 }, [silent]),
+    );
+    expect(all.element.querySelector('[data-silent]')?.textContent).toContain('It may still run.');
+    expect(all.element.querySelector('[data-idle]')).toBeNull();
+    expect(all.text()).toContain('box-b');
+  });
+
+  it('says how many containers of a sum have no limit, and which has no processors yet', async () => {
+    const { text } = await show(
+      { kind: 'workspace', owned: 'ws-7' },
+      owner({ running: 2, limitBytes: null }, [
+        container('a'),
+        container('b', {}, { limitBytes: null, cpuCores: null }),
+      ]),
+    );
+    expect(text()).toContain('Memory 1.00 GiB, 1 of 2 without a limit');
+    expect(text()).toContain('Processors 0.50, and not known yet of box-b');
+    TestBed.resetTestingModule();
+    const none = await show(
+      { kind: 'workspace', owned: 'ws-7' },
+      owner({ limitBytes: null, cpuCores: null }, [
+        container('a', {}, { limitBytes: null, cpuCores: null }),
+      ]),
+    );
+    expect(none.text()).toContain('Memory 1.00 GiB, no limit');
+    expect(none.text()).toContain('Processors not known yet');
   });
 
   it('has no use of now when none runs', async () => {
     const { element, text } = await show(
       { kind: 'workspace', owned: 'ws-7' },
-      owner({ running: 0, workingSetBytes: null }, [container('a', { running: false })]),
+      owner({ running: 0, workingSetBytes: null }, [container('a', { state: 'ended' })]),
     );
-    expect(element.querySelector('[data-idle]')).not.toBeNull();
+    expect(element.querySelector('[data-idle]')?.textContent).toContain(
+      'None of its containers runs.',
+    );
+    expect(element.querySelector('[data-read-at]')).toBeNull();
     expect(text()).not.toContain('Processors');
     expect(text()).toContain('Highest memory 2.00 GiB');
   });
 
-  it('says when nothing was measured, and when it could not be read', async () => {
-    const none = await show({ kind: 'workspace', owned: 'ws-7' }, { owners: [] });
-    // As with a node whose agent does not measure yet.
+  it('says when nothing of it was measured, and when it could not be read', async () => {
+    const inputs = { kind: 'workspace', owned: 'ws-7' };
+    const measuredAt = '2026-12-30T11:00:05Z';
+    const none = await show(inputs, { measuredAt, owners: [] });
     expect(none.element.querySelector('[data-none]')?.textContent).toContain('Not known');
     TestBed.resetTestingModule();
-    const failed = await show({ kind: 'workspace', owned: 'ws-7' }, undefined, { status: 500 });
+    const failed = await show(inputs, undefined, { status: 500 });
     expect(failed.element.querySelector('[data-failed]')).not.toBeNull();
+  });
+
+  it('is not there while no node measures anything', async () => {
+    const { text, element } = await show(
+      { kind: 'workspace', owned: 'ws-7' },
+      { measuredAt: null, deploymentsOnly: false, owners: [] },
+    );
+    expect(text()).toBe('');
+    expect(element.classList).toContain('hidden');
+  });
+
+  it('says that somebody may not see it, and not that nothing was measured', async () => {
+    const inputs = { kind: 'workspace', owned: 'ws-7' };
+    const forbidden = await show(inputs, undefined, { status: 403 });
+    expect(forbidden.text()).toBe('You may not see what it uses.');
+    TestBed.resetTestingModule();
+    const bound = await show(inputs, {
+      measuredAt: '2026-12-30T11:00:05Z',
+      deploymentsOnly: true,
+      owners: [],
+    });
+    expect(bound.text()).toBe('You may not see what it uses.');
+    TestBed.resetTestingModule();
+    const deployment = await show(
+      { kind: 'deployment', owned: 'shop' },
+      { measuredAt: '2026-12-30T11:00:05Z', deploymentsOnly: true, owners: [] },
+    );
+    expect(deployment.element.querySelector('[data-none]')).not.toBeNull();
   });
 
   it('is not there with a qits-observability that does not know the read', async () => {

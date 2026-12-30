@@ -139,6 +139,14 @@ export type MemoryDayDto = {
  */
 export type ContainerUsageResponse = {
     at: string;
+    /**
+     * When a node last reported, whatever was asked for. Null when none did for 24 hours: then an owner without containers says nothing.
+     */
+    measuredAt: string | null;
+    /**
+     * The caller is bound to a project and is told of deployments only: a workspace that is missing here may well use something.
+     */
+    deploymentsOnly: boolean;
     owners: Array<UsageOwnerDto>;
     /**
      * The nodes that the containers of this answer run on.
@@ -155,6 +163,10 @@ export type UsageDto = {
      * How many of the containers run and were read within 5 minutes. The amounts of now are of these.
      */
     running: number;
+    /**
+     * How many more ran when they were last read, on a node that was not heard of for 5 minutes. No amount of now has them.
+     */
+    silent: number;
     /**
      * memory.current, with the page cache.
      */
@@ -211,15 +223,33 @@ export type UsageOwnerDto = {
      */
     id: string;
     use: UsageDto;
+    /**
+     * The sums of each version of a deployment, the newest first. Empty for other kinds.
+     */
+    versions: Array<UsageVersionDto>;
     containers: Array<UsageContainerDto>;
 };
+
+export type UsageVersionDto = {
+    version: string | null;
+    use: UsageDto;
+};
+
+/**
+ * silent: it ran when it was last read, at seenAt, and its node was not heard of since. It may still run.
+ */
+export type UsageContainerState = 'running' | 'silent' | 'ended';
 
 export type UsageContainerDto = {
     id: string;
     name: string;
     node: string;
     version: string | null;
+    /**
+     * state is running.
+     */
     running: boolean;
+    state: UsageContainerState;
     firstSeenAt: string;
     /**
      * When it was last read.

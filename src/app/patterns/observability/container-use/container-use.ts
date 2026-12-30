@@ -7,24 +7,35 @@ import {
   input,
   PLATFORM_ID,
 } from '@angular/core';
-import { QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
-import { memoryLine, useLines, type OwnerKind } from '$core/observability/container-use';
-import { memoryBytes } from '$core/observability/memory';
+import { QitsApiError, QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
+import type { OwnerKind, Use } from '$core/observability/container-use';
 import type { UsageContainer } from '$core/observability/observability.consumes';
 import { CONTAINER_USAGE } from '$core/observability/observability.operations';
 import { isMissing } from '$core/resources/resource-family';
+import { UseFigures } from './use-figures';
+
+/** The containers that the page is about, and their sum. */
+interface Part {
+  readonly use: Use | undefined;
+  readonly containers: readonly UsageContainer[];
+  readonly from: readonly 'versions'[] | undefined;
+}
 
 /**
- * What the containers of one thing use now: memory against the limit, processors, disk, the highest
- * memory and the kills (nodes-146). The one piece for every page of something that runs in
+ * What the containers of one thing use now, summed and one by one: memory against the limit,
+ * processors, disk, the highest memory and the kills (nodes-146). The one piece for every page of something that runs in
  * containers: a deployment, a workspace, and an agent, whose container is that of its workspace.
  * nodes-control measures, qits-observability keeps the last reading of each.
  *
  * `agents` is how many agents work in the container. With several, it says that the figures are of
  * all of them: nothing tells their parts apart.
  *
- * It shows nothing until there is an answer, and nothing when qits-observability does not know the
- * read yet (404).
+ * `version` narrows a deployment to the containers of one version. Those of its other versions are
+ * summed beside them, without red: the kills of a version before are none of this one.
+ *
+ * It shows nothing until there is an answer, nothing when qits-observability does not know the read
+ * yet (404), and nothing while no node measures at all (`measuredAt` is null). To a caller who may
+ * not see it (403, or one bound to a project, who is told of deployments only) it says that.
  *
  * Staleness: read once when it opens, and again on Read again. No event announces a measurement, and it
  * does not poll: nodes-153 brings a live stream of the same rows.
@@ -32,11 +43,13 @@ import { isMissing } from '$core/resources/resource-family';
 @Component({
   selector: 'app-container-use',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [QitsEntity, QitsEntityList, QitsField],
+  imports: [QitsEntity, QitsEntityList, QitsField, UseFigures],
   // Hidden while it shows nothing: an empty element would still take a gap of the page's.
-  host: { '[class]': "failed() || read.hasValue() ? 'block' : 'hidden'" },
+  host: { '[class]': "failed() || refused() || known() ? 'block' : 'hidden'" },
   template: `
-    @if (failed()) {
+    @if (refused()) {
+      <p class="m-0 text-sm text-fg-soft" data-refused>You may not see what it uses.</p>
+    } @else if (failed()) {
       <p class="m-0 text-sm text-fg-soft" data-failed>
         What it uses could not be read.
         <button
@@ -47,7 +60,7 @@ import { isMissing } from '$core/resources/resource-family';
           Try again
         </button>
       </p>
-    } @else if (read.hasValue()) {
+    } @else if (known()) {
       <section aria-labelledby="container-use" [qitsEntityList]="read">
         <h2
           id="container-use"
@@ -63,79 +76,53 @@ import { isMissing } from '$core/resources/resource-family';
           </button>
         </h2>
         @if (owner(); as owner) {
-          <div class="flex flex-col gap-3" [qitsEntity]="owner" entityKey="id">
+          <div class="flex flex-col gap-3">
             @if (agents() > 1) {
               <p class="m-0 text-sm text-fg-soft" data-shared>
                 {{ agents() }} agents share this container. The figures are of all of them together.
               </p>
             }
-            @if (!owner.use?.running) {
-              <p class="m-0 text-sm text-fg-soft" data-idle>
-                None of its containers runs. These are the figures of the last 24 hours.
-              </p>
-            }
-            <dl class="m-0 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-              @for (line of lines(); track line.name) {
-                <dt class="text-fg-muted" [fieldOf]="owner" [qitsField]="{ derived: line.from }">
-                  {{ line.name }}
-                </dt>
-                <dd
-                  class="m-0 tabular-nums"
-                  [class]="line.alarming ? 'font-semibold text-danger-strong' : 'text-fg'"
-                  [fieldOf]="owner"
-                  [qitsField]="{ derived: line.from }"
-                >
-                  {{ line.text }}
-                </dd>
+            @if (part(); as part) {
+              @if (part.use; as use) {
+                <app-use-figures
+                  [owner]="owner"
+                  [use]="use"
+                  [containers]="part.containers"
+                  [from]="part.from"
+                  [idle]="
+                    version()
+                      ? 'This version no longer runs. These are its last figures.'
+                      : 'None of its containers runs. These are their last figures.'
+                  "
+                />
+              } @else {
+                <p class="m-0 text-sm text-fg-soft" data-gone>
+                  {{
+                    expected()
+                      ? 'Not known yet: a node reports once a minute.'
+                      : 'This version no longer runs.'
+                  }}
+                </p>
               }
-            </dl>
-            @if (containers().length > 1) {
-              <ul
-                class="m-0 flex list-none flex-col divide-y divide-line rounded-md border border-line p-0 text-sm"
-                aria-label="Its containers"
-              >
-                @for (container of containers(); track container.id) {
-                  <li
-                    class="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2"
-                    [qitsEntity]="container"
-                    entityKey="id"
-                  >
-                    <span
-                      class="min-w-40 flex-1 font-mono text-xs wrap-anywhere text-fg"
-                      [fieldOf]="container"
-                      qitsField="name"
-                      >{{ container.name }}</span
-                    >
-                    <span
-                      class="text-fg-muted"
-                      [fieldOf]="container"
-                      [qitsField]="{ derived: ['node', 'version'] }"
-                      >{{ place(container) }}</span
-                    >
-                    <span
-                      class="text-fg tabular-nums"
-                      [fieldOf]="container"
-                      [qitsField]="{
-                        derived: [
-                          'running',
-                          'use.workingSetBytes',
-                          'use.limitBytes',
-                          'use.workingSetPeakBytes',
-                        ],
-                      }"
-                      >{{ use(container) }}</span
-                    >
-                    @if (container.use?.oomKills) {
-                      <span
-                        class="font-semibold text-danger-strong"
-                        [fieldOf]="container"
-                        [qitsField]="{ derived: ['use.oomKills'] }"
-                        >killed for memory</span
-                      >
-                    }
-                  </li>
-                }
-              </ul>
+            }
+            @if (whole(); as use) {
+              <section class="flex flex-col gap-3" aria-labelledby="container-use-whole" data-whole>
+                <h3
+                  id="container-use-whole"
+                  class="m-0 text-sm font-semibold text-fg"
+                  [qitsEntity]="owner"
+                  entityKey="id"
+                >
+                  All versions of <span [fieldOf]="owner" qitsField="id">{{ owner.id }}</span>
+                </h3>
+                <app-use-figures
+                  [owner]="owner"
+                  [use]="use"
+                  [containers]="containers()"
+                  [calm]="true"
+                  idle="None of its containers runs. These are their last figures."
+                />
+              </section>
             }
           </div>
         } @else {
@@ -153,6 +140,10 @@ export class ContainerUse {
   /** What the containers belong to. Without an id nothing is read. */
   readonly kind = input.required<OwnerKind>();
   readonly owned = input.required<string | undefined>();
+  /** Only the containers of this version of a deployment, with the sum of all beside them. */
+  readonly version = input<string | null>();
+  /** `version` is the one that is deployed now: none of its containers there means not measured yet. */
+  readonly expected = input(false);
   /** How many agents work in it. */
   readonly agents = input(0);
 
@@ -161,22 +152,40 @@ export class ContainerUse {
     return this.browser && id ? { query: { kind: this.kind(), id } } : undefined;
   });
 
+  private readonly answer = computed(() => (this.read.hasValue() ? this.read.value() : undefined));
+  protected readonly owner = computed(() => this.answer()?.owners?.[0]);
+  protected readonly containers = computed(() => this.owner()?.containers ?? []);
+
+  /** They may not see it: by the answer, or since they are told of deployments only. */
+  protected readonly refused = computed(() => {
+    const error = this.read.status() === 'error' ? this.read.error() : undefined;
+    return (
+      (error instanceof QitsApiError && error.status === 403) ||
+      (!this.owner() && !!this.answer()?.deploymentsOnly && this.kind() !== 'deployment')
+    );
+  });
   protected readonly failed = computed(
     () => this.read.status() === 'error' && !isMissing(this.read),
   );
-  protected readonly owner = computed(() =>
-    this.read.hasValue() ? this.read.value()?.owners?.[0] : undefined,
-  );
-  protected readonly lines = computed(() => {
-    const owner = this.owner();
-    return owner ? useLines(owner) : [];
-  });
-  protected readonly containers = computed(() => this.owner()?.containers ?? []);
+  /** There is something to say: it was measured, or others were while this was not. */
+  protected readonly known = computed(() => !!this.owner() || !!this.answer()?.measuredAt);
 
-  protected readonly place = (container: UsageContainer) =>
-    [container.node, container.version].filter(Boolean).join(' · ');
-  protected readonly use = (container: UsageContainer) =>
-    container.running
-      ? memoryLine(container.use)
-      : `ended, highest ${memoryBytes(container.use?.workingSetPeakBytes)}`;
+  protected readonly part = computed<Part | undefined>(() => {
+    const owner = this.owner();
+    const version = this.version();
+    if (!owner) return undefined;
+    if (!version) return { use: owner.use, containers: this.containers(), from: undefined };
+    return {
+      use: owner.versions?.find((each) => each.version === version)?.use,
+      containers: this.containers().filter((each) => each.version === version),
+      from: ['versions'],
+    };
+  });
+  /** The sum of all versions, when there are others than the one shown. */
+  protected readonly whole = computed(() => {
+    const version = this.version();
+    return version && this.containers().some((each) => each.version !== version)
+      ? this.owner()?.use
+      : undefined;
+  });
 }

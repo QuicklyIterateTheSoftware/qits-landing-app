@@ -420,8 +420,9 @@ function innermostRouted(root: HTMLElement): HTMLElement {
   return routed;
 }
 
-/** The state of qits-observability that `app-container-use` is shown in. */
-const CONTAINER_USE = 'containers of a deployment, a workspace and nobody';
+/** The states of qits-observability that `app-container-use` is shown in. */
+const WORKSPACE_USE = 'containers of a deployment, a workspace and nobody, one of them';
+const DEPLOYMENT_USE = 'containers of a deployment in two versions, one of them not heard of';
 
 /** Answers every open frame read its `reads` do not leave to the spec; true if it answered one. */
 async function answerFrameReads(http: HttpTestingController, reads: FrameReads): Promise<boolean> {
@@ -432,10 +433,10 @@ async function answerFrameReads(http: HttpTestingController, reads: FrameReads):
     (req) => req.urlWithParams.split('?')[0] === '/observability/api/memory/containers',
   )) {
     if (request.cancelled) continue;
-    const of = request.request.urlWithParams.includes('kind=workspace') ? ', one of them' : '';
-    request.flush(
-      await goldenMaster(`${CONTAINER_USE}${of}`, 'getContainerUsage', 'qits-observability'),
-    );
+    const state = request.request.urlWithParams.includes('kind=workspace')
+      ? WORKSPACE_USE
+      : DEPLOYMENT_USE;
+    request.flush(await goldenMaster(state, 'getContainerUsage', 'qits-observability'));
     answered = true;
   }
   for (const read of FRAME_READS) {

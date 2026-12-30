@@ -3340,7 +3340,7 @@
     },
     {
       "provider": "qits-observability-goservice",
-      "state": "containers of a deployment, a workspace and nobody",
+      "state": "containers of a deployment in two versions, one of them not heard of",
       "operationId": "getContainerUsage",
       "route": "projects/:slug/deployments/requests/:requestId"
     },

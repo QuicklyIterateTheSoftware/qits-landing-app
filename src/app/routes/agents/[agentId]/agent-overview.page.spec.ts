@@ -76,7 +76,13 @@ describe('AgentOverviewPage', () => {
   const failure = (element: HTMLElement) => element.querySelector('ui-load-failure')!;
 
   it('shows what the container it shares with other agents uses (nodes-146)', async () => {
-    const fixture = create({ agentId: AGENT_ID, name: null, kind: null, workspaceRowId: 7 });
+    const fixture = create({
+      agentId: AGENT_ID,
+      name: null,
+      kind: null,
+      state: 'ACTIVE',
+      workspaceRowId: 7,
+    });
     await run(fixture);
     http.expectOne(WAITS_URL).flush({
       agents: [
@@ -92,6 +98,18 @@ describe('AgentOverviewPage', () => {
     expect(fixture.nativeElement.querySelector('[data-shared]').textContent).toContain(
       '2 agents share this container',
     );
+  });
+
+  it('asks nothing of the workspace of an agent that has ended (nodes-146)', async () => {
+    const fixture = create({
+      agentId: AGENT_ID,
+      name: null,
+      kind: null,
+      state: 'DISCARDED',
+      workspaceRowId: 7,
+    });
+    await run(fixture);
+    http.expectNone((r) => r.url.includes('/observability/api/memory/containers?'));
   });
 
   it('lists the work of every project, the release requests and the waits, each linked', async () => {
