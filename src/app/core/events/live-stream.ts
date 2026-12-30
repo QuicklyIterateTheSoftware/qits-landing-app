@@ -22,6 +22,8 @@ export interface LiveFrame {
   readonly ids?: readonly string[];
   readonly row?: unknown;
   readonly gone?: boolean;
+  /** Of `ready`: the number of the list that is complete, on a stream that takes lists. */
+  readonly list?: number;
 }
 
 /** What a subject makes of its stream's frames. */
@@ -29,7 +31,7 @@ export interface LiveReader {
   /** A connection is opened: what comes until {@link ready} is the present state, all of it. */
   started(): void;
   frame(frame: LiveFrame): void;
-  ready(): void;
+  ready(frame: LiveFrame): void;
   /** Whether only another stream has such a frame: the service is from before this one. */
   foreign?(frame: LiveFrame): boolean;
 }
@@ -156,7 +158,7 @@ export class LiveStream {
     this.everLive = true;
     clearTimeout(this.patience);
     this.patience = undefined;
-    this.reader.ready();
+    this.reader.ready(frame);
     this.become('live');
   }
 

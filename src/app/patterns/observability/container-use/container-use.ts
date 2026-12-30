@@ -3,16 +3,27 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   PLATFORM_ID,
+  untracked,
+  type Signal,
 } from '@angular/core';
 import { QitsApiError, QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
+import { followUse } from '$core/nodes/use-live';
 import type { OwnerKind, Use } from '$core/observability/container-use';
+import { missingIn, withLive, type LiveUse } from '$core/observability/live-use';
 import type { UsageContainer } from '$core/observability/observability.consumes';
 import { CONTAINER_USAGE } from '$core/observability/observability.operations';
 import { isMissing } from '$core/resources/resource-family';
 import { UseFigures } from './use-figures';
+
+/**
+ * How long after the stream tells of something that the read lacks it is read again: qits-observability
+ * hears of it a moment later than the stream. After the last one it stays as it is.
+ */
+const REREAD_AFTER_MS = [2_000, 10_000, 60_000] as const;
 
 /** The containers that the page is about, and their sum. */
 interface Part {
@@ -37,8 +48,10 @@ interface Part {
  * yet (404), and nothing while no node measures at all (`measuredAt` is null). To a caller who may
  * not see it (403, or one bound to a project, who is told of deployments only) it says that.
  *
- * Staleness: read once when it opens, and again on Read again. No event announces a measurement, and it
- * does not poll: nodes-153 brings a live stream of the same rows.
+ * Staleness: read once when it opens. From then on nodes-control's stream tells what runs now
+ * (`followUse`, nodes-153), about every 5 s, and the read keeps what the stream does not have: what
+ * ended, and the highest of the day. It is read again when the stream tells of other containers or of
+ * a kill, and when the stream is lost. Without the stream there is Read again. It does not poll.
  */
 @Component({
   selector: 'app-container-use',
@@ -67,13 +80,17 @@ interface Part {
           class="m-0 mb-2 flex flex-wrap items-baseline gap-3 text-base font-semibold text-fg"
         >
           What it uses now
-          <button
-            type="button"
-            class="cursor-pointer border-0 bg-transparent p-0 text-sm font-normal text-accent hover:underline"
-            (click)="read.reload()"
-          >
-            Read again
-          </button>
+          @if (live()) {
+            <span class="text-sm font-normal text-fg-muted" data-live>live</span>
+          } @else {
+            <button
+              type="button"
+              class="cursor-pointer border-0 bg-transparent p-0 text-sm font-normal text-accent hover:underline"
+              (click)="read.reload()"
+            >
+              Read again
+            </button>
+          }
         </h2>
         @if (owner(); as owner) {
           <div class="flex flex-col gap-3">
@@ -153,7 +170,18 @@ export class ContainerUse {
   });
 
   private readonly answer = computed(() => (this.read.hasValue() ? this.read.value() : undefined));
-  protected readonly owner = computed(() => this.answer()?.owners?.[0]);
+  private readonly stream = followUse(() => {
+    const id = this.owned();
+    return this.browser && id && !this.refused() ? { kind: this.kind(), id } : undefined;
+  }) as Signal<LiveUse | null | undefined>;
+  private readonly measured = computed(() => this.answer()?.owners?.[0]);
+  /** The read with what the stream tells, while the two are of the same containers. */
+  private readonly now = computed(() => {
+    const row = this.stream();
+    return row && this.answer() ? withLive(this.measured(), row) : undefined;
+  });
+  protected readonly live = computed(() => !!this.now());
+  protected readonly owner = computed(() => this.now() ?? this.measured());
   protected readonly containers = computed(() => this.owner()?.containers ?? []);
 
   /** They may not see it: by the answer, or since they are told of deployments only. */
@@ -161,7 +189,7 @@ export class ContainerUse {
     const error = this.read.status() === 'error' ? this.read.error() : undefined;
     return (
       (error instanceof QitsApiError && error.status === 403) ||
-      (!this.owner() && !!this.answer()?.deploymentsOnly && this.kind() !== 'deployment')
+      (!!this.answer()?.deploymentsOnly && !this.measured() && this.kind() !== 'deployment')
     );
   });
   protected readonly failed = computed(
@@ -181,6 +209,36 @@ export class ContainerUse {
       from: ['versions'],
     };
   });
+  constructor() {
+    let lost = false;
+    let asked = '';
+    let tries = 0;
+    effect((onCleanup) => {
+      const row = this.stream();
+      if (row === undefined) {
+        // It told something, and does not any more: what was read is from before it.
+        if (lost) untracked(() => this.read.reload());
+        lost = false;
+        return;
+      }
+      lost = true;
+      if (!this.answer()) return;
+      const missing = missingIn(this.measured(), row);
+      if (!missing) return;
+      if (missing !== asked) {
+        asked = missing;
+        tries = 0;
+      }
+      const wait = REREAD_AFTER_MS[tries];
+      if (wait === undefined) return;
+      const timer = setTimeout(() => {
+        tries++;
+        this.read.reload();
+      }, wait);
+      onCleanup(() => clearTimeout(timer));
+    });
+  }
+
   /** The sum of all versions, when there are others than the one shown. */
   protected readonly whole = computed(() => {
     const version = this.version();
