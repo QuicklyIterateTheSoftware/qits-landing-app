@@ -275,13 +275,11 @@ describe('WorkLayout (screenshots)', () => {
       // No count until the Archive has read the closed items (qits-5108).
       'Archive',
       'Orphaned',
-      'Workers',
     ]);
     expect(links.elements().map((a) => a.getAttribute('aria-current'))).toEqual([
       null,
       null,
       'page',
-      null,
       null,
       null,
       null,
