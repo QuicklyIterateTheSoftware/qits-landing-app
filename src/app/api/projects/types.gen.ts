@@ -2609,9 +2609,25 @@ export type PlatformWorker = {
      */
     lastOomAt: string | null;
     /**
+     * Highest active granted memory floor in MiB for this worker, or null when no grant is active (qits-5869).
+     */
+    memoryGrantMb: number | null;
+    /**
+     * Qualified id of the work item holding the highest active memory grant, or null when no grant is active (qits-5869).
+     */
+    memoryGrantItem: string | null;
+    /**
      * It stopped at a usage limit of its harness's provider and goes on after the reset. Null when it did not.
      */
     waitsForQuota: WorkerQuotaWait | null;
+    /**
+     * Target harness of an active harness transition for this worker, or null when none is active (qits-5988).
+     */
+    transitionTarget: AgentHarness | null;
+    /**
+     * Status of an active harness transition (ENDING or SPAWNING), or null when none is active (qits-5988).
+     */
+    transitionStatus: string | null;
     /**
      * The epics and tickets it holds that are not VERIFIED, DONE or DROPPED. Its end leaves them to nobody, and they come first in the queue; after a request to end, they are those it had then.
      */
@@ -2685,6 +2701,17 @@ export type EndPlatformWorker = {
      * true: it goes at once, without a handover, and what it has not pushed is lost. Only for one that does not answer. Without it, the end is orderly.
      */
     force?: boolean;
+};
+
+export type TransitionPlatformWorker = {
+    /**
+     * The target harness for the replacement worker.
+     */
+    harness: AgentHarness;
+    /**
+     * Why, 500 characters at most.
+     */
+    reason?: string;
 };
 
 export type WorkQueueItem = {
@@ -2795,6 +2822,14 @@ export type WorkQueueWorker = {
      * Since when it waits for that.
      */
     waitsSince: string | null;
+    /**
+     * Target harness of an active harness transition for this worker, or null when none is active (qits-5988).
+     */
+    transitionTarget: AgentHarness | null;
+    /**
+     * Status of an active harness transition (ENDING or SPAWNING), or null when none is active (qits-5988).
+     */
+    transitionStatus: string | null;
 };
 
 export type WorkQueueAction = {
@@ -7689,6 +7724,60 @@ export type EndWorkerResponses = {
 };
 
 export type EndWorkerResponse = EndWorkerResponses[keyof EndWorkerResponses];
+
+export type TransitionWorkerData = {
+    body: TransitionPlatformWorker;
+    path: {
+        /**
+         * The worker's id, as `qits workers list` shows it.
+         */
+        workerId: string;
+    };
+    query?: never;
+    url: '/projects/api/workers/{workerId}/transition';
+};
+
+export type TransitionWorkerErrors = {
+    /**
+     * The harness is missing/invalid or the reason is too long
+     */
+    400: Refusal;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed; or the desk of one project, which serves only that one
+     */
+    403: Refusal;
+    /**
+     * No such worker
+     */
+    404: Refusal;
+    /**
+     * As error: SAME_HARNESS, worker already runs the target harness; WORKER_ALREADY_ENDING, worker is already ending or ended; WORKER_TRANSITION_ACTIVE, worker already has an active transition; NO_HARNESS_USABLE, target harness is not signed in
+     */
+    409: Refusal;
+    /**
+     * The body is larger than 64 MiB
+     */
+    413: Refusal;
+    /**
+     * qits-workspaces did not answer
+     */
+    503: Refusal;
+};
+
+export type TransitionWorkerError = TransitionWorkerErrors[keyof TransitionWorkerErrors];
+
+export type TransitionWorkerResponses = {
+    /**
+     * The worker, now ending for transition, with its active transition status and open items
+     */
+    200: PlatformWorker;
+};
+
+export type TransitionWorkerResponse = TransitionWorkerResponses[keyof TransitionWorkerResponses];
 
 export type SweepStaleBranchesData = {
     body: StaleBranchSweepRequest;

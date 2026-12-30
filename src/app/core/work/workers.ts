@@ -120,9 +120,10 @@ export function changedSincePass(queue: Pick<WorkQueueView, 'passedAt' | 'settin
 /** What a worker is doing, in a word or two, and how that looks. */
 export function workerState(
   worker: Pick<WorkerEntry, 'state' | 'runState' | 'activity' | 'startRefusal'> &
-    Partial<Pick<WorkerEntry, 'waitsForQuota'>>,
+    Partial<Pick<WorkerEntry, 'waitsForQuota' | 'transitionStatus'>>,
 ): { readonly label: string; readonly tone: ChipTone } {
   if (worker.state === 'ENDED') return { label: 'ended', tone: 'neutral' };
+  if (worker.transitionStatus) return { label: 'switching harness', tone: 'waiting' };
   if (worker.state === 'ENDING') return { label: 'ending', tone: 'waiting' };
   if (worker.startRefusal) return { label: 'does not start', tone: 'failed' };
   if (worker.runState === 'STOPPED') return { label: 'stopped', tone: 'failed' };
@@ -238,28 +239,34 @@ export interface WorkersRefusal {
 }
 
 /** What was tried. */
-export type WorkersWrite = 'create' | 'end' | 'settings';
+export type WorkersWrite = 'create' | 'end' | 'settings' | 'transition';
 
 const UNKNOWN: Readonly<Record<WorkersWrite, string>> = {
   create:
     'No answer, so it is not known whether the worker was made. Try again: that makes no second one.',
   end: 'No answer, so it is not known whether the worker ends. You can send it again.',
   settings: 'No answer, so it is not known whether the settings were saved. You can save again.',
+  transition:
+    'No answer, so it is not known whether the worker switches harness. You can send it again.',
 };
 
 const NOT_DONE: Readonly<Record<WorkersWrite, string>> = {
   create: 'No worker was made.',
   end: 'The worker was not ended.',
   settings: 'The settings were not saved.',
+  transition: 'The worker did not switch harness.',
 };
 
-/** The refusals of a new worker that have a name. */
+/** The refusals of a worker write that have a name. */
 const NAMED: Readonly<Record<string, string>> = {
   WORKERS_OFF: 'Workers are switched off on this platform.',
   NO_SPACE_AVAILABLE: 'No node has room for another workspace.',
   WORKER_NOT_FILLED: 'No node could put the files into its workspace.',
-  NO_HARNESS_USABLE: 'None of the harnesses chosen in the settings can be used now.',
+  NO_HARNESS_USABLE: 'That harness cannot be used now.',
   CAPACITY_UNKNOWN: 'It is not known now whether a node has room. Try again in a moment.',
+  SAME_HARNESS: 'This worker already runs that harness.',
+  WORKER_ALREADY_ENDING: 'This worker is already ending.',
+  WORKER_TRANSITION_ACTIVE: 'This worker is already switching harness.',
 };
 
 /** {@link WorkersRefusal} of what the failed run of a write threw. */
@@ -273,7 +280,9 @@ export function workersRefusal(write: WorkersWrite, failure: unknown): WorkersRe
   const detail =
     typeof body?.message === 'string' && body.message.trim() ? body.message : undefined;
   if (status === 403) return { text: `${NOT_DONE[write]} ${WORKERS_READ_ONLY}`, forbidden: true };
-  if (status === 404 && write === 'end') return { text: 'This worker is gone already.' };
+  if (status === 404 && (write === 'end' || write === 'transition')) {
+    return { text: 'This worker is gone already.' };
+  }
   const named = typeof body?.error === 'string' ? NAMED[body.error] : undefined;
   if (named) return { text: `${NOT_DONE[write]} ${named}`, detail };
   if (status === 0 || status >= 500) return { text: UNKNOWN[write], detail, unknown: true };

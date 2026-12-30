@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { commands, page, userEvent } from 'vitest/browser';
 import { client as workspacesClient } from '../../../api/workspaces/client.gen';
 import { provideHeyApiClient } from '../../../api/workspaces/client/client.gen';
@@ -30,6 +31,7 @@ describe('AdhocActions (screenshots)', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(workspacesClient),

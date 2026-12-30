@@ -79,7 +79,11 @@ const worker = (over: Partial<PlatformWorker>): PlatformWorker => ({
   oomKills: null,
   lastOomMemoryMb: null,
   lastOomAt: null,
+  memoryGrantMb: null,
+  memoryGrantItem: null,
   waitsForQuota: null,
+  transitionTarget: null,
+  transitionStatus: null,
   openItems: [],
   ...over,
 });
@@ -128,6 +132,18 @@ export const WORKER_LISTS = {
   several: { enabled: true, workers: [BUSY, ENDING, REFUSED] },
   busy: { enabled: true, workers: [BUSY] },
   atLimit: { enabled: true, workers: [AT_LIMIT] },
+  transitioning: {
+    enabled: true,
+    workers: [
+      { ...BUSY, state: 'ENDING', transitionTarget: 'AGY' as const, transitionStatus: 'ENDING' },
+    ],
+  },
+  spawning: {
+    enabled: true,
+    workers: [
+      { ...BUSY, state: 'ENDING', transitionTarget: 'AGY' as const, transitionStatus: 'SPAWNING' },
+    ],
+  },
   none: { enabled: true, workers: [] },
   /** No worker can be made on this platform. */
   switchedOff: { enabled: false, workers: [] },
@@ -224,6 +240,8 @@ const on: WorkQueue = {
       note: 'it has had its 10 items',
       waitsFor: 'the release of shop-41',
       waitsSince: '2026-12-27T17:55:00Z',
+      transitionTarget: null,
+      transitionStatus: null,
     },
     {
       id: ENDING_ID,
@@ -235,6 +253,8 @@ const on: WorkQueue = {
       note: 'it is ending',
       waitsFor: null,
       waitsSince: null,
+      transitionTarget: null,
+      transitionStatus: null,
     },
   ],
   nextWorker: { harness: 'CLAUDE', itemsLeft: 0, passedOver: [], reason: null },

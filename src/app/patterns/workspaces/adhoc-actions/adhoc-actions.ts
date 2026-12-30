@@ -7,29 +7,51 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { qitsMutation } from '@qits/angular';
+import { exit, outcomes, QitsExit, qitsMutation } from '@qits/angular';
+import { harnessName } from '$core/agent-configuration/harness-names';
+import { utcMinute } from '$core/projects/release-requests';
+import { WORKER_HARNESSES, type Harness } from '$core/work/workers';
 import {
+  ADHOC_CANCEL_TRANSITION,
   ADHOC_KEEP,
   ADHOC_REMOVE,
   ADHOC_RESOLVE,
   ADHOC_STOP,
+  ADHOC_TRANSITION,
 } from '$core/workspaces/adhoc-actions.operations';
 import { identifierOf } from '$core/workspaces/agent-labels';
 import { describeRefusal, outcomeOf, sentence, type Refusal } from '$core/workspaces/refusals';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 
+/** Harness transition or handover-only decommission state on an ad-hoc agent (qits-5989). */
+export interface AdhocTransition {
+  readonly targetHarness?: string | null;
+  readonly status?: string | null;
+  readonly requestedAt?: string | null;
+  readonly requestedBy?: string | null;
+  readonly automatic?: boolean | null;
+  readonly handover?: string | null;
+  readonly handoverAt?: string | null;
+  readonly replacementAgentId?: string | null;
+  readonly failureReason?: string | null;
+  readonly completedAt?: string | null;
+}
+
 /** An ad-hoc agent, cut to what its verbs need. */
 export interface AdhocTarget {
   readonly agentId?: string | null;
   readonly name?: string | null;
   readonly displayName?: string | null;
+  readonly harness?: string | null;
   readonly runState?: string | null;
   /** The removal its leader asked for, with the agent resolving its work first (qits-5852). */
   readonly removal?: { readonly askedAt?: string; readonly keptBecause?: string } | null;
+  /** Harness transition or handover-only decommission (qits-5989). */
+  readonly transition?: AdhocTransition | null;
 }
 
-type Verb = 'stop' | 'remove' | 'resolve' | 'keep';
+type Verb = 'stop' | 'remove' | 'resolve' | 'keep' | 'transition' | 'cancel-transition';
 
 /** What the service did not do for a verb that it refused. */
 const NOT_DONE: Record<Verb, string> = {
@@ -37,6 +59,8 @@ const NOT_DONE: Record<Verb, string> = {
   remove: 'was not removed',
   resolve: 'was not told to resolve its work',
   keep: 'is still to be removed',
+  transition: 'did not switch harness',
+  'cancel-transition': 'is still switching harness',
 };
 
 /** The refusals of a removal that the agent itself can mend: work not pushed, or a turn or background work. */
@@ -83,60 +107,152 @@ const fullNameOf = (agent: AdhocTarget) => {
 @Component({
   selector: 'app-adhoc-actions',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton],
+  imports: [ActionButton, QitsExit],
   host: { class: 'block text-sm' },
   template: `
-    @if (kept().length) {
-      <div
-        class="flex flex-col gap-2 rounded-md border border-danger-line bg-danger-soft px-3 py-2"
-        role="alert"
-      >
-        <p class="m-0 font-semibold text-danger-strong">The service refused the removal.</p>
-        @for (one of kept(); track one.agent.agentId) {
-          <p class="m-0 text-danger-strong">{{ why(one) }}</p>
-        }
-        @if (resolvable().length) {
-          <p class="m-0 text-fg-soft">
-            The agent can push or discard it, and is removed once nothing is left.
+    @if (!removed()) {
+      @if (kept().length) {
+        <div
+          class="flex flex-col gap-2 rounded-md border border-danger-line bg-danger-soft px-3 py-2"
+          role="alert"
+        >
+          <p class="m-0 font-semibold text-danger-strong">The service refused the removal.</p>
+          @for (one of kept(); track one.agent.agentId) {
+            <p class="m-0 text-danger-strong">{{ why(one) }}</p>
+          }
+          @if (resolvable().length) {
+            <p class="m-0 text-fg-soft">
+              The agent can push or discard it, and is removed once nothing is left.
+            </p>
+          }
+          <div class="flex flex-wrap gap-2">
+            @if (resolvable().length) {
+              <ui-action-button [action]="resolve()" />
+            }
+            <ui-action-button [action]="force()" />
+            <ui-action-button [action]="cancel()" />
+          </div>
+        </div>
+      } @else {
+        <div class="flex flex-wrap items-center gap-2" role="group" [attr.aria-label]="group()">
+          @if (running().length) {
+            <ui-action-button [action]="stop()" />
+          }
+          @if (switchable()) {
+            <ui-action-button [action]="switchHarness()" />
+          }
+          <ui-action-button [action]="remove()" />
+          @if (confirming() && confirming() !== 'transition') {
+            <ui-action-button [action]="cancel()" />
+          }
+        </div>
+      }
+      @if (confirming() === 'transition' && singleTarget(); as one) {
+        <div
+          class="mt-2 rounded-md border border-line-strong bg-surface-muted px-3 py-2 text-sm text-fg"
+          role="alertdialog"
+          [attr.aria-label]="'Switch ' + full(one) + ' to another harness?'"
+          data-transition-confirm
+        >
+          <p class="m-0 font-semibold">Switch {{ full(one) }} to another harness?</p>
+          <p class="mt-1 mb-0 text-fg-soft">
+            It pushes its work and writes a structured handover. A replacement agent starts on the
+            chosen harness in this workspace with that handover, and this agent is then removed.
+          </p>
+          <fieldset class="mt-2 m-0 border-0 p-0" [disabled]="pending() !== null">
+            <legend class="p-0 text-xs font-semibold text-fg-soft">Target harness</legend>
+            <div class="mt-1 flex flex-col gap-1">
+              @for (harness of targetHarnesses(); track harness) {
+                <label class="flex cursor-pointer items-baseline gap-2 py-0.5 text-sm">
+                  <input
+                    type="radio"
+                    [name]="'adhoc-transition-' + (one.agentId ?? 'agent')"
+                    class="m-0 shrink-0 translate-y-0.5"
+                    [value]="harness"
+                    [checked]="chosenHarness() === harness"
+                    (change)="selectedHarness.set(harness)"
+                  />
+                  <span class="font-medium">{{ harnessName(harness) }}</span>
+                </label>
+              }
+            </div>
+          </fieldset>
+          <label class="mt-2 block text-xs text-fg-soft">
+            Why (optional)
+            <input
+              type="text"
+              maxlength="500"
+              class="mt-0.5 block h-8 w-full max-w-md rounded-md border border-line-strong bg-surface px-2 text-sm text-fg"
+              [value]="transitionReason()"
+              (input)="transitionReason.set(text($event))"
+            />
+          </label>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <ui-action-button [action]="confirmSwitch()" />
+            <ui-action-button [action]="cancel()" />
+          </div>
+        </div>
+      }
+      @for (one of leaving(); track one.agentId) {
+        <p class="m-0 mt-1 max-w-[48rem] text-fg-soft" role="status" data-removal>
+          {{ full(one) }} resolves what is not pushed, and is removed once nothing is left. “Keep
+          it” or a message from its Chat tab calls that off; typing in its Terminal tab does not.
+        </p>
+      }
+      @if (leaving().length) {
+        <ui-action-button class="mt-1" [action]="keep()" />
+      }
+      @for (one of stayed(); track one.agentId) {
+        <p class="m-0 mt-1 max-w-[48rem] text-danger" role="status" data-stayed>
+          {{ full(one) }} was not removed: {{ one.removal?.keptBecause }}.
+        </p>
+      }
+      @if (confirming(); as verb) {
+        @if (verb === 'stop' || verb === 'remove') {
+          <p class="m-0 mt-1 max-w-[48rem] text-fg-soft" role="status" data-confirm>
+            {{ verb === 'stop' ? stopSays() : removeSays() }}
           </p>
         }
-        <div class="flex flex-wrap gap-2">
-          @if (resolvable().length) {
-            <ui-action-button [action]="resolve()" />
+      }
+    }
+    @for (one of withTransition(); track one.agentId) {
+      @if (one.transition; as tr) {
+        <div
+          class="mt-2 flex flex-col gap-1.5 rounded-md border border-line bg-surface-muted px-3 py-2 text-sm text-fg"
+          role="status"
+          data-adhoc-transition
+        >
+          <p class="m-0 wrap-anywhere" [class.text-danger]="tr.status === 'FAILED'">
+            {{ transitionLine(one, tr) }}
+          </p>
+          @if (tr.status === 'HANDOVER' && !removed()) {
+            <div>
+              <ui-action-button [action]="cancelTransition(one)" />
+            </div>
           }
-          <ui-action-button [action]="force()" />
-          <ui-action-button [action]="cancel()" />
+          @if (tr.replacementAgentId; as nextId) {
+            <p class="m-0" data-replacement-link>
+              Replacement agent:
+              <a
+                class="font-semibold text-accent no-underline hover:underline"
+                [qitsExit]="replacement.open"
+                [exitParams]="{ agentId: nextId }"
+                >{{ nextId }}</a
+              >
+            </p>
+          }
+          @if (tr.handover; as handover) {
+            <details class="mt-1" open data-preserved-handover>
+              <summary class="cursor-pointer text-xs font-semibold text-fg-soft">
+                Preserved handover{{ tr.handoverAt ? ' (' + minute(tr.handoverAt) + ')' : '' }}
+              </summary>
+              <pre
+                class="m-0 mt-1 max-h-96 overflow-auto rounded border border-line bg-surface p-2 font-sans text-xs whitespace-pre-wrap wrap-anywhere text-fg"
+                >{{ handover }}</pre>
+            </details>
+          }
         </div>
-      </div>
-    } @else {
-      <div class="flex flex-wrap items-center gap-2" role="group" [attr.aria-label]="group()">
-        @if (running().length) {
-          <ui-action-button [action]="stop()" />
-        }
-        <ui-action-button [action]="remove()" />
-        @if (confirming()) {
-          <ui-action-button [action]="cancel()" />
-        }
-      </div>
-    }
-    @for (one of leaving(); track one.agentId) {
-      <p class="m-0 mt-1 max-w-[48rem] text-fg-soft" role="status" data-removal>
-        {{ full(one) }} resolves what is not pushed, and is removed once nothing is left. “Keep it”
-        or a message from its Chat tab calls that off; typing in its Terminal tab does not.
-      </p>
-    }
-    @if (leaving().length) {
-      <ui-action-button class="mt-1" [action]="keep()" />
-    }
-    @for (one of stayed(); track one.agentId) {
-      <p class="m-0 mt-1 max-w-[48rem] text-danger" role="status" data-stayed>
-        {{ full(one) }} was not removed: {{ one.removal?.keptBecause }}.
-      </p>
-    }
-    @if (confirming(); as verb) {
-      <p class="m-0 mt-1 max-w-[48rem] text-fg-soft" role="status" data-confirm>
-        {{ verb === 'stop' ? stopSays() : removeSays() }}
-      </p>
+      }
     }
     @if (problem(); as problem) {
       <p class="m-0 mt-1 text-danger" role="alert">{{ problem }}</p>
@@ -148,6 +264,8 @@ export class AdhocActions {
   private readonly removing = qitsMutation(ADHOC_REMOVE);
   private readonly resolving = qitsMutation(ADHOC_RESOLVE);
   private readonly keeping = qitsMutation(ADHOC_KEEP);
+  private readonly transitioning = qitsMutation(ADHOC_TRANSITION);
+  private readonly cancellingTransition = qitsMutation(ADHOC_CANCEL_TRANSITION);
 
   /** The agents the verbs are for. */
   readonly agents = input.required<readonly AdhocTarget[]>();
@@ -158,14 +276,26 @@ export class AdhocActions {
   /** The leader's machine, where the files are. */
   readonly host = input<string | null | undefined>(null);
 
+  /** True when showing a removed agent's preserved transition / handover only. */
+  readonly removed = input(false);
+
   /** A verb was answered or refused: the page reads again. */
   readonly changed = output<void>();
+
+  protected readonly replacement = outcomes('open-replacement-agent', {
+    open: exit('agents/:agentId'),
+  });
+
+  protected readonly harnessName = harnessName;
+  protected readonly minute = (instant: string) => utcMinute(instant);
 
   protected readonly pending = signal<Verb | null>(null);
   private readonly asking = signal<Verb | null>(null);
   private askedAt = 0;
   /** The verb asked about. */
   protected readonly confirming = this.asking.asReadonly();
+  protected readonly selectedHarness = signal<Harness | null>(null);
+  protected readonly transitionReason = signal('');
   private readonly refused = signal<readonly Refused[]>([]);
   /** The agents a removal was refused for, which force may remove; not one gone since. */
   protected readonly kept = computed(() =>
@@ -193,6 +323,46 @@ export class AdhocActions {
     this.agents().filter(({ removal }) => removal?.keptBecause),
   );
 
+  /** Agents with a recorded harness transition or preserved handover. */
+  protected readonly withTransition = computed(() =>
+    this.agents().filter(
+      ({ transition }) =>
+        transition &&
+        (transition.status !== 'CANCELLED' ||
+          !!transition.handover ||
+          !!transition.replacementAgentId),
+    ),
+  );
+
+  /** The single target agent when not acting on a whole workspace. */
+  protected readonly singleTarget = computed(() =>
+    !this.whole() && this.agents().length === 1 ? this.agents()[0] : null,
+  );
+
+  /** Target harnesses other than the single agent's current harness. */
+  protected readonly targetHarnesses = computed((): readonly Harness[] => {
+    const current = this.singleTarget()?.harness;
+    return WORKER_HARNESSES.filter((h) => h !== current);
+  });
+
+  /** The currently chosen target harness in the Switch harness confirmation. */
+  protected readonly chosenHarness = computed((): Harness | null => {
+    const picked = this.selectedHarness();
+    const targets = this.targetHarnesses();
+    if (picked && targets.includes(picked)) return picked;
+    return targets[0] ?? null;
+  });
+
+  /** Whether Switch harness… is offered: single running agent not already removing or transitioning. */
+  protected readonly switchable = computed(() => {
+    const agent = this.singleTarget();
+    if (!agent || agent.runState === 'STOPPED') return false;
+    if (agent.removal?.askedAt && !agent.removal.keptBecause) return false;
+    const status = agent.transition?.status;
+    if (status === 'HANDOVER' || status === 'REPLACING') return false;
+    return this.targetHarnesses().length > 0;
+  });
+
   protected readonly running = computed(() =>
     this.agents().filter((agent) => agent.runState !== 'STOPPED'),
   );
@@ -215,6 +385,32 @@ export class AdhocActions {
 
   protected readonly stop = computed(() => this.asked('stop', 'Stop', 'Stopping…'));
   protected readonly remove = computed(() => this.asked('remove', 'Remove', 'Removing…'));
+
+  protected readonly switchHarness = computed((): Action => ({
+    label: this.pending() === 'transition' ? 'Switching…' : 'Switch harness…',
+    variant: 'muted',
+    disabled: this.pending() !== null || !this.switchable(),
+    callback: () => {
+      this.problem.set(null);
+      if (this.asking() === 'transition') {
+        this.asking.set(null);
+      } else {
+        this.selectedHarness.set(null);
+        this.transitionReason.set('');
+        this.asking.set('transition');
+      }
+    },
+  }));
+
+  protected readonly confirmSwitch = computed((): Action => ({
+    label: this.pending() === 'transition' ? 'Switching…' : 'Confirm switch',
+    variant: 'success',
+    disabled: this.pending() !== null || !this.chosenHarness(),
+    callback: () => {
+      const target = this.singleTarget();
+      if (target) void this.run('transition', [target], false);
+    },
+  }));
 
   protected readonly force = computed((): Action => ({
     label: this.pending() === 'remove' ? 'Removing…' : 'Remove anyway',
@@ -256,7 +452,45 @@ export class AdhocActions {
     // Nothing is left to stop: the question is over, also when an agent starts again later.
     effect(() => {
       if (this.asking() === 'stop' && !this.running().length) this.asking.set(null);
+      if (this.asking() === 'transition' && !this.switchable()) this.asking.set(null);
     });
+  }
+
+  protected text(event: Event): string {
+    return (event.target as HTMLInputElement).value;
+  }
+
+  protected cancelTransition(agent: AdhocTarget): Action {
+    return {
+      label: this.pending() === 'cancel-transition' ? 'Cancelling…' : 'Cancel transition',
+      variant: 'muted',
+      disabled: this.pending() !== null,
+      callback: () => void this.run('cancel-transition', [agent], false),
+    };
+  }
+
+  protected transitionLine(agent: AdhocTarget, tr: AdhocTransition): string {
+    const who = fullNameOf(agent);
+    const target = tr.targetHarness ? harnessName(tr.targetHarness) : null;
+    const auto = tr.automatic ? ' (automatic weekly-quota handover)' : '';
+    switch (tr.status) {
+      case 'HANDOVER':
+        return target
+          ? `${who} is handing over to switch to ${target}${auto}.`
+          : `${who} is writing its handover before decommissioning${auto}.`;
+      case 'REPLACING':
+        return target
+          ? `${who} finished its handover and is starting the replacement on ${target}.`
+          : `${who} finished its handover and is completing decommission.`;
+      case 'COMPLETED':
+        return target
+          ? `${who} switched to ${target}${auto}.`
+          : `${who} completed its handover and was decommissioned${auto}.`;
+      case 'FAILED':
+        return `${who} failed to switch harness${tr.failureReason ? `: ${tr.failureReason}` : ''}.`;
+      default:
+        return `${who} has a harness transition (${tr.status ?? 'unknown'}).`;
+    }
   }
 
   protected why({ agent, refusal }: Refused): string {
@@ -300,7 +534,16 @@ export class AdhocActions {
             ? await outcomeOf(this.stopping, { path })
             : verb === 'resolve'
               ? await outcomeOf(this.resolving, { path })
-              : await outcomeOf(this.keeping, { path });
+              : verb === 'transition'
+                ? await outcomeOf(this.transitioning, {
+                    path,
+                    body: this.transitionReason().trim()
+                      ? { harness: this.chosenHarness(), reason: this.transitionReason().trim() }
+                      : { harness: this.chosenHarness() },
+                  })
+                : verb === 'cancel-transition'
+                  ? await outcomeOf(this.cancellingTransition, { path })
+                  : await outcomeOf(this.keeping, { path });
       if (!outcome.ok) refused.push({ agent, refusal: outcome });
     }
     this.pending.set(null);
