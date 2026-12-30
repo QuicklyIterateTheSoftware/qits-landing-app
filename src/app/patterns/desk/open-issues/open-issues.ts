@@ -102,9 +102,9 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
                 qitsField="title"
               />
             </div>
-            <p class="mt-1 mb-2 text-sm text-fg-soft">
+            <div class="mt-1 mb-2">
               <app-issue-description [qualifiedId]="ref(issue)" [slug]="slugOf(issue)" />
-            </p>
+            </div>
             <textarea
               class="block w-full rounded-md border border-line-strong px-2 py-1.5 text-sm"
               rows="2"

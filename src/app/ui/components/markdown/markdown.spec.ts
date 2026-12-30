@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { QITS_SIGN_IN, QitsBearerFetch } from '@qits/angular';
 import { SelectedProject } from '$core/projects/selected-project';
 import { provideQitsWorkBriefs, type QitsWorkBrief } from '$core/work/work-briefs';
@@ -9,12 +10,15 @@ import { testWorkLink } from '../../../../testing/work-link';
 
 @Component({
   imports: [Markdown],
-  template: `<ui-markdown [text]="text()" [resolveUrl]="resolve" [workProject]="project()" />`,
+  template: `<div (click)="outerClicks = outerClicks + 1">
+    <ui-markdown [text]="text()" [resolveUrl]="resolve" [workProject]="project()" />
+  </div>`,
 })
 class Host {
   readonly text = signal('');
   readonly project = signal<string | undefined>(undefined);
   readonly resolve = (url: string) => (url.startsWith('/') ? `https://example.test${url}` : url);
+  outerClicks = 0;
 }
 
 /** Renders `text` and waits for the parser. */
@@ -99,7 +103,7 @@ describe('Markdown', () => {
       });
     });
 
-    const container = (element: HTMLElement) => element.querySelectorAll('div')[0];
+    const container = (element: HTMLElement) => element.querySelectorAll('ui-markdown > div')[0];
 
     it('without workProject, leaves the HTML exactly as rendered and asks for no brief', async () => {
       const element = await rendered(TEXT);
@@ -207,6 +211,132 @@ describe('Markdown', () => {
       expect(element.querySelector('img')?.getAttribute('src')).toBe(
         'https://images.example.org/a.png',
       );
+    });
+  });
+
+  describe('internal link navigation (qits-6042)', () => {
+    let router: Router;
+    let navigateByUrl: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+      TestBed.configureTestingModule({
+        providers: [
+          provideRouter([]),
+          testWorkLink,
+          provideQitsWorkBriefs(async () => []),
+          {
+            provide: SelectedProject,
+            useValue: { projects: resourceStub({ entries: [] }) },
+          },
+        ],
+      });
+      router = TestBed.inject(Router);
+      navigateByUrl = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    });
+
+    function clickLink(anchor: HTMLAnchorElement, init: MouseEventInit = {}) {
+      const event = new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+        ...init,
+      });
+      anchor.dispatchEvent(event);
+      return event;
+    }
+
+    it('navigates root-relative links via Router preserving query and fragment and stops propagation', async () => {
+      const fixture = await renderedFixture(
+        'Open [Agent configuration](/agent-configuration), [Orphaned](/work/orphaned?project=qits), or [Secret](/system/egress/secrets#PROJECT_QITS_GITHUB_BACKUP).',
+      );
+      const links = [...(fixture.nativeElement as HTMLElement).querySelectorAll('a')];
+      expect(links).toHaveLength(3);
+
+      for (const [index, expected] of [
+        '/agent-configuration',
+        '/work/orphaned?project=qits',
+        '/system/egress/secrets#PROJECT_QITS_GITHUB_BACKUP',
+      ].entries()) {
+        const event = clickLink(links[index]);
+        expect(event.defaultPrevented).toBe(true);
+        expect(navigateByUrl).toHaveBeenCalledWith(expected);
+      }
+      expect(fixture.componentInstance.outerClicks).toBe(0);
+    });
+
+    it('navigates same-origin absolute links via Router', async () => {
+      const origin = window.location.origin;
+      const fixture = await renderedFixture(
+        `See ${origin}/system/egress/secrets?foo=1#MY_SECRET for details.`,
+      );
+      const link = (fixture.nativeElement as HTMLElement).querySelector('a')!;
+      const event = clickLink(link);
+      expect(event.defaultPrevented).toBe(true);
+      expect(navigateByUrl).toHaveBeenCalledWith('/system/egress/secrets?foo=1#MY_SECRET');
+      expect(fixture.componentInstance.outerClicks).toBe(0);
+    });
+
+    it('passes through external, API, docs bundle, hash-only, unsafe, download, and target=_blank links', async () => {
+      const fixture = await renderedFixture(
+        [
+          '[External](https://example.org/docs)',
+          '[API](/projects/api/work/qits-1)',
+          '[Docs](/artifacts/docs/qits-landing-app/latest/index.html)',
+          '[Hash](#section)',
+          '[Unsafe](javascript:alert(1))',
+          '<a href="/agent-configuration" download>Download</a>',
+          '<a href="/agent-configuration" target="_blank">Blank</a>',
+        ].join(' '),
+      );
+      const links = [...(fixture.nativeElement as HTMLElement).querySelectorAll('a')];
+      expect(links).toHaveLength(7);
+
+      for (const link of links) {
+        const event = clickLink(link);
+        expect(event.defaultPrevented).toBe(false);
+      }
+      expect(navigateByUrl).not.toHaveBeenCalled();
+      expect(fixture.componentInstance.outerClicks).toBe(0);
+    });
+
+    it('passes through modified and non-primary clicks', async () => {
+      const fixture = await renderedFixture('[Agent configuration](/agent-configuration)');
+      const link = (fixture.nativeElement as HTMLElement).querySelector('a')!;
+
+      for (const init of [
+        { metaKey: true },
+        { ctrlKey: true },
+        { shiftKey: true },
+        { altKey: true },
+        { button: 1 },
+      ]) {
+        const event = clickLink(link, init);
+        expect(event.defaultPrevented).toBe(false);
+      }
+      expect(navigateByUrl).not.toHaveBeenCalled();
+      expect(fixture.componentInstance.outerClicks).toBe(0);
+    });
+
+    it('does not hijack qits-work-ref, qits-text-ref, or data-qits-outcome links', async () => {
+      const fixture = await renderedFixture(
+        'Ask @desk about qits-12, or [Custom](/agent-configuration).',
+        'qits',
+      );
+      const element = fixture.nativeElement as HTMLElement;
+      const deskLink = element.querySelector<HTMLAnchorElement>('qits-text-ref a')!;
+      expect(deskLink).not.toBeNull();
+      clickLink(deskLink);
+      // Only QitsTextRef's own [qitsExit] navigates (once); Markdown does not double-navigate.
+      expect(navigateByUrl).toHaveBeenCalledTimes(1);
+
+      navigateByUrl.mockClear();
+      const outcomeLink = element.querySelector<HTMLAnchorElement>(
+        'a[href="/agent-configuration"]',
+      )!;
+      outcomeLink.setAttribute('data-qits-outcome', 'custom:go');
+      const event = clickLink(outcomeLink);
+      expect(event.defaultPrevented).toBe(false);
+      expect(navigateByUrl).not.toHaveBeenCalled();
     });
   });
 });

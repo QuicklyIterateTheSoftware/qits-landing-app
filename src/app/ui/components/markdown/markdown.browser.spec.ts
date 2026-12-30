@@ -201,6 +201,9 @@ describe('Markdown with work references (browser)', () => {
           { path: 'agents/:agentId', component: PageStub },
           { path: 'nodes/:node', component: PageStub },
           { path: 'toggles/:slug', component: PageStub },
+          { path: 'agent-configuration', component: PageStub },
+          { path: 'work/orphaned', component: PageStub },
+          { path: 'system/egress/secrets', component: PageStub },
         ]),
         // The app's own link (`open-work-ref:opened`, qits-2042), so the panel's link is its exit.
         workLink,
@@ -376,4 +379,39 @@ describe('Markdown with work references (browser)', () => {
       expect(TestBed.inject(Router).url).toBe(url);
     });
   }
+
+  it('navigates relative and same-origin Markdown links via the router, keeping query and fragment, alongside code and work-ref popovers (qits-6042)', async () => {
+    const origin = location.origin;
+    const { fixture, view, refOf, panel } = await render(
+      `Open [Agent configuration](/agent-configuration), [Orphaned work](/work/orphaned?project=qits), ` +
+        `[Egress secrets](/system/egress/secrets#PROJECT_QITS_GITHUB_BACKUP), or ` +
+        `${origin}/work/orphaned?project=nodes#top, or run \`qits workspaces sign-in --harness claude --renew\` ` +
+        `(see ${ticket.qualifiedId}).`,
+    );
+    const router = TestBed.inject(Router);
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('code')?.textContent).toBe(
+      'qits workspaces sign-in --harness claude --renew',
+    );
+
+    const ref = refOf(ticket.qualifiedId);
+    await expect.element(ref).toHaveClass('qits-work-ref');
+    await userEvent.hover(ref);
+    await expect.element(panel).toBeVisible();
+    await commands.parkPointer();
+
+    await userEvent.click(view.getByRole('link', { name: 'Agent configuration', exact: true }));
+    await expect.poll(() => router.url).toBe('/agent-configuration');
+
+    await userEvent.click(view.getByRole('link', { name: 'Orphaned work', exact: true }));
+    await expect.poll(() => router.url).toBe('/work/orphaned?project=qits');
+
+    await userEvent.click(view.getByRole('link', { name: 'Egress secrets', exact: true }));
+    await expect.poll(() => router.url).toBe('/system/egress/secrets#PROJECT_QITS_GITHUB_BACKUP');
+
+    await userEvent.click(
+      view.getByRole('link', { name: `${origin}/work/orphaned?project=nodes#top`, exact: true }),
+    );
+    await expect.poll(() => router.url).toBe('/work/orphaned?project=nodes#top');
+  });
 });

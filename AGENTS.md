@@ -362,11 +362,11 @@ project's slug as `workProject` and puts `[qitsWorkRefs]` (`ui/components/work-r
 rendered HTML, so every work id in the text (a code span's too, not a link's) becomes a
 reference after the render, and so do the other references (below), but never in code; without
 `workProject` the HTML is exactly as rendered (dossier pages, ideas). The detail bodies (`app-{epic,feature,task,ticket}-detail`, `SelectedProject.slug()`) pass it to the
-description and to `app-work-comments` (`project`), and the Schedule tab to each acceptance
-criterion. Plain-text work text renders through `<qits-commit-message>`: a ticket's impetus (a
-`WorkField` with `workProject`; a field without one, an id or a name, stays text) and an open
-issue's description on the Desk (`app-issue-description`, `slug`; each issue's own `WORK_ITEM`
-read, qits-2146).
+description and to `app-work-comments` (`project`), the Schedule tab passes it to each acceptance
+criterion, and an open issue's description on the Desk (`app-issue-description`, `slug`; each
+issue's own `WORK_ITEM` read, qits-2146, qits-6042) renders through `<ui-markdown>` the same way.
+Plain-text work text renders through `<qits-commit-message>`: a ticket's impetus (a `WorkField`
+with `workProject`; a field without one, an id or a name, stays text).
 
 Work references in commit subjects (qits-1897): a release request's Commits tab (`ui-branch-boxes`,
 given the project's `slug` as `project`) and a pin's commits on the Changes tab

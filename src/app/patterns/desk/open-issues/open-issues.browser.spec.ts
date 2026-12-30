@@ -92,6 +92,16 @@ describe('OpenIssues (screenshots)', () => {
     fixture.detectChanges();
     const locator = page.elementLocator(fixture.nativeElement as HTMLElement);
     await expect.element(locator).toMatchTextContent(issue.title);
+    if (issue.description) {
+      await expect
+        .poll(() => {
+          const div = (fixture.nativeElement as HTMLElement).querySelector(
+            'app-issue-description ui-markdown > div',
+          );
+          return !!div && !div.classList.contains('hidden');
+        })
+        .toBe(true);
+    }
     return { locator, issue };
   }
 
@@ -138,5 +148,45 @@ describe('OpenIssues (screenshots)', () => {
       .toMatchTextContent('The open issues could not be read.');
     await commands.parkPointer();
     await expect.element(locator).toMatchScreenshot('error', { kind: 'ERROR' });
+  });
+
+  it('renders Markdown headings, lists, emphasis, and code blocks inside a Desk issue card (qits-6042)', async () => {
+    const list = await goldenMaster(OPEN_ISSUES, 'listWork');
+    const markdownItem = await goldenMaster('an epic in detail', 'getWork');
+
+    const fixture = TestBed.createComponent(OpenIssues);
+    const all = TestBed.inject(AllOpenIssues);
+    all.follow(fixture.debugElement.injector.get(DestroyRef));
+    fixture.componentRef.setInput('read', all.resource);
+    (fixture.nativeElement as HTMLElement).style.width = '40rem';
+    fixture.detectChanges();
+    await settle();
+
+    http.expectOne('/projects/api/work?archetype=ISSUE&status=OPEN').flush(list);
+    for (let i = 0; i < 3; i++) {
+      await settle();
+      TestBed.tick();
+    }
+    fixture.detectChanges();
+    await settle();
+
+    for (const { qualifiedId } of list.entities) {
+      const read = http.expectOne(`/projects/api/work/${qualifiedId}`);
+      if (qualifiedId === markdownItem.qualifiedId) read.flush(markdownItem);
+      else read.flush(null, { status: 404, statusText: 'Not Found' });
+    }
+    await settle();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const locator = page.elementLocator(host);
+    await expect.element(locator.getByRole('heading', { name: 'Why' })).toBeVisible();
+    await expect.element(locator.getByRole('heading', { name: 'What' })).toBeVisible();
+    expect(host.querySelector('app-issue-description strong')?.textContent).toBe('CSV export');
+    expect(host.querySelector('app-issue-description pre code')?.textContent).toContain(
+      'GET /billing/api/invoices/export',
+    );
+    expect(host.querySelector('li > p')).toBeNull();
   });
 });
