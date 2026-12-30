@@ -73,7 +73,7 @@
     "@qits/system-golden-masters": "2026.1229.233724",
     "@qits/toggles-golden-masters": "2026.1230.12652",
     "@qits/workspace-daemon-golden-masters": "^2026.1230.45920",
-    "@qits/workspaces-golden-masters": "2026.1230.10832",
+    "@qits/workspaces-golden-masters": "2026.1230.55053",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/express": "^5.0.1",
     "@types/node": "^26.6.5",
