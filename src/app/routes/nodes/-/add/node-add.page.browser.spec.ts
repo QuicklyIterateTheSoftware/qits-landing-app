@@ -13,6 +13,7 @@ import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
 
 const PROVIDER = 'nodes-control';
 const NODES = 'nodes, asked by an admin';
+const NONE = 'no nodes, asked by an admin';
 const NOT_JOINED = 'a target that has not joined, asked by an admin';
 const TAKEN = 'a node to create or rename whose name another has, asked by an admin';
 const NO_OUTSIDE = 'a service without a public address, asked by an admin for a machine outside';
@@ -143,5 +144,36 @@ describe('NodeAddPage (screenshots)', () => {
       .toMatchScreenshot('invited', { kind: 'DATA' });
     await userEvent.click(view.getByRole('button', { name: 'Done' }));
     await leftForOverview(opened);
+  });
+
+  it('offers to remove an unjoined node after taking its invite back (qits-6013)', async () => {
+    const opened = await render('/nodes/-/add?target=spare');
+    const view = page.elementLocator(opened.page);
+    await userEvent.click(view.getByRole('button', { name: 'Make the invite' }));
+    await opened.settled();
+    reads('/nodes/api/join-tokens').flush(
+      await goldenMaster(NOT_JOINED, 'createJoinToken', PROVIDER),
+      { status: 201, statusText: 'Created' },
+    );
+    await opened.settled();
+    await userEvent.click(view.getByRole('button', { name: 'Take the invite back' }));
+    await opened.idle();
+    reads('/nodes/api/nodes/spare/join-token').flush(
+      await goldenMaster(NODES, 'revokeJoinToken', PROVIDER),
+    );
+    await opened.idle();
+    reads('/nodes/api/nodes').flush(await goldenMaster(NODES, 'listNodes', PROVIDER));
+    await opened.settled();
+    await expect.element(view.getByText('The invite of spare is taken back.')).toBeVisible();
+    await userEvent.click(view.getByRole('button', { name: 'Remove spare from the list' }));
+    await opened.idle();
+    // `NODE_DELETE` is status-only; the 200 golden master writes `?leaveBehind=true` into `path`
+    // and is not in the pact, so answer with 204.
+    reads('/nodes/api/nodes/spare/entry').flush(null, { status: 204, statusText: 'No Content' });
+    await opened.idle();
+    reads('/nodes/api/nodes').flush(await goldenMaster(NONE, 'listNodes', PROVIDER));
+    await opened.settled();
+    await expect.element(view.getByText('spare is removed from the list.')).toBeVisible();
+    await expect.element(view.getByRole('combobox', { name: 'Machine' })).toHaveValue('');
   });
 });

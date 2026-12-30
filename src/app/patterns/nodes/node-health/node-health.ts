@@ -12,7 +12,7 @@ import type { NodeEntry } from '$core/nodes/nodes.consumes';
 /**
  * That a node gets no new containers because something is wrong with its machine, since when and why
  * (nodes-145): one line in the list of nodes, and on the node's own page (`explain`) also what that means.
- * Nothing for a node that is well. There is nothing to press: it ends by itself.
+ * Nothing for a node that is well. Fixing the cause on the machine ends it once the check passes.
  */
 @Component({
   selector: 'app-node-health',
@@ -34,7 +34,8 @@ import type { NodeEntry } from '$core/nodes/nodes.consumes';
         <p class="m-0 font-semibold">{{ text }}</p>
         @if (explain()) {
           <p class="mt-1 mb-0">
-            What runs there goes on. It gets new containers again by itself, once this is over.
+            What runs there goes on. Fix the cause on the machine (for a full disk, run clean-up
+            below or free space there); it takes new containers again as soon as the check passes.
           </p>
         }
       </div>

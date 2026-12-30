@@ -15,8 +15,8 @@ import { TARGET_LEASES } from './leases.operations';
 /**
  * The leases' part of qits-landing-app's pact with qits-system-goservice (qits-2351,
  * `leases.operations.ts`), in `pacts/qits-landing-app_qits-system-goservice.json` — the same file
- * `targets.operations.pact.spec.ts` and `swarm.operations.pact.spec.ts` own their parts of
- * (`assertPactPart`).
+ * `targets.operations.pact.spec.ts` and `target-maintenance.operations.pact.spec.ts` own their
+ * parts of (`assertPactPart`).
  *
  * A target's card on the Targets page lists its leases (`show-target-leases`,
  * `listLeases?targetId=`) in "a connected target with leases" (a CI and a WORKSPACE lease, both

@@ -219,6 +219,8 @@ describe('NodePage', () => {
       `no new containers since ${localMinute(unwell.health!.since)}: ${unwell.health!.reason}`,
     );
     expect(said).toContain('What runs there goes on.');
+    expect(said).toContain('Fix the cause on the machine');
+    expect(said).not.toContain('by itself');
     await press('Refresh');
     await answer({ ...unwell, health: null });
     expect(element().querySelector('[data-unwell]')).toBeNull();
@@ -521,7 +523,7 @@ describe('NodePage', () => {
     expect(element().textContent).toContain('not joined');
   });
 
-  it('takes the unused invite of a target that has not joined back', async () => {
+  it('takes the unused invite of a target that has not joined back, and offers to remove it', async () => {
     await open('spare');
     const { node: invited } = nodesGoldenMaster<{ node: object }>(NOT_JOINED, 'createJoinToken');
     await answer(invited);
@@ -536,6 +538,24 @@ describe('NodePage', () => {
     expect(element().querySelector('app-node-resources')).toBeNull();
     expect(element().querySelector('app-node-subnets')).toBeNull();
     expect(element().querySelector('[data-invite]')).toBeNull();
+    expect(text('[data-invite-taken-back]')).toContain('The invite is taken back.');
+
+    // Refusal stays on the page and shows the reason.
+    await press('Remove spare from the list');
+    const refused = http.expectOne(`${API}/nodes/spare/entry`);
+    expect(refused.request.method).toBe('DELETE');
+    refused.flush(null, { status: 403, statusText: 'Forbidden' });
+    await redraw();
+    expect(text('[data-invite-taken-back] [role="alert"]')).toBe(EDIT_FORBIDDEN);
+
+    // Success navigates back to the nodes list.
+    const go = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    await press('Remove spare from the list');
+    const deleted = http.expectOne(`${API}/nodes/spare/entry`);
+    expect(deleted.request.method).toBe('DELETE');
+    deleted.flush(nodesGoldenMaster(NODES, 'deleteNode'));
+    await redraw();
+    expect(go).toHaveBeenCalledWith('/nodes', undefined);
   });
 
   it('reads again when nodes changed, and keeps what is typed in an open field', async () => {

@@ -216,7 +216,7 @@ describe('NodeAddPage', () => {
     expect(alert()).toBeNull();
   });
 
-  it('takes the invite back, and says so', async () => {
+  it('takes the invite back, offers to remove an unjoined node from the list, and removes it', async () => {
     await open('spare');
     await invite();
     await press('Take the invite back');
@@ -228,6 +228,59 @@ describe('NodeAddPage', () => {
     await redraw();
     expect(element().textContent).toContain('The invite of spare is taken back.');
     expect(element().textContent).not.toContain(made().token);
+
+    // Refusal keeps the banner and shows the reason.
+    await press('Remove spare from the list');
+    const refused = http.expectOne(`${API}/nodes/spare/entry`);
+    expect(refused.request.method).toBe('DELETE');
+    refused.flush(null, { status: 403, statusText: 'Forbidden' });
+    await redraw();
+    expect(alert()?.textContent).toContain('Only an administrator');
+
+    // Success removes the entry, reloads the list, and clears the chosen target.
+    await press('Remove spare from the list');
+    const deleted = http.expectOne(`${API}/nodes/spare/entry`);
+    expect(deleted.request.method).toBe('DELETE');
+    deleted.flush(nodesGoldenMaster(NODES, 'deleteNode'));
+    await redraw();
+    http
+      .expectOne(`${API}/nodes`)
+      .flush(
+        nodesGoldenMaster<{ target: string }[]>(NODES, 'listNodes').filter(
+          ({ target }) => target !== 'spare',
+        ),
+      );
+    await redraw();
+    expect(element().querySelector('[data-removed]')?.textContent?.trim()).toBe(
+      'spare is removed from the list.',
+    );
+    expect(field<HTMLSelectElement>('target').value).toBe('');
+  });
+
+  it('does not offer to remove a joined node after taking its invite back', async () => {
+    await open('laptop');
+    await press('Make the invite');
+    const joinedInvite = {
+      ...made(),
+      node: {
+        ...nodesGoldenMaster<{ target: string; joinedAt: string | null }>(NODES, 'getNode'),
+        target: 'laptop',
+      },
+    };
+    http
+      .expectOne(`${API}/join-tokens`)
+      .flush(joinedInvite, { status: 201, statusText: 'Created' });
+    await redraw();
+    await press('Take the invite back');
+    http
+      .expectOne(`${API}/nodes/laptop/join-token`)
+      .flush(nodesGoldenMaster(NODES, 'revokeJoinToken'));
+    await redraw();
+    http.expectOne(`${API}/nodes`).flush(nodesGoldenMaster(NODES, 'listNodes'));
+    await redraw();
+    expect(element().textContent).toContain('The invite of laptop is taken back.');
+    const buttons = [...element().querySelectorAll('button')].map((b) => b.textContent?.trim());
+    expect(buttons).not.toContain('Remove laptop from the list');
   });
 
   it('warns before a joined node is invited again, and checks the memory limit', async () => {

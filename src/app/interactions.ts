@@ -2211,6 +2211,11 @@ export const INTERACTIONS = {
    */
   'remove-node': 'Removing a node from the network',
   /**
+   * `node-add.page.ts` and `node.page.ts` via `NODE_DELETE` (qits-6013): removes an unjoined node's
+   * entry from the list after taking back its invite.
+   */
+  'delete-node': 'Removing an unjoined node from the list',
+  /**
    * `node-add.page.ts` via `JOIN_TOKEN_CREATE` (qits-5015): the token is shown once. For a new
    * machine it makes the node too (nodes-143).
    */

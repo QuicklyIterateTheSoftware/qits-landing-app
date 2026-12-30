@@ -33,6 +33,7 @@ describe('NodeHealth (screenshots)', () => {
     const node = await goldenMaster<NodeDetails>(UNWELL, 'getNode', 'nodes-control');
     const said = page.elementLocator(render(node, true));
     await expect.element(said).toMatchTextContent('What runs there goes on.');
+    await expect.element(said).toMatchTextContent('Fix the cause on the machine');
     await expect.element(said).toMatchScreenshot('explained', { kind: 'DATA' });
   });
 
