@@ -35,7 +35,7 @@ import { UseRow } from './use-row';
           class="m-0 text-sm text-warning-strong"
           data-silent
           [fieldOf]="owner()"
-          [qitsField]="{ derived: ['containers', 'use.running'] }"
+          [qitsField]="{ derived: ['containers'] }"
         >
           {{ silence() }}
         </p>
@@ -119,7 +119,7 @@ export class UseFigures {
       .sort((a, b) => Date.parse(a) - Date.parse(b))[0];
     const nodes = [...new Set(silent.map((c) => c.node))].join(', ');
     const who = silent.length === 1 ? '1 container was' : `${silent.length} containers were`;
-    const rest = this.use().running ? 'The sums are without it.' : 'It may still run.';
+    const rest = this.at() ? 'The sums are without it.' : 'It may still run.';
     return `${who} not heard of since ${formatInstant(since)}, and neither was ${nodes}. ${
       silent.length === 1
         ? rest
