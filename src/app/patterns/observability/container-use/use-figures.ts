@@ -35,7 +35,7 @@ import { UseRow } from './use-row';
           class="m-0 text-sm text-warning-strong"
           data-silent
           [fieldOf]="owner()"
-          [qitsField]="{ derived: ['containers', 'use'] }"
+          [qitsField]="{ derived: ['containers', 'use.running'] }"
         >
           {{ silence() }}
         </p>
