@@ -3,13 +3,18 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { QITS_DOMAIN_EVENTS, type QitsDomainEvent } from '@qits/angular';
+import { QITS_DOMAIN_EVENTS, QITS_SIGN_IN, QitsTokens, type QitsDomainEvent } from '@qits/angular';
+import { signal } from '@angular/core';
 import { filter, Subject } from 'rxjs';
 import { client as deploymentsClient } from '../../../../../api/deployments/client.gen';
 import { provideHeyApiClient as provideDeploymentsClient } from '../../../../../api/deployments/client/client.gen';
 import { client as nodesClient } from '../../../../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../../../../api/nodes/client/client.gen';
-import { nodesGoldenMaster } from '../../../../../../testing/golden-masters';
+import {
+  deploymentsGoldenMaster,
+  nodesGoldenMaster,
+} from '../../../../../../testing/golden-masters';
+import { FakeLiveStreams } from '../../../../../../testing/live-release';
 import { READ_FORBIDDEN } from '$core/nodes/nodes-refusals';
 import { NodeServicePage } from './node-service.page';
 
@@ -53,8 +58,13 @@ describe('NodeServicePage', () => {
     }
   };
 
-  async function start() {
+  /** The page of a viewer with `roles`; without any nobody is signed in. */
+  async function start(...roles: string[]) {
     events = new Subject();
+    // No live stream: the moves of a service are read at once, and polled.
+    const streams = new FakeLiveStreams();
+    streams.exist = false;
+    const token = ['', btoa(JSON.stringify({ groups: roles })), ''].join('.');
     TestBed.configureTestingModule({
       providers: [
         {
@@ -64,6 +74,20 @@ describe('NodeServicePage', () => {
               events.pipe(filter(({ name }) => names.includes(name ?? ''))),
           },
         },
+        streams.provider,
+        ...(roles.length
+          ? [
+              { provide: QITS_SIGN_IN, useValue: {} },
+              {
+                provide: QitsTokens,
+                useValue: {
+                  renewals: signal(0),
+                  subject: signal('alice'),
+                  accessToken: () => Promise.resolve(token),
+                },
+              },
+            ]
+          : []),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([
@@ -92,6 +116,26 @@ describe('NodeServicePage', () => {
     for (const read of http.match(({ url }) => url.endsWith('/applications'))) {
       read.flush({ applications });
     }
+    await redraw();
+  }
+
+  /** The service's application. Derived: qits-deployments' recordings name no service of nodes-control's. */
+  async function answerApplication() {
+    await answerApplications([
+      {
+        name: 'example',
+        environmentName: 'dev',
+        repositoryName: 'example-service',
+        projectSlug: 'shop',
+      },
+    ]);
+    http
+      .expectOne(({ url }) => url.split('?')[0].endsWith('/deployments'))
+      .flush({
+        deployments: [
+          { applicationName: 'example', environmentName: 'dev', containerName: 'dev-example' },
+        ],
+      });
     await redraw();
   }
 
@@ -215,28 +259,79 @@ describe('NodeServicePage', () => {
   it('leads to its component and the deployment requests of its project', async () => {
     await start();
     await answer(HEALTHY);
-    // Derived: qits-deployments' recordings name no service of nodes-control's.
-    await answerApplications([
-      {
-        name: 'example',
-        environmentName: 'dev',
-        repositoryName: 'example-service',
-        projectSlug: 'shop',
-      },
-    ]);
-    http
-      .expectOne(({ url }) => url.split('?')[0].endsWith('/deployments'))
-      .flush({
-        deployments: [
-          { applicationName: 'example', environmentName: 'dev', containerName: 'dev-example' },
-        ],
-      });
+    await answerApplication();
+    http.expectOne('/deployments/api/moves').flush({ moves: [] });
     await redraw();
     const links = [...element().querySelectorAll('[data-links] a')];
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/projects/shop/components/example-service',
       '/projects/shop/deployments/requests',
     ]);
+  });
+
+  const labels = () =>
+    [...element().querySelectorAll('[data-page-actions] button')].map((each) =>
+      each.textContent?.trim(),
+    );
+  /** The recorded move, as one of this page's service. */
+  const move = (over: object) => ({
+    ...deploymentsGoldenMaster('services that were moved', 'listMoves').moves[0],
+    service: 'dev-example',
+    ...over,
+  });
+
+  it.each([
+    ['qits:desk', ['Move to another node', 'Refresh']],
+    ['qits:agent', ['Refresh']],
+  ])('offers a move to who may move it: %s (qits-5941)', async (role, offered) => {
+    await start(role);
+    await answer(HEALTHY);
+    expect(labels()).toEqual(['Refresh']);
+    await answerApplication();
+    http.expectOne('/deployments/api/moves').flush({ moves: [] });
+    await redraw();
+    expect(labels()).toEqual(offered);
+    if (offered.length === 1) return;
+    element().querySelector<HTMLButtonElement>('[data-page-actions] button')!.click();
+    await redraw();
+    expect(text('[data-choice] h2')).toBe('Move dev-example to another node');
+    http.expectOne(`${API}/nodes`).flush([]);
+  });
+
+  it('leads from the old copy, also once it is gone, to the new one (qits-5941)', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    await start('qits:admin');
+    await answer(HEALTHY);
+    await answerApplication();
+    http.expectOne('/deployments/api/moves').flush({ moves: [move({ step: 'ending' })] });
+    await redraw();
+    const [service] = nodesGoldenMaster(HEALTHY, 'listServices');
+    const copy = { ...service, id: 'new-copy' };
+    http.expectOne(`${API}/services`).flush([service, copy]);
+    await redraw();
+    expect(labels()).toEqual(['Refresh']);
+    expect(text('[data-step="now"]')).toContain('End the old copy on n1');
+
+    // No stream here: the moves are read every 5 s.
+    vi.advanceTimersByTime(5_000);
+    await redraw();
+    http
+      .expectOne('/deployments/api/moves')
+      .flush({ moves: [move({ step: 'done', result: 'moved' })] });
+    await redraw();
+    http.expectOne(`${API}/services`).flush([copy]);
+    http
+      .expectOne(SERVICE)
+      .flush(nodesGoldenMaster(GONE, 'getService'), { status: 404, statusText: 'Not Found' });
+    http.expectOne(`${API}/swarms`).flush(nodesGoldenMaster(HEALTHY, 'listSwarms'));
+    await redraw();
+    expect(text('#move-heading')).toBe('The service moved to workstation');
+    expect(element().querySelector('[data-missing]')).toBeNull();
+    element().querySelector<HTMLAnchorElement>('[data-other-copy]')!.click();
+    await redraw();
+    expect(TestBed.inject(Router).url).toBe('/nodes/-/services/new-copy');
+    expect(element().querySelector('app-service-move')).toBeNull();
+    http.expectOne(`${API}/services/new-copy`).flush(null, { status: 404, statusText: 'x' });
   });
 
   it('asks nobody for the application of another consumer’s service', async () => {
@@ -261,7 +356,7 @@ describe('NodeServicePage', () => {
     http.expectOne(`${API}/swarms`).flush(nodesGoldenMaster(HEALTHY, 'listSwarms'));
     await redraw();
     expect(text('[data-missing]')).toBe(
-      'This service is gone: it was removed or handed back. See all services',
+      'This service is gone: it was removed, handed back or moved to another node. See all services',
     );
     element().querySelector<HTMLAnchorElement>('[data-missing] a')!.click();
     await redraw();

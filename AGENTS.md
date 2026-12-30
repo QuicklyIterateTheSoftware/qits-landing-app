@@ -68,7 +68,9 @@ the open nodes menu (`TARGETS_POLL_MS`); and what a change to a new desk waits f
 open and the Desk page visible (`DESK_CHANGE_POLL_MS`, qits-5859); and the services in the Docker swarms
 of the nodes, with the orphans, read again every 15 s while their page is visible and every 5 s while a
 change or a removal is under way (`pollServices`, `SERVICES_POLL_MS`, `SERVICES_BUSY_POLL_MS`,
-`core/nodes/poll-services.ts`, qits-5769), as nodes-control announces neither. All ask again only after the last
+`core/nodes/poll-services.ts`, qits-5769), as nodes-control announces neither; and a service's move to
+another node, every 5 s while it moves and qits-deployments' live stream is away (`app-service-move`,
+qits-5941), as no event tells of a step. All ask again only after the last
 answer, and at once when the tab is shown again. A subscriber narrows by
 event name and by the ids the payload names (`payloadIds`: project, request, run, work
 item, agent, slot; an agent's work item by its qualified id, `workQualifiedId`; `payload` is a JSON string; a project
@@ -890,8 +892,8 @@ service is addressed by its id, `/nodes/-/services/<id>` (`NodeServicePage`): it
 its last change with the failed tasks and the end of their output (`app-service-result`), its tasks,
 and, folded, the earlier changes (`SERVICE_RESULTS`, read when opened), the environment with the names of
 its secrets, and Docker's inspect document. `core/nodes/node-services.ts` has the words and the colours: a
-result that was rolled back or failed is red although the service runs. Both pages only show; removing an
-orphan is the one write. A swarm that is away hides nothing: a warning names the manager, and each
+result that was rolled back or failed is red although the service runs. Both
+pages only show, but for the removal of an orphan and the move of a service (below). A swarm that is away hides nothing: a warning names the manager, and each
 service says the state from before. A node that says it is in a swarm that nobody reports is named on the
 list (`unreportedNodes`). Both pages poll (`pollServices`) and follow `SERVICE_EVENTS`.
 A service of the consumer `qits-deployments` leads to its component and its project's deployment requests
@@ -901,6 +903,18 @@ deployment on a component's tile open the service's page when nodes-control has 
 answer. No recording of qits-deployments names a service of nodes-control's recordings, so the pages'
 plain specs derive one, and the components' browser specs (`app-service-links`, `app-deployment-container`,
 `app-unreported-node`) shoot and follow these links with a name or a node as their input.
+
+_Move to another node_ on the page of such a service (qits-5941, `app-service-move`,
+`core/deployments/service-moves.ts` has the words) is offered to the roles that may (`MOVE_ROLES`, read
+from the token by `viewerHasRole`, `core/auth/viewer-roles.ts`). It asks the deployer for each node with
+`check` (`MOVE_SERVICE`), shows its reason as it is, and confirms before the move. The move itself is the
+newest one of the service in `SERVICE_MOVES`, so everybody sees it, whenever they open the page; the live
+stream of the project's deployments names the application at each step. A move can go from any step to
+`removing`, so the way back is one sentence and not a list. Both copies have the same name and an id, and
+so a page, of their own: the old copy's page leads to the one that is to run (`SERVICE_NAMES`), also once
+the old one is a 404, but only while the page stays open, as a 404 names no service. A failed move
+shows until the service is changed again. `src/testing/browser/service-moves.ts` makes the recordings of
+the two providers name one service.
 
 The clean-up of a node (qits-5497, nodes-control's contract §20.4): below its containers, and so only once
 its agent has reported Docker, `app-node-cleanup` shows what the agent removed in the last 30 days and how

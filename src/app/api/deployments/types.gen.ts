@@ -4,11 +4,157 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+/**
+ * Who updates a service: nodes, nodes-control. docker says that nodes-control does not have it, and then nobody updates it. The others are moves that have not ended.
+ */
+export type HomeState = 'docker' | 'taking-over' | 'nodes' | 'handing-back' | 'removing';
+
+export type ServiceHome = {
+    /**
+     * The service's name in the swarm
+     */
+    service: string;
+    applicationName: string;
+    environmentName: string | null;
+    home: HomeState;
+    /**
+     * The node in whose swarm it runs, as `qits nodes list` names it. Of a swarm with several nodes all their hostnames. Null while that is not known
+     */
+    node: string | null;
+    /**
+     * Its id at nodes-control
+     */
+    nodesId: string | null;
+    /**
+     * What became of the last move, when it did not go as planned
+     */
+    problem: string | null;
+    /**
+     * Null for a service that nodes-control never had
+     */
+    changedAt: string | null;
+    changedBy: string | null;
+};
+
+export type ServiceHomeList = {
+    services: Array<ServiceHome>;
+};
+
+export type MoveRequest = {
+    /**
+     * The node to move to, by its name or id
+     */
+    node: string;
+    /**
+     * Only say whether it can move, and change nothing
+     */
+    check?: boolean;
+};
+
+/**
+ * What the move does now. switching-back, draining-back and removing are the way back
+ */
+export type MoveStep = 'checking' | 'starting' | 'testing' | 'switching' | 'draining' | 'ending' | 'done' | 'switching-back' | 'draining-back' | 'removing';
+
+export type MoveResult = 'moved' | 'failed';
+
+export type ServiceMove = {
+    /**
+     * Null when nothing was begun
+     */
+    id: string | null;
+    applicationName: string;
+    environmentName: string;
+    /**
+     * The service's name in both swarms
+     */
+    service: string;
+    /**
+     * The node that it leaves
+     */
+    from: string;
+    to: string;
+    step: MoveStep;
+    /**
+     * When the step began
+     */
+    since: string | null;
+    /**
+     * Since when nobody answers what the step has to know. Null when it goes on
+     */
+    waiting: string | null;
+    /**
+     * Null while the move is under way
+     */
+    result: MoveResult | null;
+    /**
+     * Why it went back, or what is still to be said of the end
+     */
+    reason: string | null;
+    startedAt: string | null;
+    startedBy: string | null;
+};
+
+export type ServiceMoveList = {
+    moves: Array<ServiceMove>;
+};
+
+export type MoveHomeRequest = {
+    /**
+     * nodes. docker is refused: the deployer has no access to Docker any more
+     */
+    home: 'nodes' | 'docker';
+};
+
+export type HomeChange = {
+    /**
+     * As nodes-control names it. One that begins with docker. is something that the service has and would lose
+     */
+    field: string;
+    /**
+     * Which entry of the field, such as the name of a variable
+     */
+    name: string | null;
+    change: string;
+    replacesTasks: boolean;
+};
+
+export type HomeComparison = {
+    applicationName: string;
+    environmentName: string;
+    service: string;
+    /**
+     * Null when it is not known
+     */
+    found: boolean | null;
+    /**
+     * Null when it is not known, which is not the same as false
+     */
+    replacesTasks: boolean | null;
+    /**
+     * Why the service is not moved to nodes-control now. Null when it may be
+     */
+    blocked: string | null;
+    /**
+     * What would let the definition fail now
+     */
+    problems: Array<string>;
+    changes: Array<HomeChange>;
+};
+
+export type HomeRefused = {
+    message: string;
+    /**
+     * What the move would change, when that is why
+     */
+    comparison: HomeComparison | null;
+};
+
 export type EndpointList = {
     endpoints: Array<DeclaredEndpoint>;
     refusedFiles: Array<RefusedEndpointFile>;
     /**
-     * False when docker did not say which ports are published. A port that no endpoint declares may be missing then
+     * False when it is not known of every service which ports it publishes. A port that no endpoint declares may be missing then
      */
     openPortsKnown: boolean;
 };
@@ -39,7 +185,7 @@ export type DeclaredEndpoint = {
      */
     deployed: boolean;
     /**
-     * Docker reports the port as published by the application's service. Null for a path, and when docker did not say
+     * The swarm reports the port as published by the application's service. Null for a path, and when that is not known
      */
     open: boolean | null;
     /**
@@ -78,7 +224,7 @@ export type PublicEdge = {
      */
     edgeStartedAt: string | null;
     /**
-     * The public port of every host
+     * The port in each url, where the ingress is asked. It is always open. The ingress may publish 443 too, and then services are handed that one
      */
     port: number;
     /**
@@ -296,6 +442,10 @@ export type DriftedService = {
     application: string;
     live: Array<string>;
     verdict: string;
+    /**
+     * What it is compared with, only of a service in the swarm of another node: it gets other servers there than the wanted of the report.
+     */
+    wanted?: Array<string>;
 };
 
 export type EgressGrantTableDto = {
@@ -424,6 +574,14 @@ export type PdApplicationDto = {
     availableOnEnv: boolean;
     branch: string | null;
     healthPath: string | null;
+    /**
+     * The oldest version this application may be rolled back to in this environment, from the highest version that has served there since its last decommission. Null when none is declared
+     */
+    rollbackFloor: string | null;
+    /**
+     * Why the application cannot be rolled back below rollbackFloor. Null when rollbackFloor is null
+     */
+    rollbackFloorReason: string | null;
     createdAt: Instant;
 };
 
@@ -737,12 +895,36 @@ export type ResolverDriftDto = {
     services: Array<DriftedService>;
 };
 
+export type RetireRequest = {
+    /**
+     * Holds the application's databases: they are not deleted until somebody ends the hold with --no-keep-database, or a later deployment of the application is ACTIVE. Without it they are deleted for good 7 days later.
+     */
+    keepDatabase?: boolean;
+};
+
+export type RetiredDatabase = {
+    name: string;
+    /**
+     * The hourly sweep after this time deletes the database for good, with its role. Null when it is kept
+     */
+    dropAfter: string | null;
+    /**
+     * Why the database is kept. Null when it is deleted
+     */
+    keptBecause: string | null;
+};
+
 export type RetireResponse = {
     applicationName: string;
     environmentName: string | null;
     serviceName: string;
     deploymentId: string;
     previousStatus: string;
+    databases: Array<RetiredDatabase>;
+    /**
+     * The same for a person: what becomes of each database, and how to change it
+     */
+    databaseNotice: string;
 };
 
 export type RetirementResponse = {
@@ -793,9 +975,17 @@ export type Route = {
     inject: string | null;
     methods: Array<string>;
     /**
-     * The slug of the project that the grant is for. Null when it is an application's
+     * The slug of the project that declared the grant (including project routes scoped with for: application:<app>). Null when it is an application's own route
      */
     projectSlug: string | null;
+    /**
+     * Optional relative path probed against the route's target to verify its secret. Null when omitted
+     */
+    probe: string | null;
+    /**
+     * Optional token-creation metadata declared alongside the route. Null when omitted
+     */
+    token: TokenMetadata | null;
 };
 
 export type ScaleRequest = {
@@ -828,6 +1018,17 @@ export type SplitCheckDto = {
     bridged: Array<Bridged>;
     misplaced: Array<Misplaced>;
     privateApps: Array<PrivateApp>;
+};
+
+export type TokenMetadata = {
+    provider?: string | null;
+    owner?: string | null;
+    name?: string | null;
+    description?: string | null;
+    expiresIn?: number | null;
+    permissions?: Array<string> | null;
+    url?: string | null;
+    note?: string | null;
 };
 
 export type UpdateEnvironmentRequest = {
@@ -1024,6 +1225,10 @@ export type RedeployApplicationErrors = {
      * A deployment of it is in flight, nothing of it is ACTIVE, no request is on record for its version, or it is this deployer itself
      */
     409: Message;
+    /**
+     * The deployer is restarting for its own update; nothing was queued, try again in a moment
+     */
+    503: Message;
 };
 
 export type RedeployApplicationError = RedeployApplicationErrors[keyof RedeployApplicationErrors];
@@ -1076,9 +1281,13 @@ export type RestartApplicationErrors = {
      */
     409: Message;
     /**
-     * Docker did not say which service this deployer runs as, and it may be this one; nothing was done
+     * This deployer was not told which service it runs as, and it may be this one; nothing was done
      */
     502: Message;
+    /**
+     * The deployer is restarting for its own update; nothing was queued, try again in a moment
+     */
+    503: Message;
 };
 
 export type RestartApplicationError = RestartApplicationErrors[keyof RestartApplicationErrors];
@@ -1092,8 +1301,188 @@ export type RestartApplicationResponses = {
 
 export type RestartApplicationResponse = RestartApplicationResponses[keyof RestartApplicationResponses];
 
-export type RetireApplicationData = {
+export type MoveApplicationData = {
+    body: MoveRequest;
+    path: {
+        /**
+         * The application's name, qits-ci, together with the environment.
+         */
+        applicationId: string;
+    };
+    query?: {
+        /**
+         * The environment's name: dev. An application's id, <environmentId>:<name>, is still taken in place of its name, and names the environment itself.
+         */
+        environment?: string;
+    };
+    url: '/deployments/api/applications/{applicationId}/move';
+};
+
+export type MoveApplicationErrors = {
+    /**
+     * No node, or a name without its environment
+     */
+    400: Message;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such application or node
+     */
+    404: Message;
+    /**
+     * It cannot move there, or not now; the message says why
+     */
+    409: Message;
+    /**
+     * It is not known whether it can move; nothing was changed
+     */
+    502: Message;
+    /**
+     * The deployer is restarting for its own update; nothing was queued, try again in a moment
+     */
+    503: Message;
+};
+
+export type MoveApplicationError = MoveApplicationErrors[keyof MoveApplicationErrors];
+
+export type MoveApplicationResponses = {
+    /**
+     * Nothing was changed: with check it can move, or it is on that node already
+     */
+    200: ServiceMove;
+    /**
+     * The move, with its first step
+     */
+    202: ServiceMove;
+};
+
+export type MoveApplicationResponse = MoveApplicationResponses[keyof MoveApplicationResponses];
+
+export type MoveServiceHomeData = {
+    body: MoveHomeRequest;
+    path: {
+        /**
+         * The application's name, qits-ci, together with the environment.
+         */
+        applicationId: string;
+    };
+    query?: {
+        /**
+         * The environment's name: dev. An application's id, <environmentId>:<name>, is still taken in place of its name, and names the environment itself.
+         */
+        environment?: string;
+    };
+    url: '/deployments/api/applications/{applicationId}/home';
+};
+
+export type MoveServiceHomeErrors = {
+    /**
+     * No such home, or a name without its environment
+     */
+    400: Message;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Nothing is deployed for this application there, and nothing was started by hand
+     */
+    404: Message;
+    /**
+     * Not moved: the comparison forbids it, or something else of this service is under way
+     */
+    409: HomeRefused;
+    /**
+     * nodes-control did not answer, or it is not known what runs; nothing was changed
+     */
+    502: Message;
+    /**
+     * The deployer is restarting for its own update; nothing was queued, try again in a moment
+     */
+    503: Message;
+};
+
+export type MoveServiceHomeError = MoveServiceHomeErrors[keyof MoveServiceHomeErrors];
+
+export type MoveServiceHomeResponses = {
+    /**
+     * The service as it was before the move, which is queued; or as it is, when it is there already
+     */
+    202: ServiceHome;
+};
+
+export type MoveServiceHomeResponse = MoveServiceHomeResponses[keyof MoveServiceHomeResponses];
+
+export type CompareServiceHomeData = {
     body?: never;
+    path: {
+        /**
+         * The application's name, qits-ci, together with the environment.
+         */
+        applicationId: string;
+    };
+    query?: {
+        /**
+         * The environment's name: dev. An application's id, <environmentId>:<name>, is still taken in place of its name, and names the environment itself.
+         */
+        environment?: string;
+    };
+    url: '/deployments/api/applications/{applicationId}/home/comparison';
+};
+
+export type CompareServiceHomeErrors = {
+    /**
+     * Not an application's name, or a name without its environment
+     */
+    400: Message;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Nothing is deployed for this application there
+     */
+    404: Message;
+    /**
+     * There is nothing live to compare, or it is not known how it was deployed
+     */
+    409: Message;
+    /**
+     * nodes-control did not answer, or it is not known what runs
+     */
+    502: Message;
+};
+
+export type CompareServiceHomeError = CompareServiceHomeErrors[keyof CompareServiceHomeErrors];
+
+export type CompareServiceHomeResponses = {
+    /**
+     * The comparison, made now
+     */
+    200: HomeComparison;
+};
+
+export type CompareServiceHomeResponse = CompareServiceHomeResponses[keyof CompareServiceHomeResponses];
+
+export type RetireApplicationData = {
+    /**
+     * Whether its databases are kept; may be omitted
+     */
+    body?: RetireRequest;
     path: {
         /**
          * The application's name, qits-ci, together with the environment.
@@ -1127,13 +1516,17 @@ export type RetireApplicationErrors = {
      */
     404: Message;
     /**
-     * The deploy worker still has work for it, or it is this deployer's own service
+     * The deploy worker still has work for it, or it is this deployer's own service, or keepDatabase came while its database was being deleted
      */
     409: Message;
     /**
-     * Docker could not say how the service is reached, or which service this deployer runs as; nothing was retired
+     * It is not known how the service is reached, or which service this deployer runs as; nothing was retired
      */
     502: Message;
+    /**
+     * The deployer is restarting for its own update; nothing was queued, try again in a moment
+     */
+    503: Message;
 };
 
 export type RetireApplicationError = RetireApplicationErrors[keyof RetireApplicationErrors];
@@ -1182,13 +1575,17 @@ export type RollbackApplicationErrors = {
      */
     404: Message;
     /**
-     * A deployment of it is in flight, nothing of it is ACTIVE, the version never served here or is serving now, it is stop-first at that version without acceptDowntime, or undeclared there, no request is on record for it, or it is this deployer itself
+     * A deployment of it is in flight, nothing of it is ACTIVE, the version never served here or is serving now, the version is below the application's declared rollback floor, it is stop-first at that version without acceptDowntime, or undeclared there, no request is on record for it, or it is this deployer itself
      */
     409: Message;
     /**
      * The git host could not be asked how the version is updated
      */
     502: Message;
+    /**
+     * The deployer is restarting for its own update; nothing was queued, try again in a moment
+     */
+    503: Message;
 };
 
 export type RollbackApplicationError = RollbackApplicationErrors[keyof RollbackApplicationErrors];
@@ -1241,9 +1638,13 @@ export type ScaleApplicationErrors = {
      */
     409: Message;
     /**
-     * Docker did not say which service this deployer runs as, and it may be this one; nothing was done
+     * This deployer was not told which service it runs as, and it may be this one; nothing was done
      */
     502: Message;
+    /**
+     * The deployer is restarting for its own update; nothing was queued, try again in a moment
+     */
+    503: Message;
 };
 
 export type ScaleApplicationError = ScaleApplicationErrors[keyof ScaleApplicationErrors];
@@ -1403,6 +1804,10 @@ export type ListDeploymentRequestsData = {
          */
         environmentId?: string;
         /**
+         * true lists only the requests that wait for their manual deployment now: held, neither started nor declined, and no newer release of the application took their place. Alone it is enough: it lists those of every project and environment, variants included. With applicationName alone it lists those of that application. With the other filters it leaves the held ones of their list. Default false.
+         */
+        held?: boolean;
+        /**
          * With the repoId/version pair: also list the release's VARIANTS' requests (qits-2296), newest-first beside the main application's. Default false — the main application's rows alone. Ignored by the other filters.
          */
         includeVariants?: boolean;
@@ -1421,7 +1826,7 @@ export type ListDeploymentRequestsData = {
 
 export type ListDeploymentRequestsErrors = {
     /**
-     * No filter, or half of the repoId/version pair
+     * No filter (held=true is one, held=false is not), or half of the repoId/version pair
      */
     400: Message;
     /**
@@ -1517,7 +1922,7 @@ export type ApproveDeploymentRequestErrors = {
      */
     404: Message;
     /**
-     * The request is not held, its gate already settled, or its version is no longer the application's newest release (approving it would be a rollback)
+     * The request is not held, its gate already settled, its version is no longer the application's newest release (approving it would be a rollback), or the settings of the release cannot be found any more, or the 7-day drop of the retired application's database is running. It stays held
      */
     409: Message;
     /**
@@ -1859,7 +2264,7 @@ export type DeleteEnvironmentErrors = {
      */
     409: Message;
     /**
-     * Docker could not say whether it holds this deployer's own service, or one of its services could not be removed: nothing else was deleted, and the deletion can be asked for again
+     * It is not known whether it holds this deployer's own service, or one of its services could not be removed: nothing else was deleted, and the deletion can be asked for again
      */
     502: Message;
 };
@@ -1947,7 +2352,7 @@ export type UpdateEnvironmentErrors = {
      */
     409: Message;
     /**
-     * Docker did not say what runs in the environment to rename; nothing was changed
+     * It is not known what runs in the environment to rename; nothing was changed
      */
     502: Message;
 };
@@ -2072,6 +2477,48 @@ export type CheckHostClaimsResponses = {
 };
 
 export type CheckHostClaimsResponse = CheckHostClaimsResponses[keyof CheckHostClaimsResponses];
+
+export type StreamDeploymentsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * The project's slug, qits, or its id.
+         */
+        project: string;
+    };
+    url: '/deployments/api/live';
+};
+
+export type StreamDeploymentsErrors = {
+    /**
+     * No project is named
+     */
+    400: Message;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * Too many streams are open, or the service is stopping
+     */
+    503: Message;
+};
+
+export type StreamDeploymentsError = StreamDeploymentsErrors[keyof StreamDeploymentsErrors];
+
+export type StreamDeploymentsResponses = {
+    /**
+     * The stream. It stays open.
+     */
+    200: string;
+};
+
+export type StreamDeploymentsResponse = StreamDeploymentsResponses[keyof StreamDeploymentsResponses];
 
 export type ListPinsData = {
     body?: never;
@@ -2274,7 +2721,7 @@ export type AlignResolversErrors = {
      */
     403: unknown;
     /**
-     * Docker did not say which service this deployer runs as; nothing was queued
+     * This deployer was not told which service it runs as; nothing was queued
      */
     502: Message;
     /**
@@ -2293,6 +2740,66 @@ export type AlignResolversResponses = {
 };
 
 export type AlignResolversResponse = AlignResolversResponses[keyof AlignResolversResponses];
+
+export type ListMovesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/deployments/api/moves';
+};
+
+export type ListMovesErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListMovesResponses = {
+    /**
+     * The moves
+     */
+    200: ServiceMoveList;
+};
+
+export type ListMovesResponse = ListMovesResponses[keyof ListMovesResponses];
+
+export type ListServiceHomesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/deployments/api/service-homes';
+};
+
+export type ListServiceHomesErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * It is not known what runs
+     */
+    502: Message;
+};
+
+export type ListServiceHomesError = ListServiceHomesErrors[keyof ListServiceHomesErrors];
+
+export type ListServiceHomesResponses = {
+    /**
+     * The services, by name
+     */
+    200: ServiceHomeList;
+};
+
+export type ListServiceHomesResponse = ListServiceHomesResponses[keyof ListServiceHomesResponses];
 
 export type ListServicesData = {
     body?: never;

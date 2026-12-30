@@ -77,6 +77,12 @@ const USAGE_ANSWERS = ['usageAnswer'];
  */
 const TWO_PROJECTS_ANSWERS = ['mergedRequestsAnswer', 'mergedStepsAnswer', 'mergedWorkAnswer'];
 
+/**
+ * The answers of `src/testing/browser/service-moves.ts` (qits-5941): recorded ones of qits-deployments
+ * and nodes-control that name one service, as no two recordings do.
+ */
+const SERVICE_MOVE_ANSWERS = ['deployedAsAnswer', 'movesOfAnswer', 'newCopyAnswer'];
+
 export default tseslint.config(
   { ignores: ['dist/', '.angular/', 'src/app/api/', '.baselines/'] },
   { files: ['**/*.ts'], languageOptions: { parser: tseslint.parser } },
@@ -106,7 +112,7 @@ export default tseslint.config(
         'error',
         {
           allowTokens: ['ANDROID_APP_FETCH', 'EVENT_SOURCE', 'WEB_SOCKET', 'WIREGUARD_KEYS'],
-          goldenMaster: `[gG]olden_?[mM]aster|^(${[...RELEASE_REQUEST_ANSWERS, ...CHANGED_SCREENSHOT_ANSWERS, ...DATABASE_FILE_ANSWERS, ...PUBLIC_EDGE_ANSWERS, ...RELEASE_REPORT_ANSWERS, ...TEST_REPORT_ANSWERS, ...USAGE_ANSWERS, ...TWO_PROJECTS_ANSWERS].join('|')})$`,
+          goldenMaster: `[gG]olden_?[mM]aster|^(${[...RELEASE_REQUEST_ANSWERS, ...CHANGED_SCREENSHOT_ANSWERS, ...DATABASE_FILE_ANSWERS, ...PUBLIC_EDGE_ANSWERS, ...RELEASE_REPORT_ANSWERS, ...TEST_REPORT_ANSWERS, ...USAGE_ANSWERS, ...TWO_PROJECTS_ANSWERS, ...SERVICE_MOVE_ANSWERS].join('|')})$`,
         },
       ],
       // The screenshot specs' app route helper sets every client up, as `app.config.ts` does

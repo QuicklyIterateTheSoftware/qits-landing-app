@@ -1,13 +1,5 @@
-import { isPlatformBrowser } from '@angular/common';
-import {
-  assertInInjectionContext,
-  effect,
-  inject,
-  PLATFORM_ID,
-  signal,
-  type Signal,
-} from '@angular/core';
-import { QITS_SIGN_IN, QitsTokens } from '@qits/angular';
+import type { Signal } from '@angular/core';
+import { hasRole, viewerHasRole } from '$core/auth/viewer-roles';
 import type { MirrorPart } from '../../api/nodes';
 import type { NodeMirrorDetails, NodeMirrorSummary } from './nodes.consumes';
 
@@ -17,68 +9,13 @@ export const MIRROR_ADMIN_ROLES = ['qits:admin', 'qits:admin-agent', 'qits:desk-
 /** The three parts of a node's mirror, in display order. */
 export const MIRROR_PARTS: readonly MirrorPart[] = ['git', 'packages', 'images'] as const;
 
-/**
- * Decodes the `groups` claim from an unverified JWT access token. Malformed tokens or missing
- * claims yield an empty list.
- */
-export function jwtGroups(token: string | null | undefined): readonly string[] {
-  if (!token) return [];
-  const parts = token.split('.');
-  if (parts.length < 2 || !parts[1]) return [];
-  try {
-    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
-    const json = JSON.parse(atob(padded)) as { groups?: unknown };
-    return Array.isArray(json.groups)
-      ? json.groups.filter((entry): entry is string => typeof entry === 'string')
-      : [];
-  } catch {
-    return [];
-  }
-}
-
 /** Whether `token` carries any role that may switch or reset a node's mirror. */
 export function hasMirrorAdminRole(token: string | null | undefined): boolean {
-  const groups = jwtGroups(token);
-  return MIRROR_ADMIN_ROLES.some((role) => groups.includes(role));
+  return hasRole(token, MIRROR_ADMIN_ROLES);
 }
 
-/**
- * Reactive signal for whether the signed-in viewer holds an admin role for mirror writes.
- * Starts as `false` before roles are known (or outside a browser / without sign-in) and updates
- * whenever `QitsTokens.renewals()` or `QitsTokens.subject()` changes.
- */
-export function mirrorAdminSignal(): Signal<boolean> {
-  assertInInjectionContext(mirrorAdminSignal);
-  const admin = signal(false);
-  if (!isPlatformBrowser(inject(PLATFORM_ID))) return admin.asReadonly();
-  const tokens = inject(QITS_SIGN_IN, { optional: true }) ? inject(QitsTokens) : null;
-  if (!tokens) return admin.asReadonly();
-
-  let generation = 0;
-  effect((onCleanup) => {
-    void tokens.renewals();
-    void tokens.subject();
-    const current = ++generation;
-    let cancelled = false;
-    onCleanup(() => {
-      cancelled = true;
-    });
-    void tokens.accessToken().then(
-      (token) => {
-        if (!cancelled && current === generation) {
-          admin.set(hasMirrorAdminRole(token));
-        }
-      },
-      () => {
-        if (!cancelled && current === generation) {
-          admin.set(false);
-        }
-      },
-    );
-  });
-  return admin.asReadonly();
-}
+/** Whether the signed-in viewer holds an admin role for mirror writes ({@link viewerHasRole}). */
+export const mirrorAdminSignal = (): Signal<boolean> => viewerHasRole(MIRROR_ADMIN_ROLES);
 
 /** Whether a handoff between runner and agent is pending. */
 export function isMirrorSwitching(

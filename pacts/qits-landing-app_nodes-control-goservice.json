@@ -9244,7 +9244,7 @@
             "app": "qits-landing-app",
             "interaction": "find-deployed-services",
             "kind": "ui",
-            "route": "nodes/-/services"
+            "route": "nodes/-/services, nodes/-/services/:service"
           }
         }
       },
@@ -9466,7 +9466,7 @@
             "app": "qits-landing-app",
             "interaction": "find-text-references",
             "kind": "ui",
-            "route": "nodes, nodes/-/add, nodes/-/services, nodes/:node"
+            "route": "nodes, nodes/-/add, nodes/-/services, nodes/-/services/:service, nodes/:node"
           }
         }
       },
@@ -11215,7 +11215,7 @@
             "app": "qits-landing-app",
             "interaction": "list-node-services",
             "kind": "ui",
-            "route": "nodes, nodes/-/add, nodes/-/services, nodes/:node"
+            "route": "nodes, nodes/-/add, nodes/-/services, nodes/-/services/:service, nodes/:node"
           }
         }
       },
@@ -12012,7 +12012,7 @@
             "app": "qits-landing-app",
             "interaction": "list-node-services",
             "kind": "ui",
-            "route": "nodes/-/services"
+            "route": "nodes/-/services, nodes/-/services/:service"
           }
         }
       },
@@ -39292,7 +39292,7 @@
             "app": "qits-landing-app",
             "interaction": "show-nodes",
             "kind": "ui",
-            "route": "nodes, nodes/-/add, nodes/-/services, nodes/:node"
+            "route": "nodes, nodes/-/add, nodes/-/services, nodes/-/services/:service, nodes/:node"
           }
         }
       },

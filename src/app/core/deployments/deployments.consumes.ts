@@ -4,6 +4,8 @@ import type {
   ListApplicationsResponses,
   ListDeploymentRequestsResponses,
   ListDeploymentsResponses,
+  ListMovesResponses,
+  MoveApplicationResponses,
 } from '../../api/deployments';
 import type { Consumed } from '@qits/angular';
 
@@ -224,3 +226,40 @@ export type PublicEdge = Consumed<GetPublicEdgeResponses[200], typeof GET_PUBLIC
 
 /** One path of {@link PublicEdge}. */
 export type PublicPath = NonNullable<PublicEdge['paths']>[number];
+
+/**
+ * `listMoves` (qits-5941): the last moves of services between nodes, the newest first, with the step a
+ * move is at and what became of it. `service` is the name in Docker, the same on both nodes.
+ */
+export const LIST_MOVES = [
+  'moves[].id',
+  'moves[].service',
+  'moves[].from',
+  'moves[].to',
+  'moves[].step',
+  'moves[].since',
+  'moves[].waiting',
+  'moves[].result',
+  'moves[].reason',
+] as const;
+
+/** One move of a service to another node. */
+export type ServiceMove = NonNullable<
+  Consumed<ListMovesResponses[200], typeof LIST_MOVES>['moves']
+>[number];
+
+/** `moveApplication` (qits-5941): the move that began, in the same shape; without an `id` none did. */
+export const MOVE_APPLICATION = [
+  'id',
+  'service',
+  'from',
+  'to',
+  'step',
+  'since',
+  'waiting',
+  'result',
+  'reason',
+] as const;
+
+/** What {@link MOVE_APPLICATION} answers. */
+export type MoveAnswer = Consumed<MoveApplicationResponses[202], typeof MOVE_APPLICATION>;

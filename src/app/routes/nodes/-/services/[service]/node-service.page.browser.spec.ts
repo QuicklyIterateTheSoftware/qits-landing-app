@@ -9,6 +9,13 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../../../testing/browser/app-route';
+import {
+  deployedAsAnswer,
+  movesOfAnswer,
+  NEW_COPY,
+  newCopyAnswer,
+} from '../../../../../../testing/browser/service-moves';
+import { signedInAs, signOut } from '../../../../../../testing/browser/signed-in-as';
 import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
 
 const PROVIDER = 'nodes-control';
@@ -45,6 +52,7 @@ describe('NodeServicePage (screenshots)', () => {
     http = TestBed.inject(HttpTestingController);
   });
   afterEach(async () => {
+    signOut();
     http.verify();
     await page.viewport(800, 600);
   });
@@ -203,6 +211,85 @@ describe('NodeServicePage (screenshots)', () => {
     }
   });
 
+  /** Answers the next open request to `path`, whatever its query. */
+  async function reply(opened: OpenedRoute, path: string, body: object, status = 200) {
+    await vi.waitFor(() => {
+      const [read] = http.match(({ url }) => url.split('?')[0] === path);
+      expect(read).toBeDefined();
+      read.flush(body, { status, statusText: 'x' });
+    });
+    await opened.idle();
+  }
+
+  /** The page of a service whose application is known, for somebody who may move it. */
+  async function renderMovable(moves: string): Promise<OpenedRoute> {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [signedInAs('a-person', ['qits:desk']), provideAppRoute()],
+    });
+    http = TestBed.inject(HttpTestingController);
+    await page.viewport(1280, 1200);
+    const opened = await openRoute(`/nodes/-/services/${ID}`);
+    http.expectOne(SERVICE).flush(await goldenMaster(HEALTHY, 'getService', PROVIDER));
+    http.expectOne(`${API}/swarms`).flush(await goldenMaster(HEALTHY, 'listSwarms', PROVIDER));
+    await opened.idle();
+    await reply(
+      opened,
+      '/deployments/api/applications',
+      await goldenMaster(APPLICATIONS, 'listApplications', 'qits-deployments'),
+    );
+    await reply(opened, '/deployments/api/deployments', await deployedAsAnswer());
+    await reply(opened, '/deployments/api/moves', await movesOfAnswer(moves));
+    return opened;
+  }
+
+  it('offers a move to another node, and says which node fits (qits-5941)', async () => {
+    const opened = await renderMovable('none of them');
+    await opened.settled();
+    const view = page.elementLocator(opened.page);
+    await userEvent.click(view.getByRole('button', { name: 'Move to another node' }));
+    await opened.idle();
+    await reply(
+      opened,
+      `${API}/nodes`,
+      await goldenMaster('nodes, asked by an admin', 'listNodes', PROVIDER),
+    );
+    for (const node of ['laptop', 'platform', 'spare']) {
+      const fits = node === 'spare';
+      const answer = await goldenMaster(
+        fits
+          ? 'a service that can move to another node, only asked'
+          : 'a service that keeps data on its node',
+        'moveApplication',
+        'qits-deployments',
+      );
+      http
+        .expectOne(({ url, body }) => url.split('?')[0].endsWith('/move') && body?.node === node)
+        .flush(answer, { status: fits ? 200 : 409, statusText: 'x' });
+      await opened.idle();
+    }
+    await toTop(opened);
+    await expect.element(view.getByText('The service can move there.')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('move-choice', { kind: 'DATA' });
+  });
+
+  it('open-other-service-copy copy: the old copy leads to the new one (qits-5941)', async () => {
+    const opened = await renderMovable('dev-contract-moved');
+    await reply(opened, `${API}/services`, await newCopyAnswer());
+    await opened.settled();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('moved', { kind: 'DATA' });
+    await follow(
+      opened,
+      'Open the new copy',
+      `/nodes/-/services/${NEW_COPY}`,
+      'open-other-service-copy:copy',
+    );
+  });
+
   it('says that a service is gone', async () => {
     await page.viewport(1280, 900);
     const opened = await openRoute(`/nodes/-/services/${ID}`);
@@ -214,7 +301,9 @@ describe('NodeServicePage (screenshots)', () => {
     await opened.settled();
     await expect
       .element(page.elementLocator(opened.page).getByRole('alert'))
-      .toMatchTextContent('This service is gone: it was removed or handed back.');
+      .toMatchTextContent(
+        'This service is gone: it was removed, handed back or moved to another node.',
+      );
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('gone', { kind: 'ERROR' });

@@ -2288,6 +2288,14 @@ export const INTERACTIONS = {
    * page in the Nodes UI, for the links of a deployment request and of a component.
    */
   'find-deployed-services': 'A deployment’s container and a component’s service find their page',
+  /** `service-move.ts` via `SERVICE_MOVES` (qits-5941): the newest move of the shown service. */
+  'show-service-move': 'A service’s page shows the steps of its move to another node',
+  /** `service-move.ts` via `MOVE_SERVICE` with `check` (qits-5941): once for each node. */
+  'check-service-move': 'Asking for each node whether a service could move there',
+  /** `service-move.ts` via `MOVE_SERVICE` (qits-5941): confirmed first. */
+  'move-service': 'Moving a service to another node',
+  /** `service-move.ts` (qits-5941): the page of the copy on the other node. Navigates only. */
+  'open-other-service-copy': 'A service that moved leads to the page of its other copy',
   /**
    * `node-subnets-read.ts` via `SUBNET_LIST` (qits-5336): the Docker subnets of the nodes, their
    * conflicts and the state of a switch to a swarm.

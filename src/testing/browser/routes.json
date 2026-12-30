@@ -888,6 +888,12 @@
     },
     {
       "provider": "nodes-control-goservice",
+      "state": "a service that was taken over, asked by an admin",
+      "operationId": "listServices",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "nodes-control-goservice",
       "state": "a service whose image is missing, asked by an admin",
       "operationId": "getService",
       "route": "nodes/-/services/:service"
@@ -923,9 +929,27 @@
       "route": "nodes/-/services/:service"
     },
     {
+      "provider": "nodes-control-goservice",
+      "state": "nodes, asked by an admin",
+      "operationId": "listNodes",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "qits-deployments-goservice",
+      "state": "a service that can move to another node, only asked",
+      "operationId": "moveApplication",
+      "route": "nodes/-/services/:service"
+    },
+    {
       "provider": "qits-deployments-goservice",
       "state": "an application running in an environment",
       "operationId": "listApplications",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "qits-deployments-goservice",
+      "state": "services that were moved",
+      "operationId": "listMoves",
       "route": "nodes/-/services/:service"
     },
     {

@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   inject,
+  linkedSignal,
   PLATFORM_ID,
   signal,
   viewChild,
@@ -21,6 +22,9 @@ import {
   QitsTriggers,
   stay,
 } from '@qits/angular';
+import type { DeployedApplication } from '$core/deployments/deployments.consumes';
+import { MOVE_ROLES } from '$core/deployments/service-moves';
+import { viewerHasRole } from '$core/auth/viewer-roles';
 import {
   DEPLOYMENTS,
   isPending,
@@ -61,6 +65,7 @@ import { loadState } from '$core/resources/load-state';
 import { isMissing } from '$core/resources/resource-family';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { ServiceLinks } from '$patterns/nodes/service-links/service-links';
+import { ServiceMove } from '$patterns/nodes/service-move/service-move';
 import { ServiceResult } from '$patterns/nodes/service-result/service-result';
 import { ServiceResults } from '$patterns/nodes/service-results/service-results';
 import type { Action } from '$ui/components/action-button/action';
@@ -110,10 +115,11 @@ const marks = {
  * folded, the earlier changes (read when opened), its environment with the names of its secrets, and
  * Docker's inspect document. No secret's value is ever in an answer. While a service is being taken
  * over most of it is not known, and right after it nodes-control hides every value of the environment:
- * the page says so. It changes nothing: that is for whoever requested the service.
+ * the page says so. It changes no service itself: that is for whoever requested it.
  *
  * A service of qits-deployments leads to its component and its project's deployment requests
- * (`app-service-links`).
+ * (`app-service-links`), and has *Move to another node* for the roles that may (`app-service-move`,
+ * qits-5941), which shows the move to everybody and leads to the new copy, also when this one is gone.
  *
  * Staleness (qits-1270): nodes-control announces no change of a service, so the page polls while it is
  * visible, every 15 s and every 5 s while its last change is under way (`pollServices`).
@@ -132,6 +138,7 @@ const marks = {
     QitsField,
     QitsTriggers,
     ServiceLinks,
+    ServiceMove,
     ServiceResult,
     ServiceResults,
     Spinner,
@@ -139,15 +146,27 @@ const marks = {
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[72rem] px-4 pt-6 pb-12 md:px-6 md:pt-8">
-      <app-page-layout title="Service" [actions]="actions">
+      <app-page-layout title="Service" [actions]="actions()">
         <p class="mt-0 mb-3 text-sm">
           <a class="text-accent" [qitsExit]="leaving.list" [exitCurrent]="null" data-back
             >← All services</a
           >
         </p>
-        @if (missing()) {
+        @if (movable(); as its) {
+          <app-service-move
+            [service]="id()"
+            [name]="its.name"
+            [application]="its.application"
+            [requestedAt]="service()?.requestedAt"
+            [(choosing)]="choosing"
+            (stepped)="reload()"
+          />
+        }
+        @if (missing() && mover()?.movedAway()) {
+          <!-- app-service-move says where it went. -->
+        } @else if (missing()) {
           <p class="m-0 text-sm text-fg-soft" role="alert" data-missing>
-            This service is gone: it was removed or handed back.
+            This service is gone: it was removed, handed back or moved to another node.
             <a class="text-accent" [qitsExit]="leaving.list" [exitCurrent]="null"
               >See all services</a
             >
@@ -759,12 +778,16 @@ export class NodeServicePage {
   protected readonly actionButton =
     'mr-1 cursor-pointer rounded-md border border-line bg-surface px-2 py-0.5 text-xs font-semibold text-fg-soft hover:bg-surface-muted disabled:cursor-default disabled:opacity-60 aria-expanded:bg-accent-soft aria-expanded:text-fg';
 
-  protected readonly logScope = signal<LogScope | null>(null);
-
   private readonly params = toSignal(this.route.paramMap, {
     initialValue: this.route.snapshot.paramMap,
   });
-  private readonly id = computed(() => this.params().get('service') ?? '');
+  protected readonly id = computed(() => this.params().get('service') ?? '');
+
+  /** Closed when the page shows another service: the link to a moved one's other copy stays on this page. */
+  protected readonly logScope = linkedSignal<string, LogScope | null>({
+    source: this.id,
+    computation: () => null,
+  });
 
   protected readonly read = qitsResource(
     SERVICE_READ,
@@ -832,6 +855,34 @@ export class NodeServicePage {
   });
 
   private readonly earlier = viewChild(ServiceResults);
+  private readonly links = viewChild(ServiceLinks);
+  protected readonly mover = viewChild(ServiceMove);
+
+  /**
+   * What can move: the service's name and its application, once `app-service-links` found it. It is kept
+   * when the service is gone, as the old copy is after a move.
+   */
+  protected readonly movable = linkedSignal<
+    { id: string; name: string | null; application: DeployedApplication | undefined },
+    { id: string; name: string; application: DeployedApplication } | undefined
+  >({
+    source: () => ({
+      id: this.id(),
+      name: this.deployed(),
+      application: this.links()?.application(),
+    }),
+    computation: ({ id, name, application }, before) =>
+      name && application
+        ? { id, name, application }
+        : before?.value?.id === id
+          ? before.value
+          : undefined,
+  });
+  private readonly mayMove = viewerHasRole(MOVE_ROLES);
+  protected readonly choosing = linkedSignal<string, boolean>({
+    source: this.id,
+    computation: () => false,
+  });
 
   protected readonly marks = marks;
   protected readonly nothing = NOTHING;
@@ -847,9 +898,24 @@ export class NodeServicePage {
   protected readonly undefinedYet = isWithoutDefinition;
   protected readonly minute = utcMinute;
 
-  protected readonly actions: readonly Action[] = [
-    { label: 'Refresh', variant: 'muted', callback: () => this.reload() },
-  ];
+  protected readonly actions = computed((): readonly Action[] => {
+    const refresh: Action = {
+      label: 'Refresh',
+      variant: 'muted',
+      callback: () => this.reload(),
+    };
+    const mover = this.mover();
+    if (!this.mayMove() || !this.service() || !mover || mover.moving() || mover.movedAway()) {
+      return [refresh];
+    }
+    const move: Action = {
+      label: 'Move to another node',
+      variant: 'muted',
+      disabled: this.choosing(),
+      callback: () => this.choosing.set(true),
+    };
+    return [move, refresh];
+  });
 
   constructor() {
     pollServices([this.read, this.swarms], () => {

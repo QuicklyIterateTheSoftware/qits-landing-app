@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AlignResolversData, AlignResolversResponse, ApproveDeploymentRequestData, ApproveDeploymentRequestResponse, CheckHostClaimsData, CheckHostClaimsResponse, CreateEnvironmentData, CreateEnvironmentResponse, DeclineDeploymentRequestData, DeclineDeploymentRequestResponse, DecommissionApplicationData, DecommissionApplicationResponse, DeleteEnvironmentData, DeleteEnvironmentResponse, DeleteServiceData, DeleteServiceResponse, DeleteSettingData, DeleteSettingResponse, GetDeploymentRequestData, GetDeploymentRequestResponse, GetEgressGrantsData, GetEgressGrantsResponse, GetEnvironmentData, GetEnvironmentResponse, GetPublicClaimsData, GetPublicClaimsResponse, GetPublicEdgeData, GetPublicEdgeResponse, GetRepositoryActiveDeploymentsData, GetRepositoryActiveDeploymentsResponse, GetResolverDriftData, GetResolverDriftResponse, GetSplitCheckData, GetSplitCheckResponse, ListApplicationsData, ListApplicationsResponse2, ListDatabaseClaimsData, ListDatabaseClaimsResponse2, ListDecommissionsData, ListDecommissionsResponse2, ListDeploymentRequestsData, ListDeploymentRequestsResponse2, ListDeploymentsData, ListDeploymentsResponse2, ListEndpointsData, ListEndpointsResponse, ListEnvironmentLinksData, ListEnvironmentLinksResponse, ListEnvironmentsData, ListEnvironmentsResponse2, ListIdpClientClaimsData, ListIdpClientClaimsResponse2, ListNamesData, ListNamesResponse, ListPinsData, ListPinsResponse2, ListPublicNamesData, ListPublicNamesResponse, ListServicesData, ListServicesResponse2, ListSettingsData, ListSettingsResponse2, ListToggleClaimsData, ListToggleClaimsResponse2, PreviewSettingsData, PreviewSettingsResponse, PutSettingData, PutSettingResponse, RedeployApplicationData, RedeployApplicationResponse, RemoveAutoResolveData, RemoveAutoResolveResponse, RestartApplicationData, RestartApplicationResponse, RetireApplicationData, RetireApplicationResponse, RollbackApplicationData, RollbackApplicationResponse, ScaleApplicationData, ScaleApplicationResponse, SetAutoResolveData, SetAutoResolveResponse, SoftwareReleasedData, StartApplicationData, StartApplicationResponse, UpdateEnvironmentData, UpdateEnvironmentResponse, UpsertServiceData, UpsertServiceResponse } from '../types.gen';
+import type { AlignResolversData, AlignResolversResponse, ApproveDeploymentRequestData, ApproveDeploymentRequestResponse, CheckHostClaimsData, CheckHostClaimsResponse, CompareServiceHomeData, CompareServiceHomeResponse, CreateEnvironmentData, CreateEnvironmentResponse, DeclineDeploymentRequestData, DeclineDeploymentRequestResponse, DecommissionApplicationData, DecommissionApplicationResponse, DeleteEnvironmentData, DeleteEnvironmentResponse, DeleteServiceData, DeleteServiceResponse, DeleteSettingData, DeleteSettingResponse, GetDeploymentRequestData, GetDeploymentRequestResponse, GetEgressGrantsData, GetEgressGrantsResponse, GetEnvironmentData, GetEnvironmentResponse, GetPublicClaimsData, GetPublicClaimsResponse, GetPublicEdgeData, GetPublicEdgeResponse, GetRepositoryActiveDeploymentsData, GetRepositoryActiveDeploymentsResponse, GetResolverDriftData, GetResolverDriftResponse, GetSplitCheckData, GetSplitCheckResponse, ListApplicationsData, ListApplicationsResponse2, ListDatabaseClaimsData, ListDatabaseClaimsResponse2, ListDecommissionsData, ListDecommissionsResponse2, ListDeploymentRequestsData, ListDeploymentRequestsResponse2, ListDeploymentsData, ListDeploymentsResponse2, ListEndpointsData, ListEndpointsResponse, ListEnvironmentLinksData, ListEnvironmentLinksResponse, ListEnvironmentsData, ListEnvironmentsResponse2, ListIdpClientClaimsData, ListIdpClientClaimsResponse2, ListMovesData, ListMovesResponse, ListNamesData, ListNamesResponse, ListPinsData, ListPinsResponse2, ListPublicNamesData, ListPublicNamesResponse, ListServiceHomesData, ListServiceHomesResponse, ListServicesData, ListServicesResponse2, ListSettingsData, ListSettingsResponse2, ListToggleClaimsData, ListToggleClaimsResponse2, MoveApplicationData, MoveApplicationResponse, MoveServiceHomeData, MoveServiceHomeResponse, PreviewSettingsData, PreviewSettingsResponse, PutSettingData, PutSettingResponse, RedeployApplicationData, RedeployApplicationResponse, RemoveAutoResolveData, RemoveAutoResolveResponse, RestartApplicationData, RestartApplicationResponse, RetireApplicationData, RetireApplicationResponse, RollbackApplicationData, RollbackApplicationResponse, ScaleApplicationData, ScaleApplicationResponse, SetAutoResolveData, SetAutoResolveResponse, SoftwareReleasedData, StartApplicationData, StartApplicationResponse, StreamDeploymentsData, StreamDeploymentsResponse, UpdateEnvironmentData, UpdateEnvironmentResponse, UpsertServiceData, UpsertServiceResponse } from '../types.gen';
 
 /**
  * Every application deployed here — environment applications and platform services
@@ -57,7 +57,41 @@ export const restartApplicationRequest = <ThrowOnError extends boolean = false>(
 });
 
 /**
- * Retire an application with no successor — service, routes, catalogue row, settings and idp client removed, databases kept
+ * Move an application's service to another node
+ *
+ * Both copies run until the new one was tested and the name of the service leads to it. Whatever goes wrong before that takes the new copy away again, and the old one is not touched. With check nothing is changed: the answer is what a move would answer.
+ */
+export const moveApplicationRequest = <ThrowOnError extends boolean = false>(options: Options<MoveApplicationData, ThrowOnError>): HttpRequest<MoveApplicationResponse> => (options?.client ?? client).requestOptions<MoveApplicationResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/deployments/api/applications/{applicationId}/move',
+    ...options
+});
+
+/**
+ * Move an application's service to nodes-control
+ *
+ * The move is queued on the deploy worker. It compares first, and does not begin when tasks would be replaced or when that is not known. A service that no deployment has made yet is taken over without a comparison. No task is restarted.
+ */
+export const moveServiceHomeRequest = <ThrowOnError extends boolean = false>(options: Options<MoveServiceHomeData, ThrowOnError>): HttpRequest<MoveServiceHomeResponse> => (options?.client ?? client).requestOptions<MoveServiceHomeResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/deployments/api/applications/{applicationId}/home',
+    ...options
+});
+
+/**
+ * What nodes-control would change on an application's service if it had it now
+ */
+export const compareServiceHomeRequest = <ThrowOnError extends boolean = false>(options: Options<CompareServiceHomeData, ThrowOnError>): HttpRequest<CompareServiceHomeResponse> => (options?.client ?? client).requestOptions<CompareServiceHomeResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/deployments/api/applications/{applicationId}/home/comparison',
+    ...options
+});
+
+/**
+ * Retire an application with no successor — service, routes, catalogue row, settings and idp client removed, databases dropped 7 days later unless kept
  */
 export const retireApplicationRequest = <ThrowOnError extends boolean = false>(options: Options<RetireApplicationData, ThrowOnError>): HttpRequest<RetireApplicationResponse> => (options?.client ?? client).requestOptions<RetireApplicationResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -127,7 +161,7 @@ export const listToggleClaimsRequest = <ThrowOnError extends boolean = false>(op
 });
 
 /**
- * Deployment requests, newest-first — by environment, by project, or by (repository, version)
+ * Deployment requests, newest-first — by environment, by project, by (repository, version), or every held one
  */
 export const listDeploymentRequestsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListDeploymentRequestsData, ThrowOnError>): HttpRequest<ListDeploymentRequestsResponse2> => (options?.client ?? client).requestOptions<ListDeploymentRequestsResponse2, ThrowOnError>({
     responseStyle: 'data',
@@ -159,7 +193,7 @@ export const approveDeploymentRequestRequest = <ThrowOnError extends boolean = f
 /**
  * Decline a deployment request held for manual deployment — nothing deploys
  *
- * Settles the held request UNMET with declinedBy/declinedAt, together with every other still-held deployment request of the same release request; nothing is queued. A decline is final: to ship the work again, push a branch made from the release's tag and open a new release request.
+ * Settles the held request UNMET with declinedBy/declinedAt, together with every other still-held deployment request of the same release request; nothing is queued. The decline is final for this deployment request: the release request stays RELEASED until a later request of the repository supersedes it as OBSOLETE and carries its branches into that fold.
  */
 export const declineDeploymentRequestRequest = <ThrowOnError extends boolean = false>(options: Options<DeclineDeploymentRequestData, ThrowOnError>): HttpRequest<DeclineDeploymentRequestResponse> => (options?.client ?? client).requestOptions<DeclineDeploymentRequestResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -293,6 +327,24 @@ export const checkHostClaimsRequest = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
+ * Which deployments of a project changed, as it happens (Server-Sent Events)
+ *
+ * First {"kind":"ready"}, then {"kind":"deployments","ids":[...]} at most once a second, with the
+ * names of the applications of which a deployment or a deployment request changed: queued, started,
+ * ended, held, approved or declined, or of which a move to another node came to its next step. It does not say what changed: listDeploymentRequests,
+ * getDeploymentRequest, listDeployments and listMoves answer that. {"kind":"ping"} comes every 25 seconds.
+ * There is no replay: read everything after each ready. A project that no release brought here has a
+ * quiet stream. The stream ends when the caller's token expires and with a deployment of the service;
+ * dial again then. Ignore a kind you do not know.
+ */
+export const streamDeploymentsRequest = <ThrowOnError extends boolean = false>(options: Options<StreamDeploymentsData, ThrowOnError>): HttpRequest<StreamDeploymentsResponse> => (options?.client ?? client).requestOptions<StreamDeploymentsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/deployments/api/live',
+    ...options
+});
+
+/**
  * The image shas deployments pin: what serves, and what a rollback restores
  */
 export const listPinsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListPinsData, ThrowOnError>): HttpRequest<ListPinsResponse2> => (options?.client ?? client).requestOptions<ListPinsResponse2, ThrowOnError>({
@@ -315,7 +367,7 @@ export const getPublicClaimsRequest = <ThrowOnError extends boolean = false>(opt
 /**
  * The public endpoints that applications declare in .config/qits/endpoints.yml
  *
- * What is declared, with every port in `publishes:` of a deployments.yml, and which application has it. A path is public once it is deployed and not refused, and the public ingress runs. The path prefixes of public.yml are not in it, see /deployments/api/public-claims. A port that docker reports as published is always in it, whatever is declared.
+ * What is declared, with every port in `publishes:` of a deployments.yml, and which application has it. A path is public once it is deployed and not refused, and the public ingress runs. The path prefixes of public.yml are not in it, see /deployments/api/public-claims. A port that the swarm reports as published is always in it, whatever is declared.
  */
 export const listEndpointsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListEndpointsData, ThrowOnError>): HttpRequest<ListEndpointsResponse> => (options?.client ?? client).requestOptions<ListEndpointsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -365,6 +417,26 @@ export const alignResolversRequest = <ThrowOnError extends boolean = false>(opti
     responseStyle: 'data',
     method: 'POST',
     url: '/deployments/api/resolver-drift/align',
+    ...options
+});
+
+/**
+ * The moves of services between nodes, the newest first
+ */
+export const listMovesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListMovesData, ThrowOnError>): HttpRequest<ListMovesResponse> => (options?.client ?? client).requestOptions<ListMovesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/deployments/api/moves',
+    ...options
+});
+
+/**
+ * Every service of the platform, and whether nodes-control has it
+ */
+export const listServiceHomesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListServiceHomesData, ThrowOnError>): HttpRequest<ListServiceHomesResponse> => (options?.client ?? client).requestOptions<ListServiceHomesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/deployments/api/service-homes',
     ...options
 });
 
@@ -515,7 +587,35 @@ export const restartApplicationResource = <ThrowOnError extends boolean = false>
 });
 
 /**
- * Retire an application with no successor — service, routes, catalogue row, settings and idp client removed, databases kept
+ * Move an application's service to another node
+ *
+ * Both copies run until the new one was tested and the name of the service leads to it. Whatever goes wrong before that takes the new copy away again, and the old one is not touched. With check nothing is changed: the answer is what a move would answer.
+ */
+export const moveApplicationResource = <ThrowOnError extends boolean = false>(options: () => Options<MoveApplicationData, ThrowOnError> | undefined) => httpResource<MoveApplicationResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? moveApplicationRequest(opts) : undefined;
+});
+
+/**
+ * Move an application's service to nodes-control
+ *
+ * The move is queued on the deploy worker. It compares first, and does not begin when tasks would be replaced or when that is not known. A service that no deployment has made yet is taken over without a comparison. No task is restarted.
+ */
+export const moveServiceHomeResource = <ThrowOnError extends boolean = false>(options: () => Options<MoveServiceHomeData, ThrowOnError> | undefined) => httpResource<MoveServiceHomeResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? moveServiceHomeRequest(opts) : undefined;
+});
+
+/**
+ * What nodes-control would change on an application's service if it had it now
+ */
+export const compareServiceHomeResource = <ThrowOnError extends boolean = false>(options: () => Options<CompareServiceHomeData, ThrowOnError> | undefined) => httpResource<CompareServiceHomeResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? compareServiceHomeRequest(opts) : undefined;
+});
+
+/**
+ * Retire an application with no successor — service, routes, catalogue row, settings and idp client removed, databases dropped 7 days later unless kept
  */
 export const retireApplicationResource = <ThrowOnError extends boolean = false>(options: () => Options<RetireApplicationData, ThrowOnError> | undefined) => httpResource<RetireApplicationResponse>(() => {
     const opts = options ? options() : undefined;
@@ -571,7 +671,7 @@ export const listToggleClaimsResource = <ThrowOnError extends boolean = false>(o
 });
 
 /**
- * Deployment requests, newest-first — by environment, by project, or by (repository, version)
+ * Deployment requests, newest-first — by environment, by project, by (repository, version), or every held one
  */
 export const listDeploymentRequestsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListDeploymentRequestsData, ThrowOnError> | undefined) => httpResource<ListDeploymentRequestsResponse2>(() => {
     const opts = options ? options() : undefined;
@@ -597,7 +697,7 @@ export const approveDeploymentRequestResource = <ThrowOnError extends boolean = 
 /**
  * Decline a deployment request held for manual deployment — nothing deploys
  *
- * Settles the held request UNMET with declinedBy/declinedAt, together with every other still-held deployment request of the same release request; nothing is queued. A decline is final: to ship the work again, push a branch made from the release's tag and open a new release request.
+ * Settles the held request UNMET with declinedBy/declinedAt, together with every other still-held deployment request of the same release request; nothing is queued. The decline is final for this deployment request: the release request stays RELEASED until a later request of the repository supersedes it as OBSOLETE and carries its branches into that fold.
  */
 export const declineDeploymentRequestResource = <ThrowOnError extends boolean = false>(options: () => Options<DeclineDeploymentRequestData, ThrowOnError> | undefined) => httpResource<DeclineDeploymentRequestResponse>(() => {
     const opts = options ? options() : undefined;
@@ -705,6 +805,22 @@ export const checkHostClaimsResource = <ThrowOnError extends boolean = false>(op
 });
 
 /**
+ * Which deployments of a project changed, as it happens (Server-Sent Events)
+ *
+ * First {"kind":"ready"}, then {"kind":"deployments","ids":[...]} at most once a second, with the
+ * names of the applications of which a deployment or a deployment request changed: queued, started,
+ * ended, held, approved or declined, or of which a move to another node came to its next step. It does not say what changed: listDeploymentRequests,
+ * getDeploymentRequest, listDeployments and listMoves answer that. {"kind":"ping"} comes every 25 seconds.
+ * There is no replay: read everything after each ready. A project that no release brought here has a
+ * quiet stream. The stream ends when the caller's token expires and with a deployment of the service;
+ * dial again then. Ignore a kind you do not know.
+ */
+export const streamDeploymentsResource = <ThrowOnError extends boolean = false>(options: () => Options<StreamDeploymentsData, ThrowOnError> | undefined) => httpResource<StreamDeploymentsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? streamDeploymentsRequest(opts) : undefined;
+});
+
+/**
  * The image shas deployments pin: what serves, and what a rollback restores
  */
 export const listPinsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListPinsData, ThrowOnError> | undefined) => httpResource<ListPinsResponse2>(() => {
@@ -723,7 +839,7 @@ export const getPublicClaimsResource = <ThrowOnError extends boolean = false>(op
 /**
  * The public endpoints that applications declare in .config/qits/endpoints.yml
  *
- * What is declared, with every port in `publishes:` of a deployments.yml, and which application has it. A path is public once it is deployed and not refused, and the public ingress runs. The path prefixes of public.yml are not in it, see /deployments/api/public-claims. A port that docker reports as published is always in it, whatever is declared.
+ * What is declared, with every port in `publishes:` of a deployments.yml, and which application has it. A path is public once it is deployed and not refused, and the public ingress runs. The path prefixes of public.yml are not in it, see /deployments/api/public-claims. A port that the swarm reports as published is always in it, whatever is declared.
  */
 export const listEndpointsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListEndpointsData, ThrowOnError> | undefined) => httpResource<ListEndpointsResponse>(() => {
     const opts = options ? options() : undefined;
@@ -764,6 +880,22 @@ export const getResolverDriftResource = <ThrowOnError extends boolean = false>(o
 export const alignResolversResource = <ThrowOnError extends boolean = false>(options?: () => Options<AlignResolversData, ThrowOnError> | undefined) => httpResource<AlignResolversResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? alignResolversRequest(opts) : undefined;
+});
+
+/**
+ * The moves of services between nodes, the newest first
+ */
+export const listMovesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListMovesData, ThrowOnError> | undefined) => httpResource<ListMovesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listMovesRequest(opts) : undefined;
+});
+
+/**
+ * Every service of the platform, and whether nodes-control has it
+ */
+export const listServiceHomesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListServiceHomesData, ThrowOnError> | undefined) => httpResource<ListServiceHomesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listServiceHomesRequest(opts) : undefined;
 });
 
 /**

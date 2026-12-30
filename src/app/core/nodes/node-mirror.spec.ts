@@ -1,11 +1,11 @@
 import { PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { QITS_SIGN_IN, QitsTokens } from '@qits/angular';
+import { jwtGroups } from '$core/auth/viewer-roles';
 import {
   hasMirrorAdminRole,
   hasOpenReset,
   isMirrorSwitching,
-  jwtGroups,
   mirrorAdminSignal,
   mirrorOverviewLabel,
   mirrorStateTone,

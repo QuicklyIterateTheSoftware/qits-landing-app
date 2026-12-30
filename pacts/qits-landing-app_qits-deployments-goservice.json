@@ -602,6 +602,271 @@
         "references": {
           "qits-call": {
             "app": "qits-deployments-goservice",
+            "operationId": "moveApplication"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "check-service-move",
+            "kind": "ui",
+            "route": "nodes/-/services/:service"
+          }
+        }
+      },
+      "description": "check-service-move: moveApplication",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a service that can move to another node, only asked",
+          "params": {
+            "applicationId": "00000000-0000-4000-8000-000000000001:contract-app",
+            "node": "workstation"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "check": true,
+            "node": "workstation"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "body": {
+            "$.node": {
+              "expression": "${node}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/deployments/api/applications/${applicationId}/move",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.node": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^workstation$"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/deployments/api/applications/00000000-0000-4000-8000-000000000001%3Acontract-app/move$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/deployments/api/applications/00000000-0000-4000-8000-000000000001%3Acontract-app/move"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "from": "n1",
+            "id": null,
+            "reason": null,
+            "result": null,
+            "service": "dev-contract-app",
+            "since": null,
+            "step": "checking",
+            "to": "workstation",
+            "waiting": null
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.from": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.service": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.step": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.to": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-deployments-goservice",
+            "operationId": "moveApplication"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "check-service-move",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "check-service-move: moveApplication",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a service that keeps data on its node",
+          "params": {
+            "applicationId": "00000000-0000-4000-8000-000000000001:contract-app",
+            "node": "workstation"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "check": true,
+            "node": "workstation"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "body": {
+            "$.node": {
+              "expression": "${node}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/deployments/api/applications/${applicationId}/move",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.node": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^workstation$"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/deployments/api/applications/00000000-0000-4000-8000-000000000001%3Acontract-app/move$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/deployments/api/applications/00000000-0000-4000-8000-000000000001%3Acontract-app/move"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "message": "contract-app keeps data on n1, in the volume contract-data, so it stays there."
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-deployments-goservice",
             "operationId": "declineDeploymentRequest"
           },
           "qits-trigger": {
@@ -939,6 +1204,171 @@
           }
         },
         "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-deployments-goservice",
+            "operationId": "moveApplication"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "move-service",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "move-service: moveApplication",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a service that can move to another node",
+          "params": {
+            "applicationId": "00000000-0000-4000-8000-000000000001:contract-app",
+            "node": "workstation"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "node": "workstation"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "body": {
+            "$.node": {
+              "expression": "${node}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/deployments/api/applications/${applicationId}/move",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.node": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^workstation$"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/deployments/api/applications/00000000-0000-4000-8000-000000000001%3Acontract-app/move$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/deployments/api/applications/00000000-0000-4000-8000-000000000001%3Acontract-app/move"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "from": "n1",
+            "id": "00000000-0000-4000-8000-000000000002",
+            "reason": null,
+            "result": null,
+            "service": "dev-contract-app",
+            "since": "2026-01-01T00:00:00Z",
+            "step": "checking",
+            "to": "workstation",
+            "waiting": null
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.from": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.service": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.since": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.step": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.to": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 202
       },
       "type": "Synchronous/HTTP"
     },
@@ -7633,6 +8063,306 @@
               "matchers": [
                 {
                   "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-deployments-goservice",
+            "operationId": "listMoves"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-service-move",
+            "kind": "ui",
+            "route": "nodes/-/services/:service"
+          }
+        }
+      },
+      "description": "show-service-move: listMoves",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "services that were moved"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/deployments/api/moves"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "moves": [
+              {
+                "from": "n1",
+                "id": "00000000-0000-4000-8000-000000000001",
+                "reason": null,
+                "result": null,
+                "service": "dev-contract-app",
+                "since": "2026-01-01T00:00:00Z",
+                "step": "testing",
+                "to": "workstation",
+                "waiting": "2026-01-01T00:00:00Z"
+              },
+              {
+                "from": "n1",
+                "id": "00000000-0000-4000-8000-000000000002",
+                "reason": "contract-failed did not answer on workstation: it answered 502",
+                "result": "failed",
+                "service": "dev-contract-failed",
+                "since": "2026-01-01T00:00:00Z",
+                "step": "done",
+                "to": "workstation",
+                "waiting": null
+              },
+              {
+                "from": "n1",
+                "id": "00000000-0000-4000-8000-000000000003",
+                "reason": null,
+                "result": "moved",
+                "service": "dev-contract-moved",
+                "since": "2026-01-01T00:00:00Z",
+                "step": "done",
+                "to": "workstation",
+                "waiting": null
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.moves": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.from": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          ]
+                        },
+                        "$.service": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.since": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.step": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.to": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.waiting": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.from": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          ]
+                        },
+                        "$.reason": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.result": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.service": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.since": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.step": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.to": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 2,
+                      "rules": {
+                        "$.from": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          ]
+                        },
+                        "$.result": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.service": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.since": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.step": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.to": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }

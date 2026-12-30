@@ -7,6 +7,8 @@ import {
   listApplications,
   listDeploymentRequests,
   listDeployments,
+  listMoves,
+  moveApplication,
   removeAutoResolve,
   setAutoResolve,
 } from '../../api/deployments';
@@ -17,9 +19,11 @@ import {
   GET_PUBLIC_EDGE,
   LIST_APPLICATION_CONTAINERS,
   LIST_APPLICATIONS,
+  LIST_MOVES,
   LIST_PROJECT_DEPLOYMENT_REQUESTS,
   LIST_RELEASE_DEPLOYMENT_REQUESTS,
   LIST_TIER_DEPLOYMENTS,
+  MOVE_APPLICATION,
 } from './deployments.consumes';
 
 /**
@@ -170,4 +174,29 @@ export const PUBLIC_EDGE = qitsOperation({
   method: 'GET',
   call: getPublicEdge,
   consumes: GET_PUBLIC_EDGE,
+});
+
+/** The last 100 moves of services between nodes, the newest first (`listMoves`, qits-5941). */
+export const SERVICE_MOVES = qitsOperation({
+  provider: 'qits-deployments-goservice',
+  operationId: 'listMoves',
+  method: 'GET',
+  call: listMoves,
+  consumes: LIST_MOVES,
+});
+
+/**
+ * Move the service of an application (its name, with `?environment=`) to another node
+ * (`moveApplication`, qits-5941). 202: the move began, and `SERVICE_MOVES` and the live stream tell the
+ * rest. With `{ check: true }` nothing changes: 200 says that it could. 200 with the step `done`: it is
+ * there already. Refused with a `message`: 409 when it cannot, 404 for an unknown node, 502 when it is
+ * not known now, 503 while the deployer restarts. 403: `MOVE_ROLES`.
+ */
+export const MOVE_SERVICE = qitsOperation({
+  provider: 'qits-deployments-goservice',
+  operationId: 'moveApplication',
+  method: 'POST',
+  call: moveApplication,
+  consumes: MOVE_APPLICATION,
+  errorConsumes: DEPLOYMENT_REFUSAL,
 });

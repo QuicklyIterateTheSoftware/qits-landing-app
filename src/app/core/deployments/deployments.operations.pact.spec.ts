@@ -23,16 +23,19 @@ import {
   variantsToCome,
 } from './deployment-requests';
 import { pathState } from './public-edge';
+import { isMoving, moveOf, nodeAnswer } from './service-moves';
 import {
   APPROVE_DEPLOYMENT_REQUEST,
   DECLINE_DEPLOYMENT_REQUEST,
   DEPLOYMENT_REQUEST,
   APPLICATION_CONTAINERS,
   DEPLOYED_APPLICATIONS,
+  MOVE_SERVICE,
   PROJECT_DEPLOYMENT_REQUESTS,
   PUBLIC_EDGE,
   RELEASE_DEPLOYMENT_REQUESTS,
   REMOVE_AUTO_RESOLVE,
+  SERVICE_MOVES,
   SET_AUTO_RESOLVE,
   TIER_DEPLOYMENTS,
 } from './deployments.operations';
@@ -64,6 +67,10 @@ import {
  *
  * The Public page (qits-5261): what the public ingress serves, once a pinned recording holds it, and the
  * refusal of an endpoint and its way back.
+ *
+ * A service that moves to another node (qits-5941): the moves with their steps, a node asked whether it
+ * fits, its refusal, and the move begun. The recordings name the application by its id, which has the
+ * environment in it; the app names it by its name and `?environment=`, which no recording holds yet.
  *
  * Each interaction comes from the operation itself (`OP.operationId`, `OP.consumes`; `OP.provider`
  * checked against the spec's literal provider), and each test runs the operation's own `fetch`.
@@ -103,6 +110,11 @@ const UNKNOWN_REQUEST = 'a held deployment request and a release request nobody 
  */
 const PUBLIC_INGRESS = 'a public ingress with a path that is down';
 const ON_DEMAND = 'a public ingress with a path that opens on demand';
+/** A service that moves to another node (qits-5941). */
+const CAN_MOVE = 'a service that can move to another node';
+const CAN_MOVE_ASKED = 'a service that can move to another node, only asked';
+const KEEPS_DATA = 'a service that keeps data on its node';
+const MOVED = 'services that were moved';
 const LIST = PROJECT_DEPLOYMENT_REQUESTS.operationId;
 /** Whether the pinned golden masters record any state; until then the spec writes no pact. */
 const RECORDED =
@@ -523,4 +535,65 @@ describe('qits-landing-app → qits-deployments-goservice pact: the Deployments 
         expect(data?.paths.map((path) => pathState(path, true))).toEqual(['closed']);
       }),
   );
+
+  it('show-service-move: one under way, one that failed and one that went well', () =>
+    given(SERVICE_MOVES, MOVED, 'show-service-move').executeTest(async (server) => {
+      const { data, error } = await at(server.url, () => SERVICE_MOVES.fetch({}));
+      expect(error).toBeUndefined();
+      const moves = data?.moves ?? [];
+      const testing = moveOf('dev-contract-app', moves);
+      expect(testing).toMatchObject({ step: 'testing', result: null, to: 'workstation' });
+      expect(testing && isMoving(testing)).toBe(true);
+      expect(moveOf('dev-contract-failed', moves)).toMatchObject({
+        step: 'done',
+        result: 'failed',
+        reason: 'contract-failed did not answer on workstation: it answered 502',
+      });
+      expect(moveOf('dev-contract-moved', moves)).toMatchObject({ result: 'moved', reason: null });
+    }));
+
+  /** The recorded move of `state`, sent as recorded. */
+  const moveIn = (
+    state: string,
+    interaction: InteractionSlug,
+    check?: true,
+    consumes?: readonly string[],
+  ) => {
+    const { params } = masters.operation(state, MOVE_SERVICE.operationId);
+    return given(MOVE_SERVICE, state, interaction, consumes).executeTest((server) =>
+      at(server.url, () =>
+        MOVE_SERVICE.fetch({
+          path: { applicationId: params['applicationId'] },
+          body: check ? { node: params['node'], check } : { node: params['node'] },
+        }),
+      ),
+    );
+  };
+
+  it('check-service-move: the service can move to the node', async () => {
+    const answered = await moveIn(CAN_MOVE_ASKED, 'check-service-move', true);
+    expect(answered?.response?.status).toBe(200);
+    expect(answered?.data?.id).toBeNull();
+    expect(answered?.data && nodeAnswer(answered.data)).toEqual({ kind: 'fits' });
+  });
+
+  it('check-service-move: refused, with the reason', async () => {
+    const answered = await moveIn(
+      KEEPS_DATA,
+      'check-service-move',
+      true,
+      MOVE_SERVICE.errorConsumes,
+    );
+    expect(answered?.response?.status).toBe(409);
+    expect((answered?.error as { message?: string } | undefined)?.message).toBe(
+      'contract-app keeps data on n1, in the volume contract-data, so it stays there.',
+    );
+  });
+
+  it('move-service: the move begins', async () => {
+    const answered = await moveIn(CAN_MOVE, 'move-service');
+    expect(answered?.response?.status).toBe(202);
+    expect(answered?.data).toMatchObject({ step: 'checking', result: null });
+    expect(answered?.data?.id).toBeTruthy();
+  });
 });

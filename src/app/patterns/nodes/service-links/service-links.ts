@@ -90,7 +90,8 @@ export class ServiceLinks {
     FOLLOWED,
   );
 
-  protected readonly application = computed(() =>
+  /** The application that the service runs, once found. The page has it too, to move the service. */
+  readonly application = computed(() =>
     serviceApplication(
       this.name(),
       this.rows(),
