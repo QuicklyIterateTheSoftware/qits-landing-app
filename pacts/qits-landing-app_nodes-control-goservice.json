@@ -40133,7 +40133,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-node",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "nodes/:node"
           }
         }
       },
@@ -41470,7 +41471,7 @@
             "app": "qits-landing-app",
             "interaction": "show-nodes",
             "kind": "ui",
-            "route": "nodes"
+            "route": "nodes, nodes/-/add"
           }
         }
       },
@@ -45915,7 +45916,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "take-back-node-invite",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "nodes/-/add, nodes/:node"
           }
         }
       },
