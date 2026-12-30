@@ -7,6 +7,7 @@ import { filter, Subject } from 'rxjs';
 import { client as nodesClient } from '../../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../../testing/golden-masters';
+import { FakeLiveStreams } from '../../../../testing/live-release';
 import type { NodeMirrorDetails } from '$core/nodes/nodes.consumes';
 import { EDIT_FORBIDDEN } from '$core/nodes/nodes-refusals';
 import { NodeMirror } from './node-mirror';
@@ -271,5 +272,18 @@ describe('NodeMirror', () => {
     await redraw();
     expect(button('Switch to runner…')).toBeDefined();
     expect(button('Reset git…')).toBeDefined();
+  });
+
+  it("reads again when nodes-control's live stream names a node (nodes-104)", async () => {
+    const streams = new FakeLiveStreams();
+    streams.readyAtOnce = true;
+    TestBed.configureTestingModule({ providers: [streams.provider] });
+    configure();
+    await open();
+    http.expectNone(() => true);
+    streams.open('of=nodes')[0].tell({ kind: 'nodes', ids: ['a-node'] });
+    await redraw();
+    http.expectOne(API).flush(nodesGoldenMaster(MIRROR_RUNNER, 'getNodeMirror'));
+    await redraw();
   });
 });

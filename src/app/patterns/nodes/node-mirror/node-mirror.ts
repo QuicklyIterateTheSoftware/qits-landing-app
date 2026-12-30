@@ -19,7 +19,8 @@ import {
   mirrorStateTone,
 } from '$core/nodes/node-mirror';
 import { NODE_RESOURCES_POLL_MS } from '$core/nodes/node-resources';
-import { NODES_EVENTS } from '$core/nodes/nodes-events';
+import { followChanged, readSettled } from '$core/events/live-changes';
+import { followNodes, nodesRefresh } from '$core/nodes/nodes-live';
 import { nodesRefusal, READ_FORBIDDEN, readForbidden } from '$core/nodes/nodes-refusals';
 import {
   DELETE_MIRROR_RESET,
@@ -47,8 +48,9 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * images while the agent runs it, and cancel an open reset. Viewers without an admin role see the
  * state without any action buttons.
  *
- * Staleness (qits-1270): refreshed on `NODES_EVENTS`, after every write, on page Refresh, and via
- * `pollRead` (`pollWhile`) while visible.
+ * Staleness (qits-1270): refreshed when nodes-control's live stream (`followNodes`) names nodes, and
+ * without it on `NODES_EVENTS`; after every write, on page Refresh, and via `pollRead` (`pollWhile`)
+ * while visible.
  */
 @Component({
   selector: 'app-node-mirror',
@@ -417,14 +419,15 @@ import { Spinner } from '$ui/components/spinner/spinner';
 })
 export class NodeMirror {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly live = followNodes();
 
   /** The node's name. */
   readonly node = input.required<string>();
 
   protected readonly read = qitsResource(
-    NODE_MIRROR_READ,
+    readSettled(NODE_MIRROR_READ, this.live),
     () => (this.browser && this.node() ? { path: { node: this.node() } } : undefined),
-    { refreshOn: { names: NODES_EVENTS } },
+    { refreshOn: nodesRefresh(this.live) },
   );
   protected readonly mirror = computed(() =>
     this.read.hasValue() ? this.read.value() : undefined,
@@ -462,6 +465,7 @@ export class NodeMirror {
   };
 
   constructor() {
+    followChanged(this.live, this.read);
     pollRead([this.read], NODE_RESOURCES_POLL_MS);
   }
 

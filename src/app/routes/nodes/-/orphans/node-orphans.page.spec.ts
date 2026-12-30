@@ -7,6 +7,7 @@ import { filter, Subject } from 'rxjs';
 import { client as nodesClient } from '../../../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../../../testing/golden-masters';
+import { FakeLiveStreams } from '../../../../../testing/live-release';
 import { EDIT_FORBIDDEN, READ_FORBIDDEN } from '$core/nodes/nodes-refusals';
 import { NodeOrphansPage } from './node-orphans.page';
 
@@ -225,5 +226,17 @@ describe('NodeOrphansPage', () => {
     await redraw();
     await list([]);
     expect(element().textContent).toContain('No node has an orphan.');
+  });
+
+  it("reads again when nodes-control's live stream names a node (nodes-104)", async () => {
+    const streams = new FakeLiveStreams();
+    streams.readyAtOnce = true;
+    TestBed.configureTestingModule({ providers: [streams.provider] });
+    await open(nodesGoldenMaster(DOCKER, 'listOrphans'));
+    http.expectNone(() => true);
+    streams.open('of=nodes')[0].tell({ kind: 'nodes', ids: ['a-node'] });
+    await redraw();
+    await list(nodesGoldenMaster(ORPHAN, 'listOrphans'));
+    expect(text('[data-delete-at]')).toBe('never');
   });
 });

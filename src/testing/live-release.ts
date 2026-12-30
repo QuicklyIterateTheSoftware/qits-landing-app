@@ -42,12 +42,16 @@ export class FakeLiveStreams {
   /** Whether there are streams at all; without them the app follows the events. */
   exist = true;
 
+  /** Whether each is `ready` at once, for a page whose reads wait for that. */
+  readyAtOnce = false;
+
   readonly provider: Provider = {
     provide: LIVE_SOURCE,
     useValue: (url: string) => {
       if (!this.exist) return null;
       const source = new FakeLiveSource(url);
       this.opened.push(source);
+      if (this.readyAtOnce) queueMicrotask(() => source.tell({ kind: 'ready' }));
       return source;
     },
   };

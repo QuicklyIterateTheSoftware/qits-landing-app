@@ -310,6 +310,7 @@ export const READ_NODE_MAINTENANCE = [
   'schedules[].reason',
   'schedules[].containers',
   'schedules[].holds',
+  'schedules[].startedAt',
   'schedules[].endedAt',
   'schedules[].nextStartsAt',
   'running[].id',
@@ -333,10 +334,12 @@ export const ENDED_MAINTENANCE = [
   'running[].memoryMb',
 ] as const;
 
-/** The answer of ending a recurring window for this time: the one recording in which `endedAt` is set. */
+/** The answer of ending a recurring window for this time: a recording in which `startedAt`
+ * and `endedAt` are set. */
 export const ENDED_OCCURRENCE = [
   'schedules[].id',
   'schedules[].holds',
+  'schedules[].startedAt',
   'schedules[].endedAt',
   'schedules[].nextStartsAt',
 ] as const;

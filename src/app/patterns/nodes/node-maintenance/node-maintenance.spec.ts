@@ -6,6 +6,7 @@ import { filter, Subject } from 'rxjs';
 import { client as nodesClient } from '../../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../../testing/golden-masters';
+import { FakeLiveStreams } from '../../../../testing/live-release';
 import { localMinute, localTime } from '$core/nodes/node-maintenance';
 import type { NodeMaintenanceAnswer } from '$core/nodes/nodes.consumes';
 import { READ_FORBIDDEN } from '$core/nodes/nodes-refusals';
@@ -268,7 +269,7 @@ describe('NodeMaintenance', () => {
     http
       .expectOne({
         method: 'DELETE',
-        url: `${URL}/schedules/${endedOnce().schedules[0].id}/occurrence`,
+        url: `${URL}/schedules/${endedOnce().schedules[0].id}/occurrence?startedAt=2026-01-01T00%3A00%3A00Z`,
       })
       .flush(endedOnce());
     await redraw();
@@ -285,13 +286,51 @@ describe('NodeMaintenance', () => {
     await open(recurringHolds());
     await press('End for this time');
     http
-      .expectOne(({ method, url }) => method === 'DELETE' && url.endsWith('/occurrence'))
+      .expectOne(({ method, url }) => method === 'DELETE' && url.includes('/occurrence'))
       .flush({ code: 'not-holding', message: '…' }, { status: 409, statusText: 'Conflict' });
     await redraw();
     await answerRead(ended());
     expect(text('[data-maintenance-refusal]')).toBe(
       'This recurring window does not hold any more.',
     );
+  });
+
+  it('ends nothing when the next occurrence has started by then, and reads again', async () => {
+    await open(recurringHolds());
+    await press('End for this time');
+    http
+      .expectOne(({ method, url }) => method === 'DELETE' && url.includes('/occurrence'))
+      .flush({ code: 'other-occurrence', message: '…' }, { status: 409, statusText: 'Conflict' });
+    await redraw();
+    const next = { ...recurringHolds().schedules[0], startedAt: '2026-01-02T00:00:00Z' };
+    await answerRead({ ...recurringHolds(), schedules: [next] });
+    expect(text('[data-maintenance-refusal]')).toBe(
+      'Nothing was ended: the time you saw is over, and the next one of this window has started. End that one if you want to.',
+    );
+    expect(changes).toBe(0);
+    // Pressed again, it is the one that the page shows now.
+    await press('End for this time');
+    http
+      .expectOne(({ urlWithParams }) =>
+        urlWithParams.includes('startedAt=2026-01-02T00%3A00%3A00Z'),
+      )
+      .flush(endedOnce());
+    await redraw();
+    await answerRead(endedOnce());
+    expect(text('[data-maintenance-refusal]')).toBeUndefined();
+  });
+
+  it('names no occurrence where nodes-control does not say when it started', async () => {
+    const { startedAt: _, ...before } = recurringHolds().schedules[0];
+    await open({ ...recurringHolds(), schedules: [before] });
+    await press('End for this time');
+    const sent = http.expectOne(
+      ({ method, url }) => method === 'DELETE' && url.includes('/occurrence'),
+    );
+    expect(sent.request.urlWithParams).not.toContain('startedAt');
+    sent.flush(endedOnce());
+    await redraw();
+    await answerRead(endedOnce());
   });
 
   it('does not offer it where nodes-control has no such call yet', async () => {
@@ -410,5 +449,17 @@ describe('NodeMaintenance', () => {
       .flush(null, { status: 403, statusText: 'Forbidden' });
     await redraw();
     expect(text('[role="alert"]')).toBe(READ_FORBIDDEN);
+  });
+
+  it("reads again when nodes-control's live stream names a node (nodes-104)", async () => {
+    const streams = new FakeLiveStreams();
+    streams.readyAtOnce = true;
+    TestBed.configureTestingModule({ providers: [streams.provider] });
+    await open(ended());
+    http.expectNone(() => true);
+    streams.open('of=nodes')[0].tell({ kind: 'nodes', ids: ['a-node'] });
+    await redraw();
+    await answerRead(held());
+    expect(text('[data-held]')).toContain('kernel upgrade');
   });
 });

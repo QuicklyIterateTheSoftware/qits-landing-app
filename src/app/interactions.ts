@@ -2249,8 +2249,8 @@ export const INTERACTIONS = {
    */
   'show-node-cleanup': 'A node’s page shows what its agent removed, and what it could not',
   /**
-   * `node-maintenance.ts` via `NODE_MAINTENANCE` (qits-5349): on opening a node’s page, after
-   * `NodesChanged`, and again before a stop of its containers is confirmed.
+   * `node-maintenance.ts` via `NODE_MAINTENANCE` (qits-5349): on opening a node’s page, after a
+   * change of the nodes, and again before a stop of its containers is confirmed.
    */
   'show-node-maintenance': 'A node’s page shows its maintenance windows and whether one holds',
   /** `node-maintenance.ts` via `NODE_MAINTENANCE_PUT` (qits-5349): asked first when it stops. */

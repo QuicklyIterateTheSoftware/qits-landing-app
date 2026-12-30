@@ -30,6 +30,8 @@ export interface LiveReader {
   started(): void;
   frame(frame: LiveFrame): void;
   ready(): void;
+  /** Whether only another stream has such a frame: the service is from before this one. */
+  foreign?(frame: LiveFrame): boolean;
 }
 
 /**
@@ -50,7 +52,8 @@ const FINAL: ReadonlySet<number> = new Set([400, 403, 409]);
  *   Its readers keep what they have for {@link LIVE_GRACE_MS}; then the stream is `away` until
  *   it is ready again.
  * - Refused for good, it is `away` and not opened again: a 404 is a service from before the
- *   stream, or a subject that is not there, which the read door then says.
+ *   stream, or a subject that is not there, which the read door then says. A frame that is
+ *   {@link LiveReader.foreign} counts as a 404.
  * - In a tab hidden for {@link LIVE_HIDDEN_MS} it is closed, and opened again when the tab is shown.
  */
 export class LiveStream {
@@ -144,7 +147,9 @@ export class LiveStream {
   private told(frame: LiveFrame): void {
     if (frame.kind === 'ping') return;
     if (frame.kind !== 'ready') {
-      this.reader.frame(frame);
+      // An older service ignores the query it does not know: the same as its 404 for a path.
+      if (this.reader.foreign?.(frame)) this.lost(404);
+      else this.reader.frame(frame);
       return;
     }
     this.readyAt = Date.now();

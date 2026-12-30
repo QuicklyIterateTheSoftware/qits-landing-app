@@ -1405,7 +1405,7 @@ export type JoinTokenRequest = {
      */
     target: string;
     /**
-     * The machine has no way to the private network: the line takes the script and the agent from the public files, and joins at the public address. Machines that matter join at the private one.
+     * The machine has no way to the private network: the line takes the script and the agent from the public files, and joins at the public address. That is open only while such an invitation is: this call opens it, and answers once it does, which can take 15 seconds. Machines that matter join at the private one.
      */
     outside?: boolean;
     /**
@@ -1659,6 +1659,10 @@ export type MaintenanceSchedule = {
      * It holds now.
      */
     holds: boolean;
+    /**
+     * When the occurrence started whose hours are now, also when somebody has ended it. Null: none is on. endMaintenanceOccurrence takes it.
+     */
+    startedAt: string | null;
     /**
      * It would hold now, and somebody ended it for this time at that moment. Null otherwise.
      */
@@ -5978,11 +5982,20 @@ export type EndMaintenanceOccurrenceData = {
          */
         schedule: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The occurrence that is meant: startedAt of the recurring window. Give it when a person decides, as the next occurrence can start before the call arrives. Left out: the one that holds.
+         */
+        startedAt?: string;
+    };
     url: '/nodes/api/nodes/{node}/maintenance/schedules/{schedule}/occurrence';
 };
 
 export type EndMaintenanceOccurrenceErrors = {
+    /**
+     * invalid-request: startedAt is no time
+     */
+    400: Problem;
     /**
      * Not signed in
      */
@@ -5996,7 +6009,7 @@ export type EndMaintenanceOccurrenceErrors = {
      */
     404: Problem;
     /**
-     * not-holding: the window does not hold now
+     * not-holding: the window does not hold now; other-occurrence: another occurrence than the one that started at startedAt is on now
      */
     409: Problem;
 };
@@ -6977,7 +6990,7 @@ export type CreateJoinTokenErrors = {
      */
     404: Problem;
     /**
-     * outside-unavailable: a machine outside cannot join now, because the public address of this service or the public files do not answer. The message says which. No token was made, and an earlier one still works
+     * outside-unavailable: a machine outside cannot join now, because this service has no public address, or because that did not open within 15 seconds. The message says which. No token was made, an earlier one still works, and the public address closes again when no other invitation for a machine outside is open
      */
     409: Problem;
     /**

@@ -7,6 +7,7 @@ import { of, Subject } from 'rxjs';
 import { client as nodesClient } from '../../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../../testing/golden-masters';
+import { FakeLiveStreams } from '../../../../testing/live-release';
 import { localMinute } from '$core/nodes/node-maintenance';
 import type { NodeResourcesEntry } from '$core/nodes/nodes.consumes';
 import { EDIT_FORBIDDEN } from '$core/nodes/nodes-refusals';
@@ -581,5 +582,19 @@ describe('NodePage', () => {
       );
     await redraw();
     expect(text('[data-glances-refusal]')).toContain('no terminal ability');
+  });
+
+  it("reads again when nodes-control's live stream names a node (nodes-104)", async () => {
+    const streams = new FakeLiveStreams();
+    streams.readyAtOnce = true;
+    TestBed.configureTestingModule({ providers: [streams.provider] });
+    await open('laptop');
+    await answer(laptop());
+    http.expectNone(() => true);
+    streams.open('of=nodes')[0].tell({ kind: 'nodes', ids: ['a-node'] });
+    await redraw();
+    await answer(nodesGoldenMaster<object>(NODES, 'putAllowedPorts'));
+    expect(element().textContent).toContain('tcp/22, udp/53');
+    expect(streams.opened).toHaveLength(1);
   });
 });
