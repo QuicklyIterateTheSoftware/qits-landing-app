@@ -1,6 +1,12 @@
 import { qitsOperation } from '@qits/angular';
 import { getCommandLog, refinePrompt } from '../../api/workspace-daemon';
-import { GET_TRANSCRIPT, REFINE_PROMPT } from './agent-chat.consumes';
+import { getAgentTranscript, listAgentSessions } from '../../api/workspaces';
+import {
+  GET_ARCHIVED_AGENT_TRANSCRIPT,
+  GET_TRANSCRIPT,
+  LIST_AGENT_SESSIONS,
+  REFINE_PROMPT,
+} from './agent-chat.consumes';
 import type { HeldTranscript } from './held-transcript';
 
 /**
@@ -63,4 +69,28 @@ export const PROMPT_REFINEMENT = qitsOperation({
   method: 'POST',
   call: refinePrompt,
   consumes: REFINE_PROMPT,
+});
+
+/**
+ * Archived harness sessions of an ended agent (`GET /workspaces/api/agents/{id}/sessions`,
+ * qits-6025): oldest first, with start/end timestamps, message counts, and subagents.
+ */
+export const AGENT_SESSIONS = qitsOperation({
+  provider: 'qits-workspaces-goservice',
+  operationId: 'listAgentSessions',
+  method: 'GET',
+  call: listAgentSessions,
+  consumes: LIST_AGENT_SESSIONS,
+});
+
+/**
+ * One chunk of an ended agent's archived transcript
+ * (`GET /workspaces/api/agents/{id}/sessions/{sessionId}/transcript`, qits-6025).
+ */
+export const ARCHIVED_AGENT_TRANSCRIPT = qitsOperation({
+  provider: 'qits-workspaces-goservice',
+  operationId: 'getAgentTranscript',
+  method: 'GET',
+  call: getAgentTranscript,
+  consumes: GET_ARCHIVED_AGENT_TRANSCRIPT,
 });

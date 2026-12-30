@@ -335,4 +335,44 @@ describe('AgentLayout', () => {
     const element = await openRecorded({});
     expect(element.querySelector(warning)).toBeNull();
   });
+
+  it('hides empty Workspace, skips AGENT_START, and hides Files/Terminal tabs for a REMOVED agent (qits-6022)', async () => {
+    const harness = await open(AGENT_ID);
+    http.expectOne(`/workspaces/api/agents/${AGENT_ID}`).flush({
+      ...(workspacesGoldenMaster(AGENT, 'getAgent') as object),
+      state: 'REMOVED',
+      runState: 'STOPPED',
+      workspaceRowId: null,
+    });
+    http.expectOne(`/workspaces/api/agents?state=ACTIVE`).flush({ agents: [] });
+    await answered(harness);
+    http.expectNone(`/workspaces/api/agents/${AGENT_ID}/active-process`);
+    const element = harness.routeNativeElement as HTMLElement;
+    expect(element.querySelector('#agent-workspace')).toBeNull();
+    const tabs = [...element.querySelectorAll('nav[aria-label=Agent] a')].map((a) =>
+      a.textContent?.trim(),
+    );
+    expect(tabs).toEqual(['Overview', 'Chat']);
+  });
+
+  it('hides Files and Terminal tabs for an OBSOLETE agent (qits-6022)', async () => {
+    const harness = await open(AGENT_ID);
+    http.expectOne(`/workspaces/api/agents/${AGENT_ID}`).flush({
+      ...(workspacesGoldenMaster(AGENT, 'getAgent') as object),
+      state: 'OBSOLETE',
+      runState: 'STOPPED',
+      workspaceRowId: 1,
+    });
+    http.expectOne(`/workspaces/api/agents?state=ACTIVE`).flush({ agents: [] });
+    await answered(harness);
+    http
+      .expectOne(`/workspaces/api/agents/${AGENT_ID}/active-process`)
+      .flush(workspacesGoldenMaster('a workspace slot hosting agents', 'getAgentActiveProcess'));
+    await answered(harness);
+    const element = harness.routeNativeElement as HTMLElement;
+    const tabs = [...element.querySelectorAll('nav[aria-label=Agent] a')].map((a) =>
+      a.textContent?.trim(),
+    );
+    expect(tabs).toEqual(['Overview', 'Chat']);
+  });
 });

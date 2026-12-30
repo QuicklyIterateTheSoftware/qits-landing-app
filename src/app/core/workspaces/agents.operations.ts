@@ -18,6 +18,7 @@ import {
   GET_WORKSPACE_CAPACITY,
   LIST_ACTIVE_SLOTS,
   LIST_ALL_ACTIVE_AGENTS,
+  LIST_ARCHIVED_AGENTS,
   LIST_ITEM_AGENTS,
   LIST_REFERABLE_AGENTS,
   LIST_SLOT_AGENTS,
@@ -153,4 +154,16 @@ export const WORKSPACE_CAPACITY = qitsOperation({
   method: 'GET',
   call: getWorkspaceCapacity,
   consumes: GET_WORKSPACE_CAPACITY,
+});
+
+/**
+ * Older (`REMOVED` and `OBSOLETE`) agents of all projects (`listAgents?state=ARCHIVED`,
+ * qits-6022), newest-first, filterable and paginated for the Agents Archive page.
+ */
+export const ARCHIVED_AGENTS = qitsOperation({
+  provider: 'qits-workspaces-goservice',
+  operationId: 'listAgents',
+  method: 'GET',
+  call: listAgents,
+  consumes: LIST_ARCHIVED_AGENTS,
 });

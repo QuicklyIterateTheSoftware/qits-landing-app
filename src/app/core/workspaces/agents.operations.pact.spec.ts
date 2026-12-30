@@ -10,13 +10,14 @@ import { addGoldenInteraction } from '@qits/angular/testing';
 import { client as workspacesClient } from '../../api/workspaces/client.gen';
 import { provideHeyApiClient } from '../../api/workspaces/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
-import { workspacesGoldenMasters as masters } from '../../../testing/golden-masters';
+import { heldBy, workspacesGoldenMasters as masters } from '../../../testing/golden-masters';
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
 import {
   ACTIVE_AGENTS,
   ACTIVE_SLOTS,
   AGENT_DETAIL,
   AGENT_START,
+  ARCHIVED_AGENTS,
   ITEM_AGENTS,
   NAMED_AGENT,
   REFERABLE_AGENTS,
@@ -25,6 +26,7 @@ import {
   SLOT_START,
   WORKSPACE_CAPACITY,
 } from './agents.operations';
+import { AGENT_SESSIONS, ARCHIVED_AGENT_TRANSCRIPT } from './agent-chat.operations';
 import { LEFT_OUT_FIELDS } from './agents.consumes';
 
 /**
@@ -104,6 +106,10 @@ const RESOLVING = 'an adhoc agent that resolves its work before its removal';
 const STAYED = 'an adhoc agent that stayed with its leftover work';
 /** Workspace capacity on a placement node and lease targets (qits-5341, qits-5414). */
 const CAPACITY = 'workspace capacity on a placement node and lease targets';
+/** Archived (REMOVED and OBSOLETE) agents with pushed branches (qits-6022). */
+const ARCHIVED = 'a project with archived agents';
+/** Ended agent with an archived harness session and transcript (qits-6025). */
+const ARCHIVED_SESSION = 'a resolved workspace slot with an archived agent session';
 
 /**
  * `paths` without the fields qits-workspaces leaves out of an answer they do not apply to
@@ -115,7 +121,11 @@ const CAPACITY = 'workspace capacity on a placement node and lease targets';
  * neither, and no recording of qits-workspaces' branch holds a workspace placed on a node.
  */
 const always = (paths: readonly string[]) =>
-  paths.filter((path) => !LEFT_OUT_FIELDS.has(path.slice(path.lastIndexOf('.') + 1)));
+  paths.filter(
+    (path) =>
+      !path.startsWith('branches[].') &&
+      !LEFT_OUT_FIELDS.has(path.slice(path.lastIndexOf('.') + 1)),
+  );
 
 /**
  * `LIST_ALL_ACTIVE_AGENTS` as "a project with agents starting up" can bind it: no agent there waits on
@@ -135,6 +145,11 @@ const OPERATIONS: readonly OwnedOperation[] = [
   'getAgentActiveProcess',
   'listWorkspaceAgents',
   {
+    operationId: 'listAgentSessions',
+    interactions: ['show-agent-archived-chat'],
+  },
+  'getAgentTranscript',
+  {
     operationId: 'listAgents',
     interactions: [
       'show-project-workspaces',
@@ -142,6 +157,7 @@ const OPERATIONS: readonly OwnedOperation[] = [
       'agents-menu',
       'show-work-item-agent',
       'find-text-references',
+      'show-archived-agents',
     ],
   },
 ];
@@ -424,5 +440,53 @@ describe('qits-landing-app → qits-workspaces-service pact: the Agents page’s
     given(WORKSPACE_CAPACITY, CAPACITY, 'read-workspace-capacity').executeTest(async (server) => {
       const { data } = await at(server.url, () => WORKSPACE_CAPACITY.fetch({}));
       expect(typeof data?.grantable).toBe('number');
+    }));
+
+  it('show-archived-agents: archived (REMOVED and OBSOLETE) agents with pushed branches and hasMore', () =>
+    given(
+      ARCHIVED_AGENTS,
+      ARCHIVED,
+      'show-archived-agents',
+      heldBy(masters, ARCHIVED, 'listAgents', ARCHIVED_AGENTS.consumes),
+    ).executeTest(async (server) => {
+      const projectId = param(ARCHIVED, 'listAgents', 'projectId');
+      const { data } = await at(server.url, () =>
+        ARCHIVED_AGENTS.fetch({ query: { projectId, state: 'ARCHIVED', limit: 20, offset: 0 } }),
+      );
+      const agents = data?.agents ?? [];
+      expect(agents.length).toBeGreaterThan(0);
+      expect(agents.some((a) => a.state === 'REMOVED')).toBe(true);
+      expect(agents.some((a) => (a.branches?.length ?? 0) > 0)).toBe(true);
+      expect(data?.hasMore).toBe(false);
+    }));
+
+  it('show-agent-archived-chat: archived sessions of an ended agent', () =>
+    given(
+      AGENT_SESSIONS,
+      ARCHIVED_SESSION,
+      'show-agent-archived-chat',
+      heldBy(masters, ARCHIVED_SESSION, 'listAgentSessions', AGENT_SESSIONS.consumes),
+    ).executeTest(async (server) => {
+      const id = param(ARCHIVED_SESSION, 'listAgentSessions', 'agentId');
+      const { data } = await at(server.url, () => AGENT_SESSIONS.fetch({ path: { id } }));
+      expect(data?.sessions?.length).toBeGreaterThan(0);
+      expect(data?.sessions?.[0]?.sessionId).toBeTruthy();
+    }));
+
+  it('show-agent-archived-chat: archived transcript chunk of an ended agent', () =>
+    given(
+      ARCHIVED_AGENT_TRANSCRIPT,
+      ARCHIVED_SESSION,
+      'show-agent-archived-chat',
+      heldBy(masters, ARCHIVED_SESSION, 'getAgentTranscript', ARCHIVED_AGENT_TRANSCRIPT.consumes),
+    ).executeTest(async (server) => {
+      const op = masters.operation(ARCHIVED_SESSION, 'getAgentTranscript');
+      const id = op.params['agentId'];
+      const sessionId = op.params['sessionId'];
+      const { data } = await at(server.url, () =>
+        ARCHIVED_AGENT_TRANSCRIPT.fetch({ path: { id, sessionId } }),
+      );
+      expect(data?.lines?.length).toBeGreaterThan(0);
+      expect(typeof data?.size).toBe('number');
     }));
 });

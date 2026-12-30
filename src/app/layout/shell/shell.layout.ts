@@ -106,6 +106,7 @@ export type GlobalPath =
   | 'releases/builds'
   | 'releases/flaky-tests'
   | 'agents'
+  | 'agents/archive'
   | 'agents/workers'
   | 'projects'
   | 'events'
@@ -148,6 +149,8 @@ export interface GlobalChild {
   readonly query?: GlobalQuery;
   /** A page below it has no name of its own for the trail (a build step's number). */
   readonly unnamed?: boolean;
+  /** Match only the exact path, not child routes below it (e.g. Agents → Active at `/agents`). */
+  readonly exact?: boolean;
   /**
    * Other URLs (absolute) whose pages it stays current on, though they are not below `path`: Nodes
    * on a terminal's page, `/system/terminals` (qits-2356), opened from a node's Containers tab.
@@ -859,8 +862,10 @@ export class ShellLayout {
     open: exit('agents'),
   });
 
-  /** The Agents section's pages below the sidebar's Agents (qits-6016: Workers). */
+  /** The Agents section's pages below the sidebar's Agents (qits-6016: Workers; qits-6022: Active, Archive). */
   private readonly agentsPages = outcomes('open-sidebar-agents-page', {
+    active: exit('agents'),
+    archive: exit('agents/archive'),
     workers: exit('agents/workers'),
   });
 
@@ -1044,6 +1049,18 @@ export class ShellLayout {
         exit: this.agentsPage.open,
         current: within(this.path(), WORKSPACES) ? 'page' : undefined,
         children: [
+          {
+            label: 'Active',
+            exit: this.agentsPages.active,
+            path: this.agentsPages.active.url(),
+            exact: true,
+            unnamed: true,
+          },
+          {
+            label: 'Archive',
+            exit: this.agentsPages.archive,
+            path: this.agentsPages.archive.url(),
+          },
           {
             label: 'Workers',
             exit: this.agentsPages.workers,
@@ -1442,17 +1459,24 @@ export class ShellLayout {
   ): 'page' | 'true' | null | undefined {
     if (!link.children?.length) return link.current;
     if (!this.isInGlobal(link)) return null;
-    return link.children.some((child) => this.isAt(child) || this.isAlsoAt(child))
+    return link.children.some((child) =>
+      child.exact
+        ? this.path() === child.path || this.isAlsoAt(child)
+        : this.isAt(child) || this.isAlsoAt(child),
+    )
       ? 'true'
       : 'page';
   }
 
   /**
    * A global section's page's `aria-current`: `page` on a page it stays current on outside its
-   * own path (`alsoOn`, qits-2356), else unbound, so `[qitsExit]`'s path rule decides.
+   * own path (`alsoOn`, qits-2356), exact path match when `exact` is set, else unbound so
+   * `[qitsExit]`'s path rule decides.
    */
-  protected globalChildCurrent(child: GlobalChild): 'page' | undefined {
-    return this.isAlsoAt(child) ? 'page' : undefined;
+  protected globalChildCurrent(child: GlobalChild): 'page' | null | undefined {
+    if (this.isAlsoAt(child)) return 'page';
+    if (child.exact) return this.path() === child.path ? 'page' : null;
+    return undefined;
   }
 
   /** Whether the URL is one of the pages `child` stays current on outside its own path. */

@@ -1,5 +1,6 @@
 import type { Consumed } from '@qits/angular';
 import type { GetCommandLogResponses, RefinePromptResponses } from '../../api/workspace-daemon';
+import type { GetAgentTranscriptResponses, ListAgentSessionsResponses } from '../../api/workspaces';
 
 /**
  * What the operations in `agent-chat.operations.ts` read from qits-workspace-daemon's answers,
@@ -24,3 +25,36 @@ export const REFINE_PROMPT = ['prompt'] as const;
 
 /** The rewrite, cut to what the page reads. */
 export type PromptRefinement = Consumed<RefinePromptResponses[200], typeof REFINE_PROMPT>;
+
+/**
+ * `AGENT_SESSIONS`: the archived harness sessions of an ended agent at qits-workspaces
+ * (`listAgentSessions`, qits-6025), oldest first.
+ */
+export const LIST_AGENT_SESSIONS = [
+  'sessions[].sessionId',
+  'sessions[].startedAt',
+  'sessions[].endedAt',
+  'sessions[].messageCount',
+  'sessions[].subagents[].agentId',
+  'sessions[].subagents[].messageCount',
+  'sessions[].subagents[].agentType',
+  'sessions[].subagents[].description',
+] as const;
+
+/** The sessions of an ended agent, cut to what the Chat tab reads. */
+export type AgentSessions = Consumed<ListAgentSessionsResponses[200], typeof LIST_AGENT_SESSIONS>;
+
+/** One archived session of an ended agent. */
+export type AgentSession = NonNullable<AgentSessions['sessions']>[number];
+
+/**
+ * `ARCHIVED_AGENT_TRANSCRIPT`: one chunk of an ended agent's archived session transcript at
+ * qits-workspaces (`getAgentTranscript`, qits-6025).
+ */
+export const GET_ARCHIVED_AGENT_TRANSCRIPT = ['lines', 'older', 'size'] as const;
+
+/** One archived transcript chunk, cut to what the Chat tab reads. */
+export type ArchivedAgentTranscript = Consumed<
+  GetAgentTranscriptResponses[200],
+  typeof GET_ARCHIVED_AGENT_TRANSCRIPT
+>;

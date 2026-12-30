@@ -9,7 +9,7 @@ import { addGoldenInteraction } from '@qits/angular/testing';
 import { client as workspacesClient } from '../../api/workspaces/client.gen';
 import { provideHeyApiClient } from '../../api/workspaces/client/client.gen';
 import { heldBy, workspacesGoldenMasters as masters } from '../../../testing/golden-masters';
-import { assertPactPart } from '../../../testing/pact-part';
+import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
 import { ROOM_AGENT_SESSIONS } from './room-sessions.operations';
 
 /**
@@ -26,7 +26,9 @@ const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
 const STATE = 'a resolved workspace slot with an archived agent session';
 
 /** What this spec owns in the shared pact file. */
-const OPERATIONS = ['listAgentSessions'];
+const OPERATIONS: readonly OwnedOperation[] = [
+  { operationId: 'listAgentSessions', interactions: ['show-refinement-sessions'] },
+];
 
 const dir = mkdtempSync(join(tmpdir(), 'qits-landing-room-agent-sessions-pact-'));
 const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel: 'warn' });

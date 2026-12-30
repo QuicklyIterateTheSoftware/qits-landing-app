@@ -12,6 +12,7 @@ export type RoutePath =
   | 'agents/:agentId/chat'
   | 'agents/:agentId/files'
   | 'agents/:agentId/terminal'
+  | 'agents/archive'
   | 'agents/workers'
   | 'artifacts/repositories/:store/daemons/:daemon'
   | 'artifacts/repositories/:store/docs/:site'

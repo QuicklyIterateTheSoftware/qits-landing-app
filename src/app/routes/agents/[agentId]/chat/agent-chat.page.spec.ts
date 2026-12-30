@@ -354,4 +354,124 @@ describe('AgentChatPage', () => {
       expect(button('Refine into prompt')).toBeUndefined();
     },
   );
+
+  it('loads archived sessions and transcripts for an ended agent with no composer or polling (qits-6025)', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    agent = { ...AGENT, state: 'REMOVED', runState: 'STOPPED', workspaceRowId: null };
+    await open();
+    http.expectNone(LOG);
+    http.expectNone(DRAFT);
+    expect(streams).toEqual([]);
+    expect(element().querySelector('app-prompt-composer')).toBeNull();
+
+    http.expectOne(`/workspaces/api/agents/${agentId}/sessions`).flush({
+      sessions: [
+        {
+          sessionId: 'sess-1',
+          startedAt: '2026-01-01T00:00:00Z',
+          endedAt: '2026-01-01T00:10:00Z',
+          messageCount: 2,
+          subagents: [],
+        },
+        {
+          sessionId: 'sess-2',
+          startedAt: '2026-01-01T01:00:00Z',
+          endedAt: '2026-01-01T01:15:00Z',
+          messageCount: 3,
+          subagents: [],
+        },
+      ],
+    });
+    await settle();
+    harness.detectChanges();
+    await settle();
+    harness.detectChanges();
+
+    // Defaults to the newest (last) session: sess-2.
+    http.expectOne(`/workspaces/api/agents/${agentId}/sessions/sess-2/transcript?limit=500`).flush({
+      lines: [
+        JSON.stringify({
+          type: 'assistant',
+          timestamp: '2026-01-01T01:10:00Z',
+          message: { content: 'Newest reply in session 2.' },
+        }),
+      ],
+      older: 'cursor-1',
+      size: 120,
+    });
+    await settle();
+    harness.detectChanges();
+
+    expect(text()).toContain('Newest reply in session 2.');
+    const select = element().querySelector<HTMLSelectElement>('select[aria-label="Session"]');
+    expect(select).not.toBeNull();
+    expect(select!.value).toBe('sess-2');
+
+    // Load older messages prepends the older chunk.
+    button('Load older messages')!.click();
+    await settle();
+    harness.detectChanges();
+    await settle();
+    harness.detectChanges();
+    http
+      .expectOne(
+        `/workspaces/api/agents/${agentId}/sessions/sess-2/transcript?limit=500&before=cursor-1`,
+      )
+      .flush({
+        lines: [
+          JSON.stringify({
+            type: 'user',
+            timestamp: '2026-01-01T01:01:00Z',
+            message: { content: 'Earlier user question.' },
+          }),
+        ],
+        older: null,
+        size: 110,
+      });
+    await settle();
+    harness.detectChanges();
+
+    expect(text().indexOf('Earlier user question.')).toBeGreaterThan(-1);
+    expect(text().indexOf('Earlier user question.')).toBeLessThan(
+      text().indexOf('Newest reply in session 2.'),
+    );
+    expect(button('Load older messages')?.closest('div')?.classList.contains('hidden')).toBe(true);
+
+    // Switching sessions loads the chosen session's transcript.
+    select!.value = 'sess-1';
+    select!.dispatchEvent(new Event('change'));
+    await settle();
+    harness.detectChanges();
+    await settle();
+    harness.detectChanges();
+    http.expectOne(`/workspaces/api/agents/${agentId}/sessions/sess-1/transcript?limit=500`).flush({
+      lines: [
+        JSON.stringify({
+          type: 'user',
+          timestamp: '2026-01-01T00:01:00Z',
+          message: { content: 'First session message.' },
+        }),
+      ],
+      older: null,
+      size: 90,
+    });
+    await settle();
+    harness.detectChanges();
+    expect(text()).toContain('First session message.');
+
+    // No polling occurs for ended agents.
+    vi.advanceTimersByTime(TRANSCRIPT_POLL_MS * 3);
+    await settle();
+    http.expectNone(LOG);
+  });
+
+  it('shows empty state when an ended agent has no archived sessions (qits-6025)', async () => {
+    agent = { ...AGENT, state: 'OBSOLETE', runState: 'STOPPED' };
+    await open();
+    http.expectOne(`/workspaces/api/agents/${agentId}/sessions`).flush({ sessions: [] });
+    await settle();
+    harness.detectChanges();
+    expect(text()).toContain('No archived transcript for this agent.');
+    expect(element().querySelector('app-prompt-composer')).toBeNull();
+  });
 });

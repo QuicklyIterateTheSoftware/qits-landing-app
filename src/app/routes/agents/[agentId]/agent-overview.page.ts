@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import {
   exit,
+  itemMark,
   outcomes,
   QitsEntity,
   QitsEntityList,
@@ -35,7 +36,7 @@ import {
 } from '$core/workspaces/agent-overview';
 import type { AgentReleaseRequest } from '$core/workspaces/agent-overview.consumes';
 import { AGENT_RELEASE_REQUESTS, AGENT_WORK } from '$core/workspaces/agent-overview.operations';
-import { ACTIVE_AGENTS } from '$core/workspaces/agents.operations';
+import { ACTIVE_AGENTS, AGENT_DETAIL } from '$core/workspaces/agents.operations';
 import { OPEN_AGENT } from '$core/workspaces/open-agent';
 import { ActiveAgents } from '$core/workspaces/active-agents';
 import { AgentWaitLine } from '$patterns/agents/agent-wait/agent-wait';
@@ -224,29 +225,68 @@ import { Tag } from '$ui/components/tag/tag';
       </ui-spinner>
     </section>
 
-    <section aria-labelledby="agent-waits">
-      <h2 id="agent-waits" class="m-0 mb-2 text-base font-semibold text-fg">Waits</h2>
-      <ui-load-failure
-        message="The waits of this agent could not be read."
-        [class.hidden]="waitsState() !== 'error'"
-        (retry)="active.resource.reload()"
-      />
-      <ui-spinner
-        [state]="waitsState()"
-        class="min-h-8"
-        [class.hidden]="waitsState() === 'error'"
-        [attr.data-qits-source]="waitsSource"
-      >
-        <ul class="m-0 flex list-none flex-col gap-1 p-0" aria-label="Waits of this agent">
-          @for (wait of waits(); track wait.id ?? $index) {
-            <li><app-agent-wait [wait]="wait" [times]="true" /></li>
+    <section
+      aria-labelledby="agent-branches"
+      [attr.data-qits-source]="agentSource"
+      [attr.data-qits-item]="agentItem()"
+    >
+      <h2 id="agent-branches" class="m-0 mb-2 text-base font-semibold text-fg">Branches</h2>
+      @if (branches().length) {
+        <ul class="m-0 list-none p-0" aria-label="Pushed branches of this agent">
+          @for (
+            branch of branches();
+            track branch.branch + ':' + (branch.repositoryName ?? $index)
+          ) {
+            <li
+              class="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line py-2 text-sm text-fg-soft"
+              data-qits-derived="branches"
+            >
+              <span class="text-fg">{{
+                branch.repositoryName ||
+                  (branch.repositoryGone ? 'repository deleted' : 'unknown repository')
+              }}</span>
+              <code class="font-mono text-xs text-fg">{{ branch.branch }}</code>
+              @if (branch.sha; as sha) {
+                <code class="font-mono text-xs text-fg-muted">{{ sha.slice(0, 7) }}</code>
+              }
+              @if (branch.pushedAt; as pushedAt) {
+                <span class="text-xs">{{ since(pushedAt) }}</span>
+              }
+            </li>
           }
         </ul>
-        <p uiEmptyText class="m-0 text-sm text-fg-muted" [class.hidden]="waits().length">
-          This agent has no open wait.
+      } @else {
+        <p [uiEmptyText]="branchesState()" class="m-0 text-sm text-fg-muted">
+          No pushed branches recorded for this agent.
         </p>
-      </ui-spinner>
+      }
     </section>
+
+    @if (isActive()) {
+      <section aria-labelledby="agent-waits">
+        <h2 id="agent-waits" class="m-0 mb-2 text-base font-semibold text-fg">Waits</h2>
+        <ui-load-failure
+          message="The waits of this agent could not be read."
+          [class.hidden]="waitsState() !== 'error'"
+          (retry)="active.resource.reload()"
+        />
+        <ui-spinner
+          [state]="waitsState()"
+          class="min-h-8"
+          [class.hidden]="waitsState() === 'error'"
+          [attr.data-qits-source]="waitsSource"
+        >
+          <ul class="m-0 flex list-none flex-col gap-1 p-0" aria-label="Waits of this agent">
+            @for (wait of waits(); track wait.id ?? $index) {
+              <li><app-agent-wait [wait]="wait" [times]="true" /></li>
+            }
+          </ul>
+          <p uiEmptyText class="m-0 text-sm text-fg-muted" [class.hidden]="waits().length">
+            This agent has no open wait.
+          </p>
+        </ui-spinner>
+      </section>
+    }
   `,
 })
 export class AgentOverviewPage {
@@ -335,6 +375,11 @@ export class AgentOverviewPage {
   protected readonly requestsState = computed(() => loadState(this.requests));
   protected readonly waitsState = computed(() => loadState(this.active.resource));
   protected readonly waitsSource = sourceMark(ACTIVE_AGENTS);
+  protected readonly agentSource = sourceMark(AGENT_DETAIL);
+  protected readonly agentItem = computed(() => itemMark('agentId', this.open.agent()?.agentId));
+  protected readonly branches = computed(() => this.open.agent()?.branches ?? []);
+  protected readonly branchesState = computed(() => (this.open.agent() ? 'loaded' : 'loading'));
+  protected readonly isActive = computed(() => this.open.agent()?.state === 'ACTIVE');
 
   private readonly workLimit = signal(OVERVIEW_CHUNK);
   protected readonly shownWork = computed(() => this.items().slice(0, this.workLimit()));

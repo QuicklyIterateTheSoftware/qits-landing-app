@@ -303,35 +303,39 @@ import { projectOfItem } from '$core/work/work-ids';
                 }
               </section>
 
-              <section class="flex flex-col gap-3" aria-labelledby="agent-workspace">
-                <h2 id="agent-workspace" class="m-0 text-base font-semibold text-fg">Workspace</h2>
-                @if (agent.workspaceRowId; as rowId) {
-                  <p class="m-0 flex flex-wrap items-baseline gap-x-2 text-sm text-fg-soft">
-                    <a
-                      class="font-mono text-accent no-underline hover:underline"
-                      [qitsExit]="workspace.open"
-                      [exitParams]="{ slotId: rowId }"
-                      [fieldOf]="agent"
-                      qitsField="workspaceRowId"
-                      >ws-{{ rowId }}</a
-                    >
-                    <span
-                      >its container, and the agents it hosts, are on the workspace’s page.</span
-                    >
-                  </p>
-                  @if (agent.agentConfigurationError; as reason) {
-                    <ui-agent-configuration-warning
-                      ><span [fieldOf]="agent" qitsField="agentConfigurationError">{{
-                        reason
-                      }}</span></ui-agent-configuration-warning
-                    >
+              @if (agent.workspaceRowId || agent.state !== 'REMOVED') {
+                <section class="flex flex-col gap-3" aria-labelledby="agent-workspace">
+                  <h2 id="agent-workspace" class="m-0 text-base font-semibold text-fg">
+                    Workspace
+                  </h2>
+                  @if (agent.workspaceRowId; as rowId) {
+                    <p class="m-0 flex flex-wrap items-baseline gap-x-2 text-sm text-fg-soft">
+                      <a
+                        class="font-mono text-accent no-underline hover:underline"
+                        [qitsExit]="workspace.open"
+                        [exitParams]="{ slotId: rowId }"
+                        [fieldOf]="agent"
+                        qitsField="workspaceRowId"
+                        >ws-{{ rowId }}</a
+                      >
+                      <span
+                        >its container, and the agents it hosts, are on the workspace’s page.</span
+                      >
+                    </p>
+                    @if (agent.agentConfigurationError; as reason) {
+                      <ui-agent-configuration-warning
+                        ><span [fieldOf]="agent" qitsField="agentConfigurationError">{{
+                          reason
+                        }}</span></ui-agent-configuration-warning
+                      >
+                    }
+                  } @else {
+                    <p class="m-0 text-sm text-fg-soft">
+                      No workspace yet: the agent waits for a free slot.
+                    </p>
                   }
-                } @else if (agent.state !== 'REMOVED') {
-                  <p class="m-0 text-sm text-fg-soft">
-                    No workspace yet: the agent waits for a free slot.
-                  </p>
-                }
-              </section>
+                </section>
+              }
 
               @if (opens() && processId(); as processId) {
                 <app-starting-log [processId]="processId" />
@@ -348,15 +352,17 @@ import { projectOfItem } from '$core/work/work-ids';
           <nav class="mt-8" aria-label="Agent">
             <ul class="m-0 flex list-none gap-1 overflow-x-auto border-b border-line p-0">
               @for (tab of tabs; track tab.segment) {
-                <li class="shrink-0">
-                  <a
-                    class="-mb-px flex items-center border-b-2 border-transparent px-3 py-2 text-sm text-fg-soft no-underline hover:text-fg aria-[current=page]:border-fg aria-[current=page]:font-semibold aria-[current=page]:text-fg"
-                    [qitsExit]="tab.exit"
-                    [exitParams]="{ agentId: agentId() }"
-                    [exitActiveExact]="true"
-                    >{{ tab.label }}</a
-                  >
-                </li>
+                @if (showTab(tab.segment)) {
+                  <li class="shrink-0">
+                    <a
+                      class="-mb-px flex items-center border-b-2 border-transparent px-3 py-2 text-sm text-fg-soft no-underline hover:text-fg aria-[current=page]:border-fg aria-[current=page]:font-semibold aria-[current=page]:text-fg"
+                      [qitsExit]="tab.exit"
+                      [exitParams]="{ agentId: agentId() }"
+                      [exitActiveExact]="true"
+                      >{{ tab.label }}</a
+                    >
+                  </li>
+                }
               }
             </ul>
           </nav>
@@ -405,6 +411,12 @@ export class AgentLayout implements OpenAgentRead {
       return exit ? [{ ...tab, exit }] : [];
     }),
   ];
+
+  /** Live-only tabs (`Files`, `Terminal`) are hidden once an agent is no longer ACTIVE (qits-6022). */
+  protected showTab(segment: string): boolean {
+    if (this.agent()?.state === 'ACTIVE') return true;
+    return segment === '' || segment === 'chat';
+  }
 
   private readonly route = inject(ActivatedRoute);
 
@@ -472,7 +484,7 @@ export class AgentLayout implements OpenAgentRead {
   private readonly start = qitsResource(AGENT_START, () => {
     const agent = this.agent();
     const id = this.agentId();
-    return id && agent?.workspaceRowId ? { path: { id } } : undefined;
+    return id && agent?.workspaceRowId && agent.state !== 'REMOVED' ? { path: { id } } : undefined;
   });
 
   /** The status line's source: the ACTIVE agents, as the shell reads them. */

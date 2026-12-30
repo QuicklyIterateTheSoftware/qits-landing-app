@@ -543,6 +543,12 @@ export const routes: Routes = [
           import('./routes/agents/workers/agents-workers.page').then((m) => m.AgentsWorkersPage),
       },
       {
+        // Older (REMOVED and OBSOLETE) agents across all projects (qits-6022).
+        path: 'agents/archive',
+        loadComponent: () =>
+          import('./routes/agents/archive/agents-archive.page').then((m) => m.AgentsArchivePage),
+      },
+      {
         path: 'agents/:agentId',
         loadComponent: () =>
           import('./routes/agents/[agentId]/agent.layout').then((m) => m.AgentLayout),

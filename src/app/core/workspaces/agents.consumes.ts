@@ -237,6 +237,12 @@ export const GET_AGENT = [
   'transition.failureReason',
   'transition.completedAt',
   'agentConfigurationError',
+  'branches[].repositoryName',
+  'branches[].repositoryProjectSlug',
+  'branches[].repositoryGone',
+  'branches[].branch',
+  'branches[].sha',
+  'branches[].pushedAt',
 ] as const;
 
 /** One agent, cut to what the page reads. */
@@ -348,3 +354,38 @@ export type WorkspaceCapacityView = Consumed<
   GetWorkspaceCapacityResponses[200],
   typeof GET_WORKSPACE_CAPACITY
 >;
+
+/**
+ * `ARCHIVED_AGENTS` (`agents.operations.ts`, qits-6022): older (`REMOVED` and `OBSOLETE`) agents
+ * across all projects (`listAgents?state=ARCHIVED`), newest-first, filterable by project, kind,
+ * harness and search query, and paginated with `limit`/`offset` + `hasMore`.
+ */
+export const LIST_ARCHIVED_AGENTS = [
+  'agents[].agentId',
+  'agents[].projectSlug',
+  'agents[].repositoryProjectSlug',
+  'agents[].entityId',
+  'agents[].entityTitle',
+  'agents[].state',
+  'agents[].kind',
+  'agents[].harness',
+  'agents[].name',
+  'agents[].displayName',
+  'agents[].sessionName',
+  'agents[].wrapperBranch',
+  'agents[].branches[].branch',
+  'agents[].createdAt',
+  'agents[].obsoleteAt',
+  'agents[].removedAt',
+  'agents[].lastActivityAt',
+  'hasMore',
+] as const;
+
+/** A page of archived agents, cut to what the Agents Archive page reads. */
+export type ArchivedAgentsResponse = Consumed<
+  ListAgentsResponses[200],
+  typeof LIST_ARCHIVED_AGENTS
+>;
+
+/** One archived agent row, cut to what the Agents Archive page reads. */
+export type ArchivedAgent = NonNullable<ArchivedAgentsResponse['agents']>[number];

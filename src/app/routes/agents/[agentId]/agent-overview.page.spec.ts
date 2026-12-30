@@ -29,7 +29,7 @@ describe('AgentOverviewPage', () => {
   let http: HttpTestingController;
   let stream: { onmessage: ((message: { data: string }) => void) | null };
 
-  function create(agent: object = { agentId: AGENT_ID, name: null, kind: null }) {
+  function create(agent: object = { agentId: AGENT_ID, name: null, kind: null, state: 'ACTIVE' }) {
     stream = { onmessage: null };
     TestBed.configureTestingModule({
       providers: [
@@ -360,5 +360,59 @@ describe('AgentOverviewPage', () => {
         { timeout: 4_000 },
       );
     }
+  });
+
+  it('displays pushed branches and hides Waits when the agent is not ACTIVE (qits-6022)', async () => {
+    const fixture = create({
+      agentId: AGENT_ID,
+      name: null,
+      kind: null,
+      state: 'REMOVED',
+      branches: [
+        {
+          repositoryName: 'qits-landing-app',
+          repositoryProjectSlug: 'qits',
+          branch: 'epic/qits-6022',
+          sha: '0123456789abcdef0123456789abcdef01234567',
+          pushedAt: '2026-01-01T00:00:00Z',
+        },
+        {
+          repositoryGone: true,
+          branch: 'ticket/old-1',
+          sha: null,
+          pushedAt: null,
+        },
+      ],
+    });
+    await run(fixture);
+    http.expectOne(WORK_URL).flush({ entities: [] });
+    http.expectOne(requestsUrl(AGENT_ID)).flush({ requests: [] });
+    await run(fixture);
+
+    const branches = section(fixture, 'agent-branches');
+    expect(rows(branches)).toHaveLength(2);
+    expect(rows(branches)[0]).toContain('qits-landing-app');
+    expect(rows(branches)[0]).toContain('epic/qits-6022');
+    expect(rows(branches)[0]).toContain('0123456');
+    expect(rows(branches)[1]).toContain('repository deleted');
+    expect(rows(branches)[1]).toContain('ticket/old-1');
+    expect(section(fixture, 'agent-waits')).toBeNull();
+  });
+
+  it('shows empty state in Branches when the agent has no pushed branches (qits-6022)', async () => {
+    const fixture = create({
+      agentId: AGENT_ID,
+      name: null,
+      kind: null,
+      state: 'REMOVED',
+      branches: [],
+    });
+    await run(fixture);
+    http.expectOne(WORK_URL).flush({ entities: [] });
+    http.expectOne(requestsUrl(AGENT_ID)).flush({ requests: [] });
+    await run(fixture);
+
+    const branches = section(fixture, 'agent-branches');
+    expect(branches.textContent).toContain('No pushed branches recorded for this agent.');
   });
 });

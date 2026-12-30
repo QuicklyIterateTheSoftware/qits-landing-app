@@ -222,6 +222,7 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'projects/:slug/ideas', component: TestPage },
           { path: 'releases', component: TestPage },
           { path: 'agents', component: TestPage },
+          { path: 'agents/archive', component: TestPage },
           { path: 'agents/workers', component: TestPage },
           { path: 'agents/:agentId', component: TestPage },
           { path: 'releases/requests', component: TestPage },
@@ -1679,7 +1680,26 @@ describe('ShellLayout (screenshots)', () => {
     await expect.element(layout).toMatchScreenshot('slot', { kind: 'DATA' });
     expect(await follow(fixture, entry)).toBe('/agents');
     expect(reached()).toEqual(['open-sidebar-agents:open']);
-    await expect.element(entry).toHaveAttribute('aria-current', 'page');
+    await expect.element(entry).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('open-sidebar-agents-page active & archive: Active and Archive below Agents open their pages (qits-6022)', async () => {
+    await page.viewport(1280, 800);
+    const { fixture } = await render('/agents');
+    const navigation = page.getByRole('navigation', { name: 'qits' });
+    const archive = navigation.getByRole('link', { name: 'Archive', exact: true });
+    expect(await follow(fixture, archive)).toBe('/agents/archive');
+    expect(reached()).toEqual(['open-sidebar-agents-page:archive']);
+    await expect.element(archive).toHaveAttribute('aria-current', 'page');
+    await expect
+      .element(navigation.getByRole('link', { name: 'Agents', exact: true }))
+      .toHaveAttribute('aria-current', 'true');
+
+    const active = navigation.getByRole('link', { name: 'Active', exact: true });
+    expect(await follow(fixture, active)).toBe('/agents');
+    expect(reached().at(-1)).toBe('open-sidebar-agents-page:active');
+    await expect.element(active).toHaveAttribute('aria-current', 'page');
+    await expect.element(archive).not.toHaveAttribute('aria-current');
   });
 
   it('open-sidebar-agents-page workers: Workers below Agents opens the Workers page (qits-6016)', async () => {

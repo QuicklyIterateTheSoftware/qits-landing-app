@@ -687,6 +687,8 @@ export type AgentSlot = 'HELD' | 'QUEUED' | 'NONE';
 
 export type AgentState = 'ACTIVE' | 'OBSOLETE' | 'REMOVED';
 
+export type AgentStateFilter = 'ACTIVE' | 'OBSOLETE' | 'REMOVED' | 'ARCHIVED';
+
 export type AgentWaitState = 'OPEN' | 'MATCHED' | 'TIMED_OUT' | 'BROKEN' | 'CANCELLED';
 
 /**
@@ -1315,6 +1317,10 @@ export type Response19 = {
 
 export type Response2 = {
     agents: Array<AgentDto>;
+    /**
+     * True when more matching agents exist past limit and offset. Omitted when limit is not set.
+     */
+    hasMore?: boolean;
 };
 
 export type Response3 = {
@@ -3000,13 +3006,33 @@ export type ListAgentsData = {
     path?: never;
     query?: {
         /**
-         * The project: its slug (qits) or name. Only the agents whose repository is its own; a repository whose project cannot be named is in none.
+         * The project: its slug (qits) or name. Matches agents whose project or repository belongs to it.
          */
         projectId?: string;
         /**
-         * Only the agents in this state, in any case. How each runs is its runState, not a filter.
+         * Only the agents in this state, in any case (`ARCHIVED` matches `REMOVED` and `OBSOLETE`). How each runs is its runState, not a filter.
          */
-        state?: AgentState;
+        state?: AgentStateFilter;
+        /**
+         * Only the agents of this kind, in any case.
+         */
+        kind?: AgentKind;
+        /**
+         * Only the agents of this harness, in any case.
+         */
+        harness?: AgentHarness;
+        /**
+         * Case-insensitive substring search across name, session name, work item id, title, wrapper branch, and agent id.
+         */
+        q?: string;
+        /**
+         * Maximum number of agents to return (1..200). When omitted, all matching agents are returned.
+         */
+        limit?: number;
+        /**
+         * Number of matching agents to skip (0 or more).
+         */
+        offset?: number;
         /**
          * The work item: its qualified id (qits-123). Only its agents.
          */
@@ -3020,6 +3046,10 @@ export type ListAgentsData = {
 };
 
 export type ListAgentsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ApiError;
     /**
      * Not Authorized
      */

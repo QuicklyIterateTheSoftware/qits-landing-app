@@ -2897,6 +2897,23 @@ export const INTERACTIONS = {
    * its terminal output (qits-4009). Navigates only, and names no pact.
    */
   'open-fold-step': 'A step on a release request’s Builds tab opens its page with its output',
+  /**
+   * `agents-archive.page.ts` via `ARCHIVED_AGENTS` (qits-6022, `listAgents?state=ARCHIVED`): the
+   * Agents Archive page lists older (REMOVED and OBSOLETE) agents newest-first with filters and
+   * pagination.
+   */
+  'show-archived-agents': 'The Agents Archive page lists older agents newest-first',
+  /**
+   * `agents-archive.page.ts`: a row on the Agents Archive page opens that agent's page (qits-6022).
+   * Navigates only, and names no pact.
+   */
+  'open-archived-agent': 'An archived agent row opens that agent’s page',
+  /**
+   * `agent-chat.page.ts` via `AGENT_SESSIONS` and `ARCHIVED_AGENT_TRANSCRIPT` (qits-6022,
+   * `listAgentSessions` and `getAgentTranscript`): an ended agent's Chat tab shows its archived
+   * session transcripts.
+   */
+  'show-agent-archived-chat': 'An ended agent’s Chat tab shows its archived session transcripts',
 } as const;
 
 /** A slug from {@link INTERACTIONS}. A slug that is not in the catalog does not compile. */
