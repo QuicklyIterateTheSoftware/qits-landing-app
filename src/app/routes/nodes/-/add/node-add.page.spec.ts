@@ -14,6 +14,8 @@ const NODES = 'nodes, asked by an admin';
 const NOT_JOINED = 'a target that has not joined, asked by an admin';
 const OUTSIDE = 'a target that has not joined, asked by an admin for a machine outside';
 const NO_OUTSIDE = 'a service without a public address, asked by an admin for a machine outside';
+const TAKEN = 'a node to create or rename whose name another has, asked by an admin';
+const WRONG = 'nodes, asked by an admin with wrong values';
 const API = '/nodes/api';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -75,12 +77,71 @@ describe('NodeAddPage', () => {
     await redraw();
   }
 
-  it('offers the targets that have not joined first, and needs one chosen', async () => {
+  const type = (name: string, value: string) => {
+    const input = field<HTMLInputElement>(name);
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+  };
+
+  it('offers a new machine, then the nodes that have not joined first', async () => {
     await open();
     const options = [...field<HTMLSelectElement>('target').options].map((o) => o.text.trim());
-    expect(options).toEqual(['Choose a target', 'spare', 'laptop (joined)', 'platform (joined)']);
+    expect(options).toEqual(['A new machine', 'spare', 'laptop (joined)', 'platform (joined)']);
+    expect(field('name')).not.toBeNull();
+    const target = field<HTMLSelectElement>('target');
+    target.value = 'spare';
+    target.dispatchEvent(new Event('change'));
+    await redraw();
+    expect(field('name')).toBeNull();
+  });
+
+  it('makes a node of a new machine with its invite, by its name alone (nodes-143)', async () => {
+    await open();
+    type('name', ' build-box ');
     await press('Make the invite');
-    expect(alert()?.textContent?.trim()).toBe('Choose a target first.');
+    const post = http.expectOne(`${API}/join-tokens`);
+    expect(post.request.body).toEqual({
+      target: 'build-box',
+      create: true,
+      ttlMinutes: 60,
+      memoryLimitMb: 128,
+    });
+    post.flush(made(), { status: 201, statusText: 'Created' });
+    await redraw();
+    const codes = [...element().querySelectorAll('code')].map((code) => code.textContent);
+    expect(codes).toEqual([made().line]);
+  });
+
+  it.each([
+    ['', 'Give the machine a name.'],
+    ['Build_Box', 'A name has only small letters, digits and hyphens'],
+  ])('says at the field why the name "%s" cannot be, and sends nothing', async (name, why) => {
+    await open();
+    type('name', name);
+    await press('Make the invite');
+    http.expectNone(`${API}/join-tokens`);
+    expect(alert()?.id).toBe('name-refusal');
+    expect(alert()?.textContent).toContain(why);
+    expect(field('name').getAttribute('aria-describedby')).toContain('name-refusal');
+    type('name', 'build-box');
+    await redraw();
+    expect(alert()).toBeNull();
+  });
+
+  it.each([
+    ['taken', TAKEN, 409, 'There is a node of this name already.'],
+    ['not allowed', WRONG, 400, null],
+  ])('shows at the field that the name is %s', async (_, state, status, why) => {
+    await open();
+    type('name', 'laptop');
+    await press('Make the invite');
+    const refused = nodesGoldenMaster<{ message: string }>(state, 'createJoinToken');
+    http.expectOne(`${API}/join-tokens`).flush(refused, { status, statusText: 'Refused' });
+    await redraw();
+    expect(element().querySelectorAll('[role="alert"]:not(ui-load-failure *)')).toHaveLength(1);
+    expect(alert()?.id).toBe('name-refusal');
+    expect(alert()?.textContent?.toLowerCase()).toContain((why ?? refused.message).toLowerCase());
+    expect(field<HTMLInputElement>('name').value).toBe('laptop');
   });
 
   it('sends the target, the lifetime and the memory limit, and shows the one line to copy', async () => {
@@ -169,7 +230,7 @@ describe('NodeAddPage', () => {
     expect(element().textContent).not.toContain(made().token);
   });
 
-  it('warns before a joined target is invited again, and checks the memory limit', async () => {
+  it('warns before a joined node is invited again, and checks the memory limit', async () => {
     await open('laptop');
     expect(element().querySelector('[data-rejoin]')?.textContent).toContain('takes the');
     const memory = field<HTMLInputElement>('memory');
@@ -181,7 +242,7 @@ describe('NodeAddPage', () => {
     );
   });
 
-  it('reads the targets again when nodes changed, and keeps the chosen one', async () => {
+  it('reads the list again when nodes changed, and keeps the chosen one', async () => {
     await open();
     const target = field<HTMLSelectElement>('target');
     target.value = 'spare';

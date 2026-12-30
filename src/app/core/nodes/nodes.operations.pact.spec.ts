@@ -33,6 +33,7 @@ import type { NodeResourcesEntry } from './nodes.consumes';
 import type { DeviceEntranceEntry, DeviceEntry } from './nodes.consumes';
 import type { SetSubnetAnswer, SubnetsAnswer } from './nodes.consumes';
 import { serviceChip } from './node-services';
+import { resourcesView } from './node-resources';
 import { busiestCpu } from './node-use';
 import * as operations from './nodes.operations';
 import {
@@ -142,6 +143,7 @@ const NODES = 'nodes, asked by an admin';
 const NONE = 'no nodes, asked by an admin';
 const NOT_JOINED = 'a target that has not joined, asked by an admin';
 const OUTSIDE = 'a target that has not joined, asked by an admin for a machine outside';
+const TAKEN = 'a node to create or rename whose name another has, asked by an admin';
 const NO_OUTSIDE = 'a service without a public address, asked by an admin for a machine outside';
 const UNKNOWN = 'no such target, asked by an admin';
 const WRONG = 'nodes, asked by an admin with wrong values';
@@ -416,7 +418,7 @@ const CASES: readonly Case[] = [
     interaction: 'show-nodes-usage',
     answers: (nodes: NodeResourcesEntry[]) => {
       expect(nodes.map(({ target }) => target)).toEqual(['laptop', 'platform', 'spare']);
-      expect(busiestCpu(nodes)).toBe(13);
+      expect(busiestCpu(nodes.map((node) => resourcesView(node, 0)))).toBe(17);
     },
   },
   {
@@ -646,6 +648,12 @@ const CASES: readonly Case[] = [
     state: NO_OUTSIDE,
     interaction: 'invite-node',
     refused: [409, 'outside-unavailable'],
+  },
+  {
+    op: JOIN_TOKEN_CREATE,
+    state: TAKEN,
+    interaction: 'invite-node',
+    refused: [409, 'name-taken'],
   },
   {
     op: JOIN_TOKEN_CREATE,

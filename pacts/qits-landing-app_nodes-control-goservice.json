@@ -10620,6 +10620,138 @@
       "pending": false,
       "providerStates": [
         {
+          "name": "a node to create or rename whose name another has, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "laptop",
+            "other": "platform"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "create": true,
+            "target": "platform"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "body": {
+            "$.target": {
+              "expression": "${other}",
+              "type": "ProviderState"
+            }
+          },
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^platform$"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/join-tokens"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "name-taken",
+            "message": "another node has this name"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "createJoinToken"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "invite-node",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "invite-node: createJoinToken",
+      "pending": false,
+      "providerStates": [
+        {
           "name": "a service without a public address, asked by an admin for a machine outside",
           "params": {
             "authorization": "Bearer contract-qits-admin",

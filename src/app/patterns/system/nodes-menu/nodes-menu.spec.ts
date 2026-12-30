@@ -15,7 +15,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 const USAGE = '/nodes/api/resources';
 
-/** laptop is current, at 12.5% of its CPU; platform's values are 2 minutes old; spare has none. */
+/** laptop is current, at 17.3% of its CPU over 30 s; platform's values are 2 minutes old; spare has none. */
 const recorded = () =>
   nodesGoldenMaster<NodeResourcesEntry[]>(
     'the resources of nodes, asked by an agent of the platform',
@@ -59,7 +59,7 @@ describe('NodesMenu', () => {
     const { element } = await rendered();
     expect(element.querySelector('button')?.getAttribute('aria-label')).toBe('Machines');
     expect(element.querySelector('[data-testid="nodes-ring"]')?.getAttribute('data-busiest')).toBe(
-      '13',
+      '17',
     );
   });
 
@@ -86,7 +86,7 @@ describe('NodesMenu', () => {
       'target=platform',
       'target=spare',
     ]);
-    expect(text(rows[0])).toContain('12.5% of 4 cores');
+    expect(text(rows[0])).toContain('17.3% of 4 cores');
     expect(text(rows[0])).toContain('GiB free of 5.76 GiB');
     const meters = [...rows[0].querySelectorAll('[role="meter"]')];
     expect(meters.map((meter) => meter.getAttribute('aria-label'))).toEqual([
@@ -95,7 +95,7 @@ describe('NodesMenu', () => {
       'laptop Storage',
       'laptop Containers',
     ]);
-    expect(meters[0].getAttribute('aria-valuenow')).toBe('13');
+    expect(meters[0].getAttribute('aria-valuenow')).toBe('17');
   });
 
   it('says that values are old, or that there are none', async () => {
@@ -115,16 +115,20 @@ describe('NodesMenu', () => {
     beforeEach(() => {
       visibility = 'visible';
       vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
-      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] });
     });
     afterEach(() => {
       vi.useRealTimers();
       vi.restoreAllMocks();
     });
 
-    /** The recorded answer, each node's CPU at `busyPercent`. */
-    const at = (busyPercent: number) =>
-      recorded().map((node) => (node.cpu ? { ...node, cpu: { ...node.cpu, busyPercent } } : node));
+    /** The recorded answer, the CPU of each node that sends its load at `percent` over 30 s. */
+    const at = (percent: number) =>
+      recorded().map((node) =>
+        node.load?.busy
+          ? { ...node, load: { ...node.load, busy: { ...node.load.busy, percent } } }
+          : node,
+      );
     type Rendered = Awaited<ReturnType<typeof rendered>>;
     async function drawn({ fixture }: Pick<Rendered, 'fixture'>) {
       for (let turn = 0; turn < 3; turn++) {
@@ -188,7 +192,7 @@ describe('NodesMenu', () => {
       await pass(menu, NODE_RESOURCES_POLL_MS);
       http.expectOne(USAGE).flush(null, { status: 503, statusText: 'Service Unavailable' });
       await drawn(menu);
-      expect(ring(menu)).toBe('13');
+      expect(ring(menu)).toBe('17');
       expect(said()).toBe('The last update did not arrive.');
       // The menu says it, so the shell's note does not.
       expect(TestBed.inject(QitsStaleReads).all()).toHaveLength(0);
@@ -198,6 +202,30 @@ describe('NodesMenu', () => {
       expect(said()).toBe('');
       expect(ring(menu)).toBe('70');
     });
+
+    it.each(['gives no answer', 'refuses'])(
+      'lets no value stay current once nodes-control %s (qits-5959)',
+      async (how) => {
+        const menu = await rendered();
+        const laptop = () => menu.panel.querySelector('[data-testid="node-row"]')!;
+        const note = () => text(laptop().querySelector('[data-testid="node-note"]'));
+        await pass(menu, NODE_RESOURCES_POLL_MS);
+        const asked = http.expectOne(USAGE);
+        if (how === 'refuses') asked.flush(null, { status: 403, statusText: 'Forbidden' });
+        await pass(menu, 2 * NODE_RESOURCES_POLL_MS);
+        expect(note()).toBe('');
+        expect(ring(menu)).toBe('17');
+        await pass(menu, NODE_RESOURCES_POLL_MS);
+        expect(note()).toBe('Out of date, received 1m ago');
+        expect(menu.panel.querySelector('[data-testid="node-row"] .bg-success')).toBeNull();
+        expect(ring(menu)).toBeUndefined();
+        if (how === 'refuses') return;
+        asked.flush(at(40));
+        await drawn(menu);
+        expect(note()).toBe('');
+        expect(ring(menu)).toBe('40');
+      },
+    );
 
     it('stops for a person whose roles may not read it, until the next opening', async () => {
       const fixture = TestBed.createComponent(NodesMenu);

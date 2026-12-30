@@ -12,6 +12,7 @@ import { QitsApiError, QitsEntity, QitsEntityList, QitsField, qitsResource } fro
 import { PageVisibility } from '$core/events/page-visibility';
 import { pollWhile } from '$core/events/poll-while';
 import { loadState } from '$core/resources/load-state';
+import { answerAge } from '$core/nodes/answer-age';
 import { NODE_RESOURCES_POLL_MS, resourcesView, staleLabel } from '$core/nodes/node-resources';
 import { busiestCpu, useBars, useTone, type UseBar, type UseTone } from '$core/nodes/node-use';
 import type { NodeResourcesEntry } from '$core/nodes/nodes.consumes';
@@ -45,7 +46,8 @@ type Bar = UseBar & { readonly fill: string };
  * (qits-5015), as "Nodes" names the private network's pages in the same heading.
  *
  * The icon carries a ring filled to the busiest machine's CPU share, calm, warning from 70 %, danger
- * from 90 %; none while no machine's share is known. The panel has a row for each machine: its name,
+ * from 90 %; none while no machine's share is known. It is the share over the last 30 s where the
+ * agent sends it (`steadyCpu`), so a short burst does not fill the ring. The panel has a row for each machine: its name,
  * a dot that is green while its values are current, and a bar each for CPU, memory, its fullest file
  * system and the memory for containers (`useBars`). Values that are out of date say since when, and
  * do not count for the ring; a machine without values says so and has no bars.
@@ -57,7 +59,8 @@ type Bar = UseBar & { readonly fill: string };
  * Staleness (qits-1270): the agents send their values every 15 s and no event tells of them, so while
  * the page is visible they are read again as often (`pollWhile`, `NODE_RESOURCES_POLL_MS`), one request
  * at a time, and at once when the tab is shown again. A read again that fails leaves the last figures,
- * and the panel says so; the next one may answer. A 403 ends it, until the menu is opened again.
+ * and the panel says so; the next one may answer. A 403 ends it, until the menu is opened again. The
+ * last values grow old meanwhile (`answerAge`): after a minute without an answer no dot is green.
  */
 @Component({
   selector: 'app-nodes-menu',
@@ -181,7 +184,7 @@ type Bar = UseBar & { readonly fill: string };
                   <div
                     class="grid grid-cols-[4rem_1fr] items-center gap-x-2 text-[0.6875rem] leading-4"
                     [fieldOf]="node"
-                    [qitsField]="{ derived: [bar.field] }"
+                    [qitsField]="{ derived: bar.fields }"
                   >
                     <span class="text-fg-muted">{{ bar.label }}</span>
                     <span class="flex min-w-0 flex-col gap-0.5" [attr.title]="bar.title">
@@ -241,8 +244,13 @@ export class NodesMenu {
 
   protected readonly state = computed((): LoadState => loadState(this.usage));
 
+  /** How long ago the last answer came: its values turn out of date when no newer one does. */
+  private readonly age = answerAge(() => (this.usage.hasValue() ? this.usage.value() : undefined));
+
   /** The busiest machine's CPU share; null while none is known. */
-  protected readonly busiest = computed(() => busiestCpu(this.nodes()));
+  protected readonly busiest = computed(() =>
+    busiestCpu(this.nodes().map((node) => resourcesView(node, this.age.passed()))),
+  );
 
   protected readonly ringTone = computed(() => RING[useTone(this.busiest())]);
 
@@ -252,7 +260,7 @@ export class NodesMenu {
 
   constructor() {
     pollWhile({
-      active: () => !this.refused(),
+      active: () => true,
       everyMs: NODE_RESOURCES_POLL_MS,
       refresh: () => this.readAgain(),
     });
@@ -261,8 +269,12 @@ export class NodesMenu {
       .subscribe(() => this.readAgain());
   }
 
-  /** The values again, one request at a time: a slow answer is waited for, not asked for again. */
+  /**
+   * The values again, one request at a time: a slow answer is waited for, not asked for again. The
+   * age of the last ones is counted all the same, so they do not stay current without an answer.
+   */
   private readAgain(): void {
+    this.age.count();
     if (!this.refused() && !this.usage.isLoading()) this.usage.reload();
   }
 
@@ -275,7 +287,9 @@ export class NodesMenu {
 
   /** What to say of values that are old or missing; null for current ones. */
   protected note(node: NodeResourcesEntry): string | null {
-    return node.state === 'missing' ? 'nothing received yet' : staleLabel(resourcesView(node, 0));
+    return node.state === 'missing'
+      ? 'nothing received yet'
+      : staleLabel(resourcesView(node, this.age.passed()));
   }
 
   protected bars(node: NodeResourcesEntry): readonly Bar[] {

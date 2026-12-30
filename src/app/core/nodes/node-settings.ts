@@ -9,6 +9,20 @@ import { endpoint } from './node-links';
 /** The memory limit of a node's agent, in MB. */
 export const MEMORY = { min: 64, max: 4096, standard: 128 } as const;
 
+/** A name of a node: a DNS label, and no UUID, which would read as an id (nodes-control's contract §25). */
+const NAME = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
+/** Why a new node cannot be called `name`; null when it can. Whether another has it, the service knows. */
+export function nameProblem(name: string): string | null {
+  if (!name) return 'Give the machine a name.';
+  if (name.length > 63) return 'A name has 63 characters at most.';
+  if (UUID.test(name)) return 'A name cannot look like an id.';
+  return NAME.test(name)
+    ? null
+    : 'A name has only small letters, digits and hyphens, with no hyphen at its start or end.';
+}
+
 /**
  * How much memory of a node containers may use, in MiB (nodes-64). Without the setting, the machine
  * keeps `kept` for itself.

@@ -92,6 +92,19 @@ export const outsideUnavailable = (error: unknown): boolean =>
   error instanceof QitsApiError &&
   (error.error as { code?: string } | null)?.code === 'outside-unavailable';
 
+/**
+ * Why the name of a new node was refused, for its field; null for any other refusal. The form checks its
+ * other values before it sends them, so what is `invalid-request` then is the name.
+ */
+export function refusedName(error: unknown): string | null {
+  if (!(error instanceof QitsApiError)) return null;
+  const { code, message } = (error.error ?? {}) as { code?: string; message?: string };
+  if (code === 'name-taken') {
+    return 'There is a node of this name already. Take another name, or choose that node under Machine.';
+  }
+  return code === 'invalid-request' && message ? capitalized(message) : null;
+}
+
 /** Whether a read failed because the viewer's roles may not read it. */
 export function readForbidden(read: { status(): string; error(): unknown }): boolean {
   const error = read.status() === 'error' ? read.error() : undefined;

@@ -8154,6 +8154,38 @@
           }
         }
       ]
+    },
+    {
+      "name": "a node to create or rename whose name another has, asked by an admin",
+      "slug": "a-node-to-create-or-rename-whose-name-another-has-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "other": "platform"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "createJoinToken",
+          "method": "POST",
+          "path": "/nodes/api/join-tokens",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "target": "{other}",
+            "create": true
+          },
+          "status": 409,
+          "file": "a-node-to-create-or-rename-whose-name-another-has-asked-by-an-admin/createJoinToken.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
     }
   ]
 }

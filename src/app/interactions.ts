@@ -2213,7 +2213,8 @@ export const INTERACTIONS = {
    */
   'remove-node': 'Removing a node from the network',
   /**
-   * `node-add.page.ts` via `JOIN_TOKEN_CREATE` (qits-5015): the token is shown once.
+   * `node-add.page.ts` via `JOIN_TOKEN_CREATE` (qits-5015): the token is shown once. For a new
+   * machine it makes the node too (nodes-143).
    */
   'invite-node': 'Making a join token for a new node',
   /**

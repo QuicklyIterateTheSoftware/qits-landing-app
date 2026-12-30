@@ -531,7 +531,7 @@ const KINDS: Readonly<Record<string, string>> = {
                       </div>
                     } @else {
                       <p class="mt-0 mb-2 text-sm text-fg-soft">
-                        The machine and its target stay; it is only no node any more.
+                        The machine and its entry in the list stay; it is only out of the network.
                       </p>
                       <ui-action-button [action]="askRemove" />
                     }
