@@ -66,30 +66,32 @@ export function editCommentParams(qualifiedId: string, commentId: string, body: 
 }
 
 /**
- * An epic's figures: each figure's id, mapped to where the browser loads it, qits-projects' `/work`
- * content door by the item's qualified id and the figure's id (`apiOrigin` is qits-projects' API
- * origin). {@link figureAddress} looks a page's address up in it.
+ * An epic's or a ticket's figures and attachments: each id, mapped to where the browser loads it,
+ * qits-projects' `/work/{qualifiedId}/attachments/{id}/content` door (`apiOrigin` is
+ * qits-projects' API origin). {@link figureAddress} looks a page's address up in it.
  */
 export function figuresOf(
   apiOrigin: string,
   qualifiedId: string,
-  assets: readonly DossierAsset[],
+  assets: readonly (Pick<DossierAsset, 'id'> & Partial<DossierAsset>)[],
 ): Readonly<Record<string, string>> {
   const work = `${apiOrigin}/projects/api/work/${encodeURIComponent(qualifiedId)}`;
   return Object.fromEntries(
     assets.flatMap((a) =>
-      a.id ? [[a.id, `${work}/dossier-assets/${encodeURIComponent(a.id)}/content`]] : [],
+      a.id ? [[a.id, `${work}/attachments/${encodeURIComponent(a.id)}/content`]] : [],
     ),
   );
 }
 
 /**
- * The addresses a dossier page names a figure with, the figure's id captured (qits-5256): the old
- * `/epics/{epicId}/dossier-assets/{id}/content`, which stored pages keep for good, and
- * `/projects/api/work/{qualifiedId}/dossier-assets/{id}/content`, with a scheme and host or without.
+ * The addresses a dossier page names a figure or attachment with, its id captured (qits-5256,
+ * qits-5883): the old `/epics/{epicId}/dossier-assets/{id}/content`, which stored pages keep for
+ * good, `/projects/api/work/{qualifiedId}/dossier-assets/{id}/content`, and
+ * `/projects/api/work/{qualifiedId}/attachments/{id}/content`, each with a scheme and host or
+ * without.
  */
 const FIGURE_ADDRESS =
-  /^(?:\/epics|(?:https?:\/\/[^/?#\\]+)?\/projects\/api\/work)\/[^/?#\\]+\/dossier-assets\/([^/?#\\]+)\/content$/;
+  /^(?:\/epics\/[^/?#\\]+\/dossier-assets|(?:https?:\/\/[^/?#\\]+)?\/projects\/api\/work\/[^/?#\\]+\/(?:dossier-assets|attachments))\/([^/?#\\]+)\/content$/;
 
 /**
  * Where the image a dossier page names by `url` loads from: a figure of `figures`
@@ -110,8 +112,8 @@ interface DetailRead {
 
 /**
  * The work item page's body state (qits-2146): loading until the item, its thread and the dossier
- * its archetype calls for (an epic's and a ticket's pages, an epic's figures) are read; any failed
- * read fails the whole body, as `WorkDetailStore`'s one read did.
+ * its archetype calls for (an epic's and a ticket's pages and figures) are read; any failed read
+ * fails the whole body, as `WorkDetailStore`'s one read did.
  */
 export function detailState(
   item: DetailRead & { value(): { readonly archetype?: string } | undefined },
@@ -123,8 +125,7 @@ export function detailState(
   const reads = [
     item,
     comments,
-    ...(archetype === 'EPIC' || archetype === 'TICKET' ? [pages] : []),
-    ...(archetype === 'EPIC' ? [assets] : []),
+    ...(archetype === 'EPIC' || archetype === 'TICKET' ? [pages, assets] : []),
   ].map((read) => loadState(read));
   if (reads.includes('error')) return 'error';
   return reads.every((state) => state === 'loaded') ? 'loaded' : 'loading';

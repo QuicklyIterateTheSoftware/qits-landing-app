@@ -1310,7 +1310,7 @@ export const editWorkCommentRequest = <ThrowOnError extends boolean = false>(opt
 /**
  * Read a work entity's dossier
  *
- * The dossier pages of an epic or a ticket in position order, bodies included; empty, never 404, for an entity that has a dossier. The path names the entity by qualified id (<projectSlug>-<n>) or UUID.
+ * The dossier pages of an epic or a ticket in position order; empty, never 404, for an entity that has a dossier. Pass includeBody=false to omit Markdown bodies and read only metadata and sizes (default true). The path names the entity by qualified id (<projectSlug>-<n>) or UUID.
  */
 export const listWorkDossierRequest = <ThrowOnError extends boolean = false>(options: Options<ListWorkDossierData, ThrowOnError>): HttpRequest<ListWorkDossierResponse> => (options?.client ?? client).requestOptions<ListWorkDossierResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1344,9 +1344,9 @@ export const listWorkDossierAssetsRequest = <ThrowOnError extends boolean = fals
 });
 
 /**
- * Copy a figure of the refinement into an epic's dossier
+ * Copy a figure of the refinement into an epic's or ticket's dossier
  *
- * Copies a sketch or a design of the epic's own refinement in, keeping its id, and answers the markdown line to paste. Inlining the same figure again answers the same line. The path names the epic by qualified id (<projectSlug>-<n>) or UUID.
+ * Copies a sketch or a design of the work item's own refinement into its attachment store, keeping its id, and answers the markdown line to paste (pointing at /attachments/{id}/content). Inlining the same figure again answers the same line. The path names the epic or ticket by qualified id (<projectSlug>-<n>) or UUID.
  */
 export const inlineWorkDossierAssetRequest = <ThrowOnError extends boolean = false>(options: Options<InlineWorkDossierAssetData, ThrowOnError>): HttpRequest<InlineWorkDossierAssetResponse> => (options?.client ?? client).requestOptions<InlineWorkDossierAssetResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1358,7 +1358,7 @@ export const inlineWorkDossierAssetRequest = <ThrowOnError extends boolean = fal
 /**
  * The bytes of one figure a work entity's dossier inlines, sandboxed
  *
- * Served under the row's own mime type with Content-Security-Policy: sandbox, X-Content-Type-Options: nosniff and private caching, on every response.
+ * Compatibility alias serving an inlined figure from entity_attachment with safe headers: sniffed raster images inline under sandbox CSP, non-raster/HTML as sandboxed downloads with X-Content-Type-Options: nosniff.
  */
 export const getWorkDossierAssetContentRequest = <ThrowOnError extends boolean = false>(options: Options<GetWorkDossierAssetContentData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
     responseStyle: 'data',
@@ -2551,7 +2551,7 @@ export const editWorkCommentResource = <ThrowOnError extends boolean = false>(op
 /**
  * Read a work entity's dossier
  *
- * The dossier pages of an epic or a ticket in position order, bodies included; empty, never 404, for an entity that has a dossier. The path names the entity by qualified id (<projectSlug>-<n>) or UUID.
+ * The dossier pages of an epic or a ticket in position order; empty, never 404, for an entity that has a dossier. Pass includeBody=false to omit Markdown bodies and read only metadata and sizes (default true). The path names the entity by qualified id (<projectSlug>-<n>) or UUID.
  */
 export const listWorkDossierResource = <ThrowOnError extends boolean = false>(options: () => Options<ListWorkDossierData, ThrowOnError> | undefined) => httpResource<ListWorkDossierResponse>(() => {
     const opts = options ? options() : undefined;
@@ -2579,9 +2579,9 @@ export const listWorkDossierAssetsResource = <ThrowOnError extends boolean = fal
 });
 
 /**
- * Copy a figure of the refinement into an epic's dossier
+ * Copy a figure of the refinement into an epic's or ticket's dossier
  *
- * Copies a sketch or a design of the epic's own refinement in, keeping its id, and answers the markdown line to paste. Inlining the same figure again answers the same line. The path names the epic by qualified id (<projectSlug>-<n>) or UUID.
+ * Copies a sketch or a design of the work item's own refinement into its attachment store, keeping its id, and answers the markdown line to paste (pointing at /attachments/{id}/content). Inlining the same figure again answers the same line. The path names the epic or ticket by qualified id (<projectSlug>-<n>) or UUID.
  */
 export const inlineWorkDossierAssetResource = <ThrowOnError extends boolean = false>(options: () => Options<InlineWorkDossierAssetData, ThrowOnError> | undefined) => httpResource<InlineWorkDossierAssetResponse>(() => {
     const opts = options ? options() : undefined;
@@ -2591,7 +2591,7 @@ export const inlineWorkDossierAssetResource = <ThrowOnError extends boolean = fa
 /**
  * The bytes of one figure a work entity's dossier inlines, sandboxed
  *
- * Served under the row's own mime type with Content-Security-Policy: sandbox, X-Content-Type-Options: nosniff and private caching, on every response.
+ * Compatibility alias serving an inlined figure from entity_attachment with safe headers: sniffed raster images inline under sandbox CSP, non-raster/HTML as sandboxed downloads with X-Content-Type-Options: nosniff.
  */
 export const getWorkDossierAssetContentResource = <ThrowOnError extends boolean = false>(options: () => Options<GetWorkDossierAssetContentData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
     const opts = options ? options() : undefined;

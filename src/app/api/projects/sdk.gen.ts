@@ -1352,7 +1352,7 @@ export const editWorkComment = <ThrowOnError extends boolean = false>(options: O
 /**
  * Read a work entity's dossier
  *
- * The dossier pages of an epic or a ticket in position order, bodies included; empty, never 404, for an entity that has a dossier. The path names the entity by qualified id (<projectSlug>-<n>) or UUID.
+ * The dossier pages of an epic or a ticket in position order; empty, never 404, for an entity that has a dossier. Pass includeBody=false to omit Markdown bodies and read only metadata and sizes (default true). The path names the entity by qualified id (<projectSlug>-<n>) or UUID.
  */
 export const listWorkDossier = <ThrowOnError extends boolean = false>(options: Options<ListWorkDossierData, ThrowOnError>): RequestResult<ListWorkDossierResponses, ListWorkDossierErrors, ThrowOnError> => (options.client ?? client).get<ListWorkDossierResponses, ListWorkDossierErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -1387,9 +1387,9 @@ export const listWorkDossierAssets = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
- * Copy a figure of the refinement into an epic's dossier
+ * Copy a figure of the refinement into an epic's or ticket's dossier
  *
- * Copies a sketch or a design of the epic's own refinement in, keeping its id, and answers the markdown line to paste. Inlining the same figure again answers the same line. The path names the epic by qualified id (<projectSlug>-<n>) or UUID.
+ * Copies a sketch or a design of the work item's own refinement into its attachment store, keeping its id, and answers the markdown line to paste (pointing at /attachments/{id}/content). Inlining the same figure again answers the same line. The path names the epic or ticket by qualified id (<projectSlug>-<n>) or UUID.
  */
 export const inlineWorkDossierAsset = <ThrowOnError extends boolean = false>(options: Options<InlineWorkDossierAssetData, ThrowOnError>): RequestResult<InlineWorkDossierAssetResponses, InlineWorkDossierAssetErrors, ThrowOnError> => (options.client ?? client).post<InlineWorkDossierAssetResponses, InlineWorkDossierAssetErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -1404,7 +1404,7 @@ export const inlineWorkDossierAsset = <ThrowOnError extends boolean = false>(opt
 /**
  * The bytes of one figure a work entity's dossier inlines, sandboxed
  *
- * Served under the row's own mime type with Content-Security-Policy: sandbox, X-Content-Type-Options: nosniff and private caching, on every response.
+ * Compatibility alias serving an inlined figure from entity_attachment with safe headers: sniffed raster images inline under sandbox CSP, non-raster/HTML as sandboxed downloads with X-Content-Type-Options: nosniff.
  */
 export const getWorkDossierAssetContent = <ThrowOnError extends boolean = false>(options: Options<GetWorkDossierAssetContentData, ThrowOnError>): RequestResult<GetWorkDossierAssetContentResponses, GetWorkDossierAssetContentErrors, ThrowOnError> => (options.client ?? client).get<GetWorkDossierAssetContentResponses, GetWorkDossierAssetContentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

@@ -392,6 +392,25 @@ describe('qits-landing-app → qits-projects-goservice pact: the work detail ope
     }),
   );
 
+  // Ticket dossier figures (qits-5883): binds once `@qits/projects-goservice-golden-masters`
+  // includes `listWorkDossierAssets` for ticket states.
+  for (const state of [...TICKETS, ...ACTION_TICKETS]) {
+    it.skipIf(!isRecorded(state, 'listWorkDossierAssets'))(
+      `show-work-item: the dossier figures of ${state}`,
+      () =>
+        given(state, WORK_DOSSIER_ASSETS.operationId, WORK_DOSSIER_ASSETS.consumes).executeTest(
+          async (server) => {
+            const qualifiedId = refOf(state, 'listWorkDossierAssets');
+            const { data, error } = await at(server.url, () =>
+              WORK_DOSSIER_ASSETS.fetch({ path: { qualifiedId } }),
+            );
+            expect(error).toBeUndefined();
+            expect(data?.assets).toBeDefined();
+          },
+        ),
+    );
+  }
+
   it('edit-comment: rewrites a comment as a merge patch', () =>
     givenWrite('edit-comment', EDIT_WORK_COMMENT.operationId).executeTest(async (server) => {
       const ref = refOf(COMMENTED, 'editWorkComment');

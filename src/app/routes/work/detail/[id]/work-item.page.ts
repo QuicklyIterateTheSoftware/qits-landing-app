@@ -321,6 +321,7 @@ const notBuiltYet = (): void => undefined;
                     [item]="item"
                     [comments]="comments"
                     [pages]="pages"
+                    [figures]="figures()"
                   />
                 }
                 @case ('ISSUE') {
@@ -330,6 +331,7 @@ const notBuiltYet = (): void => undefined;
                     [item]="item"
                     [comments]="comments"
                     [pages]="pages"
+                    [figures]="figures()"
                   />
                 }
               }
@@ -454,20 +456,22 @@ export class WorkItemPage {
     { refreshOn: this.itemEvents },
   );
 
-  /** An epic's dossier figures. */
+  /** An epic's or a ticket's dossier figures. */
   private readonly assets = qitsResource(
     WORK_DOSSIER_ASSETS,
-    () => (this.archetype() === 'EPIC' ? this.ref() : undefined),
+    () => {
+      const archetype = this.archetype();
+      return archetype === 'EPIC' || archetype === 'TICKET' ? this.ref() : undefined;
+    },
     { refreshOn: this.itemEvents },
   );
 
-  /** Where each figure the epic's pages name loads from. */
+  /** Where each figure or attachment the item's dossier pages name loads from. */
   protected readonly figures = computed(() =>
-    figuresOf(
-      this.origins.api('projects'),
-      this.id(),
-      (this.assets.hasValue() ? this.assets.value()?.assets : undefined) ?? [],
-    ),
+    figuresOf(this.origins.api('projects'), this.id(), [
+      ...((this.assets.hasValue() ? this.assets.value()?.assets : undefined) ?? []),
+      ...((this.attachments.hasValue() ? this.attachments.value()?.attachments : undefined) ?? []),
+    ]),
   );
 
   /**
