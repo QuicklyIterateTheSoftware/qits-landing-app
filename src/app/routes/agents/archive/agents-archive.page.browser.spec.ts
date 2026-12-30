@@ -9,6 +9,7 @@ import {
   type OpenedRoute,
 } from '../../../../testing/browser/app-route';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
+import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 import { ARCHIVE_PAGE_SIZE } from './agents-archive.page';
 
 const ARCHIVED = 'a project with archived agents';
@@ -53,28 +54,36 @@ describe('AgentsArchivePage (screenshots)', () => {
     }
   }
 
-  it('lists archived agents newest-first with filters and data marks', async () => {
-    const opened = await render();
-    await answerArchive(opened);
+  it.each(['archived-agents', 'shell menus'])(
+    'lists archived agents newest-first with filters and data marks (%s)',
+    async (picture) => {
+      const opened = await render();
+      await answerArchive(opened);
 
-    const view = page.elementLocator(opened.page);
-    await expect.element(view).toMatchTextContent('Invoice totals are off by one cent');
-    await expect.element(view).toMatchTextContent('Export invoices for the accountants');
-    await expect.element(view).toMatchTextContent('1 branch');
+      const view = page.elementLocator(opened.page);
+      await expect.element(view).toMatchTextContent('Invoice totals are off by one cent');
+      await expect.element(view).toMatchTextContent('Export invoices for the accountants');
+      await expect.element(view).toMatchTextContent('1 branch');
 
-    const marks = visibleDataMarks(opened.page, document);
-    expect(
-      marks.some(
-        (m) =>
-          m.source === 'qits-workspaces-goservice#listAgents' &&
-          m.item === 'agentId=00000000-0000-4000-8000-0000000000a3',
-      ),
-    ).toBe(true);
+      const marks = visibleDataMarks(opened.page, document);
+      expect(
+        marks.some(
+          (m) =>
+            m.source === 'qits-workspaces-goservice#listAgents' &&
+            m.item === 'agentId=00000000-0000-4000-8000-0000000000a3',
+        ),
+      ).toBe(true);
 
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('archived-agents', { kind: 'DATA' });
-  });
+      if (picture === 'archived-agents') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('archived-agents', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'archived-agents');
+      }
+    },
+  );
 
   it('open-archived-agent open: an archived agent row opens that agent’s page', async () => {
     const opened = await render();
