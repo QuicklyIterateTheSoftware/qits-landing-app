@@ -229,6 +229,10 @@ describe('NodeServicePage (screenshots)', () => {
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toContain(
       'open-node-terminal:refused',
     );
+    await toTop(opened);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('terminal-refused', { kind: 'ERROR' });
 
     await userEvent.click(view.getByRole('button', { name: 'sh in task 1', exact: true }));
     const post = http.expectOne(`${API}/nodes/laptop/terminals`);

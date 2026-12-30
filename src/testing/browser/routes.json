@@ -852,6 +852,12 @@
     },
     {
       "provider": "nodes-control-goservice",
+      "state": "a node ready for a terminal, asked by an admin",
+      "operationId": "openTerminal",
+      "route": "nodes/-/services/:service"
+    },
+    {
+      "provider": "nodes-control-goservice",
       "state": "a service that is being taken over, asked by an admin",
       "operationId": "getService",
       "route": "nodes/-/services/:service"
@@ -1033,6 +1039,32 @@
       "route": "nodes/-/services"
     }
   ],
+  "src/app/routes/nodes/-/terminals/[terminal]/node-terminal.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node with a live glances terminal, asked by an admin",
+      "operationId": "getTerminal",
+      "route": "nodes/-/terminals/:terminal"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "nodes/-/terminals/:terminal"
+    },
+    {
+      "provider": "qits-system-goservice",
+      "state": "a target reporting its usage",
+      "operationId": "getTargetsUsage",
+      "route": "nodes/-/terminals/:terminal"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "nodes/-/terminals/:terminal"
+    }
+  ],
   "src/app/routes/nodes/[node]/node.page.browser.spec.ts": [
     {
       "provider": "nodes-control-goservice",
@@ -1102,6 +1134,12 @@
     },
     {
       "provider": "nodes-control-goservice",
+      "state": "a node with a live glances terminal, asked by an admin",
+      "operationId": "openTerminal",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
       "state": "a node with a subnet for a swarm, asked by an admin",
       "operationId": "listSubnets",
       "route": "nodes/:node"
@@ -1116,6 +1154,30 @@
       "provider": "nodes-control-goservice",
       "state": "a node with allotments, asked by an admin",
       "operationId": "putAllotmentsState",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node with managed platform objects, asked by an admin",
+      "operationId": "listNodeConfigs",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node with managed platform objects, asked by an admin",
+      "operationId": "listNodeImages",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node with managed platform objects, asked by an admin",
+      "operationId": "listNodeSecrets",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node with managed platform objects, asked by an admin",
+      "operationId": "listNodeVolumes",
       "route": "nodes/:node"
     },
     {

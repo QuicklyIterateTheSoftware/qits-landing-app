@@ -472,6 +472,9 @@ describe('NodePage (screenshots)', () => {
     refused.flush(null, { status: 403, statusText: 'Forbidden' });
     await opened.settled();
     await expect.element(view.getByText(/Opening a terminal needs/)).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('terminal-refused', { kind: 'ERROR' });
 
     await userEvent.click(view.getByRole('button', { name: 'Load (glances)' }));
     const post = http.expectOne(`${API}/nodes/laptop/terminals`);

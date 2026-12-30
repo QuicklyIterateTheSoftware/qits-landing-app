@@ -10,6 +10,7 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
 import { terminalText } from '../../../../../../testing/browser/terminal-screen';
 import { provideTestPlatformOrigins } from '../../../../../../testing/platform-origins';
 
@@ -98,21 +99,29 @@ describe('NodeTerminalPage (screenshots)', () => {
     http.match(() => true).forEach((read) => read.flush(null, { status: 404, statusText: '' }));
   }
 
-  it('attaches to the nodes-control WebSocket and renders terminal output', async () => {
-    const { opened, view } = await open();
-    http.expectOne(READ).flush(await goldenMaster(GLANCES, 'getTerminal', PROVIDER));
-    await opened.settled();
-    expect(sockets).toHaveLength(1);
-    expect(sockets[0].url).toBe(SOCKET);
-    sockets[0].open();
-    sockets[0].deliver('laptop  CPU 12.4%  MEM 41.0%\r\n');
-    await opened.settled();
-    expect(await terminalText(opened)).toContain('CPU 12.4%');
-    await expect.element(view.getByRole('heading', { name: 'glances on laptop' })).toBeVisible();
-    await expect
-      .element(page.elementLocator(opened.frame))
-      .toMatchScreenshot('attached', { kind: 'DATA' });
-  });
+  it.each(['attached', 'shell menus'])(
+    'attaches to the nodes-control WebSocket and renders terminal output (%s)',
+    async (picture) => {
+      const { opened, view } = await open();
+      http.expectOne(READ).flush(await goldenMaster(GLANCES, 'getTerminal', PROVIDER));
+      await opened.settled();
+      expect(sockets).toHaveLength(1);
+      expect(sockets[0].url).toBe(SOCKET);
+      sockets[0].open();
+      sockets[0].deliver('laptop  CPU 12.4%  MEM 41.0%\r\n');
+      await opened.settled();
+      expect(await terminalText(opened)).toContain('CPU 12.4%');
+      await expect.element(view.getByRole('heading', { name: 'glances on laptop' })).toBeVisible();
+      if (picture === 'attached') {
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('attached', { kind: 'DATA' });
+      }
+      if (picture === 'shell menus') {
+        await shootShellMenus(opened, 'attached');
+      }
+    },
+  );
 
   it('shows a gone state on 404 and navigates back to the node', async () => {
     const { opened, view } = await open(`/nodes/-/terminals/${ID}?node=laptop`);
@@ -149,6 +158,9 @@ describe('NodeTerminalPage (screenshots)', () => {
       .element(view.getByText('The terminal could not be ended right now.'))
       .toBeVisible();
     expect(reached()).toContain('terminate-node-terminal:refused');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('terminate-refused', { kind: 'ERROR' });
 
     await userEvent.click(view.getByRole('button', { name: 'Terminate' }));
     const del = http.expectOne(READ);
