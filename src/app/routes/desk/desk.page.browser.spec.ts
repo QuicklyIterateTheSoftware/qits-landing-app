@@ -27,6 +27,8 @@ import { shootShellMenus } from '../../../testing/browser/shell-menus';
  */
 
 const CONVERSATION = '/projects/api/projects/qits/front-desk/conversation';
+const CAPABILITIES = '/projects/api/agent-capabilities';
+const REPORTED = 'a container reported its harness capabilities';
 /** The desk itself (qits-5859): on Claude Code, and nobody asked for a new one. */
 const RUNS = 'a desk in a conversation';
 
@@ -50,6 +52,10 @@ describe('DeskPage (screenshots)', () => {
     // Read by the shell (the desk icon's badge) and the page alike: the frame's answer for both.
     const opened = await openRoute('/desk', { openIssues });
     http.expectOne(CONVERSATION).flush(await goldenMaster(RUNS, 'getFrontDeskConversation'));
+    await opened.idle();
+    for (const cap of http.match(CAPABILITIES)) {
+      cap.flush(await goldenMaster(REPORTED, 'getAgentCapabilities'));
+    }
     await opened.idle();
     return {
       opened,
@@ -140,6 +146,10 @@ describe('DeskPage (screenshots)', () => {
       .expectOne('/projects/api/projects/qits/desk-triggers')
       .flush(await goldenMaster(RECEIVED, 'listDeskTriggerMessages'));
     http.expectOne(CONVERSATION).flush(await goldenMaster(RUNS, 'getFrontDeskConversation'));
+    await opened.idle();
+    for (const cap of http.match(CAPABILITIES)) {
+      cap.flush(await goldenMaster(REPORTED, 'getAgentCapabilities'));
+    }
     await opened.settled();
     expect(TestBed.inject(Router).url).toBe('/desk?from=mail');
   });
@@ -248,6 +258,10 @@ describe('DeskPage (screenshots)', () => {
       await page.viewport(width, height);
       const opened = await openRoute('/desk');
       http.expectOne(CONVERSATION).flush(await goldenMaster(state, 'getFrontDeskConversation'));
+      await opened.idle();
+      for (const cap of http.match(CAPABILITIES)) {
+        cap.flush(await goldenMaster(REPORTED, 'getAgentCapabilities'));
+      }
       http
         .expectOne('/projects/api/projects/qits/desk-triggers')
         .flush(await goldenMaster(RECEIVED, 'listDeskTriggerMessages'));

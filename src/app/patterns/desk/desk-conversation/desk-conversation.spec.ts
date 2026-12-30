@@ -24,6 +24,39 @@ import { DeskConversation } from './desk-conversation';
 
 const CONVERSATION = '/projects/api/projects/qits/front-desk/conversation';
 const HARNESS = '/projects/api/projects/qits/front-desk/harness';
+const CAPABILITIES = '/projects/api/agent-capabilities';
+const CAPABILITY_ANSWER = {
+  harnesses: [
+    {
+      harness: 'CLAUDE',
+      displayName: 'Claude Code',
+      imageVersion: '1',
+      harnessVersion: '1',
+      models: ['sonnet', 'opus'],
+      modelsEnumerated: false,
+      effortSupported: true,
+      effortLevels: ['low', 'medium', 'high'],
+      shipped: false,
+      probeFailed: false,
+      probeDetail: null,
+      reportedAt: '2026-12-30T00:00:00Z',
+    },
+    {
+      harness: 'AGY',
+      displayName: 'Antigravity',
+      imageVersion: '1',
+      harnessVersion: '1',
+      models: ['gemini-4-neon', 'gemini-4-carbon'],
+      modelsEnumerated: true,
+      effortSupported: true,
+      effortLevels: ['low', 'medium', 'high'],
+      shipped: false,
+      probeFailed: false,
+      probeDetail: null,
+      reportedAt: '2026-12-30T00:00:00Z',
+    },
+  ],
+};
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -107,9 +140,16 @@ describe('DeskConversation', () => {
     await draw();
   };
   const reading = () => http.expectOne({ method: 'GET', url: CONVERSATION });
+  const flushCapabilities = async () => {
+    for (const req of http.match({ method: 'GET', url: CAPABILITIES })) {
+      req.flush(CAPABILITY_ANSWER);
+    }
+    await draw();
+  };
   const answer = async (request: TestRequest, body: object) => {
     request.flush(body);
     await draw();
+    await flushCapabilities();
   };
   const refuse = async (request: TestRequest, status: number, body: object | null = null) => {
     request.flush(body, { status, statusText: 'Refused' });
@@ -198,7 +238,9 @@ describe('DeskConversation', () => {
 
   it('says beside a harness that it is not signed in, and that no new desk can begin', async () => {
     await open(DESK_SIGNED_OUT);
-    const options = [...element().querySelectorAll('[data-harnesses] label')].map(textOf);
+    const options = [
+      ...element().querySelectorAll('[data-harnesses] label:has(input[type=radio])'),
+    ].map(textOf);
     expect(options).toEqual(['Claude Code', 'Antigravity – not signed in']);
     expect(shown('[data-next-refusal]')).toBe(
       'No new desk can begin now, also not by itself: Antigravity is not signed in. Choose the other one, or sign it in.',
@@ -213,7 +255,9 @@ describe('DeskConversation', () => {
       harnesses: [{ ...claude, quotaUsedUp: { window: 'WEEKLY', resetsAt: futureReset } }, agy],
     };
     await open(withQuota);
-    const options = [...element().querySelectorAll('[data-harnesses] label')].map(textOf);
+    const options = [
+      ...element().querySelectorAll('[data-harnesses] label:has(input[type=radio])'),
+    ].map(textOf);
     expect(options).toEqual([
       'Claude Code – quota used up (weekly limit), resets 2099-01-03 20:00 UTC',
       'Antigravity',
@@ -233,7 +277,9 @@ describe('DeskConversation', () => {
   it('degrades cleanly when quotaUsedUp is absent on harness options', async () => {
     const olderHarnesses = DESK_RUNS.harnesses.map(({ quotaUsedUp: _q, ...rest }) => rest);
     await open({ ...DESK_RUNS, harnesses: olderHarnesses });
-    const options = [...element().querySelectorAll('[data-harnesses] label')].map(textOf);
+    const options = [
+      ...element().querySelectorAll('[data-harnesses] label:has(input[type=radio])'),
+    ].map(textOf);
     expect(options).toEqual(['Claude Code', 'Antigravity']);
     expect(shown('[data-quota-used-up]')).toBeUndefined();
   });
@@ -463,5 +509,60 @@ describe('DeskConversation', () => {
     );
     expect(shown('[data-waits-for]')).toContain('its turn must end first');
     expect(labels()).toEqual(['Keep this desk']);
+  });
+
+  it('shows active model/effort and saves per-harness overrides with keepHarness', async () => {
+    await open({
+      ...DESK_RUNS,
+      harness: 'AGY',
+      model: 'gemini-4-neon',
+      effort: 'medium',
+      nextHarness: 'AGY',
+      nextModel: 'gemini-4-neon',
+      nextEffort: 'medium',
+      nextHarnessChosen: true,
+      harnesses: [
+        { ...DESK_RUNS.harnesses[0], model: null, effort: 'medium' },
+        { ...DESK_RUNS.harnesses[1], model: 'gemini-4-neon', effort: 'medium' },
+      ],
+    });
+    expect(shown('[data-running-config]')).toBe('(gemini-4-neon, medium)');
+
+    // Edit Claude Code effort to high and save with keepHarness: true
+    const claudeEffort = element().querySelector<HTMLSelectElement>(
+      'select[name="desk-effort-CLAUDE"]',
+    )!;
+    claudeEffort.value = 'high';
+    claudeEffort.dispatchEvent(new Event('change'));
+    await draw();
+
+    const saveBtn = element().querySelector<HTMLButtonElement>('[data-save-harness="CLAUDE"]')!;
+    expect(saveBtn).toBeTruthy();
+    saveBtn.click();
+    await draw();
+
+    const sent = http.expectOne({ method: 'PUT', url: HARNESS });
+    expect(sent.request.body).toEqual({
+      harness: 'CLAUDE',
+      model: '',
+      effort: 'high',
+      keepHarness: true,
+    });
+    await answer(sent, {
+      ...DESK_RUNS,
+      harness: 'AGY',
+      model: 'gemini-4-neon',
+      effort: 'medium',
+      nextHarness: 'AGY',
+      nextModel: 'gemini-4-neon',
+      nextEffort: 'medium',
+      nextHarnessChosen: true,
+      harnesses: [
+        { ...DESK_RUNS.harnesses[0], model: null, effort: 'high' },
+        { ...DESK_RUNS.harnesses[1], model: 'gemini-4-neon', effort: 'medium' },
+      ],
+    });
+    expect(shown('[data-said]')).toBe('Saved Claude Code settings.');
+    expect(element().querySelector('[data-save-harness="CLAUDE"]')).toBeNull();
   });
 });

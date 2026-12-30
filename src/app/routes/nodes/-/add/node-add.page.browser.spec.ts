@@ -1,6 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { freezeDocument, freezeElement } from '@qits/angular';
 import { page, userEvent } from 'vitest/browser';
 import { goldenMaster } from '../../../../../testing/browser/golden-master';
 import {
@@ -117,13 +118,26 @@ describe('NodeAddPage (screenshots)', () => {
     const view = page.elementLocator(opened.page);
     await userEvent.click(view.getByRole('button', { name: 'Make the invite' }));
     await opened.settled();
-    reads('/nodes/api/join-tokens').flush(
-      await goldenMaster(NOT_JOINED, 'createJoinToken', PROVIDER),
-      { status: 201, statusText: 'Created' },
-    );
+    const invited = (await goldenMaster(NOT_JOINED, 'createJoinToken', PROVIDER)) as {
+      token: string;
+      line: string;
+    };
+    reads('/nodes/api/join-tokens').flush(invited, { status: 201, statusText: 'Created' });
     await opened.settled();
     await expect.element(view.getByRole('button', { name: 'Copy' })).toBeVisible();
     await expect.element(view.getByRole('code')).toBeVisible();
+    const code = opened.page.querySelector('[data-join-line] code');
+    expect(code).not.toBeNull();
+    for (const frozen of [
+      freezeDocument(document, { maxBytes: Infinity }),
+      freezeDocument(document, { picked: code! }),
+      freezeElement(code!),
+    ]) {
+      expect(frozen?.html).toBeDefined();
+      expect(frozen!.html).not.toContain(invited.token);
+      expect(frozen!.html).not.toContain(invited.line);
+      expect(frozen!.html).toContain('[redacted]');
+    }
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('invited', { kind: 'DATA' });

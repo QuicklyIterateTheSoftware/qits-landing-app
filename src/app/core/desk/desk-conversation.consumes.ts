@@ -17,9 +17,13 @@ export const DESK_CONVERSATION_READS = [
   'request.forced',
   'request.ended',
   'harness',
+  'model',
+  'effort',
   'state',
   'startRefusal',
   'nextHarness',
+  'nextModel',
+  'nextEffort',
   'nextHarnessChosen',
   'nextHarnessRefusal',
   'harnesses[].harness',
@@ -28,6 +32,8 @@ export const DESK_CONVERSATION_READS = [
   'harnesses[].refusal',
   'harnesses[].quotaUsedUp.resetsAt',
   'harnesses[].quotaUsedUp.window',
+  'harnesses[].model',
+  'harnesses[].effort',
 ] as const;
 
 /** What a refusal says: the service's own words, and the refusal's name where it has one. */

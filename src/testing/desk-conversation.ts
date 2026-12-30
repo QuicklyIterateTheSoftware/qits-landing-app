@@ -11,6 +11,8 @@ const CLAUDE = {
   usable: true,
   refusal: null,
   quotaUsedUp: null,
+  model: null,
+  effort: null,
 } as const;
 const AGY = {
   harness: 'AGY',
@@ -18,6 +20,8 @@ const AGY = {
   usable: true,
   refusal: null,
   quotaUsedUp: null,
+  model: null,
+  effort: null,
 } as const;
 
 /** On Claude Code, idle, a day's conversation, and nobody has chosen another harness. */
@@ -28,9 +32,13 @@ export const DESK_RUNS: FrontDeskConversation = {
   nextDueAt: '2026-12-30T04:00:00Z',
   request: null,
   harness: 'CLAUDE',
+  model: null,
+  effort: null,
   state: 'IDLE',
   startRefusal: null,
   nextHarness: 'CLAUDE',
+  nextModel: null,
+  nextEffort: null,
   nextHarnessChosen: false,
   nextHarnessRefusal: null,
   harnesses: [CLAUDE, AGY],

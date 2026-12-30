@@ -150,6 +150,12 @@ describe('DeskPage', () => {
     TestBed.tick();
     await settle();
     http.expectOne('/projects/api/projects/qits/front-desk/conversation').flush(DESK_RUNS);
+    await settle();
+    TestBed.tick();
+    await settle();
+    for (const req of http.match('/projects/api/agent-capabilities')) {
+      req.flush({ harnesses: [] });
+    }
     http.expectOne('/projects/api/work?archetype=ISSUE&status=OPEN').flush({ entities: [] });
     const request = http.expectOne('/projects/api/projects/qits/desk-triggers');
     const answered = async () => {

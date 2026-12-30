@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { client } from '../../../api/observability/client.gen';
 import { provideHeyApiClient } from '../../../api/observability/client/client.gen';
+import { FakeUseStreams } from '../../../../testing/use-stream';
 import { ContainerUse } from './container-use';
 
 const GIB = 1024 ** 3;
@@ -35,10 +36,17 @@ const container = (id: string, more: object = {}, use: object = {}) => ({
 /** What it says of the figures of one owner, on answers written out here (nodes-146). */
 describe('ContainerUse', () => {
   let http: HttpTestingController;
+  let streams: FakeUseStreams;
 
   async function show(inputs: object, answer?: object, failure?: { status: number }) {
+    streams = new FakeUseStreams();
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideHeyApiClient(client)],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideHeyApiClient(client),
+        streams.provider,
+      ],
     });
     http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(ContainerUse);
@@ -359,5 +367,118 @@ describe('ContainerUse', () => {
     });
     expect(text()).toBe('');
     expect(element.classList).toContain('hidden');
+  });
+
+  describe('with the stream of nodes-control (nodes-153)', () => {
+    const inputs = { kind: 'workspace', owned: 'ws-7' };
+    const row = (containers: object[], use: object = {}) => ({
+      ...{ kind: 'workspace', id: 'ws-7', versions: [] },
+      use: figures({ workingSetBytes: 2 * GIB, workingSetPeakBytes: 1, ...use }),
+      containers,
+    });
+    const reads = () => http.match((request) => request.url.includes('/memory/containers'));
+    const later = '2026-12-30T11:20:00Z';
+
+    it('shows each new figure as it comes, without a new read', async () => {
+      const { element, text } = await show(inputs, owner({}, [container('a')]));
+      expect(streams.opened[0].asked).toEqual([['workspace/ws-7']]);
+      expect(text()).toContain('Read again');
+      streams.opened[0].answer(row([container('a', { seenAt: later })]));
+      await settle();
+      expect(text()).toContain('Memory 2.00 GiB of 4.00 GiB (50%)');
+      expect(text()).toContain('Read 30 Dec 2026 11:20:00Z');
+      expect(text()).toContain('Highest memory 2.00 GiB');
+      expect(element.querySelector('[data-live]')).not.toBeNull();
+      expect(text()).not.toContain('Read again');
+      streams.opened[0].tell({
+        ...{ kind: 'workspace', id: 'ws-7' },
+        row: row([container('a')], { workingSetBytes: 3 * GIB, workingSetPeakBytes: 3 * GIB }),
+      });
+      await settle();
+      expect(text()).toContain('Memory 3.00 GiB of 4.00 GiB (75%)');
+      expect(text()).toContain('Highest memory 3.00 GiB');
+      // nodes-control starts the highest over each minute; the page does not.
+      streams.opened[0].answer(row([container('a')]));
+      await settle();
+      expect(text()).toContain('Memory 2.00 GiB of 4.00 GiB (50%)');
+      expect(text()).toContain('Highest memory 3.00 GiB');
+      expect(reads()).toHaveLength(0);
+    });
+
+    it('is not live with a reading from before the read', async () => {
+      const { element, text } = await show(inputs, owner({}, [container('a', { seenAt: later })]));
+      streams.opened[0].answer(row([container('a', { seenAt: '2026-12-30T11:19:00Z' })]));
+      await settle();
+      expect(text()).toContain('Memory 1.00 GiB of 4.00 GiB (25%)');
+      expect(element.querySelector('[data-live]')).toBeNull();
+      expect(text()).toContain('Read again');
+    });
+
+    it('names its section by the heading alone, which takes the focus of the button that goes', async () => {
+      const { element } = await show(inputs, owner({}, [container('a')]));
+      document.body.append(element);
+      const heading = element.querySelector<HTMLElement>('#container-use')!;
+      expect(heading.textContent.trim()).toBe('What it uses now');
+      [...element.querySelectorAll('button')].at(-1)!.focus();
+      streams.opened[0].answer(row([container('a')]));
+      await settle();
+      expect(element.querySelector('[data-live]')).not.toBeNull();
+      expect(heading.textContent.trim()).toBe('What it uses now');
+      expect(document.activeElement).toBe(heading);
+      element.remove();
+    });
+
+    it('leaves the focus where it is when it is not on that button', async () => {
+      const { element } = await show(inputs, owner({}, [container('a')]));
+      document.body.append(element);
+      streams.opened[0].answer(row([container('a')]));
+      await settle();
+      expect(element.querySelector('[data-live]')).not.toBeNull();
+      expect(document.activeElement).toBe(document.body);
+      element.remove();
+    });
+
+    it('reads again for a container that ended, and shows the read until then', async () => {
+      const { text } = await show(inputs, owner({}, [container('a')]));
+      vi.useFakeTimers();
+      try {
+        const pass = async (ms: number) => {
+          TestBed.tick();
+          await vi.advanceTimersByTimeAsync(ms);
+          TestBed.tick();
+        };
+        streams.opened[0].answer(row([container('b')]));
+        await pass(0);
+        expect(text()).toContain('Memory 1.00 GiB of 4.00 GiB (25%)');
+        expect(reads()).toHaveLength(0);
+        await pass(2_000);
+        await pass(0);
+        const [again] = reads();
+        again.flush(owner({}, [container('b'), container('a', { state: 'ended' })]));
+        await pass(0);
+        expect(text()).toContain('Memory 2.00 GiB of 4.00 GiB (50%)');
+        expect(text()).toContain('1 that ended');
+        await pass(30_000);
+        expect(reads()).toHaveLength(0);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('reads again when the stream is lost', async () => {
+      const { text } = await show(inputs, owner({}, [container('a')]));
+      streams.opened[0].answer(row([container('a')]));
+      await settle();
+      streams.opened[0].fail(400);
+      await settle();
+      expect(reads()).toHaveLength(1);
+      expect(text()).toContain('Read again');
+    });
+
+    it('asks the stream for nothing that the caller may not see', async () => {
+      await show(inputs, { measuredAt: later, deploymentsOnly: true, owners: [] });
+      await new Promise((resolve) => setTimeout(resolve, 2_100));
+      expect(streams.opened.every(({ closed }) => closed)).toBe(true);
+    });
   });
 });
