@@ -1686,26 +1686,10 @@ export const INTERACTIONS = {
    */
   'show-harness-logins': 'Agent configuration shows platform-wide Claude and Antigravity logins',
   /**
-   * `harness-sign-in-control.ts` via `HARNESS_SIGN_IN_START` (qits-5830): starts a platform-wide
-   * harness sign-in from `/agent-configuration`.
-   */
-  'start-harness-sign-in': 'Starting a platform-wide harness sign-in from Agent configuration',
-  /**
    * `harness-sign-in-control.ts` via `HARNESS_SIGN_IN_READ` (qits-5830): polls an active sign-in
    * until it reaches a terminal state.
    */
   'follow-harness-sign-in': 'A running platform-wide harness sign-in is followed until it settles',
-  /**
-   * `harness-sign-in-control.ts` via `HARNESS_SIGN_IN_CODE` (qits-5830): submits the OAuth code
-   * to an active sign-in.
-   */
-  'submit-harness-sign-in-code':
-    'Submitting an OAuth code hands it to the platform-wide harness sign-in',
-  /**
-   * `harness-sign-in-control.ts` via `HARNESS_SIGN_IN_CANCEL` (qits-5830): cancels an active
-   * platform-wide harness sign-in.
-   */
-  'cancel-harness-sign-in': 'Cancelling a platform-wide harness sign-in ends it',
   /** `plugins-section.ts` via `HOME_PLUGINS`: the plugins on the shared agent home. */
   'show-agent-plugins': 'A workspace’s page lists the plugins on the shared agent home',
   /** `plugins-section.ts` via `PLUGIN_INSTALL`: Install on a plugin not installed yet. */

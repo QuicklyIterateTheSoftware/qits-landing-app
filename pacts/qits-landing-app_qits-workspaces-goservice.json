@@ -6166,7 +6166,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-harness-logins",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "agent-configuration"
           }
         }
       },

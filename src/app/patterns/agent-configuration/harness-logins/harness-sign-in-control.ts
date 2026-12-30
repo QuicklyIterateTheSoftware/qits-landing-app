@@ -8,7 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { outcomes, QitsApiError, qitsMutation, stay } from '@qits/angular';
+import { QitsApiError, qitsMutation } from '@qits/angular';
 import { pollWhile } from '$core/events/poll-while';
 import {
   explainSignInRefusal,
@@ -119,10 +119,6 @@ export class HarnessSignInControl {
   /** Emitted when a followed sign-in transitions to a terminal state so `listLogins` reloads. */
   readonly settled = output<void>();
 
-  protected readonly starting = outcomes('start-harness-sign-in', { sent: stay() });
-  protected readonly submitting = outcomes('submit-harness-sign-in-code', { sent: stay() });
-  protected readonly cancelling = outcomes('cancel-harness-sign-in', { sent: stay() });
-
   private readonly startRun = qitsMutation(HARNESS_SIGN_IN_START, { offline: 'online-only' });
   private readonly codeRun = qitsMutation(HARNESS_SIGN_IN_CODE, { offline: 'online-only' });
   private readonly cancelRun = qitsMutation(HARNESS_SIGN_IN_CANCEL, { offline: 'online-only' });
@@ -154,7 +150,6 @@ export class HarnessSignInControl {
         : `Sign in to ${this.label()}${this.held() ? ' again' : ''}`,
     variant: 'muted',
     disabled: this.busy() !== null,
-    outcomes: [this.starting.sent],
     callback: () => void this.begin(),
   }));
 
@@ -162,7 +157,6 @@ export class HarnessSignInControl {
     label: this.busy() === 'code' ? 'Submitting…' : 'Submit',
     variant: 'success',
     disabled: this.busy() !== null || this.codeSent() || !this.code().trim(),
-    outcomes: [this.submitting.sent],
     callback: () => void this.submitCode(),
   }));
 
@@ -170,7 +164,6 @@ export class HarnessSignInControl {
     label: this.busy() === 'cancel' ? 'Cancelling…' : 'Cancel sign-in',
     variant: 'muted',
     disabled: this.busy() !== null,
-    outcomes: [this.cancelling.sent],
     callback: () => void this.end(),
   }));
 
@@ -246,7 +239,6 @@ export class HarnessSignInControl {
       }
     } finally {
       this.busy.set(null);
-      this.starting.sent.reach();
     }
   }
 
@@ -268,7 +260,6 @@ export class HarnessSignInControl {
       this.refusal.set(explainSignInRefusal(signInRefusalOf(error), 'submit the code'));
     } finally {
       this.busy.set(null);
-      this.submitting.sent.reach();
     }
   }
 
@@ -286,7 +277,6 @@ export class HarnessSignInControl {
       this.refusal.set(explainSignInRefusal(signInRefusalOf(error), 'cancel the sign-in'));
     } finally {
       this.busy.set(null);
-      this.cancelling.sent.reach();
     }
   }
 

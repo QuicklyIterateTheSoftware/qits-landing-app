@@ -1,5 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { page } from 'vitest/browser';
 import { WEB_SOCKET } from '$core/platform/web-socket';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
@@ -195,6 +196,26 @@ describe('WorkspaceSlotPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('sign-in-notice', { kind: 'NO_DATA' });
+  });
+
+  it('open-agent-configuration-sign-in open: Open Agent configuration opens Agent configuration', async () => {
+    const id = '1';
+    const { opened, element } = await render(id);
+    await answerSlot(opened, id, SIGNED_OUT);
+    const link = page
+      .elementLocator(element.querySelector('app-sign-in-notice')!)
+      .getByRole('link', { name: 'Open Agent configuration' });
+    await expect.element(link).toHaveAttribute('href', '/agent-configuration');
+    await link.click();
+    await opened.idle();
+    http
+      .expectOne('/projects/api/agent-surfaces')
+      .flush(null, { status: 403, statusText: 'Forbidden' });
+    http
+      .expectOne('/workspaces/api/logins')
+      .flush(await goldenMaster('a configured workspace image', 'listLogins', 'qits-workspaces'));
+    await opened.settled();
+    expect(TestBed.inject(Router).url).toBe('/agent-configuration');
   });
 
   it('lists the plugins on the shared agent home', async () => {
