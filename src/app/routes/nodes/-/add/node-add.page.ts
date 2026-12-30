@@ -32,7 +32,7 @@ import {
   readForbidden,
 } from '$core/nodes/nodes-refusals';
 import type { JoinTokenAnswer } from '$core/nodes/nodes.consumes';
-import { JOIN_TOKEN_CREATE, NODE_LIST } from '$core/nodes/nodes.operations';
+import { JOIN_TOKEN_CREATE, NODE_DELETE, NODE_LIST } from '$core/nodes/nodes.operations';
 import { utcMinute } from '$core/projects/release-requests';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
@@ -120,9 +120,23 @@ const FIELD =
             {{ readForbiddenText }}
           </p>
         } @else {
-          @if (back(); as node) {
-            <p class="mt-0 mb-4 text-sm text-fg-soft" role="status">
-              The invite of {{ node }} is taken back.
+          @if (back(); as revoked) {
+            <div class="mt-0 mb-4 grid gap-2" role="status" data-taken-back>
+              <div class="flex flex-wrap items-center gap-3">
+                <p class="m-0 text-sm text-fg-soft">
+                  The invite of {{ revoked.target }} is taken back.
+                </p>
+                @if (revoked.unjoined) {
+                  <ui-action-button [action]="removeUnjoined()" />
+                }
+              </div>
+              @if (deleteRefusal(); as text) {
+                <p class="m-0 text-sm text-danger" role="alert">{{ text }}</p>
+              }
+            </div>
+          } @else if (removed(); as target) {
+            <p class="mt-0 mb-4 text-sm text-fg-soft" role="status" data-removed>
+              {{ target }} is removed from the list.
             </p>
           }
           <ui-load-failure
@@ -306,16 +320,31 @@ export class NodeAddPage {
   protected readonly memory = signal(String(MEMORY.standard));
 
   private readonly creating = qitsMutation(JOIN_TOKEN_CREATE);
+  private readonly deleting = qitsMutation(NODE_DELETE);
   private readonly pending = signal(false);
+  private readonly deletePending = signal(false);
   protected readonly refusal = signal<string | null>(null);
+  protected readonly deleteRefusal = signal<string | null>(null);
   /** Whether the machine has no way to the private network, so its line uses the public address. */
   protected readonly outside = signal(false);
   /** Why no machine outside can join now, in the service's words. */
   protected readonly outsideRefusal = signal<string | null>(null);
   /** The invite just made, whose line carries its token, until Done or leaving the page. */
   protected readonly made = signal<JoinTokenAnswer | null>(null);
-  /** The node whose invite was just taken back. */
-  protected readonly back = signal<string | null>(null);
+  /** The node whose invite was just taken back, and whether it has never joined. */
+  protected readonly back = signal<{ target: string; unjoined: boolean } | null>(null);
+  /** The unjoined node just removed from the list. */
+  protected readonly removed = signal<string | null>(null);
+
+  protected readonly removeUnjoined = computed((): Action => {
+    const target = this.back()?.target ?? '';
+    return {
+      label: this.deletePending() ? 'Removing…' : `Remove ${target} from the list`,
+      variant: 'muted',
+      disabled: this.deletePending(),
+      callback: () => void this.removeFromList(),
+    };
+  });
 
   protected readonly inviting = computed((): Action => ({
     label: this.pending() ? 'Making the invite…' : 'Make the invite',
@@ -349,9 +378,30 @@ export class NodeAddPage {
   }
 
   protected takenBack(invite: JoinTokenAnswer): void {
+    const joined = !!this.targets().find(({ target }) => target === invite.node.target)?.joinedAt;
     this.made.set(null);
-    this.back.set(invite.node.target);
+    this.back.set({ target: invite.node.target, unjoined: !joined });
+    this.removed.set(null);
+    this.deleteRefusal.set(null);
     this.nodes.reload();
+  }
+
+  private async removeFromList(): Promise<void> {
+    const target = this.back()?.target;
+    if (!target || this.deletePending()) return;
+    this.deleteRefusal.set(null);
+    this.deletePending.set(true);
+    try {
+      await this.deleting.run({ path: { node: target } });
+      this.back.set(null);
+      this.removed.set(target);
+      if (this.target() === target) this.target.set('');
+      this.nodes.reload();
+    } catch (error) {
+      this.deleteRefusal.set(nodesRefusal(error));
+    } finally {
+      this.deletePending.set(false);
+    }
   }
 
   protected async invite(): Promise<void> {
@@ -368,6 +418,8 @@ export class NodeAddPage {
     this.refusal.set(null);
     this.outsideRefusal.set(null);
     this.back.set(null);
+    this.removed.set(null);
+    this.deleteRefusal.set(null);
     this.pending.set(true);
     try {
       const made = await this.creating.run({

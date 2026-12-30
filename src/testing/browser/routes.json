@@ -838,8 +838,20 @@
     },
     {
       "provider": "nodes-control-goservice",
+      "state": "no nodes, asked by an admin",
+      "operationId": "listNodes",
+      "route": "nodes/-/add"
+    },
+    {
+      "provider": "nodes-control-goservice",
       "state": "nodes, asked by an admin",
       "operationId": "listNodes",
+      "route": "nodes/-/add"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "nodes, asked by an admin",
+      "operationId": "revokeJoinToken",
       "route": "nodes/-/add"
     },
     {
@@ -1310,6 +1322,12 @@
     },
     {
       "provider": "nodes-control-goservice",
+      "state": "a target that has not joined, asked by an admin",
+      "operationId": "getNode",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
       "state": "no nodes, asked by an admin",
       "operationId": "listDirectConnections",
       "route": "nodes/:node"
@@ -1342,6 +1360,12 @@
       "provider": "nodes-control-goservice",
       "state": "nodes, asked by an admin",
       "operationId": "listNodes",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "nodes, asked by an admin",
+      "operationId": "revokeJoinToken",
       "route": "nodes/:node"
     },
     {

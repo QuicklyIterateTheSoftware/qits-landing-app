@@ -1,9 +1,9 @@
 import type { Consumed } from '@qits/angular';
 import type {
-  GetProcessRunResponses,
   GetProcessRunStepResponses,
   ListProcessesResponses,
   ListProcessRunsResponses,
+  RunDetailDto,
   StartProcessRunResponses,
 } from '../../api/orchestrator';
 
@@ -72,8 +72,8 @@ export const GET_PROCESS_RUN = [
   'steps[].responseBytes',
 ] as const;
 
-/** The shown run, cut to what the page reads. */
-export type ProcessRun = Consumed<GetProcessRunResponses[200], typeof GET_PROCESS_RUN>;
+/** The shown run, cut to what the page reads (never called with `?step=`). */
+export type ProcessRun = Consumed<RunDetailDto, typeof GET_PROCESS_RUN>;
 
 /** One step of the shown run, as the board draws it. */
 export type ProcessRunStep = NonNullable<ProcessRun['steps']>[number];

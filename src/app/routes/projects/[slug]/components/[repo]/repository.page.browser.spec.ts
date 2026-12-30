@@ -17,6 +17,8 @@ const NOTHING_RELEASED = 'no released artifacts';
 const CATALOG = 'a docs catalog naming contract repositories';
 /** contract-service's memory-limit decision: OOM-killed at 256m, raised to 384m (qits-3831). */
 const MEMORY = 'the memory-limit decision of one repository';
+/** qits-release's recorded backup detail (qits-6000). */
+const BACKUP = 'a component with recorded backups';
 /** A few days after the recorded releases, so "how long ago" is stable. */
 const NOW = new Date('2026-01-20T00:00:00Z');
 
@@ -65,6 +67,10 @@ describe('RepositoryPage (screenshots)', () => {
       catalog: (): TestRequest => http.expectOne('/artifacts/docs/docs'),
       memory: (): TestRequest =>
         http.expectOne((request) => request.url.split('?')[0] === '/maintenance/api/memory-limits'),
+      backup: (): TestRequest =>
+        http.expectOne(
+          `/orchestrator/api/backups/projects/${opened.project.slug}/components/${repo}`,
+        ),
     };
   }
 
@@ -77,6 +83,11 @@ describe('RepositoryPage (screenshots)', () => {
     reads.artifacts().flush(await goldenMaster(released, 'listArtifacts', 'qits-maintenance'));
     reads.catalog().flush(await goldenMaster(CATALOG, 'listDocsSites', 'qits-artifacts'));
     reads.memory().flush(await goldenMaster(MEMORY, 'getMemoryLimits', 'qits-maintenance'));
+    if (repo === 'no-such-repository') {
+      reads.backup().flush(null, { status: 404, statusText: 'Not Found' });
+    } else {
+      reads.backup().flush(await goldenMaster(BACKUP, 'getComponentBackup', 'qits-orchestrator'));
+    }
     await reads.opened.settled();
     return reads.opened;
   }
@@ -139,6 +150,12 @@ describe('RepositoryPage (screenshots)', () => {
       await expect.element(memory).toMatchTextContent(/256m/);
       await expect.element(memory).toMatchTextContent(/240 MiB/);
       await expect.element(memory).toMatchTextContent(/16\.0 MiB \(6%\)/);
+      // Its Backup card (qits-6000): backed-up database, copies, excluded items with reasons, and restore test.
+      await expect.element(view).toMatchTextContent('qits_release');
+      await expect.element(view).toMatchTextContent('7 daily, 4 weekly');
+      await expect.element(view).toMatchTextContent('public.release_step_log');
+      await expect.element(view).toMatchTextContent('ephemeral step logs');
+      await expect.element(view).toMatchTextContent('temporary cache rebuilt on startup');
       // The repository sidebar is open, its Overview current (qits-2492), and the trail names it.
       await expect
         .element(
@@ -178,6 +195,7 @@ describe('RepositoryPage (screenshots)', () => {
     reads.artifacts().flush(null, { status: 403, statusText: 'Forbidden' });
     reads.catalog().flush(await goldenMaster(CATALOG, 'listDocsSites', 'qits-artifacts'));
     reads.memory().flush(null, { status: 403, statusText: 'Forbidden' });
+    reads.backup().flush(null, { status: 403, statusText: 'Forbidden' });
     await reads.opened.settled();
     const view = page.elementLocator(reads.opened.page);
     await expect
@@ -213,6 +231,7 @@ describe('RepositoryPage (screenshots)', () => {
     reads.artifacts().flush(await goldenMaster(RELEASED, 'listArtifacts', 'qits-maintenance'));
     reads.catalog().flush(await goldenMaster(CATALOG, 'listDocsSites', 'qits-artifacts'));
     reads.memory().flush(await goldenMaster(MEMORY, 'getMemoryLimits', 'qits-maintenance'));
+    reads.backup().flush(await goldenMaster(BACKUP, 'getComponentBackup', 'qits-orchestrator'));
     await reads.opened.settled();
   });
 
@@ -334,6 +353,16 @@ describe('RepositoryPage (screenshots)', () => {
       `/projects/${opened.project.slug}/observability/memory?service=contract-service`,
     );
     expect(reached()).toEqual(['open-repository-memory:service']);
+  });
+
+  it('open-repository-backups overview: “All backups →” opens the platform Backups overview', async () => {
+    const opened = await render('contract-service');
+    await userEvent.click(
+      page.elementLocator(opened.page).getByRole('link', { name: 'All backups →' }),
+    );
+    await leftFor(opened);
+    expect(TestBed.inject(Router).url).toBe('/system/backups');
+    expect(reached()).toEqual(['open-repository-backups:overview']);
   });
 
   it('leave-repository repositories: “← Components” goes back to the list', async () => {

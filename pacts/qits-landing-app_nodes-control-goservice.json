@@ -3616,6 +3616,318 @@
         "references": {
           "qits-call": {
             "app": "nodes-control-goservice",
+            "operationId": "deleteNode"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "delete-node",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "delete-node: deleteNode",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a running container, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "container": "00000000-0000-4000-8000-000000000001",
+            "node": "laptop",
+            "volume": "work"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/entry",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/entry$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/laptop/entry"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "has-containers",
+            "message": "1 containers have their place on the node: 00000000-0000-4000-8000-000000000001. Give them up first"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "deleteNode"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "delete-node",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "delete-node: deleteNode",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no such target, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "node": "nowhere",
+            "other": "platform",
+            "service": "dev-qits-release"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/entry",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/nowhere/entry$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/nowhere/entry"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unknown-node",
+            "message": "no such node: its target is not known"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "deleteNode"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "delete-node",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "delete-node: deleteNode",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "nodes, asked by somebody without a role",
+          "params": {
+            "authorization": "Bearer contract-no-role",
+            "node": "laptop",
+            "other": "platform",
+            "service": "dev-qits-release",
+            "suggestion": "00000000-0000-4000-8000-0000000000ff",
+            "terminal": "00000000-0000-4000-8000-0000000000fe"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/entry",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-no-role"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/entry$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/laptop/entry"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
             "operationId": "dismissSuggestion"
           },
           "qits-trigger": {
@@ -39821,7 +40133,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-node",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "nodes/:node"
           }
         }
       },
@@ -41158,7 +41471,7 @@
             "app": "qits-landing-app",
             "interaction": "show-nodes",
             "kind": "ui",
-            "route": "nodes"
+            "route": "nodes, nodes/-/add"
           }
         }
       },
@@ -45603,7 +45916,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "take-back-node-invite",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "nodes/-/add, nodes/:node"
           }
         }
       },

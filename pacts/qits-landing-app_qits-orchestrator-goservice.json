@@ -397,6 +397,967 @@
         "references": {
           "qits-call": {
             "app": "qits-orchestrator-goservice",
+            "operationId": "listBackups"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-backups-overview",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-backups-overview: listBackups",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a component with recorded backups",
+          "params": {
+            "repo": "qits-release-service",
+            "slug": "qits"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/orchestrator/api/backups"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "components": [
+              {
+                "applicationName": "qits-release",
+                "backedUp": true,
+                "backupBytes": 524288,
+                "component": "qits-release",
+                "dataBytes": 1048576,
+                "databaseCount": 1,
+                "directoryCount": 1,
+                "environmentName": "platform",
+                "excludedCount": 1,
+                "lastFailedAt": null,
+                "lastSucceededAt": "2026-01-01T00:00:00Z",
+                "latestReleaseDiffers": false,
+                "latestVersion": null,
+                "neverBackedUp": false,
+                "nothingToBackUp": false,
+                "projectSlug": "qits",
+                "reason": null,
+                "repositoryName": "qits-release-service",
+                "source": "declared"
+              }
+            ],
+            "generatedAt": "2026-01-01T00:00:00Z",
+            "lastBackupRun": null,
+            "lastRestoreTestRun": null,
+            "repoMeasuredAt": "2026-01-01T00:00:00Z",
+            "repoSnapshotCount": 3,
+            "repoTotalBytes": 524288,
+            "repository": "/srv/qits/orchestrator/backup"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.components": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.components[*].applicationName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.components[*].backedUp": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.components[*].backupBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.components[*].component": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.components[*].dataBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.components[*].databaseCount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.components[*].directoryCount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.components[*].environmentName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.components[*].excludedCount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.components[*].lastSucceededAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.components[*].latestReleaseDiffers": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.components[*].neverBackedUp": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.components[*].nothingToBackUp": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.components[*].projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.components[*].repositoryName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.components[*].source": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.generatedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.repoMeasuredAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repoSnapshotCount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repoTotalBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repository": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-orchestrator-goservice",
+            "operationId": "getComponentBackup"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-component-backup",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-component-backup: getComponentBackup",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a component with recorded backups",
+          "params": {
+            "repo": "qits-release-service",
+            "slug": "qits"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "path": {
+            "expression": "/orchestrator/api/backups/projects/${slug}/components/${repo}",
+            "type": "ProviderState"
+          }
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/orchestrator/api/backups/projects/qits/components/qits-release-service$"
+              }
+            ]
+          }
+        },
+        "method": "GET",
+        "path": "/orchestrator/api/backups/projects/qits/components/qits-release-service"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "applicationName": "qits-release",
+            "backedUp": true,
+            "backupBytes": 524288,
+            "commitSha": "0000000000000000000000000000000000000001",
+            "component": "qits-release",
+            "dataBytes": 1048576,
+            "databases": [
+              {
+                "backedUp": true,
+                "backupBytes": 524288,
+                "copies": {
+                  "daily": 7,
+                  "monthly": null,
+                  "weekly": 4,
+                  "yearly": null
+                },
+                "dataBytes": 1048576,
+                "database": "qits_release",
+                "excludedTables": [
+                  {
+                    "reason": "ephemeral step logs",
+                    "schema": "public",
+                    "sizeBytes": 4096,
+                    "table": "release_step_log"
+                  }
+                ],
+                "lastError": null,
+                "lastFailedAt": null,
+                "lastSucceededAt": "2026-01-01T00:00:00Z",
+                "reason": null,
+                "resourceName": "db",
+                "snapshotCount": 3,
+                "source": "declared"
+              }
+            ],
+            "declarationError": null,
+            "directories": [
+              {
+                "backedUp": false,
+                "backupBytes": 0,
+                "containerPath": "/data",
+                "copies": null,
+                "dataBytes": 0,
+                "hostPath": "/srv/qits/qits-release/data",
+                "lastError": null,
+                "lastFailedAt": null,
+                "lastSucceededAt": null,
+                "name": "cache",
+                "node": "",
+                "reason": "temporary cache rebuilt on startup",
+                "snapshotCount": 0,
+                "source": "declared"
+              }
+            ],
+            "environmentName": "platform",
+            "lastError": null,
+            "lastFailedAt": null,
+            "lastRestoreTest": {
+              "detail": "restored 12 tables into qits_restore_test_abcd1234",
+              "excludedTablesEmpty": true,
+              "id": "00000000-0000-4000-8000-000000000002",
+              "itemKind": "database",
+              "itemName": "qits_release",
+              "runId": "00000000-0000-4000-8000-000000000003",
+              "snapshotId": "snap-qits-release-1",
+              "status": "SUCCEEDED",
+              "testedAt": "2026-01-01T00:00:00Z",
+              "verifiedTables": 12
+            },
+            "lastSucceededAt": "2026-01-01T00:00:00Z",
+            "latestReleaseDiffers": false,
+            "latestVersion": null,
+            "neverBackedUp": false,
+            "node": "",
+            "nothingToBackUp": false,
+            "planUpdatedAt": "2026-01-01T00:00:00Z",
+            "projectSlug": "qits",
+            "reason": null,
+            "recentSnapshots": [
+              {
+                "createdAt": "2026-01-01T00:00:00Z",
+                "exclusiveBytes": 524288,
+                "itemName": "qits_release",
+                "kind": "database",
+                "retainUntil": "2026-01-01T00:00:00Z",
+                "runId": "00000000-0000-4000-8000-000000000001",
+                "sizeBytes": 1048576,
+                "snapshotId": "snap-qits-release-1"
+              }
+            ],
+            "repoTotalBytes": 524288,
+            "repositoryName": "qits-release-service",
+            "source": "declared",
+            "variant": null,
+            "version": "2026.1001.20000"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.applicationName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.backedUp": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.backupBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.commitSha": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.component": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.dataBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.databases": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.databases[*].backedUp": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.databases[*].backupBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.databases[*].copies.daily": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.databases[*].copies.weekly": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.databases[*].dataBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.databases[*].database": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.databases[*].excludedTables": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.databases[*].excludedTables[*].reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.databases[*].excludedTables[*].schema": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.databases[*].excludedTables[*].sizeBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.databases[*].excludedTables[*].table": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.databases[*].lastSucceededAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.databases[*].resourceName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.databases[*].snapshotCount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.databases[*].source": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.directories": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.directories[*].backedUp": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.directories[*].backupBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.directories[*].containerPath": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.directories[*].dataBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.directories[*].hostPath": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.directories[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.directories[*].node": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.directories[*].reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.directories[*].snapshotCount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.directories[*].source": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.environmentName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.lastRestoreTest.detail": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.lastRestoreTest.excludedTablesEmpty": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.lastRestoreTest.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.lastRestoreTest.itemKind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.lastRestoreTest.itemName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.lastRestoreTest.runId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.lastRestoreTest.snapshotId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.lastRestoreTest.status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.lastRestoreTest.testedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.lastRestoreTest.verifiedTables": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.lastSucceededAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.latestReleaseDiffers": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.neverBackedUp": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.node": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.nothingToBackUp": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.planUpdatedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.recentSnapshots": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.recentSnapshots[*].createdAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.recentSnapshots[*].exclusiveBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.recentSnapshots[*].itemName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.recentSnapshots[*].kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.recentSnapshots[*].retainUntil": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.recentSnapshots[*].runId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.recentSnapshots[*].sizeBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.recentSnapshots[*].snapshotId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repoTotalBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.repositoryName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.source": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.version": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-orchestrator-goservice",
             "operationId": "getProcessRun"
           },
           "qits-trigger": {
@@ -472,48 +1433,7 @@
                 "target": "nodes"
               },
               {
-                "dependsOn": [],
-                "error": "the images in use come from the nodes alone",
-                "finishedAt": "2026-01-01T00:00:00Z",
-                "httpStatus": null,
-                "id": "pins.runner-images",
-                "name": "Runner image pins",
-                "request": null,
-                "responseBytes": null,
-                "startedAt": "2026-01-01T00:00:00Z",
-                "status": "SKIPPED",
-                "summary": null,
-                "target": "system"
-              },
-              {
                 "dependsOn": [
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments"
-                ],
-                "error": null,
-                "finishedAt": "2026-01-01T00:00:00Z",
-                "httpStatus": 200,
-                "id": "pins.comparison",
-                "name": "Compare the images in use with those of the nodes",
-                "request": {
-                  "method": "POST",
-                  "url": "http://dev-qits-artifacts:8080/artifacts/api/gc/plan"
-                },
-                "responseBytes": 135,
-                "startedAt": "2026-01-01T00:00:00Z",
-                "status": "SUCCEEDED",
-                "summary": "0 images in both lists, 0 only of qits-system, 1 only of the nodes; nodes that are no target: laptop",
-                "target": "artifacts"
-              },
-              {
-                "dependsOn": [
-                  "pins.deployments",
                   "pins.deployments",
                   "pins.deployments",
                   "pins.deployments",
@@ -536,8 +1456,30 @@
               },
               {
                 "dependsOn": [
-                  "artifacts.plan",
-                  "artifacts.plan",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments"
+                ],
+                "error": null,
+                "finishedAt": "2026-01-01T00:00:00Z",
+                "httpStatus": 200,
+                "id": "artifacts.plan",
+                "name": "Plan the registry collection",
+                "request": {
+                  "method": "POST",
+                  "url": "http://dev-qits-artifacts:8080/artifacts/api/gc/plan"
+                },
+                "responseBytes": 31,
+                "startedAt": "2026-01-01T00:00:00Z",
+                "status": "SUCCEEDED",
+                "summary": "plan executable",
+                "target": "artifacts"
+              },
+              {
+                "dependsOn": [
                   "artifacts.plan",
                   "artifacts.plan",
                   "artifacts.plan",
@@ -560,7 +1502,6 @@
               },
               {
                 "dependsOn": [
-                  "repos.catalogue",
                   "repos.catalogue",
                   "repos.catalogue",
                   "repos.catalogue",
@@ -778,7 +1719,16 @@
                     {
                       "index": 1,
                       "rules": {
-                        "$.error": {
+                        "$.dependsOn": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "min": 0
+                            }
+                          ]
+                        },
+                        "$.dependsOn[*]": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -795,6 +1745,14 @@
                             }
                           ]
                         },
+                        "$.httpStatus": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.id": {
                           "combine": "AND",
                           "matchers": [
@@ -804,6 +1762,30 @@
                           ]
                         },
                         "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.request.method": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.request.url": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.responseBytes": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -828,7 +1810,7 @@
                             }
                           ]
                         },
-                        "$.target": {
+                        "$.summary": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -836,16 +1818,7 @@
                             }
                           ]
                         },
-                        "$.dependsOn": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "min": 0
-                            }
-                          ]
-                        },
-                        "$.dependsOn[*]": {
+                        "$.target": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -987,118 +1960,6 @@
                             }
                           ]
                         },
-                        "$.finishedAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.httpStatus": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.id": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.name": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.request.method": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.request.url": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.responseBytes": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.startedAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.status": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.summary": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.target": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    },
-                    {
-                      "index": 4,
-                      "rules": {
-                        "$.dependsOn": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "min": 0
-                            }
-                          ]
-                        },
-                        "$.dependsOn[*]": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
                         "$.error": {
                           "combine": "AND",
                           "matchers": [
@@ -1160,7 +2021,7 @@
                       }
                     },
                     {
-                      "index": 5,
+                      "index": 4,
                       "rules": {
                         "$.dependsOn": {
                           "combine": "AND",
@@ -1272,7 +2133,7 @@
                       }
                     },
                     {
-                      "index": 6,
+                      "index": 5,
                       "rules": {
                         "$.dependsOn": {
                           "combine": "AND",
@@ -2212,30 +3073,6 @@
                   "pins.deployments",
                   "pins.deployments",
                   "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments"
-                ],
-                "error": null,
-                "finishedAt": null,
-                "httpStatus": null,
-                "id": "pins.comparison",
-                "name": "Compare the images in use with those of the nodes",
-                "request": null,
-                "responseBytes": null,
-                "startedAt": null,
-                "status": "PENDING",
-                "summary": null,
-                "target": "artifacts"
-              },
-              {
-                "dependsOn": [
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments",
-                  "pins.deployments",
                   "pins.deployments"
                 ],
                 "error": null,
@@ -2252,8 +3089,27 @@
               },
               {
                 "dependsOn": [
-                  "artifacts.plan",
-                  "artifacts.plan",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments",
+                  "pins.deployments"
+                ],
+                "error": null,
+                "finishedAt": null,
+                "httpStatus": null,
+                "id": "artifacts.plan",
+                "name": "Plan the registry collection",
+                "request": null,
+                "responseBytes": null,
+                "startedAt": null,
+                "status": "PENDING",
+                "summary": null,
+                "target": "artifacts"
+              },
+              {
+                "dependsOn": [
                   "artifacts.plan",
                   "artifacts.plan",
                   "artifacts.plan",
@@ -2276,7 +3132,6 @@
               },
               {
                 "dependsOn": [
-                  "repos.catalogue",
                   "repos.catalogue",
                   "repos.catalogue",
                   "repos.catalogue",
@@ -2949,7 +3804,7 @@
               "id": "00000000-0000-4000-8000-000000000001",
               "startedAt": "2026-01-01T00:00:00Z",
               "status": "SUCCEEDED",
-              "summary": "usage.before SUCCEEDED (laptop: / 138.0 GB of 250.0 GB free); artifacts.usage.before SUCCEEDED (store 10 B: oci 8 B, docs 1 B, sbom 1 B); pins.deployments SUCCEEDED (1 deployment pin across 1 application); pins.dependencies SUCCEEDED (0 manifest pins across 1 repository); pins.workspaces SUCCEEDED (0 workspace launch pins); pins.projects SUCCEEDED (0 project launch pins); pins.runner-images SKIPPED (the images in use come from the nodes alone); pins.images-in-use SKIPPED (the images in use come from the nodes alone); pins.agent-images SUCCEEDED (0 images of the agents of 0 nodes); pins.node-images SUCCEEDED (1 images by tag and 1 by digest on 1 node); pins.comparison SUCCEEDED (0 images in both lists, 0 only of qits-system, 1 only of the nodes; nodes that are no target: laptop); pins.baselines SUCCEEDED (2 test baselines pinned by 7 refs (branches and kept tags)); pins.mirror-images SUCCEEDED (1 image pin — what qits-mirror keeps its mirrored tags by); artifacts.plan SUCCEEDED (plan executable); artifacts.sweep SKIPPED (dry run); repos.catalogue SUCCEEDED (0 repositories); branches.sweep SUCCEEDED (removed 0 of 0 branches); branches.stale SUCCEEDED (would remove 22 of 30 branches across 3 repositories; would remove: qits/qits-ci ticket/qits-7 (qits-7, commit 0000000000000000000000000000000000000001), qits/qits-ci epic/qits-12 (qits-12, commit 0000000000000000000000000000000000000002), qits/qits-ci ticket/qits-3658-verify (qits-3658, commit 0000000000000000000000000000000000000003), qits/qits-ci ticket/qits-241 (qits-241, commit 0000000000000000000000000000000000000004), qits/qits-ci ticket/qits-1086-retry (qits-1086, commit 0000000000000000000000000000000000000005), qits/qits-ci ticket/qits-1532 (qits-1532, commit 0000000000000000000000000000000000000006), qits/qits-ci epic/qits-1900 (qits-1900, commit 0000000000000000000000000000000000000007), qits/qits-ci ticket/qits-2077 (qits-2077, commit 0000000000000000000000000000000000000008), qits/qits-projects-service ticket/qits-7 (qits-7, commit 0000000000000000000000000000000000000009), qits/qits-projects-service epic/qits-12 (qits-12, commit 000000000000000000000000000000000000000a), qits/qits-projects-service ticket/qits-418 (qits-418, commit 000000000000000000000000000000000000000b), qits/qits-projects-service ticket/qits-902-follow-up (qits-902, commit 000000000000000000000000000000000000000c), qits/qits-projects-service ticket/qits-1311 (qits-1311, commit 000000000000000000000000000000000000000d), qits/qits-projects-service ticket/qits-2645 (qits-2645, commit 000000000000000000000000000000000000000e), qits/qits-projects-service epic/qits-2800 (qits-2800, commit 000000000000000000000000000000000000000f), qits/qits-projects-service ticket/qits-3014 (qits-3014, commit 0000000000000000000000000000000000000010), qits/archived_qits-ci-service ticket/qits-95 (qits-95, commit 0000000000000000000000000000000000000011), qits/archived_qits-ci-service ticket/qits-377 (qits-377, commit 0000000000000000000000000000000000000012), qits/archived_qits-ci-service epic/qits-640 (qits-640, commit 0000000000000000000000000000000000000013), qits/archived_qits-ci-service ticket/qits-1203 (qits-1203, commit 0000000000000000000000000000000000000014), and 2 more in the answer; kept 8: 8 with a commit of the last 14 days); tags.sweep SUCCEEDED (0 tags decommissioned); claims.idp-clients SUCCEEDED (0 service-client claims); idp.service-clients SUCCEEDED (removed 0 service clients); mirror.sweep SUCCEEDED (would delete 0 cached entries); artifacts.usage.after SUCCEEDED (store 10 B: oci 8 B, docs 1 B, sbom 1 B); usage.after SUCCEEDED (laptop: / 138.0 GB of 250.0 GB free); toggles.retirement SUCCEEDED (would file 1 removal ticket (toggles-smoke); kept 0; would drop 0; 0 toggles used by a deployed pact; 0 failed)",
+              "summary": "usage.before SUCCEEDED (laptop: / 138.0 GB of 250.0 GB free); artifacts.usage.before SUCCEEDED (store 10 B: oci 8 B, docs 1 B, sbom 1 B); pins.deployments SUCCEEDED (1 deployment pin across 1 application); pins.dependencies SUCCEEDED (0 manifest pins across 1 repository); pins.workspaces SUCCEEDED (0 workspace launch pins); pins.projects SUCCEEDED (0 project launch pins); pins.agent-images SUCCEEDED (0 images of the agents of 0 nodes); pins.node-images SUCCEEDED (1 images by tag and 1 by digest on 1 node); pins.baselines SUCCEEDED (2 test baselines pinned by 7 refs (branches and kept tags)); pins.mirror-images SUCCEEDED (1 image pin — what qits-mirror keeps its mirrored tags by); artifacts.plan SUCCEEDED (plan executable); artifacts.sweep SKIPPED (dry run); repos.catalogue SUCCEEDED (0 repositories); branches.sweep SUCCEEDED (removed 0 of 0 branches); branches.stale SUCCEEDED (would remove 22 of 30 branches across 3 repositories; would remove: qits/qits-ci ticket/qits-7 (qits-7, commit 0000000000000000000000000000000000000001), qits/qits-ci epic/qits-12 (qits-12, commit 0000000000000000000000000000000000000002), qits/qits-ci ticket/qits-3658-verify (qits-3658, commit 0000000000000000000000000000000000000003), qits/qits-ci ticket/qits-241 (qits-241, commit 0000000000000000000000000000000000000004), qits/qits-ci ticket/qits-1086-retry (qits-1086, commit 0000000000000000000000000000000000000005), qits/qits-ci ticket/qits-1532 (qits-1532, commit 0000000000000000000000000000000000000006), qits/qits-ci epic/qits-1900 (qits-1900, commit 0000000000000000000000000000000000000007), qits/qits-ci ticket/qits-2077 (qits-2077, commit 0000000000000000000000000000000000000008), qits/qits-projects-service ticket/qits-7 (qits-7, commit 0000000000000000000000000000000000000009), qits/qits-projects-service epic/qits-12 (qits-12, commit 000000000000000000000000000000000000000a), qits/qits-projects-service ticket/qits-418 (qits-418, commit 000000000000000000000000000000000000000b), qits/qits-projects-service ticket/qits-902-follow-up (qits-902, commit 000000000000000000000000000000000000000c), qits/qits-projects-service ticket/qits-1311 (qits-1311, commit 000000000000000000000000000000000000000d), qits/qits-projects-service ticket/qits-2645 (qits-2645, commit 000000000000000000000000000000000000000e), qits/qits-projects-service epic/qits-2800 (qits-2800, commit 000000000000000000000000000000000000000f), qits/qits-projects-service ticket/qits-3014 (qits-3014, commit 0000000000000000000000000000000000000010), qits/archived_qits-ci-service ticket/qits-95 (qits-95, commit 0000000000000000000000000000000000000011), qits/archived_qits-ci-service ticket/qits-377 (qits-377, commit 0000000000000000000000000000000000000012), qits/archived_qits-ci-service epic/qits-640 (qits-640, commit 0000000000000000000000000000000000000013), qits/archived_qits-ci-service ticket/qits-1203 (qits-1203, commit 0000000000000000000000000000000000000014), and 2 more in the answer; kept 8: 8 with a commit of the last 14 days); tags.sweep SUCCEEDED (0 tags decommissioned); claims.idp-clients SUCCEEDED (0 service-client claims); idp.service-clients SUCCEEDED (removed 0 service clients); mirror.sweep SUCCEEDED (would delete 0 cached entries); artifacts.usage.after SUCCEEDED (store 10 B: oci 8 B, docs 1 B, sbom 1 B); usage.after SUCCEEDED (laptop: / 138.0 GB of 250.0 GB free); toggles.retirement SUCCEEDED (would file 1 removal ticket (toggles-smoke); kept 0; would drop 0; 0 toggles used by a deployed pact; 0 failed)",
               "trigger": "manual"
             }
           ],
@@ -3629,22 +4484,34 @@
         "body": {
           "content": [
             {
-              "description": "Reads the platform's pin set once, then asks every store's own owner to delete what nothing pins: registry identities and blobs (qits-artifacts), service clients nothing claims (qits-idp), stale branches of finished work items (qits-projects), and mirrored images no manifest pins (qits-mirror). Measures every target's disk and the registry store before and after, and last asks qits-toggles to ticket every toggle no deployed pact uses any more.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
-              "kind": "gc",
-              "name": "Garbage collection"
+              "kind": "backup",
+              "name": "Backup"
             },
             {
-              "description": "Reads the platform's pin set once, then asks every store's own owner to delete what nothing pins: registry identities and blobs (qits-artifacts), service clients nothing claims (qits-idp), stale branches of finished work items (qits-projects), and mirrored images no manifest pins (qits-mirror). Measures every target's disk and the registry store before and after, and last asks qits-toggles to ticket every toggle no deployed pact uses any more.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
-              "kind": "gc",
-              "name": "Garbage collection"
+              "kind": "backup",
+              "name": "Backup"
             },
             {
-              "description": "Reads the platform's pin set once, then asks every store's own owner to delete what nothing pins: registry identities and blobs (qits-artifacts), service clients nothing claims (qits-idp), stale branches of finished work items (qits-projects), and mirrored images no manifest pins (qits-mirror). Measures every target's disk and the registry store before and after, and last asks qits-toggles to ticket every toggle no deployed pact uses any more.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
-              "kind": "gc",
-              "name": "Garbage collection"
+              "kind": "backup",
+              "name": "Backup"
+            },
+            {
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "dryRunnable": true,
+              "kind": "backup",
+              "name": "Backup"
+            },
+            {
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "dryRunnable": true,
+              "kind": "backup",
+              "name": "Backup"
             }
           ],
           "contentType": "application/json",
@@ -3677,12 +4544,24 @@
                 },
                 {
                   "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$[*].dryRunnable": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 },
@@ -3705,12 +4584,24 @@
                 },
                 {
                   "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$[*].name": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 },
@@ -3772,22 +4663,34 @@
         "body": {
           "content": [
             {
-              "description": "Reads the platform's pin set once, then asks every store's own owner to delete what nothing pins: registry identities and blobs (qits-artifacts), service clients nothing claims (qits-idp), stale branches of finished work items (qits-projects), and mirrored images no manifest pins (qits-mirror). Measures every target's disk and the registry store before and after, and last asks qits-toggles to ticket every toggle no deployed pact uses any more.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
-              "kind": "gc",
-              "name": "Garbage collection"
+              "kind": "backup",
+              "name": "Backup"
             },
             {
-              "description": "Reads the platform's pin set once, then asks every store's own owner to delete what nothing pins: registry identities and blobs (qits-artifacts), service clients nothing claims (qits-idp), stale branches of finished work items (qits-projects), and mirrored images no manifest pins (qits-mirror). Measures every target's disk and the registry store before and after, and last asks qits-toggles to ticket every toggle no deployed pact uses any more.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
-              "kind": "gc",
-              "name": "Garbage collection"
+              "kind": "backup",
+              "name": "Backup"
             },
             {
-              "description": "Reads the platform's pin set once, then asks every store's own owner to delete what nothing pins: registry identities and blobs (qits-artifacts), service clients nothing claims (qits-idp), stale branches of finished work items (qits-projects), and mirrored images no manifest pins (qits-mirror). Measures every target's disk and the registry store before and after, and last asks qits-toggles to ticket every toggle no deployed pact uses any more.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
-              "kind": "gc",
-              "name": "Garbage collection"
+              "kind": "backup",
+              "name": "Backup"
+            },
+            {
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "dryRunnable": true,
+              "kind": "backup",
+              "name": "Backup"
+            },
+            {
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "dryRunnable": true,
+              "kind": "backup",
+              "name": "Backup"
             }
           ],
           "contentType": "application/json",
@@ -3820,12 +4723,24 @@
                 },
                 {
                   "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$[*].dryRunnable": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 },
@@ -3848,12 +4763,24 @@
                 },
                 {
                   "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$[*].name": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 },
@@ -3915,22 +4842,34 @@
         "body": {
           "content": [
             {
-              "description": "Reads the platform's pin set once, then asks every store's own owner to delete what nothing pins: registry identities and blobs (qits-artifacts), service clients nothing claims (qits-idp), stale branches of finished work items (qits-projects), and mirrored images no manifest pins (qits-mirror). Measures every target's disk and the registry store before and after, and last asks qits-toggles to ticket every toggle no deployed pact uses any more.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
-              "kind": "gc",
-              "name": "Garbage collection"
+              "kind": "backup",
+              "name": "Backup"
             },
             {
-              "description": "Reads the platform's pin set once, then asks every store's own owner to delete what nothing pins: registry identities and blobs (qits-artifacts), service clients nothing claims (qits-idp), stale branches of finished work items (qits-projects), and mirrored images no manifest pins (qits-mirror). Measures every target's disk and the registry store before and after, and last asks qits-toggles to ticket every toggle no deployed pact uses any more.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
-              "kind": "gc",
-              "name": "Garbage collection"
+              "kind": "backup",
+              "name": "Backup"
             },
             {
-              "description": "Reads the platform's pin set once, then asks every store's own owner to delete what nothing pins: registry identities and blobs (qits-artifacts), service clients nothing claims (qits-idp), stale branches of finished work items (qits-projects), and mirrored images no manifest pins (qits-mirror). Measures every target's disk and the registry store before and after, and last asks qits-toggles to ticket every toggle no deployed pact uses any more.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
-              "kind": "gc",
-              "name": "Garbage collection"
+              "kind": "backup",
+              "name": "Backup"
+            },
+            {
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "dryRunnable": true,
+              "kind": "backup",
+              "name": "Backup"
+            },
+            {
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "dryRunnable": true,
+              "kind": "backup",
+              "name": "Backup"
             }
           ],
           "contentType": "application/json",
@@ -3963,12 +4902,24 @@
                 },
                 {
                   "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$[*].dryRunnable": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 },
@@ -3991,12 +4942,24 @@
                 },
                 {
                   "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
                 }
               ]
             },
             "$[*].name": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 },

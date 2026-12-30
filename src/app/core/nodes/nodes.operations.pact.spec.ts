@@ -66,6 +66,7 @@ import {
   MIRROR_LIST,
   NODE_CLEANUP,
   NODE_CONFIGS,
+  NODE_DELETE,
   NODE_IMAGES,
   NODE_LIST,
   NODE_MAINTENANCE,
@@ -306,6 +307,7 @@ function paramsOf(op: AnyOperation, state: string) {
   if (op === DEVICE_CREATE) return { body: exampleBody(recorded) };
   if (op === DEVICE_REMOVE || op === DEVICE_CONNECTION) return { path: { device } };
   if (op === MIRROR_LIST) return {};
+  if (op === NODE_DELETE) return { path: { node } };
   if (op === DELETE_MIRROR_RESET) {
     const part = recorded.path.split('/').pop();
     return { path: { node, part } };
@@ -624,6 +626,11 @@ const CASES: readonly Case[] = [
   },
   { op: NODE_REMOVE, state: UNKNOWN, interaction: 'remove-node', refused: [404, 'unknown-node'] },
   { op: NODE_REMOVE, state: AGENT, interaction: 'remove-node', refused: [403, null] },
+  // The 200 recording in `nodes, asked by an admin` writes `?leaveBehind=true` into `path` rather
+  // than `query`, so no HTTP request matches it in Pact; the 404, 403 and 409 bind the door.
+  { op: NODE_DELETE, state: UNKNOWN, interaction: 'delete-node', refused: [404, 'unknown-node'] },
+  { op: NODE_DELETE, state: STRANGER, interaction: 'delete-node', refused: [403, null] },
+  { op: NODE_DELETE, state: RUNNING, interaction: 'delete-node', refused: [409, 'has-containers'] },
   {
     op: JOIN_TOKEN_CREATE,
     state: NOT_JOINED,

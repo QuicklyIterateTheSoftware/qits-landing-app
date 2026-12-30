@@ -1158,6 +1158,31 @@ export const INTERACTIONS = {
    */
   'open-orchestrator-step': 'A process page opens a step’s request and response, or closes it',
   /**
+   * `system-backups.page.ts` via `BACKUP_OVERVIEW` (qits-6000): the System section's Backups page
+   * lists every component's backup status and space usage largest-first, plus the shared-once
+   * repository total and latest backup and restore-test runs.
+   */
+  'show-backups-overview':
+    'The System Backups page shows platform backup space and every component’s backup status',
+  /**
+   * `component-backup-card.ts` via `COMPONENT_BACKUP` (qits-6000): a component's page shows what
+   * is backed up, its retention copies, whether each setting is a default or declared, what is left
+   * out with its reason, recent snapshots, and the last restore test.
+   */
+  'show-component-backup':
+    'A component page shows its backup declaration, copies, space, and excluded items',
+  /**
+   * `component-backup-card.ts`: All backups on a component page opens the platform Backups
+   * overview (`/system/backups`, qits-6000). Navigates only, and names no pact.
+   */
+  'open-repository-backups': 'All backups on a component page opens the platform Backups overview',
+  /**
+   * `system-backups.page.ts`: a component row on the platform Backups overview opens that
+   * component's page (`projects/:slug/components/:repo`, qits-6000). Navigates only, and names no
+   * pact.
+   */
+  'open-backup-component': 'A component on the Backups overview opens its component page',
+  /**
    * `orchestrator-process.page.ts`: Run now's first press asks for the second, saying it is the
    * real run (gc's deletes), or that the process has no dry run (qits-2490); Not now takes it back.
    * No request (qits-2359).
@@ -2210,6 +2235,11 @@ export const INTERACTIONS = {
    * `node.page.ts` via `NODE_REMOVE` (qits-5015): asked in words first.
    */
   'remove-node': 'Removing a node from the network',
+  /**
+   * `node-add.page.ts` and `node.page.ts` via `NODE_DELETE` (qits-6013): removes an unjoined node's
+   * entry from the list after taking back its invite.
+   */
+  'delete-node': 'Removing an unjoined node from the list',
   /**
    * `node-add.page.ts` via `JOIN_TOKEN_CREATE` (qits-5015): the token is shown once. For a new
    * machine it makes the node too (nodes-143).

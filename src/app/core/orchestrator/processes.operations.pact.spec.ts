@@ -13,7 +13,7 @@ import type { InteractionSlug } from '../../interactions';
 import { isRecorded, orchestratorGoldenMasters as masters } from '../../../testing/golden-masters';
 import { columns } from './step-columns';
 import { explainStart } from './process-runs';
-import type { Process } from './processes.consumes';
+import type { Process, ProcessRun } from './processes.consumes';
 import {
   PROCESS_LIST,
   PROCESS_RUN,
@@ -251,7 +251,13 @@ describe('qits-landing-app → qits-orchestrator-goservice pact: the process pag
     given(PROCESS_LIST, PROCESS, 'show-orchestrator-process').executeTest(async (server) => {
       const { data, error } = await at(server.url, () => PROCESS_LIST.fetch({}));
       expect(error).toBeUndefined();
-      const gc = (data ?? []).find((known) => known.kind === 'gc');
+      // The mock answers the list by its shape (each element the first recorded one's), so which
+      // process is `gc` is read from the recording (qits-6000 added `backup` ahead of `gc`).
+      expect(data?.length).toBeGreaterThan(0);
+      expect(typeof data?.[0]?.dryRunnable).toBe('boolean');
+      const gc = masters
+        .body<Process[]>(PROCESS, PROCESS_LIST.operationId)
+        .find((known) => known.kind === 'gc');
       expect(gc?.name).toBe('Garbage collection');
       expect(gc?.description).toBeTruthy();
       expect(gc?.dryRunnable).toBe(true);
@@ -309,9 +315,10 @@ describe('qits-landing-app → qits-orchestrator-goservice pact: the process pag
           PROCESS_RUN.fetch({ path: { id }, query: { bodies: false } }),
         );
         expect(error).toBeUndefined();
-        expect(data?.dryRun).toBe(false);
-        expect(data?.steps?.length).toBeGreaterThan(0);
-        expect((data?.steps ?? []).every((step) => step.status === 'SUCCEEDED')).toBe(true);
+        const run = data as ProcessRun | undefined;
+        expect(run?.dryRun).toBe(false);
+        expect(run?.steps?.length).toBeGreaterThan(0);
+        expect((run?.steps ?? []).every((step) => step.status === 'SUCCEEDED')).toBe(true);
       }),
     );
 
@@ -372,8 +379,9 @@ describe('qits-landing-app → qits-orchestrator-goservice pact: the process pag
           PROCESS_RUN.fetch({ path: { id }, query: { bodies: false } }),
         );
         expect(error).toBeUndefined();
-        expect(data?.id).toBe(id);
-        const steps = data?.steps ?? [];
+        const run = data as ProcessRun | undefined;
+        expect(run?.id).toBe(id);
+        const steps = run?.steps ?? [];
         expect(steps.length).toBeGreaterThan(1);
         expect(columns(steps).length).toBeGreaterThan(1);
         const sweep = steps.find((step) => step.id === 'artifacts.sweep');
@@ -433,8 +441,9 @@ describe('qits-landing-app → qits-orchestrator-goservice pact: the process pag
           PROCESS_RUN.fetch({ path: { id }, query: { bodies: false } }),
         );
         expect(error).toBeUndefined();
-        expect(data?.status).toBe('RUNNING');
-        const statuses = new Set((data?.steps ?? []).map((step) => step.status));
+        const run = data as ProcessRun | undefined;
+        expect(run?.status).toBe('RUNNING');
+        const statuses = new Set((run?.steps ?? []).map((step) => step.status));
         expect([...statuses].sort()).toEqual(['PENDING', 'RUNNING', 'SUCCEEDED']);
       }),
   );

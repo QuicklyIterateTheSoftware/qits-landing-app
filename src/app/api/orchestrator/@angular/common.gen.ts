@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { GetProcessRunData, GetProcessRunResponse, GetProcessRunStepData, GetProcessRunStepResponse, ListArtifactsCleanupRepositoriesData, ListArtifactsCleanupRepositoriesResponse, ListProcessesData, ListProcessesResponse, ListProcessRunsData, ListProcessRunsResponse, StartProcessRunData, StartProcessRunResponse2 } from '../types.gen';
+import type { GetComponentBackupData, GetComponentBackupResponse, GetProcessRunData, GetProcessRunResponse, GetProcessRunStepData, GetProcessRunStepResponse, ListArtifactsCleanupRepositoriesData, ListArtifactsCleanupRepositoriesResponse, ListBackupsData, ListBackupsResponse, ListProcessesData, ListProcessesResponse, ListProcessRunsData, ListProcessRunsResponse, StartProcessRunData, StartProcessRunResponse2 } from '../types.gen';
 
 /**
  * Every artifacts repository, with what a collection would reclaim
@@ -15,6 +15,30 @@ export const listArtifactsCleanupRepositoriesRequest = <ThrowOnError extends boo
     responseStyle: 'data',
     method: 'GET',
     url: '/orchestrator/api/artifacts/repositories',
+    ...options
+});
+
+/**
+ * All components' backup status and space usage, largest first
+ *
+ * Lists every component's backup status across all projects sorted largest-first, along with the repository-wide shared-once total and latest backup/restore-test runs.
+ */
+export const listBackupsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListBackupsData, ThrowOnError>): HttpRequest<ListBackupsResponse> => (options?.client ?? client).requestOptions<ListBackupsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/orchestrator/api/backups',
+    ...options
+});
+
+/**
+ * One component's backup declaration, copies, space, and excluded items
+ *
+ * Returns what is backed up for one component, its retention copies, whether each entry is a default or declared in backup.yml, current and backup sizes, excluded tables/directories with reasons, recent snapshots, and the latest restore test.
+ */
+export const getComponentBackupRequest = <ThrowOnError extends boolean = false>(options: Options<GetComponentBackupData, ThrowOnError>): HttpRequest<GetComponentBackupResponse> => (options?.client ?? client).requestOptions<GetComponentBackupResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/orchestrator/api/backups/projects/{slug}/components/{repo}',
     ...options
 });
 
@@ -49,7 +73,7 @@ export const startProcessRunRequest = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
- * One run with its steps
+ * One run with its steps, or one step of it
  */
 export const getProcessRunRequest = <ThrowOnError extends boolean = false>(options: Options<GetProcessRunData, ThrowOnError>): HttpRequest<GetProcessRunResponse> => (options?.client ?? client).requestOptions<GetProcessRunResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -79,6 +103,26 @@ export const listArtifactsCleanupRepositoriesResource = <ThrowOnError extends bo
 });
 
 /**
+ * All components' backup status and space usage, largest first
+ *
+ * Lists every component's backup status across all projects sorted largest-first, along with the repository-wide shared-once total and latest backup/restore-test runs.
+ */
+export const listBackupsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListBackupsData, ThrowOnError> | undefined) => httpResource<ListBackupsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listBackupsRequest(opts) : undefined;
+});
+
+/**
+ * One component's backup declaration, copies, space, and excluded items
+ *
+ * Returns what is backed up for one component, its retention copies, whether each entry is a default or declared in backup.yml, current and backup sizes, excluded tables/directories with reasons, recent snapshots, and the latest restore test.
+ */
+export const getComponentBackupResource = <ThrowOnError extends boolean = false>(options: () => Options<GetComponentBackupData, ThrowOnError> | undefined) => httpResource<GetComponentBackupResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getComponentBackupRequest(opts) : undefined;
+});
+
+/**
  * Every technical process, with its steps and their dependencies
  */
 export const listProcessesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListProcessesData, ThrowOnError> | undefined) => httpResource<ListProcessesResponse>(() => {
@@ -103,7 +147,7 @@ export const startProcessRunResource = <ThrowOnError extends boolean = false>(op
 });
 
 /**
- * One run with its steps
+ * One run with its steps, or one step of it
  */
 export const getProcessRunResource = <ThrowOnError extends boolean = false>(options: () => Options<GetProcessRunData, ThrowOnError> | undefined) => httpResource<GetProcessRunResponse>(() => {
     const opts = options ? options() : undefined;

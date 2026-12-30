@@ -300,6 +300,44 @@ describe('NodePage (screenshots)', () => {
     await follow(opened, 'Invite it', '/nodes/-/add?target=spare');
   });
 
+  it('offers to remove an unjoined node after taking its invite back (qits-6013)', async () => {
+    const opened = await render('spare', async (read) => {
+      const made = await goldenMaster<{ node: object }>(NOT_JOINED, 'createJoinToken', PROVIDER);
+      read.flush(made.node);
+    });
+    const view = page.elementLocator(opened.page);
+    await userEvent.click(view.getByRole('button', { name: 'Take the invite back' }));
+    await opened.idle();
+    http
+      .expectOne(`${API}/nodes/spare/join-token`)
+      .flush(await goldenMaster(NODES, 'revokeJoinToken', PROVIDER));
+    await opened.idle();
+    http.expectOne(`${API}/nodes/spare`).flush(await goldenMaster(NOT_JOINED, 'getNode', PROVIDER));
+    http
+      .expectOne(`${API}/nodes/spare/paths`)
+      .flush(await goldenMaster(NONE, 'listDirectConnections', PROVIDER));
+    http.expectOne(`${API}/nodes`).flush(await goldenMaster(NODES, 'listNodes', PROVIDER));
+    http.expectOne(`${API}/subnets`).flush(await goldenMaster(NO_SWARM, 'listSubnets', PROVIDER));
+    http
+      .expectOne(`${API}/direct-connections`)
+      .flush(await goldenMaster(NODES, 'listDirectConnections', PROVIDER));
+    http
+      .expectOne(`${API}/suggestions`)
+      .flush(await goldenMaster(NONE, 'listSuggestions', PROVIDER));
+    await opened.settled();
+    await expect.element(view.getByText('The invite is taken back.')).toBeVisible();
+    await userEvent.click(view.getByRole('button', { name: 'Remove spare from the list' }));
+    await opened.idle();
+    // `NODE_DELETE` is status-only; the 200 golden master writes `?leaveBehind=true` into `path`
+    // and is not in the pact, so answer with 204.
+    http
+      .expectOne(`${API}/nodes/spare/entry`)
+      .flush(null, { status: 204, statusText: 'No Content' });
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/nodes'));
+    await opened.idle();
+    http.match(() => true).forEach((read) => read.flush(null, { status: 404, statusText: '' }));
+  });
+
   it('says that there is no such node, and leads back', async () => {
     await page.viewport(1280, 900);
     const opened = await openRoute('/nodes/nowhere');

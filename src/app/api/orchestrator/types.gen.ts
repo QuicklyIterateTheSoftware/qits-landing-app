@@ -4,6 +4,141 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type BackupComponentDetail = {
+    projectSlug: string;
+    component: string;
+    repositoryName: string;
+    applicationName: string;
+    environmentName: string;
+    version: string;
+    commitSha: string;
+    variant: string | null;
+    node: string;
+    backedUp: boolean;
+    source: string;
+    reason: string | null;
+    nothingToBackUp: boolean;
+    neverBackedUp: boolean;
+    latestReleaseDiffers: boolean;
+    latestVersion: string | null;
+    declarationError: string | null;
+    dataBytes: number;
+    backupBytes: number;
+    repoTotalBytes: number;
+    lastSucceededAt: string | null;
+    lastFailedAt: string | null;
+    lastError: string | null;
+    planUpdatedAt: Instant;
+    databases: Array<BackupDatabaseDetail>;
+    directories: Array<BackupDirectoryDetail>;
+    recentSnapshots: Array<BackupSnapshotDto>;
+    lastRestoreTest: BackupRestoreTestDto | null;
+};
+
+export type BackupComponentSummary = {
+    projectSlug: string;
+    component: string;
+    repositoryName: string;
+    applicationName: string;
+    environmentName: string;
+    backedUp: boolean;
+    source: string;
+    reason: string | null;
+    nothingToBackUp: boolean;
+    neverBackedUp: boolean;
+    latestReleaseDiffers: boolean;
+    latestVersion: string | null;
+    dataBytes: number;
+    backupBytes: number;
+    databaseCount: number;
+    directoryCount: number;
+    excludedCount: number;
+    lastSucceededAt: string | null;
+    lastFailedAt: string | null;
+};
+
+export type BackupCopiesDto = {
+    daily: number | null;
+    weekly: number | null;
+    monthly: number | null;
+    yearly: number | null;
+};
+
+export type BackupDatabaseDetail = {
+    resourceName: string;
+    database: string;
+    backedUp: boolean;
+    source: string;
+    reason: string | null;
+    copies: BackupCopiesDto | null;
+    dataBytes: number;
+    backupBytes: number;
+    snapshotCount: number;
+    lastSucceededAt: string | null;
+    lastFailedAt: string | null;
+    lastError: string | null;
+    excludedTables: Array<BackupExcludedTableDto>;
+};
+
+export type BackupDirectoryDetail = {
+    name: string;
+    containerPath: string;
+    hostPath: string;
+    node: string;
+    backedUp: boolean;
+    source: string;
+    reason: string | null;
+    copies: BackupCopiesDto | null;
+    dataBytes: number;
+    backupBytes: number;
+    snapshotCount: number;
+    lastSucceededAt: string | null;
+    lastFailedAt: string | null;
+    lastError: string | null;
+};
+
+export type BackupExcludedTableDto = {
+    schema: string;
+    table: string;
+    reason: string;
+    sizeBytes: number;
+};
+
+export type BackupOverviewResponse = {
+    generatedAt: Instant;
+    repository: string;
+    repoTotalBytes: number;
+    repoSnapshotCount: number;
+    repoMeasuredAt: string | null;
+    lastBackupRun: RunSummaryDto | null;
+    lastRestoreTestRun: RunSummaryDto | null;
+    components: Array<BackupComponentSummary>;
+};
+
+export type BackupRestoreTestDto = {
+    id: Uuid;
+    runId: Uuid;
+    itemKind: string;
+    itemName: string;
+    snapshotId: string;
+    status: string;
+    verifiedTables: number;
+    excludedTablesEmpty: boolean;
+    detail: string | null;
+    testedAt: Instant;
+};
+
+export type BackupSnapshotDto = {
+    snapshotId: string;
+    runId: Uuid;
+    kind: string;
+    itemName: string;
+    createdAt: Instant;
+    retainUntil: Instant;
+    sizeBytes: number;
+    exclusiveBytes: number;
+};
+
 export type GcRepositoriesPlanResponse = {
     generatedAt?: Instant;
     executable?: boolean;
@@ -29,71 +164,78 @@ export type GcRepositoryPlanSummary = {
 export type Instant = string;
 
 export type ProcessDto = {
-    kind?: string;
-    name?: string;
-    description?: string;
-    dryRunnable?: boolean;
-    steps?: Array<StepDto>;
+    kind: string;
+    name: string;
+    description: string;
+    dryRunnable: boolean;
+    steps: Array<StepDto>;
 };
 
 export type RequestDto = {
-    method?: string;
-    url?: string;
-    body?: string;
+    method: string;
+    url: string;
+    body: string | null;
+};
+
+export type Message = {
+    message: string;
 };
 
 export type RunDetailDto = {
-    id?: Uuid;
-    kind?: string;
-    trigger?: string;
-    dryRun?: boolean;
-    status?: string;
-    startedAt?: Instant;
-    finishedAt?: Instant;
-    summary?: string;
-    steps?: Array<RunStepDto>;
+    id: Uuid;
+    kind: string;
+    trigger: string;
+    dryRun: boolean;
+    status: string;
+    startedAt: Instant;
+    finishedAt: string | null;
+    summary: string | null;
+    steps: Array<RunStepDto>;
 };
 
 export type RunStepDto = {
-    id?: string;
-    name?: string;
-    target?: string;
-    dependsOn?: Array<string>;
-    status?: string;
-    startedAt?: Instant;
-    finishedAt?: Instant;
-    httpStatus?: number;
-    request?: RequestDto;
-    response?: string;
-    responseBytes?: number;
-    error?: string;
-    summary?: string;
+    id: string;
+    name: string;
+    target: string;
+    dependsOn: Array<string>;
+    status: string;
+    startedAt: string | null;
+    finishedAt: string | null;
+    httpStatus: number | null;
+    request: RequestDto | null;
+    response: string | null;
+    responseBytes: number | null;
+    error: string | null;
+    summary: string | null;
 };
 
 export type RunSummaryDto = {
-    id?: Uuid;
-    kind?: string;
-    trigger?: string;
-    dryRun?: boolean;
-    status?: string;
-    startedAt?: Instant;
-    finishedAt?: Instant;
-    summary?: string;
+    id: Uuid;
+    kind: string;
+    trigger: string;
+    dryRun: boolean;
+    status: string;
+    startedAt: Instant;
+    finishedAt: string | null;
+    summary: string | null;
 };
 
 export type StartProcessRunResponse = {
-    id?: Uuid;
+    id: Uuid;
 };
 
 export type StartRunRequest = {
+    /**
+     * Rehearse: plan every step and change nothing. Only for a kind that offers it.
+     */
     dryRun?: boolean;
 };
 
 export type StepDto = {
-    id?: string;
-    name?: string;
-    target?: string;
-    dependsOn?: Array<string>;
+    id: string;
+    name: string;
+    target: string;
+    dependsOn: Array<string>;
 };
 
 export type Uuid = string;
@@ -117,8 +259,10 @@ export type ListArtifactsCleanupRepositoriesErrors = {
     /**
      * qits-artifacts could not be asked
      */
-    502: unknown;
+    502: Message;
 };
+
+export type ListArtifactsCleanupRepositoriesError = ListArtifactsCleanupRepositoriesErrors[keyof ListArtifactsCleanupRepositoriesErrors];
 
 export type ListArtifactsCleanupRepositoriesResponses = {
     /**
@@ -128,6 +272,75 @@ export type ListArtifactsCleanupRepositoriesResponses = {
 };
 
 export type ListArtifactsCleanupRepositoriesResponse = ListArtifactsCleanupRepositoriesResponses[keyof ListArtifactsCleanupRepositoriesResponses];
+
+export type ListBackupsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/orchestrator/api/backups';
+};
+
+export type ListBackupsErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListBackupsResponses = {
+    /**
+     * Platform backup overview
+     */
+    200: BackupOverviewResponse;
+};
+
+export type ListBackupsResponse = ListBackupsResponses[keyof ListBackupsResponses];
+
+export type GetComponentBackupData = {
+    body?: never;
+    path: {
+        /**
+         * Project slug (e.g. qits).
+         */
+        slug: string;
+        /**
+         * Component name or repository name within the project.
+         */
+        repo: string;
+    };
+    query?: never;
+    url: '/orchestrator/api/backups/projects/{slug}/components/{repo}';
+};
+
+export type GetComponentBackupErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No backup record for that project and component
+     */
+    404: Message;
+};
+
+export type GetComponentBackupError = GetComponentBackupErrors[keyof GetComponentBackupErrors];
+
+export type GetComponentBackupResponses = {
+    /**
+     * Component backup detail
+     */
+    200: BackupComponentDetail;
+};
+
+export type GetComponentBackupResponse = GetComponentBackupResponses[keyof GetComponentBackupResponses];
 
 export type ListProcessesData = {
     body?: never;
@@ -159,9 +372,15 @@ export type ListProcessesResponse = ListProcessesResponses[keyof ListProcessesRe
 export type ListProcessRunsData = {
     body?: never;
     path: {
+        /**
+         * The process's kind, as the processes listing names it: backup, gc, restore-test, sbom-check, scan.
+         */
         kind: string;
     };
     query?: {
+        /**
+         * At most this many, newest first. Default: the service's, 20.
+         */
         limit?: number;
     };
     url: '/orchestrator/api/processes/{kind}/runs';
@@ -179,8 +398,10 @@ export type ListProcessRunsErrors = {
     /**
      * No process of that kind
      */
-    404: unknown;
+    404: Message;
 };
+
+export type ListProcessRunsError = ListProcessRunsErrors[keyof ListProcessRunsErrors];
 
 export type ListProcessRunsResponses = {
     /**
@@ -192,8 +413,11 @@ export type ListProcessRunsResponses = {
 export type ListProcessRunsResponse = ListProcessRunsResponses[keyof ListProcessRunsResponses];
 
 export type StartProcessRunData = {
-    body: StartRunRequest;
+    body?: StartRunRequest;
     path: {
+        /**
+         * The process's kind, as the processes listing names it: backup, gc, restore-test, sbom-check, scan.
+         */
         kind: string;
     };
     query?: never;
@@ -204,7 +428,7 @@ export type StartProcessRunErrors = {
     /**
      * A dry run of a process that has none (dryRunnable is false)
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -212,16 +436,18 @@ export type StartProcessRunErrors = {
     /**
      * A commissioned agent (qits:agent) starting a process not open to one
      */
-    403: unknown;
+    403: Message;
     /**
      * No process of that kind
      */
-    404: unknown;
+    404: Message;
     /**
      * A run of that kind is already active
      */
-    409: unknown;
+    409: Message;
 };
+
+export type StartProcessRunError = StartProcessRunErrors[keyof StartProcessRunErrors];
 
 export type StartProcessRunResponses = {
     /**
@@ -235,13 +461,20 @@ export type StartProcessRunResponse2 = StartProcessRunResponses[keyof StartProce
 export type GetProcessRunData = {
     body?: never;
     path: {
+        /**
+         * The execution's id, as starting it printed it or the runs listing shows it.
+         */
         id: string;
     };
     query?: {
         /**
-         * false to leave out every step's request body and response; responseBytes stays
+         * Include every step's request body and response.
          */
         bodies?: boolean;
+        /**
+         * One step of it, by its id (internal.follow, artifacts.plan).
+         */
+        step?: string;
     };
     url: '/orchestrator/api/runs/{id}';
 };
@@ -256,16 +489,18 @@ export type GetProcessRunErrors = {
      */
     403: unknown;
     /**
-     * No such run
+     * No such run, or no such step in it
      */
-    404: unknown;
+    404: Message;
 };
+
+export type GetProcessRunError = GetProcessRunErrors[keyof GetProcessRunErrors];
 
 export type GetProcessRunResponses = {
     /**
-     * The run
+     * A run has id (a UUID), kind, trigger, dryRun, status, startedAt, finishedAt, summary and steps. Asked for one step, the answer is that step: exactly the fields of RunStepDto.
      */
-    200: RunDetailDto;
+    200: RunStepDto | RunDetailDto;
 };
 
 export type GetProcessRunResponse = GetProcessRunResponses[keyof GetProcessRunResponses];
@@ -292,8 +527,10 @@ export type GetProcessRunStepErrors = {
     /**
      * No such run, or no such step in it
      */
-    404: unknown;
+    404: Message;
 };
+
+export type GetProcessRunStepError = GetProcessRunStepErrors[keyof GetProcessRunStepErrors];
 
 export type GetProcessRunStepResponses = {
     /**

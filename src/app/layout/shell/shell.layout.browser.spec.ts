@@ -187,6 +187,7 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'system/targets', component: TestPage },
           { path: 'system/signing-keys', component: TestPage },
           { path: 'system/egress/secrets', component: TestPage },
+          { path: 'system/backups', component: TestPage },
           { path: 'mirror', component: TestPage },
           { path: 'network-access', component: TestPage },
           { path: 'agent-configuration', component: TestPage },
@@ -1813,6 +1814,7 @@ describe('ShellLayout (screenshots)', () => {
       'Targets',
       'Signing keys',
       'Egress secrets',
+      'Backups',
       'Mirror',
       'Orchestrator',
       'IdP admin',
@@ -1826,7 +1828,7 @@ describe('ShellLayout (screenshots)', () => {
     await expect
       .element(navigation.getByRole('link', { name: 'Targets', exact: true }))
       .toHaveAttribute('aria-current', 'page');
-    for (const label of ['Signing keys', 'Egress secrets']) {
+    for (const label of ['Signing keys', 'Egress secrets', 'Backups']) {
       await expect
         .element(navigation.getByRole('link', { name: label, exact: true }))
         .not.toHaveAttribute('aria-current');
@@ -1855,6 +1857,12 @@ describe('ShellLayout (screenshots)', () => {
       path: '/system/egress/secrets',
       from: '/system/signing-keys',
       outcome: 'egressSecrets',
+    },
+    {
+      label: 'Backups',
+      path: '/system/backups',
+      from: '/system/targets',
+      outcome: 'backups',
     },
   ] as const;
 
@@ -2118,6 +2126,7 @@ describe('ShellLayout (screenshots)', () => {
     { url: '/system/targets', marked: 'Targets', current: 'location' },
     { url: '/system/signing-keys', marked: 'Signing keys', current: 'location' },
     { url: '/system/egress/secrets', marked: 'Egress secrets', current: 'location' },
+    { url: '/system/backups', marked: 'Backups', current: 'location' },
     { url: '/mirror/repositories', marked: 'Caches', current: 'location' },
     { url: '/mirror/upstreams', marked: 'OCI upstreams', current: 'location' },
     { url: '/orchestrator/processes/gc', marked: 'Garbage collection', current: 'location' },

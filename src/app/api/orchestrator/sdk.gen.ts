@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetProcessRunData, GetProcessRunErrors, GetProcessRunResponses, GetProcessRunStepData, GetProcessRunStepErrors, GetProcessRunStepResponses, ListArtifactsCleanupRepositoriesData, ListArtifactsCleanupRepositoriesErrors, ListArtifactsCleanupRepositoriesResponses, ListProcessesData, ListProcessesErrors, ListProcessesResponses, ListProcessRunsData, ListProcessRunsErrors, ListProcessRunsResponses, StartProcessRunData, StartProcessRunErrors, StartProcessRunResponses } from './types.gen';
+import type { GetComponentBackupData, GetComponentBackupErrors, GetComponentBackupResponses, GetProcessRunData, GetProcessRunErrors, GetProcessRunResponses, GetProcessRunStepData, GetProcessRunStepErrors, GetProcessRunStepResponses, ListArtifactsCleanupRepositoriesData, ListArtifactsCleanupRepositoriesErrors, ListArtifactsCleanupRepositoriesResponses, ListBackupsData, ListBackupsErrors, ListBackupsResponses, ListProcessesData, ListProcessesErrors, ListProcessesResponses, ListProcessRunsData, ListProcessRunsErrors, ListProcessRunsResponses, StartProcessRunData, StartProcessRunErrors, StartProcessRunResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -26,6 +26,28 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 export const listArtifactsCleanupRepositories = <ThrowOnError extends boolean = false>(options?: Options<ListArtifactsCleanupRepositoriesData, ThrowOnError>): RequestResult<ListArtifactsCleanupRepositoriesResponses, ListArtifactsCleanupRepositoriesErrors, ThrowOnError> => (options?.client ?? client).get<ListArtifactsCleanupRepositoriesResponses, ListArtifactsCleanupRepositoriesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/orchestrator/api/artifacts/repositories',
+    ...options
+});
+
+/**
+ * All components' backup status and space usage, largest first
+ *
+ * Lists every component's backup status across all projects sorted largest-first, along with the repository-wide shared-once total and latest backup/restore-test runs.
+ */
+export const listBackups = <ThrowOnError extends boolean = false>(options?: Options<ListBackupsData, ThrowOnError>): RequestResult<ListBackupsResponses, ListBackupsErrors, ThrowOnError> => (options?.client ?? client).get<ListBackupsResponses, ListBackupsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/orchestrator/api/backups',
+    ...options
+});
+
+/**
+ * One component's backup declaration, copies, space, and excluded items
+ *
+ * Returns what is backed up for one component, its retention copies, whether each entry is a default or declared in backup.yml, current and backup sizes, excluded tables/directories with reasons, recent snapshots, and the latest restore test.
+ */
+export const getComponentBackup = <ThrowOnError extends boolean = false>(options: Options<GetComponentBackupData, ThrowOnError>): RequestResult<GetComponentBackupResponses, GetComponentBackupErrors, ThrowOnError> => (options.client ?? client).get<GetComponentBackupResponses, GetComponentBackupErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/orchestrator/api/backups/projects/{slug}/components/{repo}',
     ...options
 });
 
@@ -61,7 +83,7 @@ export const startProcessRun = <ThrowOnError extends boolean = false>(options: O
 });
 
 /**
- * One run with its steps
+ * One run with its steps, or one step of it
  */
 export const getProcessRun = <ThrowOnError extends boolean = false>(options: Options<GetProcessRunData, ThrowOnError>): RequestResult<GetProcessRunResponses, GetProcessRunErrors, ThrowOnError> => (options.client ?? client).get<GetProcessRunResponses, GetProcessRunErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

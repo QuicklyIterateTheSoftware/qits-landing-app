@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   inject,
+  linkedSignal,
   PLATFORM_ID,
   signal,
   viewChild,
@@ -49,6 +50,7 @@ import {
 import {
   ALLOWED_PORTS_PUT,
   MEMORY_LIMIT_PUT,
+  NODE_DELETE,
   NODE_READ,
   NODE_REMOVE,
   OPEN_NODE_TERMINAL,
@@ -242,7 +244,21 @@ const KINDS: Readonly<Record<string, string>> = {
                       <span [fieldOf]="shown" [qitsField]="{ derived: ['joinTokenExpiresAt'] }"
                         >It has an unused invite, valid until {{ minute(until) }}.</span
                       >
-                      <app-take-back-invite [node]="name()" (taken)="reload()" />
+                      <app-take-back-invite [node]="name()" (taken)="inviteTaken(shown)" />
+                    </div>
+                  } @else if (inviteTakenBack() && !shown.joinedAt) {
+                    <div
+                      class="grid gap-2 rounded-md border border-line bg-surface-subtle px-3 py-2 text-sm"
+                      role="status"
+                      data-invite-taken-back
+                    >
+                      <div class="flex flex-wrap items-center gap-3">
+                        <span>The invite is taken back.</span>
+                        <ui-action-button [action]="removeFromList()" />
+                      </div>
+                      @if (deleteRefusal(); as text) {
+                        <p class="m-0 text-sm text-danger" role="alert">{{ text }}</p>
+                      }
                     </div>
                   }
                 </div>
@@ -657,6 +673,22 @@ export class NodePage {
   private readonly puttingUsable = qitsMutation(USABLE_MEMORY_PUT);
   private readonly clearingUsable = qitsMutation(USABLE_MEMORY_DELETE);
   private readonly removal = qitsMutation(NODE_REMOVE);
+  private readonly deleting = qitsMutation(NODE_DELETE);
+
+  /** Whether an unjoined node's invite was just taken back on this page. */
+  protected readonly inviteTakenBack = linkedSignal({
+    source: this.name,
+    computation: () => false,
+  });
+  private readonly deletePending = signal(false);
+  protected readonly deleteRefusal = signal<string | null>(null);
+  protected readonly removeFromList = computed((): Action => ({
+    label: this.deletePending() ? 'Removing…' : `Remove ${this.name()} from the list`,
+    variant: 'muted',
+    disabled: this.deletePending(),
+    outcomes: [this.leaving.overview],
+    callback: () => void this.deleteFromList(),
+  }));
 
   /** Whether Remove waits for its confirmation, and whether it is under way. */
   protected readonly removing = signal(false);
@@ -767,6 +799,29 @@ export class NodePage {
     }
     this.reload();
     return null;
+  }
+
+  protected inviteTaken(shown: { joinedAt: string | null }): void {
+    if (!shown.joinedAt) {
+      this.inviteTakenBack.set(true);
+      this.deleteRefusal.set(null);
+    }
+    this.reload();
+  }
+
+  private async deleteFromList(): Promise<void> {
+    const node = this.name();
+    if (!node || this.deletePending()) return;
+    this.deleteRefusal.set(null);
+    this.deletePending.set(true);
+    try {
+      await this.deleting.run({ path: { node } });
+      void this.leaving.overview.go();
+    } catch (error) {
+      this.deleteRefusal.set(nodesRefusal(error));
+    } finally {
+      this.deletePending.set(false);
+    }
   }
 
   private async remove(): Promise<void> {

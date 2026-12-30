@@ -9,6 +9,7 @@ import {
   deleteAllotment,
   deleteDirectConnection,
   deleteMirrorReset,
+  deleteNode,
   deleteUsableMemory,
   dismissSuggestion,
   endMaintenanceOccurrence,
@@ -350,6 +351,20 @@ export const NODE_REMOVE = qitsOperation({
   method: 'DELETE',
   call: removeNode,
   consumes: EDITED_NODE,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * Deletes a node's entry from the list, with its settings (`DELETE /nodes/api/nodes/{node}/entry`,
+ * contract §25, qits-6013). For a machine that has never joined it succeeds without `leaveBehind`;
+ * 404 `unknown-node`, 409 when something still runs or sits there, 403 without an admin role.
+ */
+export const NODE_DELETE = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'deleteNode',
+  method: 'DELETE',
+  call: deleteNode,
+  consumes: STATUS_ONLY,
   errorConsumes: NODES_REFUSAL,
 });
 

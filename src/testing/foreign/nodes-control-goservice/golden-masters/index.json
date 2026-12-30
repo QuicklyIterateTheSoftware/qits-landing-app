@@ -678,6 +678,22 @@
             "strings": [],
             "listFilteredTo": null
           }
+        },
+        {
+          "operationId": "deleteNode",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/entry",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 404,
+          "file": "no-such-target-asked-by-an-admin/deleteNode.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
         }
       ]
     },
@@ -1100,6 +1116,24 @@
           "file": "nodes-asked-by-an-admin/deleteMirrorReset.json",
           "frozen": {
             "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "deleteNode",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/entry?leaveBehind=true",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "nodes-asked-by-an-admin/deleteNode.json",
+          "frozen": {
+            "ids": [
+              "$.id"
+            ],
             "instants": [],
             "strings": [],
             "listFilteredTo": null
@@ -1955,6 +1989,22 @@
           "operationId": "endMaintenanceOccurrence",
           "method": "DELETE",
           "path": "/nodes/api/nodes/{node}/maintenance/schedules/00000000-0000-4000-8000-0000000000ff/occurrence",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "deleteNode",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/entry",
           "headers": {
             "Authorization": "{authorization}"
           },
@@ -2827,6 +2877,22 @@
           },
           "status": 404,
           "file": "nodes-asked-by-an-admin-with-wrong-values/endMaintenanceOccurrence.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "deleteNode",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/entry?leaveBehind=perhaps",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 400,
+          "file": "nodes-asked-by-an-admin-with-wrong-values/deleteNode.json",
           "frozen": {
             "ids": [],
             "instants": [],
@@ -3887,6 +3953,22 @@
             ],
             "listFilteredTo": null
           }
+        },
+        {
+          "operationId": "deleteNode",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/entry",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 409,
+          "file": "a-running-container-asked-by-an-admin/deleteNode.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
         }
       ]
     },
@@ -4181,6 +4263,22 @@
               "$.deleteAt",
               "$.since"
             ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "deleteNode",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/entry",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 409,
+          "file": "a-container-that-was-given-up-asked-by-an-admin/deleteNode.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
             "strings": [],
             "listFilteredTo": null
           }
@@ -4726,6 +4824,22 @@
               "$[*].liveAt",
               "$[*].nodes[*].changedAt"
             ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "deleteNode",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/entry",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 409,
+          "file": "a-healthy-service-asked-by-an-admin/deleteNode.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
             "strings": [],
             "listFilteredTo": null
           }
