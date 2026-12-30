@@ -162,12 +162,6 @@ export function changelogSiteAsSent(masters: GoldenMasters): GoldenMasters {
   };
 }
 
-/** qits-network-access' golden masters (epic qits-1977, qits-3060), from its npm package. */
-export const networkAccessGoldenMasters = goldenMasters(
-  '@qits/network-access-golden-masters',
-  'qits-network-access',
-);
-
 /** qits-observability's golden masters (qits-2313: the telemetry buffer), from its npm package. */
 export const observabilityGoldenMasters = goldenMasters(
   '@qits/observability-golden-masters',
@@ -294,10 +288,6 @@ export const systemGoldenMaster = <T = any>(state: string, operationId: string):
 /** The body qits-artifacts recorded for `operationId` in `state`, for a spec to `flush(...)`. */
 export const artifactsGoldenMaster = <T = any>(state: string, operationId: string): T =>
   artifactsGoldenMasters.body<T>(state, operationId);
-
-/** The body qits-network-access recorded for `operationId` in `state`, for a spec to `flush(...)`. */
-export const networkAccessGoldenMaster = <T = any>(state: string, operationId: string): T =>
-  networkAccessGoldenMasters.body<T>(state, operationId);
 
 /** The body qits-deployments recorded for `operationId` in `state`, for a spec to `flush(...)`. */
 export const deploymentsGoldenMaster = <T = any>(state: string, operationId: string): T =>

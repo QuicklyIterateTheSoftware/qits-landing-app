@@ -20,7 +20,6 @@ import {
   githostGoldenMasters,
   idpGoldenMasters,
   maintenanceGoldenMasters,
-  networkAccessGoldenMasters,
   observabilityGoldenMasters,
   nodesGoldenMasters,
   orchestratorGoldenMasters,
@@ -65,10 +64,6 @@ const READERS = {
   'qits-artifacts': pactedGoldenMasters(
     artifactsGoldenMasters,
     pactWith('qits-artifacts-goservice'),
-  ),
-  'qits-network-access': pactedGoldenMasters(
-    networkAccessGoldenMasters,
-    pactWith('qits-network-access-service'),
   ),
   'qits-observability': pactedGoldenMasters(
     observabilityGoldenMasters,

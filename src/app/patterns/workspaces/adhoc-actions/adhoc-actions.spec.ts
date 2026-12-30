@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { client as workspacesClient } from '../../../api/workspaces/client.gen';
 import { provideHeyApiClient } from '../../../api/workspaces/client/client.gen';
 import { workspacesGoldenMaster } from '../../../../testing/golden-masters';
@@ -34,6 +35,7 @@ describe('AdhocActions', () => {
     vi.spyOn(Date, 'now').mockImplementation(() => now);
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(workspacesClient),
@@ -47,11 +49,12 @@ describe('AdhocActions', () => {
     http.verify();
   });
 
-  function render(agents: readonly AdhocTarget[], whole = false) {
+  function render(agents: readonly AdhocTarget[], whole = false, removed = false) {
     const fixture = TestBed.createComponent(AdhocActions);
     fixture.componentRef.setInput('agents', agents);
     fixture.componentRef.setInput('whole', whole);
     fixture.componentRef.setInput('host', 'contract-laptop');
+    fixture.componentRef.setInput('removed', removed);
     let changed = 0;
     fixture.componentInstance.changed.subscribe(() => changed++);
     fixture.detectChanges();
@@ -85,7 +88,7 @@ describe('AdhocActions', () => {
       button.click();
       await turn();
     };
-    return { labels, press, clickTwice, list, answer, text, changed: () => changed };
+    return { element, labels, press, clickTwice, list, answer, text, changed: () => changed, turn };
   }
 
   it('asks first, then stops the agent', async () => {
@@ -307,5 +310,83 @@ describe('AdhocActions', () => {
     await answer('POST', at('a1', '/removal'), { message: 'No such path.' }, unknown);
     expect(text()).toContain('fox was not told to resolve its work — 404 No such path.');
     expect(labels()).toContain('Remove anyway');
+  });
+
+  it('switches an ad-hoc agent’s harness with target selector and confirmation (qits-5993)', async () => {
+    const claudeFox: AdhocTarget = { ...fox, harness: 'CLAUDE' };
+    const { element, press, text, changed, turn } = render([claudeFox]);
+    await press('Switch harness…');
+
+    const dialog = element.querySelector('[data-transition-confirm]')!;
+    expect(dialog).toBeTruthy();
+    const radios = [...dialog.querySelectorAll<HTMLInputElement>('input[type=radio]')];
+    expect(radios.map((r) => r.value)).not.toContain('CLAUDE');
+    const agyRadio = radios.find((r) => r.value === 'AGY')!;
+    agyRadio.click();
+    await turn();
+
+    const reasonInput = dialog.querySelector<HTMLInputElement>('input[type=text]')!;
+    reasonInput.value = 'Switching for quota';
+    reasonInput.dispatchEvent(new Event('input'));
+    await turn();
+
+    await press('Confirm switch');
+    const req = http.expectOne(
+      (r) => r.method === 'POST' && r.urlWithParams === at('a1', '/transition'),
+    );
+    expect(req.request.body).toEqual({ harness: 'AGY', reason: 'Switching for quota' });
+    req.flush({
+      agentId: 'a1',
+      transition: { status: 'HANDOVER', targetHarness: 'AGY' },
+    });
+    await turn();
+    expect(changed()).toBe(1);
+    expect(text()).not.toContain('Confirm switch');
+  });
+
+  it('shows live handover transition status and cancels it on request (qits-5993)', async () => {
+    const { press, answer, labels, text, changed } = render([
+      {
+        ...fox,
+        harness: 'CLAUDE',
+        transition: { status: 'HANDOVER', targetHarness: 'AGY', automatic: true },
+      },
+    ]);
+    expect(text()).toContain(
+      'fox is handing over to switch to Antigravity (automatic weekly-quota handover).',
+    );
+    expect(labels()).toContain('Cancel transition');
+    expect(labels()).not.toContain('Switch harness…');
+
+    await press('Cancel transition');
+    await answer('DELETE', at('a1', '/transition'), { agentId: 'a1' });
+    expect(changed()).toBe(1);
+  });
+
+  it('shows replacement agent link and preserved handover on a completed or removed agent (qits-5993)', () => {
+    const { element, labels, text } = render(
+      [
+        {
+          ...fox,
+          harness: 'CLAUDE',
+          runState: 'STOPPED',
+          transition: {
+            status: 'COMPLETED',
+            targetHarness: 'AGY',
+            replacementAgentId: '00000000-0000-4000-8000-0000000000b2',
+            handover: '## Handover\n- Branch epic/qits-5980 pushed\n- Next: verify UI',
+            handoverAt: '2026-12-30T11:30:00Z',
+          },
+        },
+      ],
+      false,
+      true,
+    );
+    expect(labels()).toEqual([]);
+    expect(text()).toContain('fox switched to Antigravity.');
+    const link = element.querySelector<HTMLAnchorElement>('[data-replacement-link] a');
+    expect(link?.getAttribute('href')).toBe('/agents/00000000-0000-4000-8000-0000000000b2');
+    expect(text()).toContain('Preserved handover (2026-12-30 11:30 UTC)');
+    expect(text()).toContain('Branch epic/qits-5980 pushed');
   });
 });

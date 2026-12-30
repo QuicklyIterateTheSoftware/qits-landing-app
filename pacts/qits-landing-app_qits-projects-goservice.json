@@ -8888,6 +8888,8 @@
               {
                 "id": "00000000-0000-4000-8000-000000000002",
                 "note": "it has had its 1 item",
+                "transitionStatus": null,
+                "transitionTarget": null,
                 "waitsFor": "release request contract-qits-rr-368 to end",
                 "waitsSince": "2026-01-01T00:00:00Z"
               }
@@ -35355,6 +35357,8 @@
               {
                 "id": "",
                 "note": "it has had its 2 items",
+                "transitionStatus": null,
+                "transitionTarget": null,
                 "waitsFor": null,
                 "waitsSince": null
               }
@@ -35976,6 +35980,8 @@
               {
                 "id": "00000000-0000-4000-8000-000000000002",
                 "note": "it has had its 1 item",
+                "transitionStatus": null,
+                "transitionTarget": null,
                 "waitsFor": "the reset of the weekly limit at 2099-01-03 20:00 UTC",
                 "waitsSince": "2026-01-01T00:00:00Z"
               }
@@ -36727,6 +36733,8 @@
               {
                 "id": "00000000-0000-4000-8000-000000000002",
                 "note": "It is at work, and hands its items over at the end of its turn.",
+                "transitionStatus": null,
+                "transitionTarget": null,
                 "waitsFor": null,
                 "waitsSince": null
               }
@@ -37155,6 +37163,8 @@
               {
                 "id": "00000000-0000-4000-8000-000000000002",
                 "note": "it has had its 1 item",
+                "transitionStatus": null,
+                "transitionTarget": null,
                 "waitsFor": "release request contract-qits-rr-368 to end",
                 "waitsSince": "2026-01-01T00:00:00Z"
               }
@@ -37607,6 +37617,8 @@
               {
                 "id": "00000000-0000-4000-8000-000000000002",
                 "note": "it has had its 1 item",
+                "transitionStatus": null,
+                "transitionTarget": null,
                 "waitsFor": "release request contract-qits-rr-368 to end",
                 "waitsSince": "2026-01-01T00:00:00Z"
               }
@@ -38051,6 +38063,8 @@
                 "runState": "RUNNING",
                 "startRefusal": null,
                 "state": "WORKING",
+                "transitionStatus": null,
+                "transitionTarget": null,
                 "waitsForQuota": {
                   "since": "2026-01-01T00:00:00Z",
                   "until": "2026-01-01T00:00:00Z",
@@ -38324,6 +38338,8 @@
                 "runState": "RUNNING",
                 "startRefusal": null,
                 "state": "ENDING",
+                "transitionStatus": null,
+                "transitionTarget": null,
                 "waitsForQuota": null
               }
             ]
@@ -38560,6 +38576,8 @@
                 "runState": "RUNNING",
                 "startRefusal": null,
                 "state": "WORKING",
+                "transitionStatus": null,
+                "transitionTarget": null,
                 "waitsForQuota": null
               }
             ]
@@ -39852,6 +39870,173 @@
               ]
             },
             "$.refinement.runtimeStatus": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "transitionWorker"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "transition-worker",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "transition-worker: transitionWorker",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a queue with an item in work",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "workerId": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "harness": "AGY",
+            "reason": "Switch to Antigravity."
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/projects/api/workers/${workerId}/transition",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/projects/api/workers/00000000-0000-4000-8000-000000000002/transition$"
+              }
+            ]
+          }
+        },
+        "method": "POST",
+        "path": "/projects/api/workers/00000000-0000-4000-8000-000000000002/transition"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "name": "worker-1",
+            "openItems": [
+              {
+                "qualifiedId": "contract-00000001-1",
+                "status": "REPORTED",
+                "title": "Export the invoices as CSV"
+              }
+            ],
+            "state": "ENDING",
+            "transitionStatus": "ENDING",
+            "transitionTarget": "AGY"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.openItems": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.openItems[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.openItems[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.openItems[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.state": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.transitionStatus": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.transitionTarget": {
               "combine": "AND",
               "matchers": [
                 {

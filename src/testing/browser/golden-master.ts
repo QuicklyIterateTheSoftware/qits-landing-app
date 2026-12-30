@@ -11,7 +11,6 @@ const REPOSITORY = {
   'qits-workspace-daemon': 'qits-workspace-daemon',
   'qits-system': 'qits-system-goservice',
   'qits-artifacts': 'qits-artifacts-goservice',
-  'qits-network-access': 'qits-network-access-service',
   'qits-observability': 'qits-observability-goservice',
   'qits-deployments': 'qits-deployments-goservice',
   'qits-egress': 'qits-egress-service',

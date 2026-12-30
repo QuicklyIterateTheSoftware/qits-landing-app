@@ -124,6 +124,18 @@ describe('WorkWorkersPage (screenshots)', () => {
     await expect.element(frame).toMatchScreenshot('off', { kind: 'DATA' });
   });
 
+  it('asks before a worker switches harness, and names its tickets', async () => {
+    const { element, frame } = await shown(ON);
+    await element.getByRole('button', { name: 'Switch harness of worker-1' }).click();
+    const question = element.getByRole('alertdialog', {
+      name: 'Switch worker-1 to another harness?',
+    });
+    await expect
+      .element(question)
+      .toMatchTextContent('These tickets move to the replacement worker');
+    await expect.element(frame).toMatchScreenshot('switch-harness', { kind: 'DATA' });
+  });
+
   it('asks before a worker is decommissioned, and names its tickets', async () => {
     const { element, frame } = await shown(ON);
     await expect.element(element.getByText('for: release request')).toBeVisible();

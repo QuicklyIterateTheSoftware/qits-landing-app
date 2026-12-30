@@ -27,6 +27,7 @@ import {
   nextRunsInWords,
   neverBegan,
   NOW_CUTS_OFF,
+  quotaUsedUpInWords,
   requestInWords,
   whyNotUsable,
   type DeskWrite,
@@ -318,6 +319,9 @@ const DESK = { projectId: DELIVERY_DESK_PROJECT } as const;
                         @if (whyNotUsable(option); as why) {
                           <span class="text-warning-strong"> – {{ why }}</span>
                         }
+                        @if (quotaUsedUpInWords(option); as quota) {
+                          <span class="text-warning-strong" data-quota-used-up> – {{ quota }}</span>
+                        }
                       </span>
                     </label>
                   }
@@ -426,6 +430,7 @@ export class DeskConversation {
   protected readonly nextRunsInWords = nextRunsInWords;
   protected readonly choiceInWords = choiceInWords;
   protected readonly whyNotUsable = whyNotUsable;
+  protected readonly quotaUsedUpInWords = quotaUsedUpInWords;
   protected readonly stateLabels = NAMED_AGENT_STATE_LABELS;
   protected readonly stateTones = NAMED_AGENT_STATE_TONES;
   protected readonly readOnlyText = DESK_READ_ONLY;

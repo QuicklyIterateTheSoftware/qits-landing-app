@@ -1,9 +1,11 @@
 import type { Consumed } from '@qits/angular';
 import type {
+  CancelAdhocTransitionResponses,
   KeepAdhocAgentResponses,
   RemoveAdhocAgentResponses,
   ResolveAdhocRemovalResponses,
   StopAdhocAgentResponses,
+  TransitionAdhocAgentResponses,
 } from '../../api/workspaces';
 
 /**
@@ -37,3 +39,25 @@ export const KEEP_ADHOC_AGENT = ['agentId'] as const;
 
 /** A kept ad-hoc agent, cut to what the pages read. */
 export type KeptAdhocAgent = Consumed<KeepAdhocAgentResponses[200], typeof KEEP_ADHOC_AGENT>;
+
+/** `ADHOC_TRANSITION`: the agent that started its handover or harness transition (qits-5989). */
+export const TRANSITION_ADHOC_AGENT = [
+  'agentId',
+  'transition.status',
+  'transition.targetHarness',
+] as const;
+
+/** An ad-hoc agent with an active transition, cut to what the pages read. */
+export type TransitionedAdhocAgent = Consumed<
+  TransitionAdhocAgentResponses[200],
+  typeof TRANSITION_ADHOC_AGENT
+>;
+
+/** `ADHOC_CANCEL_TRANSITION`: the agent whose transition was cancelled (qits-5989). */
+export const CANCEL_ADHOC_TRANSITION = ['agentId'] as const;
+
+/** An ad-hoc agent whose transition was cancelled, cut to what the pages read. */
+export type CancelledAdhocTransition = Consumed<
+  CancelAdhocTransitionResponses[200],
+  typeof CANCEL_ADHOC_TRANSITION
+>;

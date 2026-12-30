@@ -283,6 +283,13 @@ import { projectOfItem } from '$core/work/work-ids';
                       [host]="agent.host"
                       (changed)="reload()"
                     />
+                  } @else if (opens() && agent.transition) {
+                    <app-adhoc-actions
+                      [agents]="[agent]"
+                      [host]="agent.host"
+                      [removed]="true"
+                      (changed)="reload()"
+                    />
                   }
                 } @else if (agent.agentId && agent.state !== 'REMOVED') {
                   <div class="flex flex-wrap items-start gap-2">

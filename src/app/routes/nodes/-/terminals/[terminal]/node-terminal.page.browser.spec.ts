@@ -63,7 +63,6 @@ describe('NodeTerminalPage (screenshots)', () => {
           {
             idp: 'https://idp.qits.example.test',
             artifacts: 'https://registry.qits.example.test',
-            'network-access': 'https://network-access.qits.example.test',
           },
         ),
         {
