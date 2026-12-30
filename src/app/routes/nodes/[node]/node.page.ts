@@ -59,6 +59,7 @@ import { NodeCleanup } from '$patterns/nodes/node-cleanup/node-cleanup';
 import { NodeContainers } from '$patterns/nodes/node-containers/node-containers';
 import { NodeLinks } from '$patterns/nodes/node-links/node-links';
 import { NodeMaintenance } from '$patterns/nodes/node-maintenance/node-maintenance';
+import { NodeMirror } from '$patterns/nodes/node-mirror/node-mirror';
 import { NodeResources } from '$patterns/nodes/node-resources/node-resources';
 import { NodeSubnets } from '$patterns/nodes/node-subnets/node-subnets';
 import { TakeBackInvite } from '$patterns/nodes/take-back-invite/take-back-invite';
@@ -125,6 +126,7 @@ const KINDS: Readonly<Record<string, string>> = {
     NodeContainers,
     NodeLinks,
     NodeMaintenance,
+    NodeMirror,
     NodeResources,
     NodeSubnets,
     PageLayoutComponent,
@@ -298,6 +300,8 @@ const KINDS: Readonly<Record<string, string>> = {
                         </p>
                       </section>
                     }
+
+                    <app-node-mirror [node]="name()" />
 
                     <app-node-containers [node]="name()" />
 
@@ -586,6 +590,7 @@ export class NodePage {
   }
 
   private readonly allotments = viewChild(NodeAllotments);
+  private readonly mirror = viewChild(NodeMirror);
   private readonly containers = viewChild(NodeContainers);
   private readonly cleanup = viewChild(NodeCleanup);
   private readonly maintenance = viewChild(NodeMaintenance);
@@ -642,6 +647,7 @@ export class NodePage {
     this.resources.reload();
     this.subnets.reload();
     this.allotments()?.reload();
+    this.mirror()?.reload();
     this.containers()?.reload();
     this.cleanup()?.reload();
     this.maintenance()?.reload();

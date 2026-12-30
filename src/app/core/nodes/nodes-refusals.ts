@@ -40,6 +40,14 @@ export function nodesRefusal(error: unknown, forbidden: string = EDIT_FORBIDDEN)
     case 'no-space':
       // nodes-control's own words: "no space available: … the most that a fitting node has free is …".
       return message ? capitalized(message) : 'No space available: no node has the memory now.';
+    case 'no-mirror':
+      return message
+        ? capitalized(message)
+        : 'The agent of this node says nothing of its mirror: it is from before nodes-18, or the node has no Docker.';
+    case 'not-managed':
+      return message
+        ? capitalized(message)
+        : 'The runner of qits-system has the mirror of this node, so only it can reset it.';
   }
   return message || `The control service of the nodes refused it (${error.status}).`;
 }

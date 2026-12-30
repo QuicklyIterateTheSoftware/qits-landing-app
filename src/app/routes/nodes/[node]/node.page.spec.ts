@@ -30,6 +30,7 @@ const MAINTAINED = 'a node in maintenance, asked by an admin';
 const NO_SWARM = 'a node without a subnet for a swarm, asked by an admin';
 const WITH_SUBNET = 'a node with a subnet for a swarm, asked by an admin';
 const TWO_SWARMS = 'two swarms whose subnets conflict, asked by an admin';
+const MIRROR_AGENT = 'a node whose mirror its agent has, asked by an admin';
 const API = '/nodes/api';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -88,10 +89,18 @@ describe('NodePage', () => {
       .flush(used, used ? undefined : { status: 503, statusText: 'Service Unavailable' });
     await redraw();
     allotments();
+    mirror();
     containers();
     cleanup();
     maintenance();
     await redraw();
+  }
+
+  /** Answers the open read of the node's mirror, if there is one. */
+  function mirror(body: object = nodesGoldenMaster(MIRROR_AGENT, 'getNodeMirror')) {
+    for (const read of http.match(`${API}/nodes/${node}/mirror`)) {
+      read.flush(body);
+    }
   }
 
   /** Answers the open read of the node's allotments, if there is one. */
@@ -507,5 +516,22 @@ describe('NodePage', () => {
     }, 4000);
     expect(element().textContent).toContain('tcp/22, udp/53');
     expect(element().querySelector<HTMLInputElement>('app-edit-line input')?.value).toBe('300');
+  });
+
+  it('shows the mirror section for a node with Docker and reloads it on Refresh (qits-5792)', async () => {
+    await open('laptop');
+    await answer(nodesGoldenMaster<object>(DOCKER, 'getNode'));
+    expect(element().querySelector('app-node-mirror')).not.toBeNull();
+    expect(text('[data-mirror-address="git"]')).toBe('http://172.20.0.1:47380/git/');
+
+    await press('Refresh');
+    await answer(nodesGoldenMaster<object>(DOCKER, 'getNode'));
+    expect(text('[data-mirror-manager]')).toContain('agent');
+  });
+
+  it('omits the mirror section when Docker has not been reported yet (qits-5792)', async () => {
+    await open('laptop');
+    await answer(laptop());
+    expect(element().querySelector('app-node-mirror')).toBeNull();
   });
 });

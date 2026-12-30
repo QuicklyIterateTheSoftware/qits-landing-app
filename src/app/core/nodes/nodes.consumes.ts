@@ -7,12 +7,14 @@ import type {
   GetDeviceEntranceResponses,
   GetNodeCleanupResponses,
   GetNodeMaintenanceResponses,
+  GetNodeMirrorResponses,
   GetNodeResponses,
   GetServiceResponses,
   ListAllotmentsResponses,
   ListContainersResponses,
   ListDevicesResponses,
   ListDirectConnectionsResponses,
+  ListMirrorsResponses,
   ListNodePathsResponses,
   ListNodeResourcesResponses,
   ListNodesResponses,
@@ -660,3 +662,68 @@ export const READ_DEVICE_CONNECTION = ['config'] as const;
 
 /** `DEVICE_REMOVE` (qits-5348): the device, with when it was removed. */
 export const REMOVED_DEVICE = ['removedAt'] as const;
+
+/**
+ * `MIRROR_LIST` (qits-5792, nodes-control's contract §23): every node's mirror, for the Nodes
+ * overview: who is to run it, who runs it, and whether it serves.
+ */
+export const LIST_MIRRORS = [
+  '[].node.target',
+  '[].manager',
+  '[].serves',
+  '[].reported.manager',
+  '[].reported.state',
+] as const;
+
+/** One node's mirror in the overview list. */
+export type NodeMirrorSummary = Consumed<ListMirrorsResponses[200], typeof LIST_MIRRORS>[number];
+
+/**
+ * `NODE_MIRROR_READ` (qits-5792, contract §23): one node's mirror for its own page: manager,
+ * image, version pin, last switch, serving state, per-part readiness, addresses, replacement wait,
+ * failed image, open resets and last error.
+ */
+export const READ_NODE_MIRROR = [
+  'node.target',
+  'manager',
+  'image',
+  'version',
+  'switchedAt',
+  'resets.git',
+  'resets.packages',
+  'resets.images',
+  'serves',
+  'reported.manager',
+  'reported.state',
+  'reported.image',
+  'reported.addresses.git',
+  'reported.addresses.packages',
+  'reported.addresses.images',
+  'reported.serves.git',
+  'reported.serves.packages',
+  'reported.serves.images',
+  'reported.replacement.image',
+  'reported.replacement.since',
+  'reported.replacement.until',
+  'reported.replacement.waits',
+  'reported.failed.image',
+  'reported.failed.until',
+  'reported.failed.why',
+  'reported.resets.git',
+  'reported.resets.packages',
+  'reported.resets.images',
+  'reported.resetWaits',
+  'reported.problem',
+] as const;
+
+/** One node's mirror, cut to what its page reads. */
+export type NodeMirrorDetails = Consumed<GetNodeMirrorResponses[200], typeof READ_NODE_MIRROR>;
+
+/** `NODE_MIRROR_PUT` (qits-5792): the mirror after switching manager; the page reads it again. */
+export const PUT_NODE_MIRROR = ['manager', 'switchedAt'] as const;
+
+/** `NODE_MIRROR_RESET` (qits-5792): the mirror after queuing a part reset. */
+export const RESET_NODE_MIRROR = ['resets.git', 'resets.packages', 'resets.images'] as const;
+
+/** `DELETE_MIRROR_RESET` (qits-5792): the mirror after cancelling an open part reset. */
+export const DELETE_MIRROR_RESET = ['resets.git', 'resets.packages', 'resets.images'] as const;

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
 import { isGateway } from '$core/nodes/node-links';
+import { NodeMirrorsRead } from '$core/nodes/node-mirrors-read';
 import { NodeSubnetsRead } from '$core/nodes/node-subnets-read';
 import { NodeNetwork } from '$core/nodes/node-network';
 import { NodeResourcesRead } from '$core/nodes/node-resources-read';
@@ -8,6 +9,7 @@ import type { NodeEntry } from '$core/nodes/nodes.consumes';
 import { utcMinute } from '$core/projects/release-requests';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
 import { InMaintenance } from '$patterns/nodes/in-maintenance/in-maintenance';
+import { NodeMirrorSummaryLine } from '$patterns/nodes/node-mirror/node-mirror-summary';
 import { NodeSwarmSubnet } from '$patterns/nodes/node-swarm-subnet/node-swarm-subnet';
 import { NodeUsage } from '$patterns/nodes/node-usage/node-usage';
 import { Chip } from '$ui/components/chip/chip';
@@ -25,7 +27,16 @@ import { Chip } from '$ui/components/chip/chip';
 @Component({
   selector: 'app-node-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, InMaintenance, NodeSwarmSubnet, NodeUsage, QitsEntity, QitsExit, QitsField],
+  imports: [
+    Chip,
+    InMaintenance,
+    NodeMirrorSummaryLine,
+    NodeSwarmSubnet,
+    NodeUsage,
+    QitsEntity,
+    QitsExit,
+    QitsField,
+  ],
   host: { class: 'block' },
   template: `
     <ul class="m-0 grid list-none gap-2 p-0" [class]="columns()" [attr.aria-label]="label()">
@@ -83,6 +94,7 @@ import { Chip } from '$ui/components/chip/chip';
               [entry]="subnets.of(node.target)"
               [conflicts]="conflicts(node)"
             />
+            <app-node-mirror-summary class="mt-1.5" [entry]="mirrors.of(node.target)" />
           } @else if (node.joinTokenExpiresAt) {
             <p
               class="mt-1 mb-0 text-xs text-fg-soft"
@@ -106,6 +118,7 @@ export class NodeList {
   protected readonly network = inject(NodeNetwork);
   protected readonly resources = inject(NodeResourcesRead);
   protected readonly subnets = inject(NodeSubnetsRead);
+  protected readonly mirrors = inject(NodeMirrorsRead);
   protected readonly opening = outcomes('open-listed-node', { node: exit('nodes/:node') });
 
   protected readonly gateway = isGateway;

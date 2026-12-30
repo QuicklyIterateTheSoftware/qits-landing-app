@@ -13,6 +13,7 @@ const SUGGESTED = 'a suggested direct connection, asked by an admin';
 const RESOURCES = 'the resources of nodes, asked by an agent of the platform';
 const NO_SWARM = 'a node without a subnet for a swarm, asked by an admin';
 const TWO_SWARMS = 'two swarms whose subnets conflict, asked by an admin';
+const MIRROR_AGENT = 'a node whose mirror its agent has, asked by an admin';
 const API = '/nodes/api';
 
 /**
@@ -44,6 +45,9 @@ describe('NodesPage (screenshots)', () => {
     }
     for (const read of http.match(`${API}/subnets`)) {
       read.flush(await goldenMaster(subnets, 'listSubnets', PROVIDER));
+    }
+    for (const read of http.match(`${API}/mirrors`)) {
+      read.flush(await goldenMaster(MIRROR_AGENT, 'listMirrors', PROVIDER));
     }
     http
       .expectOne(`${API}/direct-connections`)
@@ -184,6 +188,7 @@ describe('NodesPage (screenshots)', () => {
       .expectOne(`${API}/resources`)
       .flush(await goldenMaster(RESOURCES, 'listNodeResources', PROVIDER));
     http.expectOne(`${API}/subnets`).flush(await goldenMaster(NONE, 'listSubnets', PROVIDER));
+    http.expectOne(`${API}/mirrors`).flush(await goldenMaster(NONE, 'listMirrors', PROVIDER));
     http
       .expectOne(`${API}/direct-connections`)
       .flush(await goldenMaster(NONE, 'listDirectConnections', PROVIDER));
@@ -214,7 +219,14 @@ describe('NodesPage (screenshots)', () => {
   it('says who may read the nodes', async () => {
     await page.viewport(1280, 900);
     const opened = await openRoute('/nodes');
-    for (const read of ['nodes', 'resources', 'subnets', 'direct-connections', 'suggestions']) {
+    for (const read of [
+      'nodes',
+      'resources',
+      'subnets',
+      'mirrors',
+      'direct-connections',
+      'suggestions',
+    ]) {
       http.expectOne(`${API}/${read}`).flush(null, { status: 403, statusText: 'Forbidden' });
     }
     await opened.settled();

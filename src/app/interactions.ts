@@ -2429,6 +2429,17 @@ export const INTERACTIONS = {
   'edit-node-swarm-subnet': 'Setting the subnet for a swarm of a node',
   /** The Nodes pages via `NODE_SWARM_CREATE` (qits-5336): Switch to swarm. */
   'switch-node-to-swarm': 'Switching a node to a swarm of its own',
+  /** `node-mirrors-read.ts` via `MIRROR_LIST` (qits-5792): who runs each node’s mirror and whether it serves. */
+  'show-node-mirrors':
+    'The Nodes overview shows who runs each machine’s mirror and whether it serves',
+  /** `node-mirror.ts` via `NODE_MIRROR_READ` (qits-5792): one node’s mirror, addresses, state and resets. */
+  'show-node-mirror': 'A node’s page shows its mirror, who runs it and whether it serves',
+  /** `node-mirror.ts` via `NODE_MIRROR_PUT` (qits-5792): switching between runner and agent. */
+  'switch-node-mirror': 'Switching who runs a node’s mirror between the runner and the agent',
+  /** `node-mirror.ts` via `NODE_MIRROR_RESET` (qits-5792): emptying git, packages or images. */
+  'reset-node-mirror': 'Emptying a part of a node’s mirror so it fills again from the platform',
+  /** `node-mirror.ts` via `DELETE_MIRROR_RESET` (qits-5792): cancelling a waiting or failed reset. */
+  'cancel-node-mirror-reset': 'Taking back an open reset of a part of a node’s mirror',
   /**
    * `public.page.ts` via `PUBLIC_EDGE` (qits-5261): what the public ingress serves, and where that
    * differs from what is declared.

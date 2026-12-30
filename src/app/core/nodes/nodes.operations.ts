@@ -7,6 +7,7 @@ import {
   createNodeSwarm,
   deleteAllotment,
   deleteDirectConnection,
+  deleteMirrorReset,
   deleteUsableMemory,
   dismissSuggestion,
   endNodeMaintenance,
@@ -16,12 +17,14 @@ import {
   getNode,
   getNodeCleanup,
   getNodeMaintenance,
+  getNodeMirror,
   getService,
   giveUpContainer,
   listAllotments,
   listContainers,
   listDevices,
   listDirectConnections,
+  listMirrors,
   listNodePaths,
   listNodeResources,
   listNodes,
@@ -37,6 +40,7 @@ import {
   putDirectConnection,
   putMemoryLimit,
   putNodeMaintenance,
+  putNodeMirror,
   putPublicAddresses,
   putSwarmSubnet,
   putUsableMemory,
@@ -44,6 +48,7 @@ import {
   removeMaintenanceSchedule,
   removeNode,
   removeOrphan,
+  resetNodeMirror,
   revokeJoinToken,
   startContainer,
   stopContainer,
@@ -54,12 +59,14 @@ import {
   CREATED_DEVICE,
   DECIDED_SUGGESTION,
   DEFINED_DIRECT,
+  DELETE_MIRROR_RESET as CANCELLED_MIRROR_RESET,
   EDITED_NODE,
   ENDED_MAINTENANCE,
   LIST_ALLOTMENTS,
   LIST_CONTAINERS,
   LIST_DEVICES,
   LIST_DIRECT,
+  LIST_MIRRORS,
   LIST_NODE_NAMES,
   LIST_NODE_SWARM_ROLES,
   LIST_NODES,
@@ -74,16 +81,19 @@ import {
   LIST_SWARM_STATES,
   LIST_SWARMS,
   NODES_REFUSAL,
+  PUT_NODE_MIRROR,
   READ_CONTAINER,
   READ_DEVICE_CONNECTION,
   READ_DEVICE_ENTRANCE,
   READ_NODE,
   READ_NODE_CLEANUP,
   READ_NODE_MAINTENANCE,
+  READ_NODE_MIRROR,
   READ_SERVICE,
   REMOVED_DEVICE,
   REMOVED_ORPHAN,
   REQUESTED_SWITCH,
+  RESET_NODE_MIRROR,
   SET_ALLOTMENT,
   SET_SUBNET,
   SWITCH_REFUSAL,
@@ -692,5 +702,72 @@ export const DEVICE_REMOVE = qitsOperation({
   method: 'DELETE',
   call: removeDevice,
   consumes: REMOVED_DEVICE,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * Every node's mirror (`GET /nodes/api/mirrors`, qits-5792, contract §23): who runs it and whether
+ * it serves. 403 without a read role.
+ */
+export const MIRROR_LIST = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'listMirrors',
+  method: 'GET',
+  call: listMirrors,
+  consumes: LIST_MIRRORS,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * One node's mirror (`GET /nodes/api/nodes/{node}/mirror`, qits-5792, contract §23). 404
+ * `unknown-node`, 403 without a read role.
+ */
+export const NODE_MIRROR_READ = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'getNodeMirror',
+  method: 'GET',
+  call: getNodeMirror,
+  consumes: READ_NODE_MIRROR,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * Switches who runs a node's mirror (`PUT /nodes/api/nodes/{node}/mirror`, qits-5792, contract
+ * §23). 400 `invalid-request`, 403 without an admin role, 404 `unknown-node`, 409 `no-mirror`.
+ */
+export const NODE_MIRROR_PUT = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'putNodeMirror',
+  method: 'PUT',
+  call: putNodeMirror,
+  consumes: PUT_NODE_MIRROR,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * Queues a reset of one part of a node's mirror (`POST /nodes/api/nodes/{node}/mirror/resets`,
+ * qits-5792, contract §23.3). 400 `invalid-request`, 403 without an admin role, 404
+ * `unknown-node`, 409 `not-managed`.
+ */
+export const NODE_MIRROR_RESET = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'resetNodeMirror',
+  method: 'POST',
+  call: resetNodeMirror,
+  consumes: RESET_NODE_MIRROR,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * Cancels a waiting or failed reset of one part of a node's mirror
+ * (`DELETE /nodes/api/nodes/{node}/mirror/resets/{part}`, qits-5792, contract §23.3). 400
+ * `invalid-request`, 403 without an admin role, 404 `unknown-node`, 409 `no-mirror`.
+ */
+export const DELETE_MIRROR_RESET = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'deleteMirrorReset',
+  method: 'DELETE',
+  call: deleteMirrorReset,
+  consumes: CANCELLED_MIRROR_RESET,
   errorConsumes: NODES_REFUSAL,
 });

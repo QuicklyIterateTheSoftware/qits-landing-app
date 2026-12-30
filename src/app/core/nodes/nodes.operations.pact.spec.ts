@@ -17,6 +17,8 @@ import type {
   NodeCleanupAnswer,
   NodeDetails,
   NodeMaintenanceAnswer,
+  NodeMirrorDetails,
+  NodeMirrorSummary,
   NodeSwarmRole,
   OrphanEntry,
   ServiceDetails,
@@ -40,6 +42,7 @@ import {
   CONTAINER_READ,
   CONTAINER_START,
   CONTAINER_STOP,
+  DELETE_MIRROR_RESET,
   DEVICE_CONNECTION,
   DEVICE_CREATE,
   DEVICE_ENTRANCE,
@@ -53,11 +56,15 @@ import {
   MAINTENANCE_SCHEDULE_ADD,
   MAINTENANCE_SCHEDULE_REMOVE,
   MEMORY_LIMIT_PUT,
+  MIRROR_LIST,
   NODE_CLEANUP,
   NODE_LIST,
   NODE_MAINTENANCE,
   NODE_MAINTENANCE_END,
   NODE_MAINTENANCE_PUT,
+  NODE_MIRROR_PUT,
+  NODE_MIRROR_READ,
+  NODE_MIRROR_RESET,
   NODE_NAMES,
   NODE_PATHS,
   NODE_READ,
@@ -191,6 +198,9 @@ const NO_SERVICE = 'no such service, asked by an admin';
 const SERVICE_ORPHAN = 'a service that nobody requested, asked by an admin';
 const SERVICE_STRANGER = 'services, asked by somebody without a role';
 
+const MIRROR_AGENT = 'a node whose mirror its agent has, asked by an admin';
+const MIRROR_RUNNER = 'a node whose mirror the runner of qits-system has, asked by an admin';
+
 /** Whose answers lack what a node or a person does not have; those fields are bound in another state. */
 const PARTLY_RECORDED = new Set(
   [
@@ -206,6 +216,8 @@ const PARTLY_RECORDED = new Set(
     SERVICE_READ,
     SERVICE_RESULTS,
     SWARM_LIST,
+    MIRROR_LIST,
+    NODE_MIRROR_READ,
   ].map(({ operationId }) => operationId),
 );
 
@@ -248,6 +260,11 @@ function paramsOf(op: AnyOperation, state: string) {
   if (op === DEVICE_ENTRANCE) return {};
   if (op === DEVICE_CREATE) return { body: recorded.body };
   if (op === DEVICE_REMOVE || op === DEVICE_CONNECTION) return { path: { device } };
+  if (op === MIRROR_LIST) return {};
+  if (op === DELETE_MIRROR_RESET) {
+    const part = recorded.path.split('/').pop();
+    return { path: { node, part } };
+  }
   const path =
     op === ALLOTMENT_LIST || op === CONTAINER_LIST || op === ORPHAN_LIST || op === SUBNET_LIST
       ? undefined
@@ -1155,6 +1172,137 @@ const CASES: readonly Case[] = [
     interaction: 'remove-device',
     refused: [404, 'unknown-device'],
   },
+  // Mirrors (qits-5792, contract §23).
+  {
+    op: MIRROR_LIST,
+    state: MIRROR_AGENT,
+    interaction: 'show-node-mirrors',
+    answers: (mirrors: NodeMirrorSummary[]) => {
+      expect(mirrors.find((m) => m.node.target === 'laptop')?.reported?.manager).toBe('agent');
+    },
+  },
+  {
+    op: MIRROR_LIST,
+    state: MIRROR_RUNNER,
+    interaction: 'show-node-mirrors',
+    answers: (mirrors: NodeMirrorSummary[]) => {
+      expect(mirrors.find((m) => m.node.target === 'laptop')?.reported?.manager).toBe('runner');
+    },
+  },
+  {
+    op: MIRROR_LIST,
+    state: NODES,
+    interaction: 'show-node-mirrors',
+    answers: (mirrors: NodeMirrorSummary[]) => {
+      expect(mirrors.length).toBeGreaterThan(0);
+      expect(mirrors[0].reported ?? null).toBeNull();
+    },
+  },
+  {
+    op: MIRROR_LIST,
+    state: NONE,
+    interaction: 'show-node-mirrors',
+    answers: (mirrors: NodeMirrorSummary[]) => expect(mirrors).toEqual([]),
+  },
+  { op: MIRROR_LIST, state: STRANGER, interaction: 'show-node-mirrors', refused: [403, null] },
+  {
+    op: NODE_MIRROR_READ,
+    state: MIRROR_AGENT,
+    interaction: 'show-node-mirror',
+    answers: (mirror: NodeMirrorDetails) => {
+      expect(mirror.manager).toBe('agent');
+      expect(mirror.reported?.manager).toBe('agent');
+      expect(mirror.serves).toBe(true);
+    },
+  },
+  {
+    op: NODE_MIRROR_READ,
+    state: MIRROR_RUNNER,
+    interaction: 'show-node-mirror',
+    answers: (mirror: NodeMirrorDetails) => {
+      expect(mirror.manager).toBe('runner');
+      expect(mirror.reported?.manager).toBe('runner');
+    },
+  },
+  {
+    op: NODE_MIRROR_READ,
+    state: NODES,
+    interaction: 'show-node-mirror',
+    answers: (mirror: NodeMirrorDetails) => expect(mirror.reported ?? null).toBeNull(),
+  },
+  {
+    op: NODE_MIRROR_READ,
+    state: UNKNOWN,
+    interaction: 'show-node-mirror',
+    refused: [404, 'unknown-node'],
+  },
+  { op: NODE_MIRROR_READ, state: STRANGER, interaction: 'show-node-mirror', refused: [403, null] },
+  {
+    op: NODE_MIRROR_PUT,
+    state: MIRROR_RUNNER,
+    interaction: 'switch-node-mirror',
+    answers: ({ manager }: { manager: string }) => expect(manager).toBe('agent'),
+  },
+  {
+    op: NODE_MIRROR_PUT,
+    state: MIRROR_AGENT,
+    interaction: 'switch-node-mirror',
+    answers: ({ manager }: { manager: string }) => expect(manager).toBe('runner'),
+  },
+  ...(
+    [
+      [NODES, 409, 'no-mirror'],
+      [WRONG, 400, 'invalid-request'],
+      [UNKNOWN, 404, 'unknown-node'],
+      [AGENT, 403, null],
+      [STRANGER, 403, null],
+    ] as const
+  ).map(([state, status, code]): Case => ({
+    op: NODE_MIRROR_PUT,
+    state,
+    interaction: 'switch-node-mirror',
+    refused: [status, code],
+  })),
+  {
+    op: NODE_MIRROR_RESET,
+    state: MIRROR_AGENT,
+    interaction: 'reset-node-mirror',
+    answers: ({ resets }: { resets: { git: number } }) => expect(resets.git).toBe(1),
+  },
+  ...(
+    [
+      [NODES, 409, 'not-managed'],
+      [WRONG, 400, 'invalid-request'],
+      [UNKNOWN, 404, 'unknown-node'],
+      [AGENT, 403, null],
+      [STRANGER, 403, null],
+    ] as const
+  ).map(([state, status, code]): Case => ({
+    op: NODE_MIRROR_RESET,
+    state,
+    interaction: 'reset-node-mirror',
+    refused: [status, code],
+  })),
+  {
+    op: DELETE_MIRROR_RESET,
+    state: MIRROR_AGENT,
+    interaction: 'cancel-node-mirror-reset',
+    answers: ({ resets }: { resets: { git: number } }) => expect(resets.git).toBe(0),
+  },
+  ...(
+    [
+      [NODES, 409, 'no-mirror'],
+      [WRONG, 400, 'invalid-request'],
+      [UNKNOWN, 404, 'unknown-node'],
+      [AGENT, 403, null],
+      [STRANGER, 403, null],
+    ] as const
+  ).map(([state, status, code]): Case => ({
+    op: DELETE_MIRROR_RESET,
+    state,
+    interaction: 'cancel-node-mirror-reset',
+    refused: [status, code],
+  })),
 ];
 
 describe('qits-landing-app → nodes-control-goservice pact: the Nodes pages’ operations', () => {
