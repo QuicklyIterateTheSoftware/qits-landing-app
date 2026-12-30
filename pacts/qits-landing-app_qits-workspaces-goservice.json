@@ -6308,7 +6308,7 @@
             "app": "qits-landing-app",
             "interaction": "show-open-workspaces",
             "kind": "ui",
-            "route": "agents/workers, work/acceptance, work/archive, work/detail/:id, work/in-progress, work/orphaned, work/refinement, work/schedule"
+            "route": "work/acceptance, work/archive, work/detail/:id, work/in-progress, work/orphaned, work/refinement, work/schedule"
           }
         }
       },
