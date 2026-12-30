@@ -1,6 +1,7 @@
 import { qitsOperation } from '@qits/angular';
 import {
   dismissErrorIssue,
+  getContainerUsage,
   getErrorIssue,
   getMemoryReport,
   getMetricRule,
@@ -26,6 +27,7 @@ import {
   METRIC_RULE_ROWS,
   LIST_TELEMETRY_SOURCES,
   LIST_TELEMETRY_TRACES,
+  GET_CONTAINER_USAGE,
   GET_MEMORY_REPORT,
   SEARCH_TELEMETRY_LOGS,
 } from './observability.consumes';
@@ -200,4 +202,17 @@ export const MEMORY_REPORT = qitsOperation({
   method: 'GET',
   call: getMemoryReport,
   consumes: GET_MEMORY_REPORT,
+});
+
+/**
+ * What containers use now, by what they belong to (nodes-146): one pair of `kind` and `id` names a
+ * deployment (its application), a workspace (`ws-<row id>`) or a release request. An agent has no
+ * container of its own. An owner without a container is a 200 without owners.
+ */
+export const CONTAINER_USAGE = qitsOperation({
+  provider: 'qits-observability-goservice',
+  operationId: 'getContainerUsage',
+  method: 'GET',
+  call: getContainerUsage,
+  consumes: GET_CONTAINER_USAGE,
 });

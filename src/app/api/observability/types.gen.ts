@@ -135,6 +135,119 @@ export type MemoryDayDto = {
 };
 
 /**
+ * What containers use now (nodes-146), and those that ended within 24 hours. A null amount is not known, never 0.
+ */
+export type ContainerUsageResponse = {
+    at: string;
+    owners: Array<UsageOwnerDto>;
+    /**
+     * The nodes that the containers of this answer run on.
+     */
+    nodes: Array<UsageNodeDto>;
+    total: UsageDto;
+};
+
+/**
+ * The figures of one container, or summed.
+ */
+export type UsageDto = {
+    /**
+     * How many of the containers run and were read within 5 minutes. The amounts of now are of these.
+     */
+    running: number;
+    /**
+     * memory.current, with the page cache.
+     */
+    usageBytes: number | null;
+    /**
+     * container.memory.anon: what a limit is judged by.
+     */
+    workingSetBytes: number | null;
+    /**
+     * usageBytes less the files that can be taken back, as releases count it.
+     */
+    inUseBytes: number | null;
+    /**
+     * Null without a limit; of a sum also when one of the containers has none.
+     */
+    limitBytes: number | null;
+    /**
+     * memory.peak, with the page cache; of a sum the highest of one container.
+     */
+    peakBytes: number | null;
+    /**
+     * The highest of the readings every 5 s; of a sum the highest of one container.
+     */
+    workingSetPeakBytes: number | null;
+    inUsePeakBytes: number | null;
+    /**
+     * Also of containers that ended.
+     */
+    oomKills: number;
+    limitHits: number;
+    oomEvents: number;
+    /**
+     * Processors used, on average between the last two readings. Null after the first one.
+     */
+    cpuCores: number | null;
+    /**
+     * Processor time since the container started.
+     */
+    cpuSeconds: number | null;
+    /**
+     * Since the container started. Null where it is not known, as on ZFS.
+     */
+    diskReadBytes: number | null;
+    diskWriteBytes: number | null;
+};
+
+export type UsageOwnerDto = {
+    /**
+     * deployment, workspace, release, other, or unknown when nothing says whose the container is.
+     */
+    kind: string;
+    /**
+     * The application; ws-<number>; the release request; a name for people. An agent has no container of its own: ask for its workspace.
+     */
+    id: string;
+    use: UsageDto;
+    containers: Array<UsageContainerDto>;
+};
+
+export type UsageContainerDto = {
+    id: string;
+    name: string;
+    node: string;
+    version: string | null;
+    running: boolean;
+    firstSeenAt: string;
+    /**
+     * When it was last read.
+     */
+    seenAt: string;
+    use: UsageDto;
+};
+
+/**
+ * A node: what the whole machine uses, and the sum of its containers in this answer.
+ */
+export type UsageNodeDto = {
+    name: string;
+    seenAt: string | null;
+    cores: number | null;
+    cpuCores: number | null;
+    cpuSeconds: number | null;
+    memoryBytes: number | null;
+    usedBytes: number | null;
+    /**
+     * Of the whole machine since it started. Null on ZFS.
+     */
+    diskReadBytes: number | null;
+    diskWriteBytes: number | null;
+    containers: UsageDto;
+};
+
+/**
  * The daily memory table (qits-3830) over the last `days` UTC days.
  */
 export type MemoryReportResponse = {
@@ -216,9 +329,8 @@ export type MemoryVersionDto = {
 };
 
 export type MetricRuleDto = {
-    repositoryId: string;
     /**
-     * The project's slug; null when qits-projects did not answer
+     * The project's slug; null only when the release named the project by its id and qits-projects does not know that id or did not answer
      */
     projectSlug: string | null;
     repoName: string;
@@ -283,7 +395,7 @@ export type SearchTelemetryRecordsRequest = {
      */
     limit?: number;
     /**
-     * A key from /telemetry/sources. Absent: every source.
+     * A key from /telemetry/sources. Absent: every source; a workspace's records then match only the groups with a condition on the resource key qits.workspace.id other than its absence.
      */
     source?: string;
 };
@@ -404,17 +516,25 @@ export type TelemetryMetricSeriesPoint = {
 };
 
 /**
- * One addressable bucket of the telemetry buffer.
+ * One addressable bucket of the telemetry buffer. A workspace's key is _workspace/<project>/<repository>/ws-<id>; what the programs in it sent has a bucket of its own, with /programs at the end, which only the key finds.
  */
 export type TelemetrySource = {
+    /**
+     * The bucket identifier passed back to the source parameter. For a target runner's logs, this stays _service/qits-target-<UUID> because a target's name can be changed or reused.
+     */
     key: string;
     kind: TelemetrySourceKind;
-    label: string;
-    repositoryId: string | null;
     /**
-     * The name the repository had at its newest release this service loaded; null when the bucket is no workspace's, or when no release of the repository has been loaded
+     * Human-readable label for the bucket. For a live target runner's logs, this is qits-target-<name>; it falls back to qits-target-<UUID> when the target no longer exists or qits-system cannot be reached.
+     */
+    label: string;
+    /**
+     * The name alone of a workspace's repository, which the parameter repositoryId takes; the parameters never find the bucket of its programs; null when the bucket is no workspace's
      */
     repoName: string | null;
+    /**
+     * What the parameter workspaceId takes: ws-<id>; null when the bucket is no workspace's
+     */
     workspaceId: string | null;
     services: Array<TelemetrySourceService>;
     spans: number;
@@ -460,22 +580,42 @@ export type TelemetrySpanDto = {
 };
 
 export type TelemetryStoreCaps = {
-    spansPerSource: number;
-    logsPerSource: number;
+    /**
+     * The most metric series the store keeps for one source. Metrics that declare their own series limit are not counted.
+     */
     metricSeriesPerSource: number;
+    /**
+     * The most points of a series that one answer gives. It does not limit what the store keeps.
+     */
     pointsPerSeries: number;
 };
 
 /**
- * The in-memory buffer's own state.
+ * The telemetry store's own state. The store is held in Postgres.
  */
 export type TelemetryStoreState = {
     startedAt: Instant;
+    /**
+     * The estimated size of the stored records, not their disk use. It counts only the sources the caller may see.
+     */
     totalBytes: number;
-    maxTotalBytes: number;
+    /**
+     * maxSources times maxBytesPerSource: the bound on the estimated record sizes of the whole store, not on disk use.
+     */
+    totalBytesBound: number;
+    /**
+     * The most estimated record bytes the store keeps for one source, not disk use.
+     */
     maxBytesPerSource: number;
     caps: TelemetryStoreCaps;
+    /**
+     * The sources the caller may see. maxSources limits the sources of the whole store.
+     */
     sourceCount: number;
+    /**
+     * The most sources the whole store keeps.
+     */
+    maxSources: number;
     evictedSpans: number;
     evictedLogs: number;
     droppedMetricSeries: number;
@@ -731,16 +871,62 @@ export type GetMemoryReportResponses = {
 
 export type GetMemoryReportResponse = GetMemoryReportResponses[keyof GetMemoryReportResponses];
 
+export type GetContainerUsageData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only what is of this kind: deployment, workspace, release, other or unknown.
+         */
+        kind?: string;
+        /**
+         * Only this one of its kind, such as an application or ws-<number>. It needs a kind.
+         */
+        id?: string;
+    };
+    url: '/observability/api/memory/containers';
+};
+
+export type GetContainerUsageErrors = {
+    /**
+     * an unknown kind, or an id without one
+     */
+    400: ErrorMessage;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * This process keeps no use of containers
+     */
+    503: ErrorMessage;
+};
+
+export type GetContainerUsageError = GetContainerUsageErrors[keyof GetContainerUsageErrors];
+
+export type GetContainerUsageResponses = {
+    /**
+     * OK
+     */
+    200: ContainerUsageResponse;
+};
+
+export type GetContainerUsageResponse = GetContainerUsageResponses[keyof GetContainerUsageResponses];
+
 export type ListMetricRulesData = {
     body?: never;
     path?: never;
     query?: {
         /**
-         * Only the rules of this project: its slug or name; its id works too.
+         * Only the rules of this project: its slug or name.
          */
         project?: string;
         /**
-         * Only the rules of this repository: its name, or its id. A name that several projects have needs project (409).
+         * Only the rules of this repository: its name. A name that several projects have needs project (409).
          */
         repositoryId?: string;
         /**
@@ -793,7 +979,7 @@ export type GetMetricRuleData = {
     body?: never;
     path: {
         /**
-         * The repository's name, or its id. A name that several projects have needs project (409).
+         * The repository's name. One that several projects have needs project (409).
          */
         repositoryId: string;
         /**
@@ -803,7 +989,7 @@ export type GetMetricRuleData = {
     };
     query?: {
         /**
-         * The repository's project: its slug or name; its id works too. Needed when several projects have a repository of the name.
+         * The repository's project: its slug or name. Needed when several projects have a repository of the name.
          */
         project?: string;
     };
@@ -853,7 +1039,7 @@ export type ListTelemetryErrorsData = {
          */
         limit?: number;
         /**
-         * With workspaceId, the bucket of one workspace: its repository's id.
+         * With workspaceId, one workspace: the name of its repository, such as qits-qits, or <project>/<name>. An id (UUID) finds nothing.
          */
         repositoryId?: string;
         /**
@@ -865,11 +1051,11 @@ export type ListTelemetryErrorsData = {
          */
         sinceMinutes?: number;
         /**
-         * The bucket: a key as `qits observe sources` lists it, such as _service/qits-ci. Wins over repositoryId and workspaceId.
+         * The bucket: a key as `qits observe sources` lists it, such as _service/qits-ci. Wins over repositoryId and workspaceId. A workspace of a project the caller may not read answers as one that does not exist.
          */
         source?: string;
         /**
-         * With repositoryId, the bucket of one workspace: its id.
+         * With repositoryId, one workspace: ws-<id>, such as ws-1000089, or the id alone.
          */
         workspaceId?: string;
     };
@@ -910,11 +1096,20 @@ export type SearchTelemetryLogsData = {
         limit?: number;
         minSeverity?: string;
         query?: string;
+        /**
+         * With workspaceId, one workspace: the name of its repository, such as qits-qits, or <project>/<name>. An id (UUID) finds nothing.
+         */
         repositoryId?: string;
         service?: string;
         sinceMinutes?: number;
+        /**
+         * The bucket: a key as `qits observe sources` lists it, such as _service/qits-ci. Wins over repositoryId and workspaceId. A workspace of a project the caller may not read answers as one that does not exist. Without any of the three, the logs of every service, and no workspace's.
+         */
         source?: string;
         traceId?: string;
+        /**
+         * With repositoryId, one workspace: ws-<id>, such as ws-1000089, or the id alone.
+         */
         workspaceId?: string;
     };
     url: '/observability/api/telemetry/logs';
@@ -952,7 +1147,7 @@ export type ListTelemetryMetricsData = {
     query?: {
         name?: string;
         /**
-         * With workspaceId, the bucket of one workspace: its repository's id.
+         * With workspaceId, one workspace: the name of its repository, such as qits-qits, or <project>/<name>. An id (UUID) finds nothing.
          */
         repositoryId?: string;
         /**
@@ -960,11 +1155,11 @@ export type ListTelemetryMetricsData = {
          */
         service?: string;
         /**
-         * The bucket: a key as `qits observe sources` lists it, such as _service/qits-ci. Wins over repositoryId and workspaceId.
+         * The bucket: a key as `qits observe sources` lists it, such as _service/qits-ci. Wins over repositoryId and workspaceId. A workspace of a project the caller may not read answers as one that does not exist.
          */
         source?: string;
         /**
-         * With repositoryId, the bucket of one workspace: its id.
+         * With repositoryId, one workspace: ws-<id>, such as ws-1000089, or the id alone.
          */
         workspaceId?: string;
     };
@@ -1004,7 +1199,7 @@ export type ListTelemetryMetricSeriesData = {
         attr?: Array<string>;
         name?: string;
         /**
-         * With workspaceId, the bucket of one workspace: its repository's id.
+         * With workspaceId, one workspace: the name of its repository, such as qits-qits, or <project>/<name>. An id (UUID) finds nothing.
          */
         repositoryId?: string;
         /**
@@ -1012,11 +1207,11 @@ export type ListTelemetryMetricSeriesData = {
          */
         service?: string;
         /**
-         * The bucket: a key as `qits observe sources` lists it, such as _service/qits-ci. Wins over repositoryId and workspaceId.
+         * The bucket: a key as `qits observe sources` lists it, such as _service/qits-ci. Wins over repositoryId and workspaceId. A workspace of a project the caller may not read answers as one that does not exist.
          */
         source?: string;
         /**
-         * With repositoryId, the bucket of one workspace: its id.
+         * With repositoryId, one workspace: ws-<id>, such as ws-1000089, or the id alone.
          */
         workspaceId?: string;
     };
@@ -1091,7 +1286,7 @@ export type ListSlowSpansData = {
          */
         limit?: number;
         /**
-         * With workspaceId, the bucket of one workspace: its repository's id.
+         * With workspaceId, one workspace: the name of its repository, such as qits-qits, or <project>/<name>. An id (UUID) finds nothing.
          */
         repositoryId?: string;
         /**
@@ -1104,7 +1299,7 @@ export type ListSlowSpansData = {
         sinceMinutes?: number;
         sort?: string;
         /**
-         * The bucket: a key as `qits observe sources` lists it, such as _service/qits-ci. Wins over repositoryId and workspaceId.
+         * The bucket: a key as `qits observe sources` lists it, such as _service/qits-ci. Wins over repositoryId and workspaceId. A workspace of a project the caller may not read answers as one that does not exist.
          */
         source?: string;
         /**
@@ -1112,7 +1307,7 @@ export type ListSlowSpansData = {
          */
         thresholdMs?: number;
         /**
-         * With repositoryId, the bucket of one workspace: its id.
+         * With repositoryId, one workspace: ws-<id>, such as ws-1000089, or the id alone.
          */
         workspaceId?: string;
     };
@@ -1204,12 +1399,21 @@ export type ListTelemetryTracesData = {
     path?: never;
     query?: {
         limit?: number;
+        /**
+         * With workspaceId, one workspace: the name of its repository, such as qits-qits, or <project>/<name>. An id (UUID) finds nothing.
+         */
         repositoryId?: string;
         service?: string;
         sinceMinutes?: number;
         sort?: string;
+        /**
+         * The bucket: a key as `qits observe sources` lists it, such as _service/qits-ci. Wins over repositoryId and workspaceId. A workspace of a project the caller may not read answers as one that does not exist.
+         */
         source?: string;
         thresholdMs?: number;
+        /**
+         * With repositoryId, one workspace: ws-<id>, such as ws-1000089, or the id alone.
+         */
         workspaceId?: string;
     };
     url: '/observability/api/telemetry/traces';
@@ -1247,8 +1451,17 @@ export type GetTelemetryTraceData = {
         traceId: string;
     };
     query?: {
+        /**
+         * With workspaceId, one workspace: the name of its repository, such as qits-qits, or <project>/<name>. An id (UUID) finds nothing.
+         */
         repositoryId?: string;
+        /**
+         * The bucket: a key as `qits observe sources` lists it, such as _service/qits-ci. Wins over repositoryId and workspaceId. A workspace of a project the caller may not read answers as one that does not exist.
+         */
         source?: string;
+        /**
+         * With repositoryId, one workspace: ws-<id>, such as ws-1000089, or the id alone.
+         */
         workspaceId?: string;
     };
     url: '/observability/api/telemetry/traces/{traceId}';

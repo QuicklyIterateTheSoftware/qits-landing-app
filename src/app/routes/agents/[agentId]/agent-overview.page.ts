@@ -39,6 +39,7 @@ import { ACTIVE_AGENTS } from '$core/workspaces/agents.operations';
 import { OPEN_AGENT } from '$core/workspaces/open-agent';
 import { ActiveAgents } from '$core/workspaces/active-agents';
 import { AgentWaitLine } from '$patterns/agents/agent-wait/agent-wait';
+import { ContainerUse } from '$patterns/observability/container-use/container-use';
 import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { EmptyText } from '$ui/components/spinner/empty-text';
@@ -52,6 +53,9 @@ import { Tag } from '$ui/components/tag/tag';
  * part in, in every project too (qits-5418; as qits-release orders them: open first, then the newest; read a chunk at a time, one more
  * than shows, which says whether there are more) and its open waits, each with
  * since when and until when. A long list shows in chunks (`OVERVIEW_CHUNK`).
+ *
+ * What the container of its workspace uses (`app-container-use`, nodes-146) shows here too; with how
+ * many ACTIVE agents it shares that container.
  *
  * The agent is the layout's (`OPEN_AGENT`), the waits the ACTIVE agents'
  * (`ActiveAgents`, the shell's one read; an agent that is not ACTIVE holds none). In the
@@ -67,6 +71,7 @@ import { Tag } from '$ui/components/tag/tag';
   imports: [
     AgentWaitLine,
     Chip,
+    ContainerUse,
     EmptyText,
     LoadFailure,
     QitsEntity,
@@ -139,6 +144,8 @@ import { Tag } from '$ui/components/tag/tag';
         </p>
       </ui-spinner>
     </section>
+
+    <app-container-use kind="workspace" [owned]="container()" [agents]="sharing()" />
 
     <section aria-labelledby="agent-requests">
       <h2 id="agent-requests" class="m-0 mb-2 text-base font-semibold text-fg">Release requests</h2>
@@ -308,6 +315,17 @@ export class AgentOverviewPage {
   protected readonly waits = computed(
     () => this.active.agents().find((a) => a.agentId === this.assigneeId())?.waits ?? [],
   );
+
+  /** The container the agent works in: that of its workspace (nodes-146). */
+  protected readonly container = computed(() => {
+    const workspace = this.open.agent()?.workspaceRowId;
+    return workspace ? `ws-${workspace}` : undefined;
+  });
+  /** How many agents work in it. */
+  protected readonly sharing = computed(() => {
+    const workspace = this.open.agent()?.workspaceRowId;
+    return this.active.agents().filter((agent) => agent.workspaceRowId === workspace).length;
+  });
 
   protected readonly workState = computed(() => loadState(this.work));
   protected readonly requestsState = computed(() => loadState(this.requests));

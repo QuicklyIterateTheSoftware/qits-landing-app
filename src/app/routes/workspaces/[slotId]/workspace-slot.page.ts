@@ -28,6 +28,7 @@ import {
   WORKSPACE_REFRESH_DEBOUNCE_MS,
 } from '$core/workspaces/workspace-events';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
+import { ContainerUse } from '$patterns/observability/container-use/container-use';
 import { AdhocActions } from '$patterns/workspaces/adhoc-actions/adhoc-actions';
 import { AgentRow } from '$patterns/workspaces/agent-row/agent-row';
 import { ContainerActions } from '$patterns/workspaces/container-actions/container-actions';
@@ -58,6 +59,8 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * lifecycle event about this slot (at most once a second) and after a container verb. A slot that
  * resolved answers 404: "This workspace is gone". In the browser only.
  *
+ * What its container uses is `app-container-use` (nodes-146), which reads for itself.
+ *
  * What it shows carries the data marks (qits-2141): the slot's content is the slot (`qitsEntity`,
  * by `id`, from `SLOT_DETAIL`; `app-slot-status` marks its fields), the agents' list names
  * `SLOT_AGENTS` (each `app-agent-row` marks its agent), and the container's verbs are handed that
@@ -77,6 +80,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
     AdhocActions,
     AgentRow,
     ContainerActions,
+    ContainerUse,
     HarnessSetup,
     PageLayoutComponent,
     QitsEntity,
@@ -131,6 +135,11 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
               @if (opens() && processId(); as processId) {
                 <app-starting-log [processId]="processId" />
               }
+              <app-container-use
+                kind="workspace"
+                [owned]="slot.id ? 'ws-' + slot.id : undefined"
+                [agents]="agents().length"
+              />
               <section class="flex flex-col gap-3" aria-labelledby="slot-agents">
                 <h2 id="slot-agents" class="m-0 text-base font-semibold text-fg">Agents</h2>
                 <ui-spinner [state]="agentsState()" class="min-h-12">

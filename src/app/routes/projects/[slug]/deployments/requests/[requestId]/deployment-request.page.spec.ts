@@ -8,6 +8,7 @@ import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { filter, Subject } from 'rxjs';
 import { client as deploymentsClient } from '../../../../../../api/deployments/client.gen';
 import { provideHeyApiClient } from '../../../../../../api/deployments/client/client.gen';
+import { client as observabilityClient } from '../../../../../../api/observability/client.gen';
 import { client as nodesClient } from '../../../../../../api/nodes/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
@@ -57,6 +58,8 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
     let http: HttpTestingController;
     let events: Subject<DomainEvent>;
     let streams: FakeLiveStreams;
+    /** What was asked of the use of its containers. */
+    let usage: string[];
     const releaseReload = vi.fn();
     const recorded = (state: string) => deploymentsGoldenMaster(state, 'getDeploymentRequest');
 
@@ -80,6 +83,7 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
           provideHttpClientTesting(),
           provideHeyApiClient(deploymentsClient),
           provideHeyApiClient(nodesClient),
+          provideHeyApiClient(observabilityClient),
           { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
           {
             provide: DomainEvents,
@@ -115,7 +119,11 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
       http = TestBed.inject(HttpTestingController);
     });
 
-    afterEach(() => http.verify());
+    afterEach(() => {
+      // What its containers use is asked too once an answer brings the deployment.
+      reads('/observability/api/memory/containers');
+      http.verify();
+    });
 
     const reads = (path: string) =>
       http.match((req) => req.urlWithParams.split('?')[0] === path && req.method === 'GET');
@@ -133,6 +141,10 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
         if (typeof services === 'number') read.flush(null, { status: services, statusText: 'No' });
         else read.flush(services);
       }
+      usage = reads('/observability/api/memory/containers').map((read) => {
+        read.flush({ owners: [] });
+        return read.request.urlWithParams;
+      });
       await settle();
       if (answerSides) {
         const [tier] = reads(TIER);
@@ -189,6 +201,18 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
       const commit = element.querySelector('code[title]');
       expect(commit?.getAttribute('title')).toBe(recorded(DEPLOYED).deployment.commitSha);
       expect(commit?.textContent?.trim()).toBe(recorded(DEPLOYED).deployment.commitSha.slice(0, 7));
+    });
+
+    it('asks what the containers of its application use, once it was deployed (nodes-146)', async () => {
+      await render(DEPLOYED);
+      const { applicationName } = recorded(DEPLOYED).deploymentRequest;
+      expect(usage).toHaveLength(1);
+      expect(usage[0]).toContain(`?kind=deployment&id=${applicationName}`);
+    });
+
+    it('asks nothing of it before a deployment (nodes-146)', async () => {
+      await render(HELD);
+      expect(usage).toEqual([]);
     });
 
     it('leads from the container to the page of its service in Nodes (qits-5769)', async () => {

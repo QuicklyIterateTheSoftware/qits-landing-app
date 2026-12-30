@@ -420,9 +420,21 @@ function innermostRouted(root: HTMLElement): HTMLElement {
   return routed;
 }
 
+/** The read of `app-container-use`. */
+const CONTAINER_USE_PATH = '/observability/api/memory/containers';
+
 /** Answers every open frame read its `reads` do not leave to the spec; true if it answered one. */
 async function answerFrameReads(http: HttpTestingController, reads: FrameReads): Promise<boolean> {
   let answered = false;
+  // What a page's containers use (`app-container-use`, nodes-146): a qits-observability from before
+  // the read, as no recording holds an answer yet. The page then shows nothing of it.
+  for (const request of http.match((req) =>
+    req.urlWithParams.split('?')[0].endsWith(CONTAINER_USE_PATH),
+  )) {
+    if (request.cancelled) continue;
+    request.flush(null, { status: 404, statusText: 'Not Found' });
+    answered = true;
+  }
   for (const read of FRAME_READS) {
     const state = reads[read.key] ?? read.fallback;
     if (state === 'unanswered') continue;

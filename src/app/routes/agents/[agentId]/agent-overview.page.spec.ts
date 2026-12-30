@@ -7,6 +7,7 @@ import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import type { AgentDetail } from '$core/workspaces/agents.consumes';
 import { OPEN_AGENT } from '$core/workspaces/open-agent';
+import { client as observabilityClient } from '../../../api/observability/client.gen';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { client as releaseClient } from '../../../api/release/client.gen';
 import { client as workspacesClient } from '../../../api/workspaces/client.gen';
@@ -35,6 +36,7 @@ describe('AgentOverviewPage', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideHeyApiClient(observabilityClient),
         provideHeyApiClient(projectsClient),
         provideHeyApiClient(releaseClient),
         provideHeyApiClient(workspacesClient),
@@ -72,6 +74,25 @@ describe('AgentOverviewPage', () => {
     [...element.querySelectorAll('li')].map((li) => li.textContent?.replace(/\s+/g, ' ').trim());
   const empty = (element: HTMLElement) => element.querySelector('p[uiEmptyText]')!;
   const failure = (element: HTMLElement) => element.querySelector('ui-load-failure')!;
+
+  it('shows what the container it shares with other agents uses (nodes-146)', async () => {
+    const fixture = create({ agentId: AGENT_ID, name: null, kind: null, workspaceRowId: 7 });
+    await run(fixture);
+    http.expectOne(WAITS_URL).flush({
+      agents: [
+        { agentId: AGENT_ID, workspaceRowId: 7 },
+        { agentId: 'beside it', workspaceRowId: 7 },
+        { agentId: 'elsewhere', workspaceRowId: 8 },
+      ],
+    });
+    const [asked] = http.match((r) => r.url.includes('/observability/api/memory/containers?'));
+    expect(asked.request.urlWithParams).toContain('?kind=workspace&id=ws-7');
+    asked.flush({ owners: [{ kind: 'workspace', id: 'ws-7', use: { running: 1 } }] });
+    await run(fixture);
+    expect(fixture.nativeElement.querySelector('[data-shared]').textContent).toContain(
+      '2 agents share this container',
+    );
+  });
 
   it('lists the work of every project, the release requests and the waits, each linked', async () => {
     const fixture = create();

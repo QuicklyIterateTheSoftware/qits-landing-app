@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DismissErrorIssueData, DismissErrorIssueErrors, DismissErrorIssueResponses, GetErrorIssueData, GetErrorIssueErrors, GetErrorIssueResponses, GetMemoryReportData, GetMemoryReportErrors, GetMemoryReportResponses, GetMetricRuleData, GetMetricRuleErrors, GetMetricRuleResponses, GetTelemetryStoreData, GetTelemetryStoreErrors, GetTelemetryStoreResponses, GetTelemetryTraceData, GetTelemetryTraceErrors, GetTelemetryTraceResponses, ListErrorIssuesData, ListErrorIssuesErrors, ListErrorIssuesResponses, ListMetricRulesData, ListMetricRulesErrors, ListMetricRulesResponses, ListSlowSpansData, ListSlowSpansErrors, ListSlowSpansResponses, ListTelemetryErrorsData, ListTelemetryErrorsErrors, ListTelemetryErrorsResponses, ListTelemetryMetricsData, ListTelemetryMetricSeriesData, ListTelemetryMetricSeriesErrors, ListTelemetryMetricSeriesResponses, ListTelemetryMetricsErrors, ListTelemetryMetricsResponses, ListTelemetrySourcesData, ListTelemetrySourcesErrors, ListTelemetrySourcesResponses, ListTelemetryTracesData, ListTelemetryTracesErrors, ListTelemetryTracesResponses, SearchTelemetryLogsData, SearchTelemetryLogsErrors, SearchTelemetryLogsResponses, SearchTelemetryRecordsData, SearchTelemetryRecordsErrors, SearchTelemetryRecordsResponses } from './types.gen';
+import type { DismissErrorIssueData, DismissErrorIssueErrors, DismissErrorIssueResponses, GetContainerUsageData, GetContainerUsageErrors, GetContainerUsageResponses, GetErrorIssueData, GetErrorIssueErrors, GetErrorIssueResponses, GetMemoryReportData, GetMemoryReportErrors, GetMemoryReportResponses, GetMetricRuleData, GetMetricRuleErrors, GetMetricRuleResponses, GetTelemetryStoreData, GetTelemetryStoreErrors, GetTelemetryStoreResponses, GetTelemetryTraceData, GetTelemetryTraceErrors, GetTelemetryTraceResponses, ListErrorIssuesData, ListErrorIssuesErrors, ListErrorIssuesResponses, ListMetricRulesData, ListMetricRulesErrors, ListMetricRulesResponses, ListSlowSpansData, ListSlowSpansErrors, ListSlowSpansResponses, ListTelemetryErrorsData, ListTelemetryErrorsErrors, ListTelemetryErrorsResponses, ListTelemetryMetricsData, ListTelemetryMetricSeriesData, ListTelemetryMetricSeriesErrors, ListTelemetryMetricSeriesResponses, ListTelemetryMetricsErrors, ListTelemetryMetricsResponses, ListTelemetrySourcesData, ListTelemetrySourcesErrors, ListTelemetrySourcesResponses, ListTelemetryTracesData, ListTelemetryTracesErrors, ListTelemetryTracesResponses, SearchTelemetryLogsData, SearchTelemetryLogsErrors, SearchTelemetryLogsResponses, SearchTelemetryRecordsData, SearchTelemetryRecordsErrors, SearchTelemetryRecordsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -57,7 +57,20 @@ export const getMemoryReport = <ThrowOnError extends boolean = false>(options?: 
 });
 
 /**
+ * What containers use now
+ *
+ * The use of every container by its owner, one pair of kind and id. A caller bound to a project sees deployments only.
+ */
+export const getContainerUsage = <ThrowOnError extends boolean = false>(options?: Options<GetContainerUsageData, ThrowOnError>): RequestResult<GetContainerUsageResponses, GetContainerUsageErrors, ThrowOnError> => (options?.client ?? client).get<GetContainerUsageResponses, GetContainerUsageErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/observability/api/memory/containers',
+    ...options
+});
+
+/**
  * List
+ *
+ * An id of the project or the repository is still taken in place of its name.
  */
 export const listMetricRules = <ThrowOnError extends boolean = false>(options?: Options<ListMetricRulesData, ThrowOnError>): RequestResult<ListMetricRulesResponses, ListMetricRulesErrors, ThrowOnError> => (options?.client ?? client).get<ListMetricRulesResponses, ListMetricRulesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -67,6 +80,8 @@ export const listMetricRules = <ThrowOnError extends boolean = false>(options?: 
 
 /**
  * Get
+ *
+ * An id of the project or the repository is still taken in place of its name.
  */
 export const getMetricRule = <ThrowOnError extends boolean = false>(options: Options<GetMetricRuleData, ThrowOnError>): RequestResult<GetMetricRuleResponses, GetMetricRuleErrors, ThrowOnError> => (options.client ?? client).get<GetMetricRuleResponses, GetMetricRuleErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

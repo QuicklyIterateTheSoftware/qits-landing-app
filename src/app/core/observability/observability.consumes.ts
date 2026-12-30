@@ -1,5 +1,6 @@
 import type {
   DismissErrorIssueResponses,
+  GetContainerUsageResponses,
   GetErrorIssueResponses,
   GetMemoryReportResponses,
   GetMetricRuleResponses,
@@ -292,6 +293,35 @@ export const GET_MEMORY_REPORT = [
 ] as const;
 
 /**
+ * `getContainerUsage` (nodes-146): what the containers of one owner use now, added up, and each of
+ * them. `running` counts those that run and were read within five minutes; an amount that is null
+ * is not known.
+ */
+export const GET_CONTAINER_USAGE = [
+  'owners[].kind',
+  'owners[].id',
+  'owners[].use.running',
+  'owners[].use.workingSetBytes',
+  'owners[].use.usageBytes',
+  'owners[].use.limitBytes',
+  'owners[].use.workingSetPeakBytes',
+  'owners[].use.oomKills',
+  'owners[].use.limitHits',
+  'owners[].use.cpuCores',
+  'owners[].use.diskReadBytes',
+  'owners[].use.diskWriteBytes',
+  'owners[].containers[].id',
+  'owners[].containers[].name',
+  'owners[].containers[].node',
+  'owners[].containers[].version',
+  'owners[].containers[].running',
+  'owners[].containers[].use.workingSetBytes',
+  'owners[].containers[].use.limitBytes',
+  'owners[].containers[].use.workingSetPeakBytes',
+  'owners[].containers[].use.oomKills',
+] as const;
+
+/**
  * `T` with every field optional, at any depth; a map (`attributes`) stays as it is. The shaping
  * functions and the pages take an answer this way, so that they hold for a part of one: an answer
  * that is not read yet, or the few fields a function shapes.
@@ -412,3 +442,14 @@ export type MemoryServiceRow = NonNullable<MemoryReport['services']>[number];
 
 /** One deployed version of a service. */
 export type MemoryVersionRow = NonNullable<MemoryServiceRow['versions']>[number];
+
+/** What the containers of an owner use, cut to what `app-container-use` reads. */
+export type ContainerUsage = Partly<
+  Consumed<GetContainerUsageResponses[200], typeof GET_CONTAINER_USAGE>
+>;
+
+/** An owner with its containers. */
+export type UsageOwner = NonNullable<ContainerUsage['owners']>[number];
+
+/** One container of an owner. */
+export type UsageContainer = NonNullable<UsageOwner['containers']>[number];

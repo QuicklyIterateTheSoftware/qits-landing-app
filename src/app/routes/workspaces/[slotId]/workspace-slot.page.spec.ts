@@ -9,6 +9,7 @@ import { QITS_DOMAIN_EVENTS, type QitsDomainEvent } from '@qits/angular';
 import { Subject } from 'rxjs';
 import { SelectedProject } from '$core/projects/selected-project';
 import { WORKSPACE_REFRESH_DEBOUNCE_MS } from '$core/workspaces/workspace-events';
+import { client as observabilityClient } from '../../../api/observability/client.gen';
 import { client as workspacesClient } from '../../../api/workspaces/client.gen';
 import { provideHeyApiClient } from '../../../api/workspaces/client/client.gen';
 import {
@@ -43,6 +44,7 @@ describe('WorkspaceSlotPage (ad-hoc)', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(idpClient),
+        provideHeyApiClient(observabilityClient),
         provideHeyApiClient(workspacesClient),
         provideTestPlatformOrigins(),
         provideSignedInAs(),
@@ -90,6 +92,12 @@ describe('WorkspaceSlotPage (ad-hoc)', () => {
     expect(verbs).toContain('Remove');
     expect(setUp(element)?.textContent).toContain('in this workspace only');
     expect(element.querySelector('[data-leader-only]')).toBeNull();
+  });
+
+  it('asks what its container uses, by the workspace (nodes-146)', async () => {
+    await open(ME);
+    const [asked] = http.match((r) => r.url.includes('/observability/api/memory/containers?'));
+    expect(asked.request.urlWithParams).toContain('?kind=workspace&id=ws-1');
   });
 
   it('offers no harness setup while it does not run (qits-4758)', async () => {

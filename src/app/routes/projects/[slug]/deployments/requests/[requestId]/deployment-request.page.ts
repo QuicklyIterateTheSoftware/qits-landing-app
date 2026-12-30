@@ -64,6 +64,7 @@ import { isMissing } from '$core/resources/resource-family';
 import { loadState } from '$core/resources/load-state';
 import { DeploymentAutoStart } from '$patterns/deployments/deployment-auto-start/deployment-auto-start';
 import { DeploymentContainer } from '$patterns/deployments/deployment-container/deployment-container';
+import { ContainerUse } from '$patterns/observability/container-use/container-use';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
@@ -158,6 +159,7 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ActionButton,
+    ContainerUse,
     DeploymentAutoStart,
     DeploymentContainer,
     LoadFailure,
@@ -419,6 +421,14 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
                 </p>
               }
             </section>
+
+            @if (deployment()) {
+              <app-container-use
+                class="mt-6"
+                kind="deployment"
+                [owned]="request.applicationName ?? undefined"
+              />
+            }
           }
         </ui-spinner>
       </app-page-layout>

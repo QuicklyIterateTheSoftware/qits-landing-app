@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { DismissErrorIssueData, DismissErrorIssueResponse, GetErrorIssueData, GetErrorIssueResponse, GetMemoryReportData, GetMemoryReportResponse, GetMetricRuleData, GetMetricRuleResponse2, GetTelemetryStoreData, GetTelemetryStoreResponse, GetTelemetryTraceData, GetTelemetryTraceResponse2, ListErrorIssuesData, ListErrorIssuesResponse2, ListMetricRulesData, ListMetricRulesResponse2, ListSlowSpansData, ListSlowSpansResponse2, ListTelemetryErrorsData, ListTelemetryErrorsResponse2, ListTelemetryMetricsData, ListTelemetryMetricSeriesData, ListTelemetryMetricSeriesResponse2, ListTelemetryMetricsResponse2, ListTelemetrySourcesData, ListTelemetrySourcesResponse2, ListTelemetryTracesData, ListTelemetryTracesResponse2, SearchTelemetryLogsData, SearchTelemetryLogsResponse2, SearchTelemetryRecordsData, SearchTelemetryRecordsResponse2 } from '../types.gen';
+import type { DismissErrorIssueData, DismissErrorIssueResponse, GetContainerUsageData, GetContainerUsageResponse, GetErrorIssueData, GetErrorIssueResponse, GetMemoryReportData, GetMemoryReportResponse, GetMetricRuleData, GetMetricRuleResponse2, GetTelemetryStoreData, GetTelemetryStoreResponse, GetTelemetryTraceData, GetTelemetryTraceResponse2, ListErrorIssuesData, ListErrorIssuesResponse2, ListMetricRulesData, ListMetricRulesResponse2, ListSlowSpansData, ListSlowSpansResponse2, ListTelemetryErrorsData, ListTelemetryErrorsResponse2, ListTelemetryMetricsData, ListTelemetryMetricSeriesData, ListTelemetryMetricSeriesResponse2, ListTelemetryMetricsResponse2, ListTelemetrySourcesData, ListTelemetrySourcesResponse2, ListTelemetryTracesData, ListTelemetryTracesResponse2, SearchTelemetryLogsData, SearchTelemetryLogsResponse2, SearchTelemetryRecordsData, SearchTelemetryRecordsResponse2 } from '../types.gen';
 
 /**
  * List
@@ -49,7 +49,21 @@ export const getMemoryReportRequest = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
+ * What containers use now
+ *
+ * The use of every container by its owner, one pair of kind and id. A caller bound to a project sees deployments only.
+ */
+export const getContainerUsageRequest = <ThrowOnError extends boolean = false>(options?: Options<GetContainerUsageData, ThrowOnError>): HttpRequest<GetContainerUsageResponse> => (options?.client ?? client).requestOptions<GetContainerUsageResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/observability/api/memory/containers',
+    ...options
+});
+
+/**
  * List
+ *
+ * An id of the project or the repository is still taken in place of its name.
  */
 export const listMetricRulesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListMetricRulesData, ThrowOnError>): HttpRequest<ListMetricRulesResponse2> => (options?.client ?? client).requestOptions<ListMetricRulesResponse2, ThrowOnError>({
     responseStyle: 'data',
@@ -60,6 +74,8 @@ export const listMetricRulesRequest = <ThrowOnError extends boolean = false>(opt
 
 /**
  * Get
+ *
+ * An id of the project or the repository is still taken in place of its name.
  */
 export const getMetricRuleRequest = <ThrowOnError extends boolean = false>(options: Options<GetMetricRuleData, ThrowOnError>): HttpRequest<GetMetricRuleResponse2> => (options?.client ?? client).requestOptions<GetMetricRuleResponse2, ThrowOnError>({
     responseStyle: 'data',
@@ -203,7 +219,19 @@ export const getMemoryReportResource = <ThrowOnError extends boolean = false>(op
 });
 
 /**
+ * What containers use now
+ *
+ * The use of every container by its owner, one pair of kind and id. A caller bound to a project sees deployments only.
+ */
+export const getContainerUsageResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetContainerUsageData, ThrowOnError> | undefined) => httpResource<GetContainerUsageResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getContainerUsageRequest(opts) : undefined;
+});
+
+/**
  * List
+ *
+ * An id of the project or the repository is still taken in place of its name.
  */
 export const listMetricRulesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListMetricRulesData, ThrowOnError> | undefined) => httpResource<ListMetricRulesResponse2>(() => {
     const opts = options ? options() : undefined;
@@ -212,6 +240,8 @@ export const listMetricRulesResource = <ThrowOnError extends boolean = false>(op
 
 /**
  * Get
+ *
+ * An id of the project or the repository is still taken in place of its name.
  */
 export const getMetricRuleResource = <ThrowOnError extends boolean = false>(options: () => Options<GetMetricRuleData, ThrowOnError> | undefined) => httpResource<GetMetricRuleResponse2>(() => {
     const opts = options ? options() : undefined;
