@@ -45,7 +45,6 @@ import { ArtifactsMavenPackagePage } from './routes/projects/[slug]/components/[
 import { ArtifactsDaemonPage } from './routes/projects/[slug]/components/[repo]/artifacts/[store]/daemons/[daemon]/artifacts-daemon.page';
 import { ArtifactsDocsSitePage } from './routes/projects/[slug]/components/[repo]/artifacts/[store]/docs/[site]/artifacts-docs-site.page';
 import { ArtifactsNpmPackagePage } from './routes/projects/[slug]/components/[repo]/artifacts/[store]/packages/[package]/artifacts-npm-package.page';
-import { SwarmServicesPage } from './routes/system/swarm/services/swarm-services.page';
 import { MirrorRepositoryPage } from './routes/mirror/repositories/[repository]/mirror-repository.page';
 import { MirrorRepositoriesPage } from './routes/mirror/repositories/mirror-repositories.page';
 import { MirrorUpstreamsPage } from './routes/mirror/upstreams/mirror-upstreams.page';
@@ -53,20 +52,10 @@ import { OrchestratorProcessPage } from './routes/orchestrator/processes/[kind]/
 import { IdpClientsPage } from './routes/idp/clients/idp-clients.page';
 import { IdpUsersPage } from './routes/idp/users/idp-users.page';
 import { IdpDevicesPage } from './routes/idp/devices/idp-devices.page';
-import { SwarmServicePage } from './routes/system/swarm/services/[id]/swarm-service.page';
-import { SwarmNodesPage } from './routes/system/swarm/nodes/swarm-nodes.page';
-import { SwarmNodeLayout } from './routes/system/swarm/nodes/[id]/swarm-node.layout';
-import { SwarmNodeContainersPage } from './routes/system/swarm/nodes/[id]/containers/swarm-node-containers.page';
-import { SwarmNodeImagesPage } from './routes/system/swarm/nodes/[id]/images/swarm-node-images.page';
-import { SwarmNodeVolumesPage } from './routes/system/swarm/nodes/[id]/volumes/swarm-node-volumes.page';
-import { SwarmNodeNetworksPage } from './routes/system/swarm/nodes/[id]/networks/swarm-node-networks.page';
-import { SwarmConfigsPage } from './routes/system/swarm/configs/swarm-configs.page';
-import { SwarmConfigPage } from './routes/system/swarm/configs/[id]/swarm-config.page';
-import { SwarmSecretsPage } from './routes/system/swarm/secrets/swarm-secrets.page';
+import { NodeTerminalPage } from './routes/nodes/-/terminals/[terminal]/node-terminal.page';
 import { SystemTargetsPage } from './routes/system/targets/system-targets.page';
 import { SystemSigningKeysPage } from './routes/system/signing-keys/system-signing-keys.page';
 import { SystemEgressSecretsPage } from './routes/system/egress/secrets/system-egress-secrets.page';
-import { SystemTerminalPage } from './routes/system/terminals/[id]/system-terminal.page';
 
 /** The work section's own routes, under the layout, without its session guard. */
 const work = routes.find((route) => route.path === '')?.children ?? [];
@@ -484,84 +473,9 @@ describe('system routes (qits-2344)', () => {
   /** The routed components below the section's parent, which has none of its own. */
   const pages = async (url: string) => (await opened(url)).filter(Boolean);
 
-  it('opens the swarm services at system/swarm/services', async () => {
-    expect(await pages('/system/swarm/services')).toEqual([SwarmServicesPage]);
-    expect(TestBed.inject(Router).url).toBe('/system/swarm/services');
-  });
-
-  it.each(['/system', '/system/swarm'])('opens the swarm services at %s', async (url) => {
-    expect(await pages(url)).toEqual([SwarmServicesPage]);
-    expect(TestBed.inject(Router).url).toBe('/system/swarm/services');
-  });
-
-  it('opens one swarm service at system/swarm/services/:id (qits-2345)', async () => {
-    expect(await pages('/system/swarm/services/dev-qits-artifacts')).toEqual([SwarmServicePage]);
-    expect(TestBed.inject(Router).url).toBe('/system/swarm/services/dev-qits-artifacts');
-  });
-
-  it('opens the swarm nodes at system/swarm/nodes (qits-2346)', async () => {
-    expect(await pages('/system/swarm/nodes')).toEqual([SwarmNodesPage]);
-    expect(TestBed.inject(Router).url).toBe('/system/swarm/nodes');
-  });
-
-  it('opens one swarm node at system/swarm/nodes/:id (qits-2347)', async () => {
-    expect(await pages('/system/swarm/nodes/iwbwrdui2z0n62kqcjfo1erwh')).toEqual([SwarmNodeLayout]);
-    expect(TestBed.inject(Router).url).toBe('/system/swarm/nodes/iwbwrdui2z0n62kqcjfo1erwh');
-  });
-
-  it('opens a swarm node’s Containers tab at system/swarm/nodes/:id/containers (qits-2352)', async () => {
-    expect(await pages('/system/swarm/nodes/iwbwrdui2z0n62kqcjfo1erwh/containers')).toEqual([
-      SwarmNodeLayout,
-      SwarmNodeContainersPage,
-    ]);
-    expect(TestBed.inject(Router).url).toBe(
-      '/system/swarm/nodes/iwbwrdui2z0n62kqcjfo1erwh/containers',
-    );
-  });
-
-  it('opens a swarm node’s Images tab at system/swarm/nodes/:id/images (qits-2353)', async () => {
-    expect(await pages('/system/swarm/nodes/iwbwrdui2z0n62kqcjfo1erwh/images')).toEqual([
-      SwarmNodeLayout,
-      SwarmNodeImagesPage,
-    ]);
-    expect(TestBed.inject(Router).url).toBe('/system/swarm/nodes/iwbwrdui2z0n62kqcjfo1erwh/images');
-  });
-
-  it('opens a swarm node’s Volumes tab at system/swarm/nodes/:id/volumes (qits-2355)', async () => {
-    expect(await pages('/system/swarm/nodes/iwbwrdui2z0n62kqcjfo1erwh/volumes')).toEqual([
-      SwarmNodeLayout,
-      SwarmNodeVolumesPage,
-    ]);
-    expect(TestBed.inject(Router).url).toBe(
-      '/system/swarm/nodes/iwbwrdui2z0n62kqcjfo1erwh/volumes',
-    );
-  });
-
-  it('opens a swarm node’s Networks tab at system/swarm/nodes/:id/networks (qits-2354)', async () => {
-    expect(await pages('/system/swarm/nodes/iwbwrdui2z0n62kqcjfo1erwh/networks')).toEqual([
-      SwarmNodeLayout,
-      SwarmNodeNetworksPage,
-    ]);
-    expect(TestBed.inject(Router).url).toBe(
-      '/system/swarm/nodes/iwbwrdui2z0n62kqcjfo1erwh/networks',
-    );
-  });
-
-  it('opens the swarm configs at system/swarm/configs (qits-2348)', async () => {
-    expect(await pages('/system/swarm/configs')).toEqual([SwarmConfigsPage]);
-    expect(TestBed.inject(Router).url).toBe('/system/swarm/configs');
-  });
-
-  it('opens one swarm config at system/swarm/configs/:id (qits-2349)', async () => {
-    expect(await pages('/system/swarm/configs/ktnbjxoalbkvbvedmg1urrz8h')).toEqual([
-      SwarmConfigPage,
-    ]);
-    expect(TestBed.inject(Router).url).toBe('/system/swarm/configs/ktnbjxoalbkvbvedmg1urrz8h');
-  });
-
-  it('opens the swarm secrets at system/swarm/secrets (qits-2350)', async () => {
-    expect(await pages('/system/swarm/secrets')).toEqual([SwarmSecretsPage]);
-    expect(TestBed.inject(Router).url).toBe('/system/swarm/secrets');
+  it('redirects /system to system/targets (qits-5352)', async () => {
+    expect(await pages('/system')).toEqual([SystemTargetsPage]);
+    expect(TestBed.inject(Router).url).toBe('/system/targets');
   });
 
   it('opens the execution targets at system/targets (qits-2351)', async () => {
@@ -581,10 +495,9 @@ describe('system routes (qits-2344)', () => {
     expect(TestBed.inject(Router).url).toBe('/system/egress/secrets#PROJECT_QITS_GITHUB_BACKUP');
   });
 
-  it('opens one terminal at system/terminals/:id, its ?node= kept (qits-2356)', async () => {
-    const url =
-      '/system/terminals/00000000-0000-4000-8000-000000000003?node=iwbwrdui2z0n62kqcjfo1erwh';
-    expect(await pages(url)).toEqual([SystemTerminalPage]);
+  it('opens a node terminal at nodes/-/terminals/:terminal, keeping its query (qits-5352)', async () => {
+    const url = '/nodes/-/terminals/00000000-0000-4000-8000-000000000002?node=laptop';
+    expect(await pages(url)).toEqual([NodeTerminalPage]);
     expect(TestBed.inject(Router).url).toBe(url);
   });
 });
@@ -754,20 +667,8 @@ describe('entry points (qits-2049)', () => {
       'artifacts/repositories/:store/maven-packages/:coordinate',
       'artifacts/repositories/:store/docs/:site',
       'artifacts/repositories/:store/packages/:package',
-      'system/swarm/services/:id',
-      'system/swarm/services',
-      'system/swarm/nodes',
-      'system/swarm/nodes/:id',
-      'system/swarm/nodes/:id/containers',
-      'system/swarm/nodes/:id/images',
-      'system/swarm/nodes/:id/volumes',
-      'system/swarm/nodes/:id/networks',
-      'system/swarm/configs',
-      'system/swarm/configs/:id',
-      'system/swarm/secrets',
       'system/targets',
       'system/egress/secrets',
-      'system/terminals/:id',
       'mirror/upstreams',
       'mirror/repositories',
       'mirror/repositories/:repository',

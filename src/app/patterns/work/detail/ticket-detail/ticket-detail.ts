@@ -65,7 +65,7 @@ import { WorkFields, type WorkField } from '$patterns/work/detail/work-fields/wo
     } @else {
       <ui-markdown class="max-w-[48rem]" text="" [workProject]="slug()" />
     }
-    <app-work-dossier [pages]="pages()" [editFor]="dossierEditFor()" />
+    <app-work-dossier [pages]="pages()" [figures]="figures()" [editFor]="dossierEditFor()" />
     <app-work-comments [comments]="comments()" [entry]="entry()" [project]="slug()" />
   `,
 })
@@ -82,6 +82,8 @@ export class TicketDetail {
   });
   /** Its dossier's pages (`WORK_DOSSIER`): the page's read. */
   readonly pages = input.required<QitsResourceRef<DossierPages>>();
+  /** Where each of its figures and attachments loads from, by id (`figuresOf`). */
+  readonly figures = input<Readonly<Record<string, string>>>({});
 
   /** The item's own project's slug: the work ids the text names link with their briefs (qits-1898). */
   readonly slug = input.required<string>();

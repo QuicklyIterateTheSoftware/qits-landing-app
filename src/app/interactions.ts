@@ -1076,28 +1076,6 @@ export const INTERACTIONS = {
    */
   'show-nodes-usage': 'The nodes menu shows each node’s live CPU, memory, storage and leases',
   /**
-   * `swarm-service.page.ts` via `SWARM_SERVICE` (qits-2345): one swarm service's page shows its
-   * facts, rollout, environment keys and labels, mounts, networks and tasks. Refresh, and a
-   * deployment of its application going live or failing, read it again.
-   */
-  'show-swarm-service': 'A swarm service’s page shows its configuration and its tasks',
-  /**
-   * `swarm-services.page.ts`: a service row's name opens the service's page in this app,
-   * `system/swarm/services/:id` (qits-2345). Navigates only, and names no pact.
-   */
-  'open-swarm-service': 'A service of the swarm services list opens its page',
-  /**
-   * `swarm-service.page.ts`: the crumb back opens the swarm services list (qits-2345). Navigates
-   * only, and names no pact.
-   */
-  'leave-swarm-service': 'A swarm service’s page leads back to the services list',
-  /**
-   * `swarm-services.page.ts` via `SWARM_SERVICE_LIST` (qits-2344): the System section's services
-   * page lists the services of qits-system's swarm, each with a state derived from its replicas.
-   * Refresh, and a deployment going live or failing, read them again.
-   */
-  'show-swarm-services': 'The swarm services page lists the swarm’s services with their state',
-  /**
    * `mirror-upstreams.page.ts` via `UPSTREAM_LIST` (qits-2357): the Mirror section's upstreams
    * page lists the image registries qits-mirror fronts, each with its namespace, cached images and
    * registration date. Refresh reads them again (no event announces a change).
@@ -1194,116 +1172,6 @@ export const INTERACTIONS = {
    * (`dryRunnable`, gc; qits-2490).
    */
   'start-orchestrator-dry-run': 'Dry run on a process page starts a dry run and shows it',
-  /**
-   * `swarm-nodes.page.ts` via `SWARM_NODE_LIST` (qits-2346): the System section's nodes page lists
-   * the nodes of qits-system's swarm, each with its role, status, availability, manager status and
-   * engine version, the one qits-system runs on marked. Refresh reads them again.
-   */
-  'show-swarm-nodes': 'The swarm nodes page lists the swarm’s nodes with their status',
-  /**
-   * `swarm-node.layout.ts` via `SWARM_NODE` and `SWARM_NODE_TASKS` (qits-2347): one swarm node's
-   * page shows its status, facts and labels, and the tasks swarm placed on it. Refresh reads both
-   * again (no event announces a node change).
-   */
-  'show-swarm-node': 'A swarm node’s page shows its facts, labels and tasks',
-  /**
-   * `swarm-node-images.page.ts` via `NODE_IMAGE_LIST` (qits-2353): a swarm node's Images tab lists
-   * the images the node holds, with the containers using each and their total size; a node other
-   * than the one qits-system runs on is not read (or answers 409 `NODE_REMOTE`). Refresh reads
-   * again, and so does a deployment going live or failing.
-   */
-  'show-swarm-node-images': 'A swarm node’s Images tab lists the images the node holds',
-  /**
-   * `swarm-node-networks.page.ts` via `NODE_NETWORK_LIST` (qits-2354): a swarm node's Networks tab
-   * lists the docker networks of the node qits-system runs on (another node is not read). Refresh
-   * reads them again (no event announces a network change).
-   */
-  'show-swarm-node-networks': 'A swarm node’s Networks tab lists the node’s docker networks',
-  /**
-   * `swarm-nodes.page.ts`: a node row's hostname opens the node's page in this app,
-   * `system/swarm/nodes/:id` (qits-2347). Navigates only, and names no pact.
-   */
-  'open-swarm-node': 'A node of the swarm nodes list opens its page',
-  /**
-   * `swarm-node.layout.ts`: the crumb back opens the swarm nodes list (qits-2347). Navigates only,
-   * and names no pact.
-   */
-  'leave-swarm-node': 'A swarm node’s page leads back to the nodes list',
-  /**
-   * `swarm-node-containers.page.ts` via `NODE_CONTAINER_LIST` (qits-2352): a swarm node's
-   * Containers tab lists every container on the node qits-system runs on (`all=true`), filtered to
-   * the running ones by default; a node that is not that one is not read. Refresh reads it again
-   * (no event announces a container start, stop or death).
-   */
-  'show-swarm-node-containers': 'A swarm node’s Containers tab lists the node’s containers',
-  /**
-   * `swarm-node-containers.page.ts` via `NODE_CONTAINER_LOGS` (qits-2352): a container row's Logs
-   * opens a panel with the container's last 200 lines.
-   */
-  'show-swarm-node-container-logs': 'A container’s Logs on a swarm node shows its last 200 lines',
-  /**
-   * `swarm-node-containers.page.ts` via `OPEN_SYSTEM_TERMINAL` (qits-2356): a running container
-   * row's `bash` or `sh` opens an exec terminal in it and goes to the terminal's page, carrying the
-   * node as `?node=`; a refusal stays on the tab with the service's message.
-   */
-  'open-system-terminal': 'A running container’s bash or sh opens a terminal in it',
-  /**
-   * `system-terminal.page.ts` via `SYSTEM_TERMINAL` (qits-2356): a terminal's page reads the
-   * terminal once (its shell, container, creator and age), then attaches its screen to the
-   * terminal's socket; a gone terminal (404) is a note, with no socket.
-   */
-  'show-system-terminal': 'A terminal’s page shows the terminal and attaches its screen',
-  /**
-   * `system-terminal.page.ts` via `CLOSE_SYSTEM_TERMINAL` (qits-2356): Terminate ends the terminal
-   * and goes back to the containers tab it was opened from (else the nodes list); a refusal stays.
-   */
-  'terminate-system-terminal': 'Terminate on a terminal’s page ends the terminal',
-  /**
-   * `system-terminal.page.ts`: the back link leads to the containers tab the terminal was opened
-   * from (`?node=`), else to the nodes list (qits-2356). Navigates only, and names no pact.
-   */
-  'leave-system-terminal': 'A terminal’s page leads back to the containers or the nodes',
-  /**
-   * `swarm-node-volumes.page.ts` via `NODE_VOLUME_LIST` (qits-2355): a swarm node page's Volumes
-   * tab lists the volumes of the node qits-system runs on, the unused ones marked, the anonymous
-   * ones hidden until asked for. Refresh reads them again (no event announces a volume change).
-   */
-  'show-swarm-node-volumes': 'A swarm node’s Volumes tab lists the node’s volumes',
-  /**
-   * `swarm-node-volumes.page.ts`: "Show anonymous volumes" shows or hides the node's anonymous
-   * volumes, kept in the address as `?anonymous=1` (qits-2355). Reads nothing, and names no pact.
-   */
-  'toggle-anonymous-volumes': 'A swarm node’s Volumes tab shows or hides its anonymous volumes',
-  /**
-   * `swarm-configs.page.ts` via `SWARM_CONFIG_LIST` (qits-2348): the System section's configs page
-   * lists the configs of qits-system's swarm, each with its labels and docker's created and
-   * updated text. Refresh reads them again (no event announces a change).
-   */
-  'show-swarm-configs': 'The swarm configs page lists the swarm’s configs with their labels',
-  /**
-   * `swarm-config.page.ts` via `SWARM_CONFIG` (qits-2349): one swarm config's page shows its id,
-   * exact created and updated instants, labels and its data verbatim (a note instead when it is
-   * binary or empty). Refresh reads it again (no event announces a config change).
-   */
-  'show-swarm-config': 'A swarm config’s page shows its facts, labels and data',
-  /**
-   * `swarm-configs.page.ts`: a config row's name opens the config's page in this app,
-   * `system/swarm/configs/:id` (qits-2349). Navigates only, and names no pact.
-   */
-  'open-swarm-config': 'A config of the swarm configs list opens its page',
-  /**
-   * `swarm-config.page.ts`: the crumb back opens the swarm configs list (qits-2349). Navigates
-   * only, and names no pact.
-   */
-  'leave-swarm-config': 'A swarm config’s page leads back to the configs list',
-  /**
-   * `swarm-secrets.page.ts` via `SWARM_SECRET_LIST` (qits-2350): the System section's secrets page
-   * lists the secrets of qits-system's swarm, each with its labels, docker's created and updated
-   * text and the services whose spec references it (`Unused` when none), never a value. Refresh,
-   * and a deployment going live or failing, read them again.
-   */
-  'show-swarm-secrets':
-    'The swarm secrets page lists the swarm’s secrets and the services using them',
   /**
    * `system-signing-keys.page.ts` via `SIGNING_KEY` (qits-4182): the System section's Signing keys
    * page shows the platform's Android signing key, its fingerprint, source, created at and by, or
@@ -1701,11 +1569,6 @@ export const INTERACTIONS = {
    * and names no pact (epic qits-2000).
    */
   'switch-agent-tab': 'An agent’s tabs open its Chat, Files or Terminal',
-  /**
-   * `swarm-node.layout.ts`: a swarm node page's tabs (`NODE_TABS`: Containers, Images, Volumes,
-   * Networks, qits-2352…qits-2355), one exit each (qits-2354). Navigates only, and names no pact.
-   */
-  'switch-swarm-node-tab': 'A swarm node’s tabs open its Containers, Images, Volumes or Networks',
   /**
    * `agent-chat.page.ts`: a picked reference's ↗ in the prompt composer opens its lines in the
    * Files tab (`path`, `lines` query params). Navigates only, and names no pact (epic qits-2000).
@@ -2443,6 +2306,25 @@ export const INTERACTIONS = {
   'reset-node-mirror': 'Emptying a part of a node’s mirror so it fills again from the platform',
   /** `node-mirror.ts` via `DELETE_MIRROR_RESET` (qits-5792): cancelling a waiting or failed reset. */
   'cancel-node-mirror-reset': 'Taking back an open reset of a part of a node’s mirror',
+  /** `node-managed.ts` via `NODE_IMAGES` (qits-5352): platform-only images on a node. */
+  'show-node-images': 'A node’s page lists the platform images its agent manages',
+  /** `node-managed.ts` via `NODE_VOLUMES` (qits-5352): platform-only volumes on a node. */
+  'show-node-volumes': 'A node’s page lists the platform volumes its agent manages',
+  /** `node-managed.ts` via `NODE_CONFIGS` (qits-5352): platform-only configs on a node. */
+  'show-node-configs': 'A node’s page lists the platform configs its agent manages',
+  /** `node-managed.ts` via `NODE_SECRETS` (qits-5352): platform-only secret names on a node. */
+  'show-node-secrets': 'A node’s page lists the platform secret names its agent manages',
+  /**
+   * `node.page.ts`, `node-containers.ts` and `node-service.page.ts` via `OPEN_NODE_TERMINAL`
+   * (qits-5352): opening a shell in a running container or the machine load view (glances).
+   */
+  'open-node-terminal': 'Opening a container shell or glances terminal on a node',
+  /** `node-terminal.page.ts` via `NODE_TERMINAL` (qits-5352): reading a live terminal and attaching. */
+  'show-node-terminal': 'A node terminal’s page shows the terminal and attaches its screen',
+  /** `node-terminal.page.ts` via `CLOSE_NODE_TERMINAL` (qits-5352): Terminate ends the terminal. */
+  'terminate-node-terminal': 'Terminate on a node terminal’s page ends the terminal',
+  /** `node-terminal.page.ts` (qits-5352): back link to the service, node or nodes overview. */
+  'leave-node-terminal': 'A node terminal’s page leads back to its service, node or the overview',
   /**
    * `public.page.ts` via `PUBLIC_EDGE` (qits-5261): what the public ingress serves, and where that
    * differs from what is declared.

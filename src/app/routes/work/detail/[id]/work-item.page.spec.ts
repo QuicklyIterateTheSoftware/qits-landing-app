@@ -157,6 +157,7 @@ describe('WorkItemPage', () => {
       http
         .expectOne(`/projects/api/work/${ref}/dossier`)
         .flush(goldenMaster(state, 'listWorkDossier'));
+      http.expectOne(`/projects/api/work/${ref}/dossier-assets`).flush({ assets: [] });
     }
   }
 
@@ -947,6 +948,87 @@ describe('WorkItemPage', () => {
       http.expectOne(OPEN_WORKSPACES).flush(workspacesGoldenMaster(BOUND, 'listOpenWorkspaces'));
       http.expectNone(history(entity.qualifiedId));
     });
+  });
+
+  it('resolves ticket dossier figures and regular attachment image URLs (qits-5883)', async () => {
+    const state = 'a bug ticket in detail';
+    const list = goldenMaster('a project exists', 'listProjects');
+    const project = list.entries[0].project;
+    const work = goldenMaster(state, 'listProjectWork');
+    const ticket = work.entities.find(
+      (e: { title: string }) => e.title === 'Invoice totals are off by one cent',
+    );
+    const ref: string = ticket.qualifiedId;
+    const figId = '11111111-2222-4333-8444-555555555555';
+    const attId = '66666666-7777-4888-8999-aaaaaaaaaaaa';
+
+    const harness = await RouterTestingHarness.create();
+    const navigated = harness.navigateByUrl(`/work/detail/${ref}`);
+    await settle();
+    http.expectOne('/projects/api/projects').flush(list);
+    await navigated;
+    TestBed.tick();
+    await settle();
+    TestBed.tick();
+    await settle();
+    await answerProjectWork(http, project.slug, work);
+    http.expectOne(REGISTRY).flush(goldenMaster('the archetype registry', 'listWorkArchetypes'));
+
+    http.expectOne(`/projects/api/work/${ref}`).flush(goldenMaster(state, 'getWork'));
+    http
+      .expectOne(`/projects/api/work/${ref}/comments`)
+      .flush(goldenMaster(state, 'listWorkComments'));
+    http.expectOne(`/projects/api/work/${ref}/attachments`).flush({
+      attachments: [
+        {
+          id: attId,
+          filename: 'screenshot.png',
+          mimeType: 'image/png',
+          size: 128,
+          large: false,
+          sha256: '00'.repeat(32),
+          createdAt: '2026-12-30T00:00:00Z',
+          path: `/projects/api/work/${ref}/attachments/${attId}/content`,
+          url: `https://projects.example.org/projects/api/work/${ref}/attachments/${attId}/content`,
+        },
+      ],
+    });
+    await settle();
+    TestBed.tick();
+    await settle();
+    const recordedDossier = goldenMaster(state, 'listWorkDossier');
+    http.expectOne(`/projects/api/work/${ref}/dossier`).flush({
+      pages: [
+        {
+          ...recordedDossier.pages[0],
+          body: [
+            `![Figure](/projects/api/work/${ref}/dossier-assets/${figId}/content)`,
+            `![Screenshot](/projects/api/work/${ref}/attachments/${attId}/content)`,
+          ].join('\n\n'),
+        },
+      ],
+    });
+    http
+      .expectOne(`/projects/api/work/${ref}/dossier-assets`)
+      .flush({ assets: [{ id: figId, label: 'Figure' }] });
+    await answerWorkspaces();
+    await settle();
+    TestBed.tick();
+    await settle();
+    harness.fixture.detectChanges();
+
+    const element = harness.routeNativeElement as HTMLElement;
+    await vi.waitFor(() => {
+      harness.fixture.detectChanges();
+      expect(element.querySelectorAll('section[aria-label=Dossier] img')).toHaveLength(2);
+    });
+    const srcs = [...element.querySelectorAll('section[aria-label=Dossier] img')].map((img) =>
+      img.getAttribute('src'),
+    );
+    expect(srcs).toEqual([
+      expect.stringMatching(new RegExp(`/projects/api/work/${ref}/attachments/${figId}/content$`)),
+      expect.stringMatching(new RegExp(`/projects/api/work/${ref}/attachments/${attId}/content$`)),
+    ]);
   });
 
   it('says so when the project has no such work item', async () => {

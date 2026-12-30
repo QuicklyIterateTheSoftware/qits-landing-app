@@ -35,8 +35,7 @@ const marks = {
 
 /**
  * One Docker swarm on the Services page (qits-5769): who manages it, its machines, the services the
- * control service runs in it, and those it does not run yet (`unmanaged`, whose names open the swarm's
- * old page). A service that nobody requests any more is an orphan: only their number is said, with
+ * control service runs in it, and those it does not run yet (`unmanaged`). A service that nobody requests any more is an orphan: only their number is said, with
  * the way to the Orphans page.
  *
  * A swarm that is away hides nothing: its services keep the state from before, in words
@@ -287,13 +286,11 @@ const marks = {
                       [attr.data-other]="row.name"
                     >
                       <td class="py-1.5 pr-3">
-                        <a
-                          class="block min-w-[7rem] font-medium wrap-anywhere text-accent"
-                          [qitsExit]="opening.old"
-                          [exitParams]="{ id: row.name }"
+                        <span
+                          class="block min-w-[7rem] font-medium wrap-anywhere"
                           [fieldOf]="row"
                           qitsField="name"
-                          >{{ row.name }}</a
+                          >{{ row.name }}</span
                         >
                       </td>
                       <td class="py-1.5 pr-3" [fieldOf]="row" qitsField="application">
@@ -333,7 +330,6 @@ export class SwarmServices {
     service: exit('nodes/-/services/:service'),
     node: exit('nodes/:node'),
     orphans: exit('nodes/-/orphans'),
-    old: exit('system/swarm/services/:id'),
   });
 
   protected readonly headingId = computed(() => `swarm-${this.id()}`);

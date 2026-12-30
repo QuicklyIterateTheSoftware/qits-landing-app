@@ -16,7 +16,7 @@ describe('the UIs of the heading’s menu', () => {
   it.each([
     ['/', 'qits'],
     ['/projects/nodes', 'qits'],
-    ['/system/swarm/nodes', 'qits'],
+    ['/system/targets', 'qits'],
     ['/nodesque', 'qits'],
     ['/nodes', 'nodes'],
     ['/nodes?x=1', 'nodes'],

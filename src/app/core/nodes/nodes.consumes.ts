@@ -10,19 +10,25 @@ import type {
   GetNodeMirrorResponses,
   GetNodeResponses,
   GetServiceResponses,
+  GetTerminalResponses,
   ListAllotmentsResponses,
   ListContainersResponses,
   ListDevicesResponses,
   ListDirectConnectionsResponses,
   ListMirrorsResponses,
+  ListNodeConfigsResponses,
+  ListNodeImagesResponses,
   ListNodePathsResponses,
   ListNodeResourcesResponses,
+  ListNodeSecretsResponses,
   ListNodesResponses,
+  ListNodeVolumesResponses,
   ListOrphansResponses,
   ListServicesResponses,
   ListSubnetsResponses,
   ListSuggestionsResponses,
   ListSwarmsResponses,
+  OpenTerminalResponses,
   PutSwarmSubnetResponses,
 } from '../../api/nodes';
 
@@ -486,6 +492,7 @@ export const READ_SERVICE = [
   'tasks[].state',
   'tasks[].since',
   'tasks[].error',
+  'tasks[].container',
   'tasks[].health',
   'tasks[].exitCode',
   'tasks[].outOfMemory',
@@ -736,3 +743,98 @@ export const RESET_NODE_MIRROR = ['resets.git', 'resets.packages', 'resets.image
 
 /** `DELETE_MIRROR_RESET` (qits-5792): the mirror after cancelling an open part reset. */
 export const DELETE_MIRROR_RESET = ['resets.git', 'resets.packages', 'resets.images'] as const;
+
+/**
+ * `NODE_IMAGES` (qits-5352, nodes-20): the platform-only images on a node, as its agent last
+ * reported them.
+ */
+export const LIST_NODE_IMAGES = [
+  'images[].id',
+  'images[].repository',
+  'images[].tag',
+  'images[].digest',
+  'images[].sizeBytes',
+  'images[].createdAt',
+  'images[].containers',
+] as const;
+
+/** One platform image on a node. */
+export type ManagedImageEntry = Consumed<
+  ListNodeImagesResponses[200],
+  typeof LIST_NODE_IMAGES
+>['images'][number];
+
+/**
+ * `NODE_VOLUMES` (qits-5352, nodes-20): the platform-only volumes on a node.
+ */
+export const LIST_NODE_VOLUMES = [
+  'volumes[].name',
+  'volumes[].driver',
+  'volumes[].mountpoint',
+  'volumes[].sizeBytes',
+  'volumes[].unused',
+  'volumes[].kind',
+  'volumes[].usedBy[]',
+] as const;
+
+/** One platform volume on a node. */
+export type ManagedVolumeEntry = Consumed<
+  ListNodeVolumesResponses[200],
+  typeof LIST_NODE_VOLUMES
+>['volumes'][number];
+
+/**
+ * `NODE_CONFIGS` (qits-5352, nodes-20): the platform-only Swarm configs on a node (no config
+ * content).
+ */
+export const LIST_NODE_CONFIGS = [
+  'configs[].id',
+  'configs[].name',
+  'configs[].createdAt',
+  'configs[].updatedAt',
+  'configs[].usedBy[]',
+] as const;
+
+/** One platform Swarm config on a node. */
+export type ManagedConfigEntry = Consumed<
+  ListNodeConfigsResponses[200],
+  typeof LIST_NODE_CONFIGS
+>['configs'][number];
+
+/**
+ * `NODE_SECRETS` (qits-5352, nodes-20): the names of the platform-only secrets on a node. Only
+ * names are returned; no secret value is ever in any answer.
+ */
+export const LIST_NODE_SECRETS = ['secrets[].name'] as const;
+
+/** One platform secret on a node (name only). */
+export type ManagedSecretEntry = Consumed<
+  ListNodeSecretsResponses[200],
+  typeof LIST_NODE_SECRETS
+>['secrets'][number];
+
+/**
+ * `OPEN_NODE_TERMINAL` (qits-5352, nodes-20): the opened terminal's id, used to navigate to its
+ * page (`/nodes/-/terminals/:terminal`).
+ */
+export const OPENED_NODE_TERMINAL = ['id'] as const;
+
+/** The opened terminal answer, cut to its id. */
+export type OpenedNodeTerminal = Consumed<OpenTerminalResponses[200], typeof OPENED_NODE_TERMINAL>;
+
+/**
+ * `NODE_TERMINAL` (qits-5352, nodes-20): one live terminal session, for `/nodes/-/terminals/:terminal`.
+ */
+export const READ_NODE_TERMINAL = [
+  'id',
+  'node',
+  'kind',
+  'container.id',
+  'container.name',
+  'shell',
+  'createdAt',
+  'createdBy',
+] as const;
+
+/** One live node terminal, cut to what its page reads. */
+export type NodeTerminal = Consumed<GetTerminalResponses[200], typeof READ_NODE_TERMINAL>;
