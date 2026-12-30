@@ -1,4 +1,4 @@
-import { missingIn, withLive, type LiveUse } from './live-use';
+import { missingIn, withHighs, withLive, type Highs, type LiveUse } from './live-use';
 import type { Use } from './container-use';
 import type { UsageContainer, UsageOwner } from './observability.consumes';
 
@@ -103,6 +103,43 @@ describe('withLive (nodes-153)', () => {
 
   it('leaves the read alone while the stream lacks a container of it that runs', () => {
     expect(withLive(read, live(['new', '2', {}]))).toBeUndefined();
+  });
+});
+
+describe('withLive and the age of a reading (nodes-153)', () => {
+  it('leaves the read alone while the stream has an older reading of one', () => {
+    const at = (seenAt: string) =>
+      ({ ...read, containers: [box('a', '2', { seenAt })] }) as UsageOwner;
+    const row = live(['a', '2', {}]);
+    const told = {
+      ...row,
+      containers: row.containers.map((each) => ({ ...each, seenAt: '2026-12-30T11:20:00Z' })),
+    };
+    expect(withLive(at('2026-12-30T11:20:01Z'), told)).toBeUndefined();
+    expect(withLive(at('2026-12-30T11:20:00.000Z'), told)).toBeDefined();
+    expect(withLive(at('2026-12-30T11:19:59Z'), told)).toBeDefined();
+  });
+});
+
+describe('withHighs (nodes-153)', () => {
+  it('keeps the highest of each sum, version and container when that of the stream falls', () => {
+    const at = (sum: number, version: number, container: number): LiveUse => ({
+      ...live(['a', '2', { workingSetPeakBytes: container }]),
+      use: use({ workingSetPeakBytes: sum }),
+      versions: [{ version: '2', use: use({ workingSetPeakBytes: version }) }],
+    });
+    const highest = ({ use, versions, containers }: LiveUse) =>
+      [use, versions[0].use, containers[0].use].map((each) => each.workingSetPeakBytes);
+    const first = withHighs(at(100, 90, 80), new Map());
+    const second = withHighs(at(10, 9, 95), first.highs);
+    expect(highest(second.row)).toEqual([100, 90, 95]);
+    expect(highest(withHighs(at(1, 1, 1), second.highs).row)).toEqual([100, 90, 95]);
+    const none: Highs = new Map();
+    expect(highest(withHighs(at(1, 1, 1), none).row)).toEqual([1, 1, 1]);
+    // Another subject has highest values of its own.
+    expect(highest(withHighs({ ...at(1, 1, 1), id: 'other' }, second.highs).row)).toEqual([
+      1, 1, 1,
+    ]);
   });
 });
 

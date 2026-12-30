@@ -37,8 +37,36 @@ function sum(read: Use | undefined, live: Use): Use {
   };
 }
 
+const isOlder = (a: string, b: string | null | undefined) => !!b && Date.parse(a) < Date.parse(b);
+
 const highest = (a: number | null | undefined, b: number | null | undefined) =>
   a == null || b == null ? (a ?? b ?? null) : Math.max(a, b);
+
+/** The highest memory that the stream told while a page is open, of each sum, version and container. */
+export type Highs = ReadonlyMap<string, number>;
+
+/**
+ * `row` with the highest memory that it or a row before it had. nodes-control has only that of about the
+ * last minute, and the read has it only when it is read again.
+ */
+export function withHighs(row: LiveUse, before: Highs): { row: LiveUse; highs: Highs } {
+  const highs = new Map(before);
+  const raise = <T extends { readonly use: Use }>(part: string, of: T): T => {
+    const key = JSON.stringify([row.kind, row.id, part]);
+    const high = highest(highs.get(key), of.use.workingSetPeakBytes);
+    if (high === null) return of;
+    highs.set(key, high);
+    return { ...of, use: { ...of.use, workingSetPeakBytes: high } };
+  };
+  return {
+    row: {
+      ...raise('', row),
+      versions: row.versions.map((each) => raise(`version ${each.version}`, each)),
+      containers: row.containers.map((each) => raise(`container ${each.id}`, each)),
+    },
+    highs,
+  };
+}
 
 /** The containers that the read has as running, and the stream does not know. */
 const unknown = (read: UsageOwner | undefined, live: LiveUse | null) => {
@@ -49,11 +77,14 @@ const unknown = (read: UsageOwner | undefined, live: LiveUse | null) => {
 /**
  * `read` with what the stream tells of its containers now. Undefined while the stream lacks one that the
  * read has as running: it ended a moment ago, or its node has not reported to the stream yet, and the
- * sums would be of different containers.
+ * sums would be of different containers. Undefined too while the stream has an older reading of one: a
+ * nodes-control that is being replaced can tell what was, not what is.
  */
 export function withLive(read: UsageOwner | undefined, live: LiveUse): UsageOwner | undefined {
   if (unknown(read, live).length) return undefined;
   const before = new Map((read?.containers ?? []).map((each) => [each.id, each]));
+  if (live.containers.some(({ id, seenAt }) => isOlder(seenAt, before.get(id)?.seenAt)))
+    return undefined;
   const versions = new Map((read?.versions ?? []).map((each) => [each.version, each.use]));
   const running = live.containers.map((now): UsageContainer => {
     const old = before.get(now.id);

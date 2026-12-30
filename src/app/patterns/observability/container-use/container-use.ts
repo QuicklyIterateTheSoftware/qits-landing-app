@@ -3,16 +3,27 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
+  ElementRef,
   inject,
   input,
+  linkedSignal,
   PLATFORM_ID,
   type Signal,
+  untracked,
+  viewChild,
 } from '@angular/core';
 import { QitsApiError, QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
 import { rereadForStream } from '$core/events/reread-for-stream';
 import { followUse } from '$core/nodes/use-live';
 import type { OwnerKind, Use } from '$core/observability/container-use';
-import { missingIn, withLive, type LiveUse } from '$core/observability/live-use';
+import {
+  missingIn,
+  withHighs,
+  withLive,
+  type Highs,
+  type LiveUse,
+} from '$core/observability/live-use';
 import type { UsageContainer } from '$core/observability/observability.consumes';
 import { CONTAINER_USAGE } from '$core/observability/observability.operations';
 import { isMissing } from '$core/resources/resource-family';
@@ -68,15 +79,15 @@ interface Part {
       </p>
     } @else if (known()) {
       <section aria-labelledby="container-use" [qitsEntityList]="read">
-        <h2
-          id="container-use"
-          class="m-0 mb-2 flex flex-wrap items-baseline gap-3 text-base font-semibold text-fg"
-        >
-          What it uses now
+        <div class="mb-2 flex flex-wrap items-baseline gap-3 text-base">
+          <h2 #heading id="container-use" tabindex="-1" class="m-0 text-base font-semibold text-fg">
+            What it uses now
+          </h2>
           @if (live()) {
             <span class="text-sm font-normal text-fg-muted" data-live>live</span>
           } @else {
             <button
+              #again
               type="button"
               class="cursor-pointer border-0 bg-transparent p-0 text-sm font-normal text-accent hover:underline"
               (click)="read.reload()"
@@ -84,7 +95,7 @@ interface Part {
               Read again
             </button>
           }
-        </h2>
+        </div>
         @if (owner(); as owner) {
           <div class="flex flex-col gap-3">
             @if (agents() > 1) {
@@ -178,10 +189,21 @@ export class ContainerUse {
     const id = this.owned();
     return this.browser && id && !this.refused() ? { kind: this.kind(), id } : undefined;
   }) as Signal<LiveUse | null | undefined>;
+  /** Its newest row, with the highest memory of all its rows since the page was opened. */
+  private readonly told = linkedSignal<
+    LiveUse | null | undefined,
+    { row: LiveUse | null | undefined; highs: Highs }
+  >({
+    source: this.stream,
+    computation: (row, before) => {
+      const highs: Highs = before?.value.highs ?? new Map();
+      return row ? withHighs(row, highs) : { row, highs };
+    },
+  });
   private readonly measured = computed(() => this.answer()?.owners?.[0]);
   /** The read with what the stream tells, while the two are of the same containers. */
   private readonly now = computed(() => {
-    const row = this.stream();
+    const { row } = this.told();
     return row && this.answer() ? withLive(this.measured(), row) : undefined;
   });
   protected readonly live = computed(() => !!this.now());
@@ -217,7 +239,17 @@ export class ContainerUse {
       from: ['versions'],
     };
   });
+
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+  private readonly again = viewChild<ElementRef<HTMLElement>>('again');
+
   constructor() {
+    // Read again goes when the stream comes. Who has the focus on it keeps their place.
+    effect(() => {
+      const button = this.live() && untracked(this.again)?.nativeElement;
+      if (button && button.ownerDocument.activeElement === button)
+        untracked(this.heading)?.nativeElement.focus();
+    });
     rereadForStream(
       this.read,
       () => this.stream() !== undefined,

@@ -119,7 +119,10 @@ nodes-control's `/nodes/api/use/live`, with what deployments, workspaces and nod
 for all that it shows: each `followUse` adds its subject to the list, which is sent anew on the same connection. It is
 a `LiveStream` as well (`USE_SOURCE`, `core/nodes/use-source.ts`), so its pauses and the closing in a hidden tab are the
 same, which matters here: the agents measure for it only while somebody watches. After three handshakes in a row that
-failed it counts as a nodes-control without the stream, as a browser does not tell a 404 from a restart.
+failed it counts as a nodes-control without the stream, as a browser does not tell a 404 from a restart. Then it is
+tried once more every 3 to 6 minutes (`LiveReader.againAfterMs`), and when a tab that was hidden for 30 s is shown.
+nodes-control does not send again what a connection has, so `UseLive` keeps the rows of what nobody shows any more until a
+list without them is complete (`FakeUseSource.answer` does as nodes-control).
 When the token expires (close code 1000) or nodes-control is replaced (1012) it connects again with a new token and
 sends its list. A subject that the caller may not see comes as `refused`: `followUse` then says nothing of it, and the rest goes on.
 
@@ -955,8 +958,9 @@ one version, with the sum of all versions beside it, whose kills are not red: th
 before. A container of a node that was not heard of (`state` silent) has not ended: it is in no sum, and that
 is said. It says when the figures were read. It is read on opening, and does not poll: from then on
 `followUse` (nodes-153) tells what runs now, about every 5 s, and `withLive` puts that into the read, which keeps
-the highest of the day, all kills, and what ended. While the stream lacks a container that the read has as running, the read
-alone is shown, and `rereadForStream` reads again. Without the stream there is Read again. It shows nothing with a qits-observability from before the read (404) and
+the highest of the day, all kills, and what ended. nodes-control starts the highest over each minute, so `withHighs` keeps
+the highest seen while the page is open. While the stream lacks a container that the read has as running, or has an older
+reading of one, the read alone is shown, and `rereadForStream` reads again. Without the stream there is Read again. It shows nothing with a qits-observability from before the read (404) and
 while no node measures at all (`measuredAt` null); to a caller who may not see it (403, or `deploymentsOnly`
 for a workspace) it says so. An agent that has ended shows nothing: others may use its workspace now.
 `openRoute` answers the read in every page that has the piece, with the recorded deployment or workspace.

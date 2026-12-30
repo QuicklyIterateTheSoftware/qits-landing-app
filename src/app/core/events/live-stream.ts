@@ -34,6 +34,11 @@ export interface LiveReader {
   ready(frame: LiveFrame): void;
   /** Whether only another stream has such a frame: the service is from before this one. */
   foreign?(frame: LiveFrame): boolean;
+  /**
+   * For a door that does not say why it failed: a 404 is tried again after this long, up to twice it,
+   * and when a tab that was hidden is shown. Without it a 404 is final.
+   */
+  readonly againAfterMs?: number;
 }
 
 /**
@@ -55,7 +60,7 @@ const FINAL: ReadonlySet<number> = new Set([400, 403, 409]);
  *   it is ready again.
  * - Refused for good, it is `away` and not opened again: a 404 is a service from before the
  *   stream, or a subject that is not there, which the read door then says. A frame that is
- *   {@link LiveReader.foreign} counts as a 404.
+ *   {@link LiveReader.foreign} counts as a 404. With {@link LiveReader.againAfterMs} a 404 is not final.
  * - In a tab hidden for {@link LIVE_HIDDEN_MS} it is closed, and opened again when the tab is shown.
  */
 export class LiveStream {
@@ -175,7 +180,9 @@ export class LiveStream {
     if (lasted) this.backoff = LIVE_RECONNECT_MIN_MS;
     this.disconnect();
     if (refused !== undefined && (FINAL.has(refused) || (refused === 404 && !this.everLive))) {
-      this.refuse();
+      const wait = refused === 404 ? this.reader.againAfterMs : undefined;
+      this.refuse(wait === undefined);
+      if (wait) this.again = setTimeout(() => this.connect(), wait * (1 + Math.random()));
       return;
     }
     if (this.current() === 'connecting') {
@@ -191,8 +198,8 @@ export class LiveStream {
     this.again = setTimeout(() => this.connect(), pause);
   }
 
-  private refuse(): void {
-    this.over = true;
+  private refuse(final = true): void {
+    this.over = final;
     clearTimeout(this.patience);
     this.patience = undefined;
     this.become('away');

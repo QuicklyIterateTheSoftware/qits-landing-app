@@ -6,11 +6,12 @@ import { WEB_SOCKET, type WebSocketLike } from '$core/platform/web-socket';
 import { BearerWebSocket } from '@qits/angular';
 import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
 import { FakeUseStreams } from '../../../testing/use-stream';
-import { followUse, USE_SUBJECTS, UseLive } from './use-live';
+import { followUse, USE_AGAIN_MS, USE_SUBJECTS, UseLive } from './use-live';
 import { provideUseSource, type UseSubject } from './use-source';
 
 const SHOP = { kind: 'deployment', id: 'shop' };
 const WS = { kind: 'workspace', id: 'ws-7' };
+const REFUSED = { kind: 'refused', id: 'workspace/ws-7' };
 
 describe('followUse (nodes-153)', () => {
   let streams: FakeUseStreams;
@@ -25,6 +26,10 @@ describe('followUse (nodes-153)', () => {
     TestBed.tick();
     await vi.advanceTimersByTimeAsync(ms);
     TestBed.tick();
+  };
+  const opened = async () => {
+    await settle();
+    return streams.opened;
   };
   const follow = (subject: () => UseSubject | undefined) =>
     TestBed.runInInjectionContext(() => followUse(subject));
@@ -50,7 +55,7 @@ describe('followUse (nodes-153)', () => {
     expect(other()).toBeUndefined();
     source.tell({ kind: 'ready', list: 1 }); // that of the list before
     expect(other()).toBeUndefined();
-    source.answer(); // it is complete, without a row
+    source.answer({ ...SHOP, n: 1 } as UseSubject); // it is complete, without a row for the workspace
     expect(other()).toBeNull();
     expect(shop()).toEqual({ ...SHOP, n: 1 });
 
@@ -107,10 +112,102 @@ describe('followUse (nodes-153)', () => {
     const shop = follow(() => SHOP);
     const other = follow(() => WS);
     await settle();
-    streams.opened[0].tell({ kind: 'refused', id: 'workspace/ws-7', row: WS });
-    streams.opened[0].answer(SHOP);
+    streams.opened[0].answer(SHOP, REFUSED);
     expect(other()).toBeUndefined();
     expect(shop()).toEqual(SHOP);
+  });
+
+  it('still has what it was told when the last one leaves and the next page shows the same', async () => {
+    const live = TestBed.inject(UseLive);
+    const leave = [live.hold(SHOP), live.hold(WS)];
+    await settle();
+    const [source] = streams.opened;
+    source.answer(SHOP, REFUSED);
+    leave.forEach((each) => each());
+    await settle(LIVE_LINGER_MS / 2);
+    live.hold(SHOP);
+    live.hold(WS);
+    await settle(LIVE_LINGER_MS);
+    expect(source.asked).toHaveLength(2);
+    source.answer(SHOP, REFUSED); // `ready` alone: this connection has both
+    expect(live.told(SHOP)).toEqual(SHOP);
+    expect(live.told(WS)).toBeUndefined();
+    source.answer(REFUSED); // and an end is an end
+    expect(live.told(SHOP)).toBeNull();
+  });
+
+  it('keeps what it has while one leaves and comes back, whether or not the shorter list was read', async () => {
+    const live = TestBed.inject(UseLive);
+    live.hold(WS);
+    const [source] = await opened();
+    let leave = live.hold(SHOP);
+    await settle();
+    source.answer(SHOP, WS);
+    const again = async () => {
+      leave();
+      await settle();
+      leave = live.hold(SHOP);
+      await settle();
+    };
+    await again();
+    expect(source.asked).toHaveLength(4);
+    source.answer(SHOP, WS); // only the newest list was read
+    expect(live.told(SHOP)).toEqual(SHOP);
+
+    await again();
+    source.tell({ ...SHOP, gone: true }, { kind: 'ready', list: 5 }); // the shorter one first
+    expect(live.told(SHOP)).toEqual(SHOP);
+    source.answer(WS); // and by now it has ended
+    expect(live.told(SHOP)).toBeNull();
+  });
+
+  it('does not take the end of what nobody shows for the end of it', async () => {
+    const live = TestBed.inject(UseLive);
+    live.hold(WS);
+    const [source] = await opened();
+    const leave = live.hold(SHOP);
+    await settle();
+    source.answer(SHOP, WS);
+    leave();
+    await settle();
+    source.tell({ ...SHOP, gone: true });
+    live.hold(SHOP);
+    expect(live.told(SHOP)).toBeUndefined();
+    await settle();
+    source.answer(SHOP, WS);
+    expect(live.told(SHOP)).toEqual(SHOP);
+  });
+
+  it('knows nothing any more of what left the list, until it is told again', async () => {
+    const live = TestBed.inject(UseLive);
+    live.hold(WS);
+    const leave = live.hold(SHOP);
+    const [source] = await opened();
+    source.answer(WS);
+    expect(live.told(SHOP)).toBeNull();
+    leave();
+    await settle();
+    source.answer(WS);
+    live.hold(SHOP);
+    expect(live.told(SHOP)).toBeUndefined();
+  });
+
+  it('tries again some minutes after three handshakes failed, once each time', async () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    const shop = follow(() => SHOP);
+    await settle();
+    streams.opened[0].fail(404);
+    await settle(USE_AGAIN_MS - 1);
+    expect(streams.opened).toHaveLength(1);
+    await settle(1);
+    expect(streams.opened).toHaveLength(2);
+    streams.opened[1].fail(404);
+    await settle(USE_AGAIN_MS - 1);
+    expect(streams.opened).toHaveLength(2);
+    await settle(1);
+    streams.opened[2].answer(SHOP);
+    expect(shop()).toEqual(SHOP);
+    random.mockRestore();
   });
 
   it('closes the connection of a tab that is hidden for a while, and asks again when it is shown', async () => {
@@ -138,12 +235,23 @@ describe('followUse (nodes-153)', () => {
 
   it('asks for no more than the service takes, and says nothing of the rest', async () => {
     const live = TestBed.inject(UseLive);
-    for (let n = 0; n <= USE_SUBJECTS; n++) live.hold({ kind: 'deployment', id: `${n}` });
+    const leave = Array.from({ length: USE_SUBJECTS + 1 }, (_, n) =>
+      live.hold({ kind: 'deployment', id: `${n}` }),
+    );
     await settle();
     streams.opened[0].answer();
     expect(streams.opened[0].asked[0]).toHaveLength(USE_SUBJECTS);
     expect(live.told({ kind: 'deployment', id: `${USE_SUBJECTS - 1}` })).toBeNull();
-    expect(live.told({ kind: 'deployment', id: `${USE_SUBJECTS}` })).toBeUndefined();
+    const last = { kind: 'deployment', id: `${USE_SUBJECTS}` };
+    expect(live.told(last)).toBeUndefined();
+    // The place of one that leaves goes to the next, and is not taken back from it.
+    leave[0]();
+    await settle();
+    live.hold({ kind: 'deployment', id: '0' });
+    await settle();
+    streams.opened[0].answer(last);
+    expect(live.told(last)).toEqual(last);
+    expect(live.told({ kind: 'deployment', id: '0' })).toBeUndefined();
   });
 });
 

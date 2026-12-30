@@ -397,7 +397,45 @@ describe('ContainerUse', () => {
       await settle();
       expect(text()).toContain('Memory 3.00 GiB of 4.00 GiB (75%)');
       expect(text()).toContain('Highest memory 3.00 GiB');
+      // nodes-control starts the highest over each minute; the page does not.
+      streams.opened[0].answer(row([container('a')]));
+      await settle();
+      expect(text()).toContain('Memory 2.00 GiB of 4.00 GiB (50%)');
+      expect(text()).toContain('Highest memory 3.00 GiB');
       expect(reads()).toHaveLength(0);
+    });
+
+    it('is not live with a reading from before the read', async () => {
+      const { element, text } = await show(inputs, owner({}, [container('a', { seenAt: later })]));
+      streams.opened[0].answer(row([container('a', { seenAt: '2026-12-30T11:19:00Z' })]));
+      await settle();
+      expect(text()).toContain('Memory 1.00 GiB of 4.00 GiB (25%)');
+      expect(element.querySelector('[data-live]')).toBeNull();
+      expect(text()).toContain('Read again');
+    });
+
+    it('names its section by the heading alone, which takes the focus of the button that goes', async () => {
+      const { element } = await show(inputs, owner({}, [container('a')]));
+      document.body.append(element);
+      const heading = element.querySelector<HTMLElement>('#container-use')!;
+      expect(heading.textContent.trim()).toBe('What it uses now');
+      [...element.querySelectorAll('button')].at(-1)!.focus();
+      streams.opened[0].answer(row([container('a')]));
+      await settle();
+      expect(element.querySelector('[data-live]')).not.toBeNull();
+      expect(heading.textContent.trim()).toBe('What it uses now');
+      expect(document.activeElement).toBe(heading);
+      element.remove();
+    });
+
+    it('leaves the focus where it is when it is not on that button', async () => {
+      const { element } = await show(inputs, owner({}, [container('a')]));
+      document.body.append(element);
+      streams.opened[0].answer(row([container('a')]));
+      await settle();
+      expect(element.querySelector('[data-live]')).not.toBeNull();
+      expect(document.activeElement).toBe(document.body);
+      element.remove();
     });
 
     it('reads again for a container that ended, and shows the read until then', async () => {

@@ -1,4 +1,4 @@
-import { effect, untracked } from '@angular/core';
+import { computed, effect, untracked } from '@angular/core';
 import type { Rereadable } from './reread-after-follow-lag';
 
 /**
@@ -25,10 +25,12 @@ export function rereadForStream(
     if (streaming && !now) untracked(() => read.reload());
     streaming = now;
   });
+  // The word alone: a stream's next row comes before the next read is due, and must not start the wait again.
+  const lacks = computed(() => (told() ? missing() : ''));
   let asked = '';
   let tries = 0;
   effect((onCleanup) => {
-    const what = told() ? missing() : '';
+    const what = lacks();
     if (!what) return;
     if (what !== asked) tries = 0;
     asked = what;

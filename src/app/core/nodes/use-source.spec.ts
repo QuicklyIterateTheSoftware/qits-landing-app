@@ -53,6 +53,7 @@ describe('provideUseSource (nodes-153)', () => {
     expect(refusals(1012, true)).toBeUndefined();
     const failed = Array.from({ length: USE_HANDSHAKES }, () => refusals(1006, false));
     expect(failed).toEqual([undefined, undefined, 404]);
+    expect(refusals(1006, false)).toBe(404); // a later try is one handshake, not three
     expect(refusals(1008, true)).toBe(400);
   });
 
