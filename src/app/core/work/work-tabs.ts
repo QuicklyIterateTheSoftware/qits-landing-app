@@ -18,8 +18,8 @@ export interface WorkTab {
 /**
  * The work section's pages: the phases in the order work moves through them: the backlog, the
  * schedule, the board, the acceptance list and the archive. Then the work whose holder is gone
- * (qits-5036), and the workers with the queue that gives them work, of every project (qits-5552):
- * neither is a phase, and each has reads of its own, so no count. `/work` itself opens In Progress.
+ * (qits-5036): not a phase, and it has reads of its own, so no count. `/work` itself opens In
+ * Progress.
  */
 export const WORK_TABS: readonly WorkTab[] = [
   { segment: 'refinement', label: 'Refinement', count: (graph) => graph.count('backlog') },
@@ -41,7 +41,6 @@ export const WORK_TABS: readonly WorkTab[] = [
     countsClosed: true,
   },
   { segment: 'orphaned', label: 'Orphaned' },
-  { segment: 'workers', label: 'Workers' },
 ];
 
 /** What a tab draws beside the work's own phases. */

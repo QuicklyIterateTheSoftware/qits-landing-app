@@ -101,12 +101,12 @@ export type GlobalPath =
   | 'work/acceptance'
   | 'work/archive'
   | 'work/orphaned'
-  | 'work/workers'
   | 'releases'
   | 'releases/requests'
   | 'releases/builds'
   | 'releases/flaky-tests'
   | 'agents'
+  | 'agents/workers'
   | 'projects'
   | 'events'
   | 'system'
@@ -687,7 +687,6 @@ export class ShellLayout {
     acceptance: exit('work/acceptance'),
     archive: exit('work/archive'),
     orphaned: exit('work/orphaned'),
-    workers: exit('work/workers'),
   });
 
   /**
@@ -767,7 +766,6 @@ export class ShellLayout {
     acceptance: this.workPages.acceptance,
     archive: this.workPages.archive,
     orphaned: this.workPages.orphaned,
-    workers: this.workPages.workers,
   };
 
   /**
@@ -859,6 +857,11 @@ export class ShellLayout {
    */
   protected readonly agentsPage = outcomes('open-sidebar-agents', {
     open: exit('agents'),
+  });
+
+  /** The Agents section's pages below the sidebar's Agents (qits-6016: Workers). */
+  private readonly agentsPages = outcomes('open-sidebar-agents-page', {
+    workers: exit('agents/workers'),
   });
 
   /**
@@ -1040,6 +1043,13 @@ export class ShellLayout {
         label: 'Agents',
         exit: this.agentsPage.open,
         current: within(this.path(), WORKSPACES) ? 'page' : undefined,
+        children: [
+          {
+            label: 'Workers',
+            exit: this.agentsPages.workers,
+            path: this.agentsPages.workers.url(),
+          },
+        ],
       },
       {
         kind: 'exit',
@@ -1418,7 +1428,7 @@ export class ShellLayout {
 
   /** Whether the URL is within a global section: its page or one below it (qits-2346). */
   private isInGlobal(link: GlobalLink & { kind: 'exit' }): boolean {
-    return within(this.selected.url(), link.exit.url());
+    return within(this.selected.url(), link.exit.url()) || link.current === 'page';
   }
 
   /**

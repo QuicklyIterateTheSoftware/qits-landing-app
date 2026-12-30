@@ -42,7 +42,7 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
  * The work of all projects, at `/work/…`: its pages (Refinement, Schedule,
  * In Progress, Acceptance, Archive, in the order work moves through them), each with its count once
  * the work is loaded (epics and tickets; on Schedule both its lists, REFINED and READY_FOR_DEV), then
- * Orphaned (qits-5036) and Workers (qits-5552), without a count, and the page below. `/work` opens In Progress. Each page's link is a declared exit (`switch-work-tab`,
+ * Orphaned (qits-5036), without a count, and the page below. `/work` opens In Progress. Each page's link is a declared exit (`switch-work-tab`,
  * one per tab, epic qits-2000), marked current while its page is open (`[qitsExit]` sets
  * `aria-current`).
  *
@@ -61,7 +61,7 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
  * value as `--work-pin-base`, and the box around the outlet (and the page the outlet renders beside
  * it) sets `--app-pin-top` to that plus the tabs' height, measured in the browser (0 on the server).
  *
- * Above every page but Workers, "Project" (`app-project-filter`, qits-5892) chooses whose work they
+ * Above every page, "Project" (`app-project-filter`, qits-5892) chooses whose work they
  * show, all projects' by default: the address's repeated `project` parameter, which the tabs' links
  * keep. Beside it, "New work item" (`app-new-work-item`).
  *
@@ -81,7 +81,7 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
  *
  * Above the page, "Assigned to" filters the work by who holds it (qits-5498, `AssigneeFilter`;
  * `app-assignee-toggles`): a toggle button each, and a searchable list on the Archive (qits-5519).
- * It counts for every tab but Orphaned and Workers, the tabs' counts included; those two show them unfiltered.
+ * It counts for every tab but Orphaned, the tabs' counts included; Orphaned shows them unfiltered.
  */
 @Component({
   selector: 'app-work-layout',
@@ -192,16 +192,14 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
         class="mx-auto flex max-w-[72rem] flex-wrap items-start justify-between gap-x-6 gap-y-3 px-6 pt-4"
         data-work-head
       >
-        <!-- Workers are the platform's, of no project: hidden by class, one markup on the server
-             and in the browser. -->
-        <app-project-filter [class.hidden]="current() === 'workers'" />
+        <app-project-filter />
         <app-new-work-item class="ml-auto" />
       </div>
       <div class="mx-auto max-w-[72rem] px-6 pt-3" [class.hidden]="!filterable()" data-assigned-to>
         <app-assignee-toggles [tab]="current()" />
       </div>
       <!-- A project that does not exist has no list: the filter says so. -->
-      <div [class.hidden]="current() !== 'workers' && scope.unknown().length">
+      <div [class.hidden]="scope.unknown().length">
         <router-outlet />
       </div>
     </div>
@@ -265,7 +263,6 @@ export class WorkLayout {
     acceptance: exit('work/acceptance'),
     archive: exit('work/archive'),
     orphaned: exit('work/orphaned'),
-    workers: exit('work/workers'),
   });
 
   /** Each tab's exit, by its segment (`WORK_TABS`). */
@@ -276,7 +273,6 @@ export class WorkLayout {
     acceptance: this.switching.acceptance,
     archive: this.switching.archive,
     orphaned: this.switching.orphaned,
-    workers: this.switching.workers,
   };
 
   /**
@@ -325,14 +321,10 @@ export class WorkLayout {
     this.tabs().find((tab) => tab.segment === this.current()),
   );
 
-  /** Whether the open page follows the filter by holder: Orphaned and Workers have lists of their own. */
+  /** Whether the open page follows the filter by holder: Orphaned has a list of its own. */
   protected readonly filterable = computed(() => {
     const segment = this.current();
-    return (
-      segment !== 'orphaned' &&
-      segment !== 'workers' &&
-      WORK_TABS.some((tab) => tab.segment === segment)
-    );
+    return segment !== 'orphaned' && WORK_TABS.some((tab) => tab.segment === segment);
   });
 
   private readonly pinned = viewChild.required<ElementRef<HTMLElement>>('pinned');

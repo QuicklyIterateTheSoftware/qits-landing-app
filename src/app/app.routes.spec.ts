@@ -8,7 +8,7 @@ import { routes } from './app.routes';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { WorkAcceptancePage } from './routes/work/acceptance/work-acceptance.page';
 import { WorkOrphanedPage } from './routes/work/orphaned/work-orphaned.page';
-import { WorkWorkersPage } from './routes/work/workers/work-workers.page';
+import { AgentsWorkersPage } from './routes/agents/workers/agents-workers.page';
 import { WorkArchivePage } from './routes/work/archive/work-archive.page';
 import { WorkItemPage } from './routes/work/detail/[id]/work-item.page';
 import { WorkInProgressPage } from './routes/work/in-progress/work-in-progress.page';
@@ -102,9 +102,13 @@ describe('work routes', () => {
     ['acceptance', WorkAcceptancePage],
     ['archive', WorkArchivePage],
     ['orphaned', WorkOrphanedPage],
-    ['workers', WorkWorkersPage],
   ])('opens work/%s in the work layout', async (tab, page) => {
     expect(await opened(`/work/${tab}`)).toEqual([WorkLayout, page]);
+  });
+
+  it('redirects the old work/workers address to agents/workers, the query dropped (qits-6016)', async () => {
+    expect(await opened('/work/workers?project=qits')).toEqual([AgentsWorkersPage]);
+    expect(TestBed.inject(Router).url).toBe('/agents/workers');
   });
 
   // Campaigns and milestones are retired (epic qits-1899): their old tabs are no route of the work
@@ -280,6 +284,10 @@ describe('agents and workspaces routes', () => {
 
   it('opens the agents at agents', async () => {
     expect(await opened('/agents')).toEqual([AgentsPage]);
+  });
+
+  it('opens the workers at agents/workers (qits-6016)', async () => {
+    expect(await opened('/agents/workers')).toEqual([AgentsWorkersPage]);
   });
 
   it('redirects the project’s old Docs page to its Components (qits-2486, qits-2491)', async () => {
@@ -627,6 +635,7 @@ describe('entry points (qits-2049)', () => {
     expect(entries(routes).filter((path) => path !== qitsAuthCallbackRoute.path)).toEqual([
       '',
       'work/detail/:id/agent/:tab',
+      'work/workers',
       'projects/:slug/releases/agents',
       'projects/:slug/releases/agents/:agentId',
       'projects/:slug/releases/agents/:agentId/:tab',

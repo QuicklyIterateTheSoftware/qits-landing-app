@@ -218,17 +218,17 @@ export const INTERACTIONS = {
    */
   'show-orphaned-work': 'The Orphaned tab lists the work whose holder is gone',
   /**
-   * `work-workers.page.ts` via `WORK_QUEUE` (qits-5552): the queue's settings, and what its last pass
+   * `agents-workers.page.ts` via `WORK_QUEUE` (qits-5552): the queue's settings, and what its last pass
    * saw and did.
    */
-  'show-work-queue': 'The Workers tab shows the queue that gives work to the workers',
+  'show-work-queue': 'The Workers page shows the queue that gives work to the workers',
   /** `queue-settings.ts` via `WORK_QUEUE_SET` (qits-5552): Save sends what was changed. */
   'set-work-queue':
-    'Saving the settings on the Workers tab turns the queue off, on or to the trial, and chooses the harnesses of new workers',
-  /** `work-workers.page.ts` via `WORKER_LIST` (qits-5552): the workers with their open tickets. */
-  'show-workers': 'The Workers tab lists the platform’s workers and what each one holds',
-  /** `work-workers.page.ts` via `WORKER_CREATE` (qits-5552): one request key for each press. */
-  'create-worker': 'New worker on the Workers tab makes one, with the queue on or off',
+    'Saving the settings on the Workers page turns the queue off, on or to the trial, and chooses the harnesses of new workers',
+  /** `agents-workers.page.ts` via `WORKER_LIST` (qits-5552): the workers with their open tickets. */
+  'show-workers': 'The Workers page lists the platform’s workers and what each one holds',
+  /** `agents-workers.page.ts` via `WORKER_CREATE` (qits-5552): one request key for each press. */
+  'create-worker': 'New worker on the Workers page makes one, with the queue on or off',
   /** `worker-entry.ts` via `WORKER_END` (qits-5552): Decommission, or the end by force. */
   'end-worker': 'Decommission on the Workers tab ends a worker and frees its tickets',
   /** `worker-entry.ts` via `WORKER_TRANSITION` (qits-5993): Switch harness. */
@@ -849,7 +849,7 @@ export const INTERACTIONS = {
    * `work.layout.ts`: the work section's tabs, one exit each. Navigates only (epic qits-2000).
    */
   'switch-work-tab':
-    'The work section’s tabs open Refinement, Schedule, In Progress, Acceptance, Archive, Orphaned or Workers',
+    'The work section’s tabs open Refinement, Schedule, In Progress, Acceptance, Archive or Orphaned',
   /**
    * `work-schedule.page.ts`: an item's title on the Schedule tab opens its page. Navigates only
    * (epic qits-2000).
@@ -2486,6 +2486,11 @@ export const INTERACTIONS = {
    */
   'open-sidebar-agents': 'The sidebar’s Agents entry opens the agents of all projects',
   /**
+   * `shell.layout.ts`: an Agents page listed below Agents in the sidebar opens that page
+   * (qits-6016: Workers). Navigates only, and names no pact.
+   */
+  'open-sidebar-agents-page': 'An Agents page below the sidebar’s Agents entry opens that page',
+  /**
    * `shell.layout.ts`: the sidebar's System, a global section shown with no project open, opens
    * the System section (`system`, which opens the swarm's services; qits-2344). Navigates only,
    * and names no pact.
@@ -2719,7 +2724,7 @@ export const INTERACTIONS = {
   'list-agent-surfaces': 'The agent configuration lists every session surface',
   /**
    * `agent-surface.page.ts` via `AGENT_CAPABILITIES` (qits-3054): a surface's model and effort
-   * controls follow what the harnesses reported. `work-workers.page.ts` reads it, too (qits-5618):
+   * controls follow what the harnesses reported. `agents-workers.page.ts` reads it, too (qits-5618):
    * which harness nobody is signed in to.
    */
   'show-agent-capabilities': 'A surface’s model and effort controls show what the harnesses offer',

@@ -218,11 +218,11 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'work/acceptance', component: TestPage },
           { path: 'work/archive', component: TestPage },
           { path: 'work/orphaned', component: TestPage },
-          { path: 'work/workers', component: TestPage },
           { path: 'work/detail/:item', component: TestPage },
           { path: 'projects/:slug/ideas', component: TestPage },
           { path: 'releases', component: TestPage },
           { path: 'agents', component: TestPage },
+          { path: 'agents/workers', component: TestPage },
           { path: 'agents/:agentId', component: TestPage },
           { path: 'releases/requests', component: TestPage },
           { path: 'releases/requests/:requestId', component: TestPage },
@@ -888,7 +888,6 @@ describe('ShellLayout (screenshots)', () => {
     { label: 'Acceptance', segment: 'acceptance', outcome: 'acceptance' },
     { label: 'Archive', segment: 'archive', outcome: 'archive' },
     { label: 'Orphaned', segment: 'orphaned', outcome: 'orphaned' },
-    { label: 'Workers', segment: 'workers', outcome: 'workers' },
   ] as const;
 
   for (const work of WORK_PAGES) {
@@ -1681,6 +1680,19 @@ describe('ShellLayout (screenshots)', () => {
     expect(await follow(fixture, entry)).toBe('/agents');
     expect(reached()).toEqual(['open-sidebar-agents:open']);
     await expect.element(entry).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('open-sidebar-agents-page workers: Workers below Agents opens the Workers page (qits-6016)', async () => {
+    await page.viewport(1280, 800);
+    const { fixture } = await render('/agents');
+    const navigation = page.getByRole('navigation', { name: 'qits' });
+    const link = navigation.getByRole('link', { name: 'Workers', exact: true });
+    expect(await follow(fixture, link)).toBe('/agents/workers');
+    expect(reached()).toEqual(['open-sidebar-agents-page:workers']);
+    await expect.element(link).toHaveAttribute('aria-current', 'page');
+    await expect
+      .element(navigation.getByRole('link', { name: 'Agents', exact: true }))
+      .toHaveAttribute('aria-current', 'true');
   });
 
   it('open-sidebar-system open: the sidebar’s System opens the System section, marked current there', async () => {

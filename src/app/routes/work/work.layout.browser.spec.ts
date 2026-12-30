@@ -90,7 +90,6 @@ describe('WorkLayout (screenshots)', () => {
       // No count until the Archive has read the closed items (qits-5108).
       'Archive',
       'Orphaned',
-      'Workers',
     ]);
     expect(tabs.elements().map((a) => a.getAttribute('href'))).toEqual([
       `/work/refinement?project=${project.slug}`,
@@ -99,7 +98,6 @@ describe('WorkLayout (screenshots)', () => {
       `/work/acceptance?project=${project.slug}`,
       `/work/archive?project=${project.slug}`,
       `/work/orphaned?project=${project.slug}`,
-      `/work/workers?project=${project.slug}`,
     ]);
     await expect.element(tabs.nth(2)).toHaveAttribute('aria-current', 'page');
     await expect.element(tabs.nth(0)).not.toHaveAttribute('aria-current');
@@ -326,7 +324,6 @@ describe('WorkLayout (screenshots)', () => {
     ['acceptance', 'Acceptance', 'acceptance'],
     ['archive', 'Archive', 'archive'],
     ['orphaned', 'Orphaned', 'orphaned'],
-    ['workers', 'Workers', 'workers'],
   ])('switch-work-tab %s: the %s tab opens its page', async (outcome, label, segment) => {
     const { opened, locate, work, project } = await shown(
       segment === 'archive' ? 'refinement' : 'archive',

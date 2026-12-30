@@ -57,7 +57,8 @@ import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
 
 /**
- * The Workers tab, at `/work/workers` (qits-5552): the platform's workers, the agents
+ * The Workers page, at `/agents/workers` (qits-5552, moved under Agents in qits-6016): the
+ * platform's workers, the agents
  * that do tickets by themselves, and the queue that gives them tickets. Both serve every project, so
  * the page is the same below each one.
  *
@@ -89,7 +90,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * failed read again keeps what was shown, and says so; a pass that is long over is called old.
  */
 @Component({
-  selector: 'app-work-workers-page',
+  selector: 'app-agents-workers-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ActionButton,
@@ -492,7 +493,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
     </div>
   `,
 })
-export class WorkWorkersPage {
+export class AgentsWorkersPage {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly injector = inject(Injector);
   private readonly readOnlyLine = viewChild<ElementRef<HTMLElement>>('readOnlyLine');

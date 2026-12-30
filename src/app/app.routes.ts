@@ -41,7 +41,7 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  *
  * The work section: `work` is `WorkLayout`, the work of all projects or of those its
  * repeated `?project=` names (qits-5892, `ProjectScope`), a row of tabs over its pages
- * (`refinement`, `schedule`, `in-progress`, `acceptance`, `archive`, `orphaned`, `workers`). An item's page is at
+ * (`refinement`, `schedule`, `in-progress`, `acceptance`, `archive`, `orphaned`). An item's page is at
  * `work/detail/<qualified id>`, so an id can never be taken for a tab; it sits outside the layout,
  * with no tabs, and its refinement room at `work/detail/<qualified id>/refinement`
  * (`RefinementRoomPage`, qits-3086), its view in `?tab=`. `/work` opens `in-progress` by a `redirectTo`, not a page as at the root: the
@@ -421,6 +421,13 @@ export const routes: Routes = [
           ),
       },
       {
+        // Workers moved from Work to Agents (qits-6016).
+        path: 'work/workers',
+        pathMatch: 'full',
+        data: { qitsEntry: true },
+        redirectTo: replacedBy('agents/workers'),
+      },
+      {
         path: 'work',
         loadComponent: () => import('./routes/work/work.layout').then((m) => m.WorkLayout),
         children: [
@@ -462,12 +469,6 @@ export const routes: Routes = [
             path: 'orphaned',
             loadComponent: () =>
               import('./routes/work/orphaned/work-orphaned.page').then((m) => m.WorkOrphanedPage),
-          },
-          {
-            // The platform's workers and their queue (qits-5552): the same whatever project is chosen.
-            path: 'workers',
-            loadComponent: () =>
-              import('./routes/work/workers/work-workers.page').then((m) => m.WorkWorkersPage),
           },
         ],
       },
@@ -534,6 +535,12 @@ export const routes: Routes = [
       {
         path: 'agents',
         loadComponent: () => import('./routes/agents/agents.page').then((m) => m.AgentsPage),
+      },
+      {
+        // The platform's workers and their queue (qits-5552, moved under Agents in qits-6016).
+        path: 'agents/workers',
+        loadComponent: () =>
+          import('./routes/agents/workers/agents-workers.page').then((m) => m.AgentsWorkersPage),
       },
       {
         path: 'agents/:agentId',

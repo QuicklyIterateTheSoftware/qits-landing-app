@@ -27,7 +27,7 @@ import {
 import type { PlatformWorkers, WorkQueue } from '../../../api/projects';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 import { FakeLiveStreams } from '../../../../testing/live-release';
-import { WorkWorkersPage } from './work-workers.page';
+import { AgentsWorkersPage } from './agents-workers.page';
 
 const QUEUE = '/projects/api/work/queue';
 const WORKERS = '/projects/api/workers';
@@ -36,10 +36,10 @@ const CAPABILITIES = '/projects/api/agent-capabilities';
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-/** The Workers tab (qits-5552), on answers written by the document (`testing/workers.ts`). */
-describe('WorkWorkersPage', () => {
+/** The Workers page (qits-5552, qits-6016), on answers written by the document (`testing/workers.ts`). */
+describe('AgentsWorkersPage', () => {
   let http: HttpTestingController;
-  let fixture: ComponentFixture<WorkWorkersPage>;
+  let fixture: ComponentFixture<AgentsWorkersPage>;
   let events: Subject<DomainEvent>;
   /** What `pollWhile` started, called by hand in place of waiting. */
   let polls: (() => void)[];
@@ -191,7 +191,7 @@ describe('WorkWorkersPage', () => {
     await redraw();
   };
   const start = async () => {
-    fixture = TestBed.createComponent(WorkWorkersPage);
+    fixture = TestBed.createComponent(AgentsWorkersPage);
     fixture.detectChanges();
     await redraw();
   };

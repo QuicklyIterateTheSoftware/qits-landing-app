@@ -341,6 +341,98 @@
       "route": "agents"
     }
   ],
+  "src/app/routes/agents/workers/agents-workers.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "agents/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a container reported its harness capabilities",
+      "operationId": "getAgentCapabilities",
+      "route": "agents/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "agents/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "agents/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a queue on trial",
+      "operationId": "getWorkQueue",
+      "route": "agents/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a queue that is off",
+      "operationId": "getWorkQueue",
+      "route": "agents/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a queue whose quota runs low",
+      "operationId": "getWorkQueue",
+      "route": "agents/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a queue whose quota runs low",
+      "operationId": "listWorkers",
+      "route": "agents/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a queue with a worker that is ending",
+      "operationId": "getWorkQueue",
+      "route": "agents/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a queue with a worker that is ending",
+      "operationId": "listWorkers",
+      "route": "agents/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a queue with an item in work",
+      "operationId": "getWorkQueue",
+      "route": "agents/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a queue with an item in work",
+      "operationId": "listWorkers",
+      "route": "agents/workers"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a queue with several harnesses",
+      "operationId": "getWorkQueue",
+      "route": "agents/workers"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a project with workspaces bound to work items",
+      "operationId": "listOpenWorkspaces",
+      "route": "agents/workers"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "agents/workers"
+    }
+  ],
   "src/app/routes/desk/desk.page.browser.spec.ts": [
     {
       "provider": "nodes-control-goservice",
@@ -6493,98 +6585,6 @@
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "work/schedule"
-    }
-  ],
-  "src/app/routes/work/workers/work-workers.page.browser.spec.ts": [
-    {
-      "provider": "nodes-control-goservice",
-      "state": "the resources of nodes, asked by an agent of the platform",
-      "operationId": "listNodeResources",
-      "route": "work/workers"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a container reported its harness capabilities",
-      "operationId": "getAgentCapabilities",
-      "route": "work/workers"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "work/workers"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "work/workers"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a queue on trial",
-      "operationId": "getWorkQueue",
-      "route": "work/workers"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a queue that is off",
-      "operationId": "getWorkQueue",
-      "route": "work/workers"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a queue whose quota runs low",
-      "operationId": "getWorkQueue",
-      "route": "work/workers"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a queue whose quota runs low",
-      "operationId": "listWorkers",
-      "route": "work/workers"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a queue with a worker that is ending",
-      "operationId": "getWorkQueue",
-      "route": "work/workers"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a queue with a worker that is ending",
-      "operationId": "listWorkers",
-      "route": "work/workers"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a queue with an item in work",
-      "operationId": "getWorkQueue",
-      "route": "work/workers"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a queue with an item in work",
-      "operationId": "listWorkers",
-      "route": "work/workers"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a queue with several harnesses",
-      "operationId": "getWorkQueue",
-      "route": "work/workers"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a project with workspaces bound to work items",
-      "operationId": "listOpenWorkspaces",
-      "route": "work/workers"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "work/workers"
     }
   ],
   "src/app/routes/workspaces/[slotId]/workspace-slot.page.browser.spec.ts": [

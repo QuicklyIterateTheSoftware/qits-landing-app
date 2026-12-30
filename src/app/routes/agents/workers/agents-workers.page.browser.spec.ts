@@ -28,12 +28,12 @@ const REPORTED = 'a container reported its harness capabilities';
 const NOW = new Date('2026-01-01T00:00:10Z');
 
 /**
- * Screenshots of the Workers tab (qits-5552) inside the shell and the work tabs (`openRoute`),
- * answered with qits-projects' golden masters. Off and on trial have no recorded workers: the ones of
- * the queue that is on stand there, as there can be workers with every mode. The plain spec alone
- * shows that there is none.
+ * Screenshots of the Workers page (qits-5552, moved under Agents in qits-6016) inside the shell
+ * (`openRoute`), answered with qits-projects' golden masters. Off and on trial have no recorded
+ * workers: the ones of the queue that is on stand there, as there can be workers with every mode.
+ * The plain spec alone shows that there is none.
  */
-describe('WorkWorkersPage (screenshots)', () => {
+describe('AgentsWorkersPage (screenshots)', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
@@ -49,10 +49,10 @@ describe('WorkWorkersPage (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  /** The tab, with both reads requested. */
+  /** The page, with both reads requested. */
   async function start(width: number, height: number) {
     await page.viewport(width, height);
-    const opened = await openRoute((project) => `/work/workers?project=${project.slug}`);
+    const opened = await openRoute('/agents/workers');
     return {
       opened,
       queue: http.expectOne(QUEUE),
