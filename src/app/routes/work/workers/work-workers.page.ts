@@ -44,7 +44,11 @@ import { followAgents } from '$core/workspaces/agents-live';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { QueueItems } from '$patterns/work/queue-items/queue-items';
 import { QueueSettings } from '$patterns/work/queue-settings/queue-settings';
-import { WorkerEntry, type EndedWorker } from '$patterns/work/worker-entry/worker-entry';
+import {
+  WorkerEntry,
+  type EndedWorker,
+  type TransitionedWorker,
+} from '$patterns/work/worker-entry/worker-entry';
 import { WorkerQuotas } from '$patterns/work/worker-quotas/worker-quotas';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
@@ -152,6 +156,30 @@ import { Spinner } from '$ui/components/spinner/spinner';
               >
             }
           </p>
+        }
+        @if (transitioned(); as moved) {
+          <div
+            class="mb-4 rounded-md border border-line bg-surface-muted px-3 py-2 text-sm text-fg"
+            role="status"
+            tabindex="-1"
+            #transitionedLine
+            data-transitioned
+          >
+            <p class="m-0">
+              {{ moved.name }} is switching to
+              {{
+                moved.transitionTarget ? harnessName(moved.transitionTarget) : 'another harness'
+              }}. It hands over its work first, then a replacement worker starts.
+            </p>
+            @if (moved.openItems.length) {
+              <p class="mt-1 mb-0">These tickets move to the replacement worker:</p>
+              <app-queue-items
+                label="Tickets moving to the replacement worker"
+                [items]="moved.openItems"
+                [holders]="false"
+              />
+            }
+          </div>
         }
         @if (ended(); as end) {
           <div
@@ -284,7 +312,10 @@ import { Spinner } from '$ui/components/spinner/spinner';
                       [mode]="mode()"
                       [queued]="queued().get(worker.id)"
                       [readOnly]="readOnly()"
+                      [signedOut]="signedOut()"
+                      [quotas]="queue()?.quotas ?? []"
                       (ended)="hasEnded($event)"
+                      (transitioned)="hasTransitioned($event)"
                       (forbidden)="forbid()"
                     ></li>
                   }
@@ -466,6 +497,7 @@ export class WorkWorkersPage {
   private readonly injector = inject(Injector);
   private readonly readOnlyLine = viewChild<ElementRef<HTMLElement>>('readOnlyLine');
   private readonly endedLine = viewChild<ElementRef<HTMLElement>>('endedLine');
+  private readonly transitionedLine = viewChild<ElementRef<HTMLElement>>('transitionedLine');
 
   /** The live stream of the agents. */
   private readonly live = followAgents();
@@ -599,6 +631,7 @@ export class WorkWorkersPage {
   private requestKey = '';
   protected readonly made = signal<string | null>(null);
   protected readonly ended = signal<EndedWorker | null>(null);
+  protected readonly transitioned = signal<TransitionedWorker | null>(null);
   protected readonly refusal = signal<WorkersRefusal | null>(null);
 
   protected readonly actions = computed((): readonly Action[] =>
@@ -666,6 +699,13 @@ export class WorkWorkersPage {
     this.reload();
   }
 
+  protected hasTransitioned(worker: TransitionedWorker): void {
+    this.said();
+    this.transitioned.set(worker);
+    this.focus(this.transitionedLine);
+    this.reload();
+  }
+
   protected async create(again = false): Promise<void> {
     if (this.busy() || (!again && this.resting())) return;
     this.busy.set(true);
@@ -700,6 +740,7 @@ export class WorkWorkersPage {
   private said(): void {
     this.made.set(null);
     this.ended.set(null);
+    this.transitioned.set(null);
     this.refusal.set(null);
   }
 }

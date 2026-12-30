@@ -17,6 +17,7 @@ import {
   WORKER_CREATE,
   WORKER_END,
   WORKER_LIST,
+  WORKER_TRANSITION,
 } from './workers.operations';
 
 /**
@@ -36,6 +37,7 @@ const OPERATIONS = [
   'listWorkLoads',
   'createWorker',
   'endWorker',
+  'transitionWorker',
 ];
 const STATE = 'a queue with an item in work';
 const ENDING = 'a queue with a worker that is ending';
@@ -81,6 +83,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the workers and the
       WORK_LOADS,
       WORKER_CREATE,
       WORKER_END,
+      WORKER_TRANSITION,
     ]) {
       expect(operation.provider).toBe(PROVIDER);
     }
@@ -221,6 +224,27 @@ describe('qits-landing-app → qits-projects-goservice pact: the workers and the
         }),
       );
       expect(data?.state).toBe('ENDING');
+      expect(data?.openItems).toHaveLength(1);
+    }));
+
+  it('transition-worker: Switch harness transitions a worker to another harness', () =>
+    addGoldenInteraction(pact, masters, {
+      provider: PROVIDER,
+      state: STATE,
+      operationId: WORKER_TRANSITION.operationId,
+      trigger: { kind: 'ui', app: CONSUMER, interaction: 'transition-worker' },
+      consumes: WORKER_TRANSITION.consumes,
+    }).executeTest(async (server) => {
+      const { workerId } = masters.operation(STATE, 'transitionWorker').params;
+      const { data } = await at(server.url, () =>
+        WORKER_TRANSITION.fetch({
+          path: { workerId },
+          body: { harness: 'AGY', reason: 'Switch to Antigravity.' },
+        }),
+      );
+      expect(data?.state).toBe('ENDING');
+      expect(data?.transitionTarget).toBe('AGY');
+      expect(data?.transitionStatus).toBe('ENDING');
       expect(data?.openItems).toHaveLength(1);
     }));
 

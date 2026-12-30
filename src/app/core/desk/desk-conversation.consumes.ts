@@ -26,6 +26,8 @@ export const DESK_CONVERSATION_READS = [
   'harnesses[].displayName',
   'harnesses[].usable',
   'harnesses[].refusal',
+  'harnesses[].quotaUsedUp.resetsAt',
+  'harnesses[].quotaUsedUp.window',
 ] as const;
 
 /** What a refusal says: the service's own words, and the refusal's name where it has one. */

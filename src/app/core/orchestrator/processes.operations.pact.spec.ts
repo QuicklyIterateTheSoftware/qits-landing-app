@@ -376,7 +376,8 @@ describe('qits-landing-app → qits-orchestrator-goservice pact: the process pag
         const steps = data?.steps ?? [];
         expect(steps.length).toBeGreaterThan(1);
         expect(columns(steps).length).toBeGreaterThan(1);
-        const sweep = steps.find((step) => step.status === 'SKIPPED');
+        const sweep = steps.find((step) => step.id === 'artifacts.sweep');
+        expect(sweep?.status).toBe('SKIPPED');
         expect(sweep?.error).toBe('dry run');
         expect(sweep?.request).toBeNull();
         const plan = steps.find((step) => step.request?.method === 'POST');

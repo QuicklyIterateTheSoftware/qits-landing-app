@@ -49,6 +49,17 @@ export const LEFT_OUT_FIELDS: ReadonlySet<string> = new Set([
   'node',
   'askedAt',
   'keptBecause',
+  // Harness transition or handover-only decommission of an ad-hoc agent (qits-5989).
+  'targetHarness',
+  'status',
+  'requestedAt',
+  'requestedBy',
+  'automatic',
+  'handover',
+  'handoverAt',
+  'replacementAgentId',
+  'failureReason',
+  'completedAt',
 ]);
 
 /**
@@ -215,6 +226,16 @@ export const GET_AGENT = [
   'host',
   'removal.askedAt',
   'removal.keptBecause',
+  'transition.targetHarness',
+  'transition.status',
+  'transition.requestedAt',
+  'transition.requestedBy',
+  'transition.automatic',
+  'transition.handover',
+  'transition.handoverAt',
+  'transition.replacementAgentId',
+  'transition.failureReason',
+  'transition.completedAt',
   'agentConfigurationError',
 ] as const;
 

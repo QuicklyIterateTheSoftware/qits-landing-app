@@ -22,7 +22,6 @@ import { client as eventsClient } from './api/events/client.gen';
 import { client as githostClient } from './api/githost/client.gen';
 import { client as idpClient } from './api/idp/client.gen';
 import { client as maintenanceClient } from './api/maintenance/client.gen';
-import { client as networkAccessClient } from './api/network-access/client.gen';
 import { client as nodesClient } from './api/nodes/client.gen';
 import { client as observabilityClient } from './api/observability/client.gen';
 import { client as orchestratorClient } from './api/orchestrator/client.gen';
@@ -58,7 +57,6 @@ const CLIENTS = [
   [workspacesClient, 'workspaces'],
   [systemClient, 'system'],
   [artifactsClient, 'artifacts'],
-  [networkAccessClient, 'network-access'],
   [observabilityClient, 'observability'],
   [deploymentsClient, 'deployments'],
   [egressClient, 'egress'],
@@ -121,7 +119,6 @@ export const appConfig: ApplicationConfig = {
     provideHeyApiClient(workspaceDaemonClient),
     provideHeyApiClient(systemClient),
     provideHeyApiClient(artifactsClient),
-    provideHeyApiClient(networkAccessClient),
     provideHeyApiClient(observabilityClient),
     provideHeyApiClient(deploymentsClient),
     provideHeyApiClient(egressClient),

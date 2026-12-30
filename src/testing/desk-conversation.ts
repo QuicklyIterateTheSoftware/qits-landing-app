@@ -10,8 +10,15 @@ const CLAUDE = {
   displayName: 'Claude Code',
   usable: true,
   refusal: null,
+  quotaUsedUp: null,
 } as const;
-const AGY = { harness: 'AGY', displayName: 'Antigravity', usable: true, refusal: null } as const;
+const AGY = {
+  harness: 'AGY',
+  displayName: 'Antigravity',
+  usable: true,
+  refusal: null,
+  quotaUsedUp: null,
+} as const;
 
 /** On Claude Code, idle, a day's conversation, and nobody has chosen another harness. */
 export const DESK_RUNS: FrontDeskConversation = {

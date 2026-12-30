@@ -52,6 +52,32 @@ export function whyNotUsable({ usable, refusal, displayName }: DeskHarnessOption
   return why.startsWith(own) ? why.slice(own.length) : why;
 }
 
+const QUOTA_WINDOW_NAMES: Readonly<Record<string, string>> = {
+  FIVE_HOUR: '5-hour limit',
+  WEEKLY: 'weekly limit',
+};
+
+/**
+ * Whether `option`'s provider quota is used up now and when it resets, for the place beside its
+ * name. Empty when it is not used up, when `quotaUsedUp` is absent (an older service), or when
+ * `resetsAt` has already passed.
+ */
+export function quotaUsedUpInWords(option: DeskHarnessOption, now = Date.now()): string {
+  const usedUp = (option as { readonly quotaUsedUp?: DeskHarnessOption['quotaUsedUp'] })
+    .quotaUsedUp;
+  if (!usedUp) return '';
+  if (usedUp.resetsAt) {
+    const at = Date.parse(usedUp.resetsAt);
+    if (!Number.isNaN(at) && at <= now) return '';
+  }
+  const windowLabel = usedUp.window ? QUOTA_WINDOW_NAMES[usedUp.window] : undefined;
+  const base = windowLabel ? `quota used up (${windowLabel})` : 'quota used up';
+  const reset = usedUp.resetsAt
+    ? `, resets ${utcMinute(usedUp.resetsAt)}`
+    : ', reset time not known';
+  return `${base}${reset}`;
+}
+
 /** What an open request is, as its first line. */
 export function requestInWords(request: DeskRequest): string {
   if (request.ended) return 'The old conversation has ended, and the new desk begins.';

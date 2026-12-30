@@ -1004,4 +1004,66 @@ describe('WorkWorkersPage', () => {
     await start();
     expect(shown('ui-spinner [aria-label=Loading]')).toBe('');
   });
+
+  it('switches a worker’s harness with target selector, sign-in/quota status, and moving tickets (qits-5993)', async () => {
+    await open('held', 'busy');
+    const row = entry('worker-1');
+    await press('Switch harness of worker-1', row);
+
+    const dialog = row.querySelector('[role=alertdialog][data-asking=transition]')!;
+    expect(textOf(dialog)).toContain('Switch worker-1 to another harness?');
+    expect(textOf(dialog)).toContain('These tickets move to the replacement worker:');
+    expect(textOf(dialog)).toContain('shop-41');
+    expect(textOf(dialog)).toContain('shop-44');
+
+    // Target harnesses exclude worker-1's current harness (CLAUDE) and show sign-in / quota notes.
+    const radios = [...dialog.querySelectorAll<HTMLInputElement>('input[type=radio]')];
+    expect(radios.map((r) => r.value)).not.toContain('CLAUDE');
+    expect(textOf(dialog.querySelector('[data-harness-status=KIMI]'))).toContain('not signed in');
+    expect(textOf(dialog.querySelector('[data-harness-status=AGY]'))).toContain(
+      'held back (62% 5-hour)',
+    );
+
+    // Choose Antigravity and enter a reason.
+    const agyRadio = radios.find((r) => r.value === 'AGY')!;
+    agyRadio.click();
+    await redraw();
+    const reasonInput = dialog.querySelector<HTMLInputElement>('input[type=text]')!;
+    reasonInput.value = 'Weekly quota nearly full';
+    reasonInput.dispatchEvent(new Event('input'));
+    await redraw();
+
+    await press('Switch harness', dialog);
+    const req = http.expectOne({
+      url: `/projects/api/workers/${BUSY.id}/transition`,
+      method: 'POST',
+    });
+    expect(req.request.body).toEqual({ harness: 'AGY', reason: 'Weekly quota nearly full' });
+    req.flush({
+      ...BUSY,
+      state: 'ENDING',
+      transitionTarget: 'AGY',
+      transitionStatus: 'ENDING',
+    });
+    await redraw();
+    await answer('held', 'transitioning');
+
+    expect(shown('[data-transitioned]')).toContain('worker-1 is switching to Antigravity');
+    expect(shown('[data-transitioned]')).toContain('shop-41');
+    const updatedRow = entry('worker-1');
+    expect(textOf(updatedRow)).toContain('switching harness');
+    expect(shown('[data-transition]', updatedRow)).toContain(
+      'Switching to Antigravity — handing over its work before starting the replacement.',
+    );
+    expect(button('Switch harness of worker-1', updatedRow)).toBeUndefined();
+  });
+
+  it('shows SPAWNING transition status on a worker whose replacement is starting (qits-5993)', async () => {
+    await open('on', 'spawning');
+    const row = entry('worker-1');
+    expect(textOf(row)).toContain('switching harness');
+    expect(shown('[data-transition]', row)).toContain(
+      'Switching to Antigravity — starting the replacement worker and moving its open tickets.',
+    );
+  });
 });
