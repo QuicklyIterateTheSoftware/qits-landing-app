@@ -268,7 +268,7 @@ describe('NodeMaintenance', () => {
     http
       .expectOne({
         method: 'DELETE',
-        url: `${URL}/schedules/${endedOnce().schedules[0].id}/occurrence?startedAt=2026-01-01T00:00:00Z`,
+        url: `${URL}/schedules/${endedOnce().schedules[0].id}/occurrence?startedAt=2026-01-01T00%3A00%3A00Z`,
       })
       .flush(endedOnce());
     await redraw();
@@ -310,7 +310,9 @@ describe('NodeMaintenance', () => {
     // Pressed again, it is the one that the page shows now.
     await press('End for this time');
     http
-      .expectOne(({ urlWithParams }) => urlWithParams.includes('startedAt=2026-01-02T00:00:00Z'))
+      .expectOne(({ urlWithParams }) =>
+        urlWithParams.includes('startedAt=2026-01-02T00%3A00%3A00Z'),
+      )
       .flush(endedOnce());
     await redraw();
     await answerRead(endedOnce());
