@@ -13,6 +13,7 @@ import {
   DESK_READ_ONLY,
   deskRefusal,
   knowsHarnesses,
+  modelEffortInWords,
   nextRunsInWords,
   quotaUsedUpInWords,
   requestInWords,
@@ -106,8 +107,26 @@ describe('the words about the desk', () => {
     expect(asked('tok-workspace-agent-1')).toBe('Asked for by an agent, 2026-12-29 10:15 UTC.');
   });
 
+  it('formats optional model and effort overrides', () => {
+    expect(modelEffortInWords(null, null)).toBe('');
+    expect(modelEffortInWords('  ', '')).toBe('');
+    expect(modelEffortInWords('gemini-4-neon', null)).toBe('gemini-4-neon');
+    expect(modelEffortInWords(null, 'medium')).toBe('medium');
+    expect(modelEffortInWords('gemini-4-neon', 'medium')).toBe('gemini-4-neon, medium');
+  });
+
   it('names the harness of the next desk where it is known', () => {
     expect(nextRunsInWords(DESK_SIGNED_OUT)).toContain('runs Antigravity and begins');
+    expect(
+      nextRunsInWords({
+        ...DESK_RUNS,
+        nextHarness: 'AGY',
+        nextModel: 'gemini-4-neon',
+        nextEffort: 'medium',
+      }),
+    ).toBe(
+      'The new desk runs Antigravity (gemini-4-neon, medium) and begins with an empty conversation.',
+    );
     expect(nextRunsInWords({ ...DESK_RUNS, nextHarness: null })).toBe(
       'The new desk begins with an empty conversation.',
     );
@@ -138,6 +157,11 @@ describe('deskRefusal', () => {
       'No new desk was asked for. The desk has no conversation yet, so there is none to replace.',
     ],
     ['force', failed(409, { message: 'too old' }), 'No new desk was started. too old.'],
+    [
+      'configure',
+      failed(400, { message: 'harness required' }),
+      'The model and effort were not saved. harness required.',
+    ],
     ['keep', failed(400), 'The new desk was not called off.'],
     [
       'force',
