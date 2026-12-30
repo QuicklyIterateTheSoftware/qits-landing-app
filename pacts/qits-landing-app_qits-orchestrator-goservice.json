@@ -402,7 +402,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-backups-overview",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "system/backups"
           }
         }
       },
@@ -671,7 +672,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-component-backup",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "projects/:slug/components/:repo"
           }
         }
       },
