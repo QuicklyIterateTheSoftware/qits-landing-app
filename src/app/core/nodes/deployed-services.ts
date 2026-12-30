@@ -8,8 +8,8 @@ import { SERVICE_NAMES } from './nodes.operations';
 /**
  * The ids of the services that qits-deployments runs through nodes-control, by their name in Docker
  * (qits-5769), for a page that links a deployment's container: the link opens the service's page of the
- * Nodes UI when its name is here, and the swarm's old page otherwise. Empty while nodes-control has
- * not answered, and while its last read failed: nothing is said then, the old page serves.
+ * Nodes UI when its name is here. Empty while nodes-control has not answered, and while its last read
+ * failed: the container is plain text then.
  *
  * Read when `wanted()` holds, and again after a deployment, which is what moves a service over
  * (`DEPLOYMENT_EVENTS`). Called in an injection context.

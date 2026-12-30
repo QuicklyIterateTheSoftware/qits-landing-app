@@ -62,9 +62,6 @@ describe('ProjectRepositoriesPage (screenshots)', () => {
     read('/maintenance/api/artifacts').flush(
       await goldenMaster('released artifacts, some behind', 'listArtifacts', 'qits-maintenance'),
     );
-    read('/system/api/swarm/services').flush(
-      await goldenMaster('a single-node swarm', 'listSwarmServices', 'qits-system'),
-    );
     read('/nodes/api/services').flush(
       await goldenMaster(
         'a swarm without services, asked by an admin',

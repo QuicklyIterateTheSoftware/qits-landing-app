@@ -8,7 +8,6 @@ import { client as projectsClient } from '../../../../api/projects/client.gen';
 import { client as githostClient } from '../../../../api/githost/client.gen';
 import { client as maintenanceClient } from '../../../../api/maintenance/client.gen';
 import { client as deploymentsClient } from '../../../../api/deployments/client.gen';
-import { client as systemClient } from '../../../../api/system/client.gen';
 import { client as releaseClient } from '../../../../api/release/client.gen';
 import { provideHeyApiClient } from '../../../../api/projects/client/client.gen';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
@@ -22,7 +21,6 @@ import {
   maintenanceGoldenMaster,
   nodesGoldenMaster,
   releaseGoldenMasters,
-  systemGoldenMaster,
 } from '../../../../../testing/golden-masters';
 import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
 import { ProjectRepositoriesPage } from './project-repositories.page';
@@ -151,8 +149,6 @@ interface Facts {
   readonly applications: object | number;
   readonly deployments: object | number;
   readonly services: object | number;
-  /** The swarm services that nodes-control runs (qits-5769). */
-  readonly nodeServices: object | number;
   /** Each repository's last release request, or a status; `pending` leaves the read open. */
   readonly releases: object | number | 'pending';
   readonly adoption: object | number;
@@ -167,7 +163,6 @@ const refusedFacts = (): Facts => ({
   applications: 403,
   deployments: 403,
   services: 403,
-  nodeServices: 403,
   releases: 403,
   adoption: 403,
   parity: 403,
@@ -207,7 +202,11 @@ function answeredFacts(): Facts {
     'the deployments of an environment asked for by its name',
     'listDeployments',
   );
-  const services = systemGoldenMaster('a single-node swarm', 'listSwarmServices');
+  // Derived: the recorded service has another name than the recorded deployment.
+  const services = nodesGoldenMaster(
+    'a service that was taken over, asked by an admin',
+    'listServices',
+  );
   services[0].name = deployments.deployments[0].containerName;
   const releases = releaseGoldenMasters.body(
     'a project with a finalized release request',
@@ -227,15 +226,12 @@ function answeredFacts(): Facts {
       repository.repoName = 'qits-ci-service';
     }
   }
-  // nodes-control runs none of them, unless a test says so.
-  const nodeServices: object[] = [];
   return {
     loc,
     artifacts,
     applications,
     deployments,
     services,
-    nodeServices,
     releases,
     adoption,
     parity,
@@ -258,7 +254,6 @@ describe('ProjectRepositoriesPage', () => {
         provideHeyApiClient(githostClient),
         provideHeyApiClient(maintenanceClient),
         provideHeyApiClient(deploymentsClient),
-        provideHeyApiClient(systemClient),
         provideHeyApiClient(nodesClient),
         provideHeyApiClient(releaseClient),
         provideTestPlatformOrigins({ githost: ORIGIN }),
@@ -312,8 +307,7 @@ describe('ProjectRepositoriesPage', () => {
     await settle();
     reply('/githost/api/loc', facts.loc);
     reply('/maintenance/api/artifacts', facts.artifacts);
-    reply('/system/api/swarm/services', facts.services);
-    reply('/nodes/api/services', facts.nodeServices);
+    reply('/nodes/api/services', facts.services);
     reply('/maintenance/api/adoption/latest', facts.adoption);
     reply('/deployments/api/applications', facts.applications);
     await settle();
@@ -543,29 +537,20 @@ describe('ProjectRepositoriesPage', () => {
       (card) => card.querySelector('a.name')?.textContent?.trim() === name,
     ) as HTMLElement;
 
-  it('opens the page in Nodes of a service that nodes-control runs, else the old one (qits-5769)', async () => {
-    const name = 'contract-00000001-contract-app-00000001';
-    const link = (element: HTMLElement) =>
-      tile(element, 'qits-ci-service').querySelector('.deployment a')?.getAttribute('href');
-    const service = nodesGoldenMaster(
-      'a service that was taken over, asked by an admin',
-      'listServices',
-    )[0];
-    // Derived: the recorded service has another name than the recorded deployment.
-    const moved = await render(recorded(), {
-      ...answeredFacts(),
-      nodeServices: [{ ...service, name }],
-    });
-    expect(link(moved.element)).toBe(`/nodes/-/services/${service.id}`);
-  });
-
-  it('renders a service chip without a link while nodes-control does not answer (qits-5352)', async () => {
-    const { element } = await render(recorded(), { ...answeredFacts(), nodeServices: 503 });
-    expect(tile(element, 'qits-ci-service').querySelector('.deployment a')).toBeNull();
-    expect(tile(element, 'qits-ci-service').querySelector('.deployment')?.textContent).toContain(
-      'Running',
-    );
-  });
+  it.each([
+    ['running', 'Running'],
+    ['swarm-away', 'Swarm away'],
+  ])(
+    'shows a service that is %s in nodes-control’s words and opens its page in Nodes (qits-5769, qits-5959)',
+    async (state, label) => {
+      const facts = answeredFacts();
+      const [service] = facts.services as { id: string }[];
+      const { element } = await render(recorded(), { ...facts, services: [{ ...service, state }] });
+      const link = tile(element, 'qits-ci-service').querySelector('.deployment a');
+      expect(link?.getAttribute('href')).toBe(`/nodes/-/services/${service.id}`);
+      expect(link?.textContent?.trim()).toBe(label);
+    },
+  );
 
   it('shows a tile’s corner badges, release, deployment and artifacts (qits-3653)', async () => {
     const { fixture, element } = await render(recorded(), answeredFacts());
@@ -582,7 +567,7 @@ describe('ProjectRepositoriesPage', () => {
     const unmatched = ci.querySelector<HTMLAnchorElement>('a.unmatched');
     expect(unmatched?.textContent?.trim()).toBe('2 unmatched');
     expect(unmatched?.getAttribute('href')).toBe('/projects/p/components/qits-ci-service/parity');
-    expect(ci.querySelector('.deployment a')).toBeNull();
+    expect(ci.querySelector('.deployment a')?.textContent?.trim()).toBe('Running');
     expect(ci.querySelector('.deployment dd')?.textContent?.trim()).toBe('Running');
     // The recording's open request, by its short id (it has no version yet), in the waiting colour.
     const release = ci.querySelector<HTMLAnchorElement>('.release a');

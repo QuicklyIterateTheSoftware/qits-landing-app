@@ -7,7 +7,6 @@ import {
   getTargetHealth,
   getTargetInstallScript,
   getTargetSignIn,
-  getTargetsUsage,
   greenlightTarget,
   listTargets,
   patchTarget,
@@ -22,40 +21,13 @@ import {
 import {
   GET_TARGET_HEALTH,
   LIST_TARGET_ROWS,
-  LIST_TARGETS,
   RELEASE_QUEUE,
   STATUS_ONLY,
   TARGET_REFUSAL,
   TARGET_REGISTRATION,
   TARGET_ROW,
   TARGET_SIGN_IN,
-  TARGETS_USAGE_FIELDS,
 } from './targets.consumes';
-
-/**
- * qits-system's execution targets (epic qits-112) declared as operations (qits-2145), read by the
- * lightning menu's runners and slots line (`app-runner-slots`) through its own `qitsResource`
- * (qits-2146; `TargetsStore` read them before); `targets.operations.pact.spec.ts` binds it.
- */
-export const TARGET_LIST = qitsOperation({
-  provider: 'qits-system-goservice',
-  operationId: 'listTargets',
-  method: 'GET',
-  call: listTargets,
-  consumes: LIST_TARGETS,
-});
-
-/**
- * `TARGETS_USAGE` (qits-3963): every node's live CPU, memory and storage use, online state and
- * leases, read by the top bar's nodes menu (`app-nodes-menu`). Any credential may read it.
- */
-export const TARGETS_USAGE = qitsOperation({
-  provider: 'qits-system-goservice',
-  operationId: 'getTargetsUsage',
-  method: 'GET',
-  call: getTargetsUsage,
-  consumes: TARGETS_USAGE_FIELDS,
-});
 
 /*
  * The System section's Targets page (qits-2351, `SystemTargetsPage`) reads and writes the targets

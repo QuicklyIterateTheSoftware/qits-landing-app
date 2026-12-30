@@ -10,7 +10,6 @@ const PROVIDER = 'nodes-control';
 const NODES = 'nodes, asked by an admin';
 const NONE = 'no nodes, asked by an admin';
 const SUGGESTED = 'a suggested direct connection, asked by an admin';
-const RESOURCES = 'the resources of nodes, asked by an agent of the platform';
 const NO_SWARM = 'a node without a subnet for a swarm, asked by an admin';
 const TWO_SWARMS = 'two swarms whose subnets conflict, asked by an admin';
 const MIRROR_AGENT = 'a node whose mirror its agent has, asked by an admin';
@@ -39,10 +38,7 @@ describe('NodesPage (screenshots)', () => {
   /** Answers one round of the page's reads. */
   async function answer(opened: OpenedRoute, suggestions = NONE, subnets = NO_SWARM) {
     http.expectOne(`${API}/nodes`).flush(await goldenMaster(NODES, 'listNodes', PROVIDER));
-    // A test may have answered this one itself.
-    for (const read of http.match(`${API}/resources`)) {
-      read.flush(await goldenMaster(RESOURCES, 'listNodeResources', PROVIDER));
-    }
+    // The resources are the frame's read too (`openRoute`), which answers both.
     for (const read of http.match(`${API}/subnets`)) {
       read.flush(await goldenMaster(subnets, 'listSubnets', PROVIDER));
     }
@@ -91,10 +87,11 @@ describe('NodesPage (screenshots)', () => {
 
   it('says that the memory, CPU and storage could not be read, and shows the rest', async () => {
     await page.viewport(1280, 900);
-    const opened = await openRoute('/nodes');
-    http
-      .expectOne(`${API}/resources`)
-      .flush(null, { status: 503, statusText: 'Service Unavailable' });
+    const opened = await openRoute('/nodes', { nodes: 'unanswered' });
+    // The page's, and the machines menu's.
+    for (const read of http.match(`${API}/resources`)) {
+      read.flush(null, { status: 503, statusText: 'Service Unavailable' });
+    }
     await answer(opened);
     const view = page.elementLocator(opened.page);
     await expect.element(view.getByText('It is not in use:')).toBeVisible();
@@ -184,9 +181,6 @@ describe('NodesPage (screenshots)', () => {
     await page.viewport(1280, 900);
     const opened = await openRoute('/nodes');
     http.expectOne(`${API}/nodes`).flush(await goldenMaster(NONE, 'listNodes', PROVIDER));
-    http
-      .expectOne(`${API}/resources`)
-      .flush(await goldenMaster(RESOURCES, 'listNodeResources', PROVIDER));
     http.expectOne(`${API}/subnets`).flush(await goldenMaster(NONE, 'listSubnets', PROVIDER));
     http.expectOne(`${API}/mirrors`).flush(await goldenMaster(NONE, 'listMirrors', PROVIDER));
     http
@@ -218,15 +212,11 @@ describe('NodesPage (screenshots)', () => {
 
   it('says who may read the nodes', async () => {
     await page.viewport(1280, 900);
-    const opened = await openRoute('/nodes');
-    for (const read of [
-      'nodes',
-      'resources',
-      'subnets',
-      'mirrors',
-      'direct-connections',
-      'suggestions',
-    ]) {
+    const opened = await openRoute('/nodes', { nodes: 'unanswered' });
+    for (const read of http.match(`${API}/resources`)) {
+      read.flush(null, { status: 403, statusText: 'Forbidden' });
+    }
+    for (const read of ['nodes', 'subnets', 'mirrors', 'direct-connections', 'suggestions']) {
       http.expectOne(`${API}/${read}`).flush(null, { status: 403, statusText: 'Forbidden' });
     }
     await opened.settled();

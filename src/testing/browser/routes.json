@@ -1289,12 +1289,6 @@
       "route": "nodes/:node"
     },
     {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
-      "route": "nodes/:node"
-    },
-    {
       "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
@@ -1384,12 +1378,6 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
-      "route": "nodes"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
       "route": "nodes"
     },
     {
@@ -3175,6 +3163,12 @@
       "route": "projects/:slug/components"
     },
     {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/components"
+    },
+    {
       "provider": "qits-deployments-goservice",
       "state": "an application running in an environment",
       "operationId": "listApplications",
@@ -3238,18 +3232,6 @@
       "provider": "qits-release-service",
       "state": "a project with a finalized release request",
       "operationId": "listProjectLastReleases",
-      "route": "projects/:slug/components"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a single-node swarm",
-      "operationId": "listSwarmServices",
-      "route": "projects/:slug/components"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
       "route": "projects/:slug/components"
     },
     {
@@ -5311,6 +5293,12 @@
   ],
   "src/app/routes/system/targets/system-targets.page.browser.spec.ts": [
     {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "system/targets"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
@@ -5440,12 +5428,6 @@
       "provider": "qits-system-goservice",
       "state": "a target in maintenance",
       "operationId": "listTargetMaintenanceSchedules",
-      "route": "system/targets"
-    },
-    {
-      "provider": "qits-system-goservice",
-      "state": "a target reporting its usage",
-      "operationId": "getTargetsUsage",
       "route": "system/targets"
     },
     {

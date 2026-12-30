@@ -17,7 +17,7 @@ import { PROJECT_RELEASES } from '$core/release/project-releases.operations';
 import { PROJECT_PARITY } from '$core/release/parity.operations';
 import type { RepositoryFacts } from '$core/repositories/component-facts';
 import type { RepositoryEntry } from '$core/repositories/repository-records.consumes';
-import { SWARM_SERVICE_STATES } from '$core/system/swarm.operations';
+import { SERVICE_STATES } from '$core/nodes/nodes.operations';
 import { LanguageLinesTable } from '$patterns/loc/language-lines/language-lines';
 import { CardBody, CardExpandable, CardFooter, CardHeader } from '$ui/components/card/base-card';
 import { CardSilent } from '$ui/components/card/card-silent';
@@ -87,8 +87,8 @@ interface Backup {
  * the request's state (`requestTone`), linking its release requests (`releases`). Until its read
  * answers it shows loading (`ui-spinner`), and "No release" only once the read answered without
  * one (qits-4011); a refused or failed read is a dash, as for every other fact. The
- * deployment: the state of each swarm service it runs as, as the System section's services page
- * words it, linking the service's page (`service`); "–" when it runs as none. A library
+ * deployment: the state of each swarm service it runs as, in
+ * nodes-control's words, linking its page of the Nodes UI (`nodesService`); "–" when it runs as none. A library
  * (`library`) counts instead how many of the downstream repositories consuming its newest release
  * adopted it (`Adopted 1/2`, in the success colour once all did), linking that release's adoption
  * page (`adoption`).
@@ -247,22 +247,16 @@ interface Backup {
               <span
                 class="flex flex-wrap justify-end gap-1"
                 [attr.data-qits-source]="marks.services"
-                data-qits-derived="replicas"
+                data-qits-derived="state"
               >
                 @for (service of known.services; track service.name) {
-                  @if (service.id; as id) {
-                    <a
-                      class="no-underline"
-                      [title]="service.name"
-                      [qitsExit]="factLinks.nodesService"
-                      [exitParams]="{ service: id }"
-                      ><ui-chip [label]="service.state.label" [tone]="service.state.tone"
-                    /></a>
-                  } @else {
-                    <span [title]="service.name"
-                      ><ui-chip [label]="service.state.label" [tone]="service.state.tone"
-                    /></span>
-                  }
+                  <a
+                    class="no-underline"
+                    [title]="service.name"
+                    [qitsExit]="factLinks.nodesService"
+                    [exitParams]="{ service: service.id }"
+                    ><ui-chip [label]="service.state.label" [tone]="service.state.tone"
+                  /></a>
                 } @empty {
                   <span class="text-fg-soft">–</span>
                 }
@@ -378,7 +372,7 @@ export class RepositoryCard {
   protected readonly marks = {
     artifacts: sourceMark(ARTIFACT_PUBLISHERS),
     lines: sourceMark(LOC_LIST),
-    services: `${sourceMark(APPLICATION_CONTAINERS)} ${sourceMark(SWARM_SERVICE_STATES)}`,
+    services: `${sourceMark(APPLICATION_CONTAINERS)} ${sourceMark(SERVICE_STATES)}`,
     release: sourceMark(PROJECT_RELEASES),
     adoption: sourceMark(LIBRARY_ADOPTION),
     parity: sourceMark(PROJECT_PARITY),

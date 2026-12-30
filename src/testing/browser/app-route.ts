@@ -210,8 +210,9 @@ export interface FrameReads {
    */
   readonly openIssues?: string;
   /**
-   * qits-system's `getTargetsUsage` (the top bar's nodes menu, qits-3963: its ring shows the
-   * busiest node's CPU). Default `'a target reporting its usage'`.
+   * nodes-control's `listNodeResources` (the top bar's nodes menu, qits-3963, qits-5959: its ring
+   * shows the busiest machine's CPU). Default `'the resources of nodes, asked by an agent of the
+   * platform'`. The Nodes pages read the same.
    */
   readonly nodes?: string;
 }
@@ -282,9 +283,9 @@ const FRAME_READS: readonly FrameRead[] = [
   },
   {
     key: 'nodes',
-    fallback: 'a target reporting its usage',
-    matches: (url) => url === '/system/api/targets/usage',
-    answer: (state) => goldenMaster(state, 'getTargetsUsage', 'qits-system'),
+    fallback: 'the resources of nodes, asked by an agent of the platform',
+    matches: (url) => url === '/nodes/api/resources',
+    answer: (state) => goldenMaster(state, 'listNodeResources', 'nodes-control'),
   },
 ];
 

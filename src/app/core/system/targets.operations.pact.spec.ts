@@ -21,7 +21,6 @@ import {
   OWN_RESERVE,
   QUARANTINED,
   REGISTERED_RUNNER,
-  REPORTING_USAGE,
   RUNNING_RELEASE_LEASE,
   SIZED_BY_MEMORY,
   SLOTS_SETTING,
@@ -34,7 +33,6 @@ import { signInAs, stateBearer } from '../../../testing/state-bearer';
 import type { InteractionSlug } from '../../interactions';
 import { isTerminal } from './sign-in';
 import { targetHealthOf } from './target-health';
-import { targetOf } from './targets';
 import { STATUS_ONLY, TARGET_REFUSAL } from './targets.consumes';
 import {
   RELEASE_CAPACITY,
@@ -44,7 +42,6 @@ import {
   TARGET_HEALTH,
   TARGET_HEALTH_CHECK,
   TARGET_INSTALL_SCRIPT,
-  TARGET_LIST,
   TARGET_LOGIN_CHECK,
   TARGET_MIRROR_RESET,
   TARGET_PATCH,
@@ -55,17 +52,12 @@ import {
   TARGET_SIGN_IN_START,
   TARGET_SLOTS_RECALCULATE,
   TARGET_TOKEN_ROTATE,
-  TARGETS_USAGE,
 } from './targets.operations';
 
 /**
  * The targets' part of qits-landing-app's pact with qits-system-goservice (epic qits-112), in
- * `pacts/qits-landing-app_qits-system-goservice.json` — the same file `swarm.operations.pact.spec.ts`
- * owns the swarm's operations of (`assertPactPart`, qits-2344).
- *
- * `TARGET_LIST` is the nodes menu's list of execution targets, for each node's slots and the fleet
- * line (`show-node-slots`, qits-4006; the lightning menu's `show-runner-slots` until then), read in
- * "a connected target with leases"; the test runs the operation's own `fetch`.
+ * `pacts/qits-landing-app_qits-system-goservice.json` — the same file `leases.operations.pact.spec.ts`
+ * owns the leases of (`assertPactPart`, qits-2344).
  *
  * The System section's Targets page (qits-2351) reads and writes the rest, each operation's own
  * `fetch` against the recorded request: `TARGET_ROWS` (`show-targets`) in "a connected target with
@@ -106,9 +98,6 @@ import {
  * `connectionState`, `upgradingFrom`, `upgradingTo` and `upgradingSince`, late fields like `slots`:
  * bound only where the pinned recording holds them, none yet.
  *
- * The nodes menu (qits-3963): `TARGETS_USAGE` (`show-nodes-usage`) reads every node's live use in
- * "a target reporting its usage".
- *
  * Maintenance (qits-3705): `TARGET_ROWS` (and `TARGET_SLOTS_RECALCULATE`) bind `[].maintenance`
  * and `[].maintenanceWindow` whole in every list, and a target in maintenance is listed in "a
  * target with a maintenance schedule". The maintenance doors are
@@ -144,7 +133,6 @@ const OPERATIONS = [
   'recalculateTargetSlots',
   'resetTargetNodeMirror',
   'getTargetCapacity',
-  'getTargetsUsage',
 ];
 
 /** A state's param, as the recording names it. */
@@ -250,47 +238,6 @@ describe('qits-landing-app → qits-system-goservice pact: the targets', () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
-
-  it('declares the provider this spec binds', () => {
-    expect(TARGET_LIST.provider).toBe(PROVIDER);
-  });
-
-  it('show-node-slots: the nodes menu reads the targets’ slots', () =>
-    addGoldenInteraction(pact, masters, {
-      provider: PROVIDER,
-      state: 'a connected target with leases',
-      operationId: TARGET_LIST.operationId,
-      trigger: { kind: 'ui', app: CONSUMER, interaction: 'show-node-slots' },
-      consumes: TARGET_LIST.consumes,
-    }).executeTest(async (server) => {
-      const { data, error } = await at(server.url, () => TARGET_LIST.fetch({}));
-      expect(error).toBeUndefined();
-      const targets = (data ?? []).map(targetOf);
-      expect(targets.length).toBe(1);
-      expect(targets[0].name).toBe('lab');
-      expect(targets[0].slotsTotal).toBeGreaterThan(0);
-      expect(Object.keys(targets[0].used ?? {}).sort()).toEqual(['desk', 'workspace']);
-    }));
-
-  it('show-nodes-usage: the nodes menu reads every node’s live use', () =>
-    given(
-      REPORTING_USAGE,
-      'getTargetsUsage',
-      'show-nodes-usage',
-      TARGETS_USAGE.consumes,
-    ).executeTest(async (server) => {
-      const { data, error } = await at(server.url, () => TARGETS_USAGE.fetch({}));
-      expect(error).toBeUndefined();
-      const [node] = data?.targets ?? [];
-      expect(data?.targets).toHaveLength(1);
-      expect(node.name).toBe('lab');
-      expect(node.online).toBe(true);
-      expect(node.cpu?.busyPercent).toBe(42.5);
-      expect(node.cpu?.cores).toBe(16);
-      expect(node.releaseMemory?.total).toBe(8000);
-      expect(node.leases?.running).toBe(1);
-      expect(data?.unplacedQueued).toBe(1);
-    }));
 
   it('declares the Targets page’s operations on the same provider', () => {
     for (const operation of [

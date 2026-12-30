@@ -3,24 +3,23 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { page } from 'vitest/browser';
-import { client as systemClient } from '../../../api/system/client.gen';
-import { provideHeyApiClient } from '../../../api/system/client/client.gen';
+import { client as nodesClient } from '../../../api/nodes/client.gen';
+import { provideHeyApiClient } from '../../../api/nodes/client/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
-import { CONNECTED_WITH_LEASES, REPORTING_USAGE } from '../../../../testing/system-states';
 import { NodesMenu } from './nodes-menu';
 
 /**
- * Screenshots of the top bar's nodes menu (qits-3963), its use and targets answered from
- * qits-system's golden masters: closed with the busiest node's CPU ring, open with the fleet line
- * and each node's bars and slots (qits-4006), while loading and when the read fails.
+ * Screenshots of the top bar's nodes menu (qits-3963, qits-5959), answered from nodes-control's
+ * recordings: closed with the busiest machine's CPU ring, open with a machine whose values are current,
+ * one whose values are old and one without any, while loading and when the read fails.
  */
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-const USAGE = '/system/api/targets/usage';
-const LIST = '/system/api/targets';
+const USAGE = '/nodes/api/resources';
+const RESOURCES = 'the resources of nodes, asked by an agent of the platform';
 
 describe('NodesMenu (screenshots)', () => {
   let http: HttpTestingController;
@@ -30,7 +29,7 @@ describe('NodesMenu (screenshots)', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideHeyApiClient(systemClient),
+        provideHeyApiClient(nodesClient),
         // No live stream in a screenshot: the real DomainEvents, on a stream that never connects.
         {
           provide: EVENT_SOURCE,
@@ -43,8 +42,8 @@ describe('NodesMenu (screenshots)', () => {
   });
 
   afterEach(() => {
-    // Read again every 5 s (qits-5566): a slow test may leave one of them open.
-    http.match((request) => [USAGE, LIST].includes(request.url));
+    // Read again every 15 s: a slow test may leave one of them open.
+    http.match((request) => request.url === USAGE);
     http.verify();
   });
 
@@ -53,7 +52,7 @@ describe('NodesMenu (screenshots)', () => {
     const fixture = TestBed.createComponent(NodesMenu);
     const element = fixture.nativeElement as HTMLElement;
     element.parentElement!.style.cssText =
-      'display:flex; justify-content:flex-end; width:30rem; height:20rem; padding:0.5rem; align-items:flex-start';
+      'display:flex; justify-content:flex-end; width:30rem; height:24rem; padding:0.5rem; align-items:flex-start';
     fixture.detectChanges();
     await settle();
     return { fixture, frame: page.elementLocator(element.parentElement!) };
@@ -76,32 +75,23 @@ describe('NodesMenu (screenshots)', () => {
     const { fixture, frame } = await render();
     http
       .expectOne(USAGE)
-      .flush(await goldenMaster(REPORTING_USAGE, 'getTargetsUsage', 'qits-system'));
+      .flush(await goldenMaster(RESOURCES, 'listNodeResources', 'nodes-control'));
     await answered(fixture);
     await expect.element(frame).toMatchScreenshot('closed', { kind: 'DATA' });
   });
 
-  it('shows the fleet line and each node’s CPU, memory, storage, release memory, slots and leases, open', async () => {
+  it('shows each node’s CPU, memory, storage and memory for containers, open', async () => {
     const { fixture, frame } = await render();
     http
       .expectOne(USAGE)
-      .flush(await goldenMaster(REPORTING_USAGE, 'getTargetsUsage', 'qits-system'));
+      .flush(await goldenMaster(RESOURCES, 'listNodeResources', 'nodes-control'));
     await answered(fixture);
     await open(fixture);
-    // The first opening reads the targets' slots, joined to the node by its id.
-    http
-      .expectOne(LIST)
-      .flush(await goldenMaster(CONNECTED_WITH_LEASES, 'listTargets', 'qits-system'));
-    await answered(fixture);
     await expect
-      .element(page.getByRole('meter', { name: 'lab CPU' }))
-      .toHaveAttribute('aria-valuenow', '43');
-    await expect
-      .element(page.getByRole('meter', { name: 'lab Slots' }))
-      .toHaveAttribute('aria-valuenow', '33');
-    await expect
-      .element(page.getByTestId('nodes-fleet'))
-      .toHaveTextContent('1 runner·slots 2 / 6·release 4000 / 8000 MB');
+      .element(page.getByRole('meter', { name: 'laptop CPU' }))
+      .toHaveAttribute('aria-valuenow', '13');
+    await expect.element(page.getByText('Out of date, received 2m ago')).toBeVisible();
+    await expect.element(page.getByText('nothing received yet')).toBeVisible();
     await expect.element(frame).toMatchScreenshot('open', { kind: 'DATA' });
   });
 
@@ -109,10 +99,8 @@ describe('NodesMenu (screenshots)', () => {
     const { fixture, frame } = await render();
     const read = http.expectOne(USAGE);
     await open(fixture);
-    const targets = http.expectOne(LIST);
     await expect.element(frame).toMatchScreenshot('loading', { kind: 'PENDING' });
     read.flush(null, { status: 500, statusText: 'Server Error' });
-    targets.flush(null, { status: 500, statusText: 'Server Error' });
     await answered(fixture);
     await expect.element(frame).toMatchScreenshot('error', { kind: 'ERROR' });
   });

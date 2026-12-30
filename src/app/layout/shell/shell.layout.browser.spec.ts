@@ -20,7 +20,7 @@ import { client as releaseClient } from '../../api/release/client.gen';
 import { client as workspacesClient } from '../../api/workspaces/client.gen';
 import { client as maintenanceClient } from '../../api/maintenance/client.gen';
 import { client as eventsClient } from '../../api/events/client.gen';
-import { client as systemClient } from '../../api/system/client.gen';
+import { client as nodesClient } from '../../api/nodes/client.gen';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { hostOrigin } from '$core/platform/platform-origins';
@@ -257,7 +257,7 @@ describe('ShellLayout (screenshots)', () => {
         provideHeyApiClient(workspacesClient),
         provideHeyApiClient(maintenanceClient),
         provideHeyApiClient(eventsClient),
-        provideHeyApiClient(systemClient),
+        provideHeyApiClient(nodesClient),
         provideTestPlatformOrigins(
           {},
           {
@@ -287,23 +287,23 @@ describe('ShellLayout (screenshots)', () => {
   });
 
   afterEach(async () => {
-    // The machines menu reads them again every 5 s (qits-5566): a slow test may leave one open.
-    http.match(({ url }) => ['/system/api/targets/usage', '/system/api/targets'].includes(url));
+    // The machines menu reads them again every 15 s: a slow test may leave one open.
+    http.match(({ url }) => url === '/nodes/api/resources');
     http.verify();
     await page.viewport(800, 600);
   });
 
   /**
-   * The nodes menu's read (qits-3963), from the start on every route: answered as recorded in "a
-   * target reporting its usage", so the nodes icon shows its ring.
+   * The nodes menu's read (qits-3963), from the start on every route: answered as
+   * nodes-control recorded it, so the nodes icon shows its ring.
    */
   async function answerNodes() {
     const usage = await goldenMaster(
-      'a target reporting its usage',
-      'getTargetsUsage',
-      'qits-system',
+      'the resources of nodes, asked by an agent of the platform',
+      'listNodeResources',
+      'nodes-control',
     );
-    for (const read of http.match('/system/api/targets/usage')) read.flush(usage);
+    for (const read of http.match('/nodes/api/resources')) read.flush(usage);
   }
 
   /** The desk badge's read, from the start on every route (qits-5417), answered as `state` records. */
@@ -2350,18 +2350,13 @@ describe('ShellLayout (screenshots)', () => {
   /** The top bar's menus at the right end: the recorded answers of their own browser specs. */
   const MENUS: readonly Menu[] = [
     {
-      // The nodes (qits-3963): their use is read from the start (`answerNodes`); the opening reads
-      // the targets' slots (qits-4006), answered as the nodes menu's own spec does.
+      // The nodes (qits-3963): their use is read from the start (`answerNodes`).
       button: 'Machines',
       panel: 'Machines and their use',
       shot: 'nodes',
       width: 416,
       answer: async () => {
-        http
-          .expectOne('/system/api/targets')
-          .flush(
-            await goldenMaster('a connected target with leases', 'listTargets', 'qits-system'),
-          );
+        await expect.element(page.getByRole('meter', { name: 'laptop CPU' })).toBeInTheDocument();
       },
     },
     {
