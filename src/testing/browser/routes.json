@@ -347,6 +347,38 @@
       "route": "agents"
     }
   ],
+  "src/app/routes/agents/archive/agents-archive.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "agents/archive"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "agents/archive"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "agents/archive"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a project with archived agents",
+      "operationId": "listAgents",
+      "route": "agents/archive"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "agents/archive"
+    }
+  ],
   "src/app/routes/agents/workers/agents-workers.page.browser.spec.ts": [
     {
       "provider": "nodes-control-goservice",
@@ -3087,6 +3119,12 @@
       "route": "projects/:slug/components/:repo"
     },
     {
+      "provider": "qits-orchestrator-goservice",
+      "state": "a component with recorded backups",
+      "operationId": "getComponentBackup",
+      "route": "projects/:slug/components/:repo"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a project exists",
       "operationId": "listProjects",
@@ -5311,6 +5349,32 @@
       "state": "a project with no work",
       "operationId": "listWork",
       "route": "projects"
+    }
+  ],
+  "src/app/routes/system/backups/system-backups.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "system/backups"
+    },
+    {
+      "provider": "qits-orchestrator-goservice",
+      "state": "a component with recorded backups",
+      "operationId": "listBackups",
+      "route": "system/backups"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "system/backups"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "system/backups"
     }
   ],
   "src/app/routes/system/egress/secrets/system-egress-secrets.page.browser.spec.ts": [
