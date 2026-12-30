@@ -258,8 +258,8 @@ describe('NodeServicePage (screenshots)', () => {
       const fits = node === 'spare';
       const answer = await goldenMaster(
         fits
-          ? 'a service that can move to another node, only asked'
-          : 'a service that keeps data on its node',
+          ? 'a service that can move to another node, only asked, asked for by its name'
+          : 'a service that keeps data on its node asked for by its name',
         'moveApplication',
         'qits-deployments',
       );

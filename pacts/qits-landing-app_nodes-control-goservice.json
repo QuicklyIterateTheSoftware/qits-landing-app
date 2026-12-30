@@ -8500,7 +8500,8 @@
                 "endedAt": "2026-01-01T00:00:00Z",
                 "holds": false,
                 "id": "00000000-0000-4000-8000-000000000003",
-                "nextStartsAt": "2026-01-01T00:00:00Z"
+                "nextStartsAt": "2026-01-01T00:00:00Z",
+                "startedAt": "2026-01-01T00:00:00Z"
               }
             ]
           },
@@ -8551,6 +8552,306 @@
               ]
             },
             "$.schedules[*].nextStartsAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.schedules[*].startedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "endMaintenanceOccurrence"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "end-node-maintenance-occurrence",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "end-node-maintenance-occurrence: endMaintenanceOccurrence",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a node whose recurring maintenance holds, asked by an admin for the occurrence before",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "container": "00000000-0000-4000-8000-000000000001",
+            "node": "laptop",
+            "schedule": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/maintenance/schedules/${schedule}/occurrence",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/maintenance/schedules/00000000-0000-4000-8000-000000000003/occurrence$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/laptop/maintenance/schedules/00000000-0000-4000-8000-000000000003/occurrence",
+        "query": {
+          "startedAt": [
+            "2026-01-04T00:00:00Z"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "other-occurrence",
+            "message": "the occurrence of the recurring maintenance window that started then is over, and another one is on now: nothing was ended"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "endMaintenanceOccurrence"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "end-node-maintenance-occurrence",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "end-node-maintenance-occurrence: endMaintenanceOccurrence",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a node whose recurring maintenance holds, asked by an admin for this occurrence",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "container": "00000000-0000-4000-8000-000000000001",
+            "node": "laptop",
+            "schedule": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          },
+          "path": {
+            "expression": "/nodes/api/nodes/${node}/maintenance/schedules/${schedule}/occurrence",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/nodes/api/nodes/laptop/maintenance/schedules/00000000-0000-4000-8000-000000000003/occurrence$"
+              }
+            ]
+          }
+        },
+        "method": "DELETE",
+        "path": "/nodes/api/nodes/laptop/maintenance/schedules/00000000-0000-4000-8000-000000000003/occurrence",
+        "query": {
+          "startedAt": [
+            "2026-01-05T00:00:00Z"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "schedules": [
+              {
+                "endedAt": "2026-01-01T00:00:00Z",
+                "holds": false,
+                "id": "00000000-0000-4000-8000-000000000003",
+                "nextStartsAt": "2026-01-01T00:00:00Z",
+                "startedAt": "2026-01-01T00:00:00Z"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.schedules": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.schedules[*].endedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.schedules[*].holds": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.schedules[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.schedules[*].nextStartsAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.schedules[*].startedAt": {
               "combine": "AND",
               "matchers": [
                 {
@@ -20465,6 +20766,7 @@
                 "nextStartsAt": "2026-01-01T00:00:00Z",
                 "reason": "backups",
                 "start": "03:00",
+                "startedAt": null,
                 "zone": "Europe/Berlin"
               }
             ],

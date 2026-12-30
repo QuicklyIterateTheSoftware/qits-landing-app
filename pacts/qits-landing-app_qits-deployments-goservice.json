@@ -616,9 +616,10 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "a service that can move to another node, only asked",
+          "name": "a service that can move to another node, only asked, asked for by its name",
           "params": {
-            "applicationId": "00000000-0000-4000-8000-000000000001:contract-app",
+            "applicationName": "contract-app",
+            "environmentName": "dev",
             "node": "workstation"
           }
         }
@@ -640,8 +641,14 @@
             }
           },
           "path": {
-            "expression": "/deployments/api/applications/${applicationId}/move",
+            "expression": "/deployments/api/applications/${applicationName}/move",
             "type": "ProviderState"
+          },
+          "query": {
+            "environment": {
+              "expression": "${environmentName}",
+              "type": "ProviderState"
+            }
           }
         },
         "headers": {
@@ -666,13 +673,29 @@
             "matchers": [
               {
                 "match": "regex",
-                "regex": "^/deployments/api/applications/00000000-0000-4000-8000-000000000001%3Acontract-app/move$"
+                "regex": "^/deployments/api/applications/contract-app/move$"
               }
             ]
+          },
+          "query": {
+            "environment": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^dev$"
+                }
+              ]
+            }
           }
         },
         "method": "POST",
-        "path": "/deployments/api/applications/00000000-0000-4000-8000-000000000001%3Acontract-app/move"
+        "path": "/deployments/api/applications/contract-app/move",
+        "query": {
+          "environment": [
+            "dev"
+          ]
+        }
       },
       "response": {
         "body": {
@@ -764,9 +787,10 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "a service that keeps data on its node",
+          "name": "a service that keeps data on its node asked for by its name",
           "params": {
-            "applicationId": "00000000-0000-4000-8000-000000000001:contract-app",
+            "applicationName": "contract-app",
+            "environmentName": "dev",
             "node": "workstation"
           }
         }
@@ -788,8 +812,14 @@
             }
           },
           "path": {
-            "expression": "/deployments/api/applications/${applicationId}/move",
+            "expression": "/deployments/api/applications/${applicationName}/move",
             "type": "ProviderState"
+          },
+          "query": {
+            "environment": {
+              "expression": "${environmentName}",
+              "type": "ProviderState"
+            }
           }
         },
         "headers": {
@@ -814,13 +844,29 @@
             "matchers": [
               {
                 "match": "regex",
-                "regex": "^/deployments/api/applications/00000000-0000-4000-8000-000000000001%3Acontract-app/move$"
+                "regex": "^/deployments/api/applications/contract-app/move$"
               }
             ]
+          },
+          "query": {
+            "environment": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^dev$"
+                }
+              ]
+            }
           }
         },
         "method": "POST",
-        "path": "/deployments/api/applications/00000000-0000-4000-8000-000000000001%3Acontract-app/move"
+        "path": "/deployments/api/applications/contract-app/move",
+        "query": {
+          "environment": [
+            "dev"
+          ]
+        }
       },
       "response": {
         "body": {
@@ -1225,9 +1271,10 @@
       "pending": false,
       "providerStates": [
         {
-          "name": "a service that can move to another node",
+          "name": "a service that can move to another node asked for by its name",
           "params": {
-            "applicationId": "00000000-0000-4000-8000-000000000001:contract-app",
+            "applicationName": "contract-app",
+            "environmentName": "dev",
             "node": "workstation"
           }
         }
@@ -1248,8 +1295,14 @@
             }
           },
           "path": {
-            "expression": "/deployments/api/applications/${applicationId}/move",
+            "expression": "/deployments/api/applications/${applicationName}/move",
             "type": "ProviderState"
+          },
+          "query": {
+            "environment": {
+              "expression": "${environmentName}",
+              "type": "ProviderState"
+            }
           }
         },
         "headers": {
@@ -1274,13 +1327,29 @@
             "matchers": [
               {
                 "match": "regex",
-                "regex": "^/deployments/api/applications/00000000-0000-4000-8000-000000000001%3Acontract-app/move$"
+                "regex": "^/deployments/api/applications/contract-app/move$"
               }
             ]
+          },
+          "query": {
+            "environment": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^dev$"
+                }
+              ]
+            }
           }
         },
         "method": "POST",
-        "path": "/deployments/api/applications/00000000-0000-4000-8000-000000000001%3Acontract-app/move"
+        "path": "/deployments/api/applications/contract-app/move",
+        "query": {
+          "environment": [
+            "dev"
+          ]
+        }
       },
       "response": {
         "body": {

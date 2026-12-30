@@ -112,6 +112,7 @@ own (qits-5566, qits-5603), one per subject and tab, shared and counted by `Live
 | `/workspaces/api/live`                        | `followAgents`                   | the ids of the agents that changed, of all projects |
 | `/deployments/api/live?project=`              | `followDeployments`              | the names of the applications that changed          |
 | `/projects/api/live?refinement=` or `?agent=` | `followRoom`, `followNamedAgent` | which part of a room changed; a named agent's state |
+| `/nodes/api/live?of=nodes`                    | `followNodes`                    | the ids of the nodes that changed                   |
 
 All but `followRequest` only say what to read again (`LiveChanges`). A reader has three parts
 (`core/events/live-changes.ts`): `readSettled` around its operation, so that its first read waits for
@@ -120,6 +121,12 @@ after each reconnect; and `isAway` in its `refreshOn`, so that the events count 
 stream. The parts of a refinement room follow the page's stream (`ROOM_LIVE`). Beside the event stream
 the shell holds two (agents, and the open project's requests), a page one or two more; each service has
 its own host and the edge speaks HTTP/2, so the browser's limit of six connections is not met.
+
+The Nodes pages and Network access follow `followNodes` (`core/nodes/nodes-live.ts`, nodes-104). Their
+`refreshOn` is `nodesRefresh`: while the stream is live, it passes over `NODES_EVENTS`, which say the same,
+and counts what the stream does not tell (`DeviceRemoved`, `PeerRevoked`, deployments). nodes-control
+from before `of=nodes` ignores the query and sends its other stream, so a frame of the kind `node`,
+`container` or `service` counts as a 404 (`LiveReader.foreign`).
 
 Of qits-release's stream:
 `followRequest` (one open request) holds its rows, replaced by kind and id and swapped whole at
@@ -796,11 +803,11 @@ words (`nodes-refusals.ts`). An interface, a problem and a name come from machin
 interpolated as text. "Add a node" shows one line to copy, the invite's `line` with the join token
 in it, as nodes-control answers it: never compose it here. Its checkbox sends `outside: true`, for a
 machine with no way to the private network; a 409 `outside-unavailable` is told beside it. It lives in the add page's memory until
-Done or a navigation: never in a URL, a storage, a log or a data mark. Staleness: `NODES_EVENTS`
-(`core/nodes/nodes-events.ts`), above all nodes-control's `NodesChanged`, read again everything the
-page shows: one node's change can show at another (a removed one is missing in the others' paths), so
-the payload is not read. The time of the last contact changes without an event and is as old as the
-last read.
+Done or a navigation: never in a URL, a storage, a log or a data mark. Staleness: nodes-control's live
+stream (`followNodes`), and without it `NODES_EVENTS` (`core/nodes/nodes-events.ts`), read again
+everything the page shows: one node's change can show at another (a removed one is missing in the
+others' paths), so the ids are not read. The time of the last contact changes without an event and is
+as old as the last read.
 
 Since qits-5342 a node on qits-release's list (`GET /release/api/placement-nodes`) runs its releases in
 containers of nodes-control, no longer as leases of its target. So for such a node the leases of the
@@ -819,8 +826,8 @@ file system the agent cannot see is named as not measurable. When the read fails
 the rest of the page stays.
 
 The nodes' Docker subnets (qits-5336, nodes-control's contract §18) come from `SUBNET_LIST`
-(`listSubnets`), one call for all nodes, which each page reads once (`NodeSubnetsRead`). `NodesChanged`
-announces subnets, settings and the progress of a switch, so nothing polls. `core/nodes/node-subnets.ts`
+(`listSubnets`), one call for all nodes, which each page reads once (`NodeSubnetsRead`). The live stream
+tells of subnets, settings and the progress of a switch, so nothing polls. `core/nodes/node-subnets.ts`
 has the words. Which subnets overlap is the service's to say: never calculate it here. The list shows
 the subnet of each joined node's swarm and one line per conflict (`app-node-swarm-subnet`); a card of
 the graph in a conflict has a danger border and the row "subnet conflict", with every conflict as its
@@ -841,7 +848,7 @@ they would leave, as nodes-control then answers with the free memory alone. An a
 a percentage, takes it back with an empty line, and switches the percentages of the node on and off
 (`ALLOTMENT_PUT`, `ALLOTMENT_DELETE`, `ALLOTMENTS_SWITCH`). Off, nodes-control only shows them. Switching on
 is asked first and names the services that have containers there and no percentage: they get nothing new
-from then on. `NodesChanged` announces a changed percentage, nothing announces a container's memory, so the
+from then on. The live stream tells of a changed percentage, nothing announces a container's memory, so the
 table polls as the node's memory does. A nodes-control from before 2026.1229.10055 has no `allotmentsApply` in
 its node and no `load` in its resources: the page then shows neither the table (nor reads it) nor the rows
 of the load. The table's own browser spec shows it (`applied`); the page's cannot, as
@@ -854,11 +861,12 @@ maintenance from its `maintenance`. Times are shown in the browser's zone, as th
 (`localMinute`, qits-5915). A planned start that comes while its form is open is dropped
 (`startedMeanwhile`). A recurring window that holds can be ended for this time only
 (`MAINTENANCE_OCCURRENCE_END`); a nodes-control without that call has no `endedAt` in its windows, and the page
-then does not offer it. `app-maintenance-form` is the form of both kinds. The containers run on
+then does not offer it. It sends the `startedAt` that the page shows, so that the next occurrence is never ended in
+its place (`other-occurrence`), and nothing where nodes-control has no `startedAt` yet. `app-maintenance-form` is the form of both kinds. The containers run on
 by default. A window that stops them is confirmed only below the list `running`, read again for the question.
 While a container of qits-workspaces runs there (a workspace or the desk, `holdsWorkspace`), and for a window
 that starts later, the question says that workspaces and agents pause and go on by themselves (qits-5833), and
-that commands running in them are lost (`data-pause`). `NodesChanged` announces all of it, also a window that starts or ends by
+that commands running in them are lost (`data-pause`). The live stream tells of all of it, also a window that starts or ends by
 the clock, so nothing polls. The days and times of the form are still `core/system/target-maintenance.ts`'s,
 the windows of targets: whoever removes those (qits-5346) moves these helpers.
 
@@ -1737,8 +1745,9 @@ link from Invite a person on the idp's Users page. The old address `onboarding` 
 (qits-5483: qits-onboarding is retired). Specs fix the keypair
 (`src/testing/wireguard-keys.ts`), so the QR code is the same each run; `WIREGUARD_KEYS` is allowed
 in a browser spec's providers for that. The recorded configs are JSON strings read as text: a
-browser spec answers them with `goldenMasterString`. `DEVICE_EVENTS` (`NodesChanged`,
-`DeviceRemoved`, `PeerRevoked`) read the devices and the entrance again.
+browser spec answers them with `goldenMasterString`. nodes-control's live stream and
+`DEVICE_EVENTS` (`DeviceRemoved`, `PeerRevoked`, and `NodesChanged` without the stream) read the devices
+and the entrance again.
 
 The top bar's menus, and the sidebar's agents menu, are built on `ui/components/dropdown/`
 (`ui-dropdown`): the trigger and the panel are projected, `opened` fires on each opening. The top

@@ -6,6 +6,7 @@ import { Subject } from 'rxjs';
 import { client as nodesClient } from '../../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../../testing/golden-masters';
+import { FakeLiveStreams } from '../../../../testing/live-release';
 import type { AllotmentEntry } from '$core/nodes/nodes.consumes';
 import { EDIT_FORBIDDEN } from '$core/nodes/nodes-refusals';
 import { NodeAllotments } from './node-allotments';
@@ -192,5 +193,17 @@ describe('NodeAllotments', () => {
     await redraw();
     await answer();
     expect(switched).toBe(1);
+  });
+
+  it("reads again when nodes-control's live stream names a node (nodes-104)", async () => {
+    const streams = new FakeLiveStreams();
+    streams.readyAtOnce = true;
+    TestBed.configureTestingModule({ providers: [streams.provider] });
+    await open([]);
+    http.expectNone(() => true);
+    streams.open('of=nodes')[0].tell({ kind: 'nodes', ids: ['a-node'] });
+    await redraw();
+    await answer();
+    expect(text(`[data-allotment="${RELEASE}"]`)).toContain('40 %');
   });
 });

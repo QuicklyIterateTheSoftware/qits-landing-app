@@ -167,6 +167,10 @@ const CONTAINER_STRANGER = 'containers, asked by somebody without a role';
 const CLEANED = 'a node with unused images, asked by an admin';
 const MAINTAINED = 'a node in maintenance, asked by an admin';
 const RECURRING_HOLDS = 'a node whose recurring maintenance holds, asked by an admin';
+const THIS_OCCURRENCE =
+  'a node whose recurring maintenance holds, asked by an admin for this occurrence';
+const OCCURRENCE_BEFORE =
+  'a node whose recurring maintenance holds, asked by an admin for the occurrence before';
 const TWO_SWARMS = 'two swarms whose subnets conflict, asked by an admin';
 const CONFLICTING = 'a node whose subnet for a swarm conflicts, asked by an admin';
 const WITH_SUBNET = 'a node with a subnet for a swarm, asked by an admin';
@@ -287,7 +291,8 @@ function paramsOf(op: AnyOperation, state: string) {
   if (op === MAINTENANCE_SCHEDULE_REMOVE || op === MAINTENANCE_OCCURRENCE_END) {
     // The refusals have an id that no window has, in the recorded path.
     const schedule = recorded.params['schedule'] ?? /\/schedules\/([^/]+)/.exec(recorded.path)?.[1];
-    return { path: { node, schedule } };
+    const startedAt = recorded.query['startedAt'];
+    return { path: { node, schedule }, ...(startedAt ? { query: { startedAt } } : {}) };
   }
   if (op === DEVICE_LIST) return recorded.query['removed'] ? { query: { removed: true } } : {};
   if (op === DEVICE_ENTRANCE) return {};
@@ -828,6 +833,19 @@ const CASES: readonly Case[] = [
       expect(window.holds).toBe(false);
       expect(window.endedAt).not.toBeNull();
     },
+  },
+  {
+    op: MAINTENANCE_OCCURRENCE_END,
+    state: THIS_OCCURRENCE,
+    interaction: 'end-node-maintenance-occurrence',
+    answers: ({ schedules: [window] }: Pick<NodeMaintenanceAnswer, 'schedules'>) =>
+      expect(window.startedAt).not.toBeNull(),
+  },
+  {
+    op: MAINTENANCE_OCCURRENCE_END,
+    state: OCCURRENCE_BEFORE,
+    interaction: 'end-node-maintenance-occurrence',
+    refused: [409, 'other-occurrence'],
   },
   {
     op: MAINTENANCE_OCCURRENCE_END,

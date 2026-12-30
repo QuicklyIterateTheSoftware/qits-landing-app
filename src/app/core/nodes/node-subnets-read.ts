@@ -1,9 +1,10 @@
 import { isPlatformBrowser } from '@angular/common';
 import { computed, effect, inject, Injectable, linkedSignal, PLATFORM_ID } from '@angular/core';
 import { QitsApiError, qitsResource } from '@qits/angular';
+import { followChanged, readSettled } from '$core/events/live-changes';
 import { conflictsOf } from './node-subnets';
 import type { NodeSubnetsEntry, SubnetConflictEntry, SubnetsAnswer } from './nodes.consumes';
-import { NODES_EVENTS } from './nodes-events';
+import { followNodes, nodesRefresh } from './nodes-live';
 import { READ_FORBIDDEN } from './nodes-refusals';
 import { SUBNET_LIST } from './nodes.operations';
 
@@ -13,9 +14,9 @@ const NO_CONFLICTS: readonly SubnetConflictEntry[] = [];
  * The Docker subnets of the nodes, as a page of the Nodes UI shows them (qits-5336). One call answers
  * all nodes. A page provides its own, so nothing is read while no such page is open.
  *
- * Staleness (qits-1270): `NodesChanged` announces subnets, settings and the progress of a switch, so
- * `NODES_EVENTS` read them again and nothing polls. The page's Refresh and a change made here read
- * the same (`reload`).
+ * Staleness (qits-1270): nodes-control's live stream (`followNodes`) tells of subnets, settings and
+ * the progress of a switch, and without it `NODES_EVENTS` do, so nothing polls. The page's Refresh
+ * and a change made here read the same (`reload`).
  *
  * A read again that fails leaves the last answer, and `problem` says so.
  */
@@ -23,10 +24,16 @@ const NO_CONFLICTS: readonly SubnetConflictEntry[] = [];
 export class NodeSubnetsRead {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  readonly resource = qitsResource(SUBNET_LIST, () => (this.browser ? {} : undefined), {
-    refreshOn: { names: NODES_EVENTS },
-    showsReloadError: true,
-  });
+  private readonly live = followNodes();
+
+  readonly resource = qitsResource(
+    readSettled(SUBNET_LIST, this.live),
+    () => (this.browser ? {} : undefined),
+    {
+      refreshOn: nodesRefresh(this.live),
+      showsReloadError: true,
+    },
+  );
 
   /** The last answer: kept when a read again fails, whatever its status. */
   private readonly last = linkedSignal<SubnetsAnswer | undefined, SubnetsAnswer | null>({
@@ -66,6 +73,7 @@ export class NodeSubnetsRead {
   });
 
   constructor() {
+    followChanged(this.live, this.resource);
     // An answer is kept when it comes, not when the page first shows a value of it.
     effect(() => void this.last());
   }

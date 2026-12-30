@@ -39,7 +39,9 @@ import {
   taskNodeLabel,
   taskTone,
 } from '$core/nodes/node-services';
+import { followChanged, readSettled } from '$core/events/live-changes';
 import { SERVICE_EVENTS } from '$core/nodes/nodes-events';
+import { followNodes, nodesRefresh } from '$core/nodes/nodes-live';
 import {
   nodesRefusal,
   READ_FORBIDDEN,
@@ -123,7 +125,8 @@ const marks = {
  *
  * Staleness (qits-1270): nodes-control announces no change of a service, so the page polls while it is
  * visible, every 15 s and every 5 s while its last change is under way (`pollServices`).
- * `SERVICE_EVENTS` read at once. One that is gone meanwhile (404) is said to be.
+ * `SERVICE_EVENTS` and a change of the nodes (`followNodes`) read at once. One that is gone
+ * meanwhile (404) is said to be.
  */
 @Component({
   selector: 'app-node-service-page',
@@ -762,7 +765,8 @@ const marks = {
 export class NodeServicePage {
   private readonly route = inject(ActivatedRoute);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
-  private readonly live = { refreshOn: { names: SERVICE_EVENTS, debounceMs: 1_000 } };
+  private readonly live = followNodes();
+  private readonly refresh = { refreshOn: nodesRefresh(this.live, SERVICE_EVENTS, 1_000) };
 
   protected readonly leaving = outcomes('leave-node-service', {
     list: exit('nodes/-/services'),
@@ -790,18 +794,18 @@ export class NodeServicePage {
   });
 
   protected readonly read = qitsResource(
-    SERVICE_READ,
+    readSettled(SERVICE_READ, this.live),
     () => {
       const service = this.id();
       return this.browser && service ? { path: { service } } : undefined;
     },
-    this.live,
+    this.refresh,
   );
   /** Who manages its swarm, and whether that is away. Without it the page names the swarm by its id. */
   protected readonly swarms = qitsResource(
-    SWARM_STATES,
+    readSettled(SWARM_STATES, this.live),
     () => (this.browser ? {} : undefined),
-    this.live,
+    this.refresh,
   );
   /** Running service logs, read only on demand when the log panel is open (nodes-76). */
   protected readonly logs = qitsResource(SERVICE_LOGS, () => {
@@ -918,6 +922,8 @@ export class NodeServicePage {
   });
 
   constructor() {
+    followChanged(this.live, this.read);
+    followChanged(this.live, this.swarms);
     pollServices([this.read, this.swarms], () => {
       const service = this.service();
       return !!service && isPending(service);

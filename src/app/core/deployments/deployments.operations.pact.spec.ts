@@ -69,8 +69,8 @@ import {
  * refusal of an endpoint and its way back.
  *
  * A service that moves to another node (qits-5941): the moves with their steps, a node asked whether it
- * fits, its refusal, and the move begun. The recordings name the application by its id, which has the
- * environment in it; the app names it by its name and `?environment=`, which no recording holds yet.
+ * fits, its refusal, and the move begun. As the app does, each names the application by its name and
+ * `?environment=` (qits-5969).
  *
  * Each interaction comes from the operation itself (`OP.operationId`, `OP.consumes`; `OP.provider`
  * checked against the spec's literal provider), and each test runs the operation's own `fetch`.
@@ -111,9 +111,9 @@ const UNKNOWN_REQUEST = 'a held deployment request and a release request nobody 
 const PUBLIC_INGRESS = 'a public ingress with a path that is down';
 const ON_DEMAND = 'a public ingress with a path that opens on demand';
 /** A service that moves to another node (qits-5941). */
-const CAN_MOVE = 'a service that can move to another node';
-const CAN_MOVE_ASKED = 'a service that can move to another node, only asked';
-const KEEPS_DATA = 'a service that keeps data on its node';
+const CAN_MOVE = 'a service that can move to another node asked for by its name';
+const CAN_MOVE_ASKED = 'a service that can move to another node, only asked, asked for by its name';
+const KEEPS_DATA = 'a service that keeps data on its node asked for by its name';
 const MOVED = 'services that were moved';
 const LIST = PROJECT_DEPLOYMENT_REQUESTS.operationId;
 /** Whether the pinned golden masters record any state; until then the spec writes no pact. */
@@ -563,7 +563,8 @@ describe('qits-landing-app → qits-deployments-goservice pact: the Deployments 
     return given(MOVE_SERVICE, state, interaction, consumes).executeTest((server) =>
       at(server.url, () =>
         MOVE_SERVICE.fetch({
-          path: { applicationId: params['applicationId'] },
+          path: { applicationId: params['applicationName'] },
+          query: { environment: params['environmentName'] },
           body: check ? { node: params['node'], check } : { node: params['node'] },
         }),
       ),

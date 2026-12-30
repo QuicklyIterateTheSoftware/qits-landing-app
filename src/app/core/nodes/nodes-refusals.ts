@@ -33,6 +33,8 @@ export function nodesRefusal(error: unknown, forbidden: string = EDIT_FORBIDDEN)
       return 'There is no such node any more.';
     case 'unknown-schedule':
       return 'This recurring window is gone already.';
+    case 'other-occurrence':
+      return 'Nothing was ended: the time you saw is over, and the next one of this window has started. End that one if you want to.';
     case 'not-holding':
       return 'This recurring window does not hold any more.';
     case 'unknown-container':

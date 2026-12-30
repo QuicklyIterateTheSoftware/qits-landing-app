@@ -28,6 +28,7 @@ import { DomainPlatformOrigins, PlatformOrigins } from '$core/platform/platform-
 import { WIREGUARD_KEYS, type WireGuardKeyMaker } from '$core/network-access/wireguard-keys';
 import { ME, provideSignedInAs, SUBJECTS_URL } from '../../../testing/adhoc';
 import { networkAccessGoldenMaster, nodesGoldenMaster } from '../../../testing/golden-masters';
+import { FakeLiveStreams } from '../../../testing/live-release';
 import {
   FIXED_WIREGUARD_KEYS,
   fixedWireGuardKeys,
@@ -84,6 +85,7 @@ describe('NetworkAccessPage', () => {
   /** Every request the page made, as sent: Add device's checks look for the private key in them. */
   let sent: HttpRequest<unknown>[];
   let events: Subject<QitsDomainEvent>;
+  let streams: FakeLiveStreams;
   /** Whether a request that gets no answer ends at its time limit. */
   let hangs: boolean;
   /** What `WIREGUARD_KEYS` makes: the fixed pair, unless a test says otherwise. */
@@ -97,6 +99,9 @@ describe('NetworkAccessPage', () => {
   beforeEach(() => {
     sent = [];
     events = new Subject();
+    // Without a stream, as with a nodes-control from before it, the page follows the events.
+    streams = new FakeLiveStreams();
+    streams.exist = false;
     hangs = false;
     makeKeys = fixedWireGuardKeys;
     latest = () => new Response('not found', { status: 404 });
@@ -130,6 +135,7 @@ describe('NetworkAccessPage', () => {
               events.pipe(filter((event) => names.includes(event.name))),
           },
         },
+        streams.provider,
         { provide: WIREGUARD_KEYS, useValue: () => makeKeys() },
         { provide: PlatformOrigins, useValue: new DomainPlatformOrigins('qits.example.test') },
         {
@@ -832,6 +838,35 @@ describe('NetworkAccessPage', () => {
       expect(text(element())).toContain('The devices of the old VPN could not be read.');
     },
   );
+
+  it('follows the live stream of nodes-control, and of the events only what that does not tell (nodes-104)', async () => {
+    streams.exist = true;
+    streams.readyAtOnce = true;
+    await render();
+    const again = async () => {
+      http.expectOne(PEERS).flush(deviceAndNode().peers);
+      answerDevices();
+      http.expectOne(ENTRANCE).flush(nodesGoldenMaster(OPEN, 'getDeviceEntrance'));
+      await redraw();
+    };
+    const send = async (name: string) => {
+      vi.useFakeTimers();
+      events.next({ name } as QitsDomainEvent);
+      await vi.advanceTimersByTimeAsync(5_000);
+      vi.useRealTimers();
+      await redraw();
+    };
+    await send('NodesChanged');
+    http.expectNone(() => true);
+    for (const name of ['DeviceRemoved', 'PeerRevoked']) {
+      await send(name);
+      await again();
+    }
+    expect(streams.opened).toHaveLength(1);
+    streams.open('of=nodes')[0].tell({ kind: 'nodes', ids: ['a-node'] });
+    await redraw();
+    await again();
+  });
 
   it('says when a filter has no device', async () => {
     await render();

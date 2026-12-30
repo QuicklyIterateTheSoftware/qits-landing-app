@@ -24,7 +24,8 @@ import { map } from 'rxjs';
 import { capabilityList, NOT_REPORTED } from '$core/nodes/node-containers';
 import { isGateway, nameProblemOf, type NodeLink } from '$core/nodes/node-links';
 import { maintenanceTitle } from '$core/nodes/node-maintenance';
-import { NODES_EVENTS } from '$core/nodes/nodes-events';
+import { followChanged, readSettled } from '$core/events/live-changes';
+import { followNodes, nodesRefresh } from '$core/nodes/nodes-live';
 import { NodeNetwork } from '$core/nodes/node-network';
 import { NodeResourcesRead } from '$core/nodes/node-resources-read';
 import { NodeSubnetsRead } from '$core/nodes/node-subnets-read';
@@ -114,7 +115,8 @@ const KINDS: Readonly<Record<string, string>> = {
  * Its Docker subnets, their conflicts, the subnet for a new swarm and the switch to one are
  * `app-node-subnets`'s (qits-5336), over `NodeSubnetsRead`.
  *
- * Staleness (qits-1270): `NODES_EVENTS` read the node again, and all `NodeNetwork` holds. A field that
+ * Staleness (qits-1270): nodes-control's live stream (`followNodes`), and `NODES_EVENTS` without it,
+ * read the node again, and all `NodeNetwork` holds. A field that
  * is open for editing keeps what was typed. The memory, CPU and storage are `NodeResourcesRead`'s,
  * which polls. No event announces a container's change or a clean-up: Refresh reads both
  * again too.
@@ -549,6 +551,7 @@ const KINDS: Readonly<Record<string, string>> = {
 })
 export class NodePage {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly live = followNodes();
   private readonly route = inject(ActivatedRoute);
   protected readonly network = inject(NodeNetwork);
   protected readonly resources = inject(NodeResourcesRead);
@@ -572,9 +575,9 @@ export class NodePage {
   );
 
   protected readonly read = qitsResource(
-    NODE_READ,
+    readSettled(NODE_READ, this.live),
     () => (this.browser && this.name() ? { path: { node: this.name() } } : undefined),
-    { refreshOn: { names: NODES_EVENTS } },
+    { refreshOn: nodesRefresh(this.live) },
   );
   protected readonly node = computed(() => (this.read.hasValue() ? this.read.value() : undefined));
   protected readonly state = computed(() => loadState(this.read));
@@ -675,6 +678,7 @@ export class NodePage {
   }));
 
   constructor() {
+    followChanged(this.live, this.read);
     this.network.follow(() => this.name());
   }
 

@@ -2,7 +2,9 @@ import { isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID } from '@angular/core';
 import { qitsResource } from '@qits/angular';
 import { isPending, swarmBlocks, unreportedNodes } from '$core/nodes/node-services';
+import { followChanged, readSettled } from '$core/events/live-changes';
 import { SERVICE_EVENTS } from '$core/nodes/nodes-events';
+import { followNodes, nodesRefresh } from '$core/nodes/nodes-live';
 import { READ_FORBIDDEN, readForbidden } from '$core/nodes/nodes-refusals';
 import {
   NODE_SWARM_ROLES,
@@ -30,8 +32,9 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * Four reads, all nodes-control's, make the page, so they load and fail as one.
  *
  * Staleness (qits-1270): nodes-control announces no change of a service, so the page polls while it is
- * visible: every 15 s, every 5 s while a change is under way (`pollServices`). `SERVICE_EVENTS` read
- * at once. When nodes-control does not answer, the last answer stays, and the shell says so.
+ * visible: every 15 s, every 5 s while a change is under way (`pollServices`). `SERVICE_EVENTS`
+ * and a change of the nodes (`followNodes`) read at once. When nodes-control does not answer, the last
+ * answer stays, and the shell says so.
  */
 @Component({
   selector: 'app-node-services-page',
@@ -86,13 +89,30 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 })
 export class NodeServicesPage {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly live = followNodes();
   private readonly params = () => (this.browser ? {} : undefined);
-  private readonly live = { refreshOn: { names: SERVICE_EVENTS, debounceMs: 1_000 } };
+  private readonly refresh = { refreshOn: nodesRefresh(this.live, SERVICE_EVENTS, 1_000) };
 
-  protected readonly swarms = qitsResource(SWARM_LIST, this.params, this.live);
-  protected readonly services = qitsResource(SERVICE_LIST, this.params, this.live);
-  protected readonly orphans = qitsResource(ORPHAN_LIST, this.params, this.live);
-  protected readonly nodes = qitsResource(NODE_SWARM_ROLES, this.params, this.live);
+  protected readonly swarms = qitsResource(
+    readSettled(SWARM_LIST, this.live),
+    this.params,
+    this.refresh,
+  );
+  protected readonly services = qitsResource(
+    readSettled(SERVICE_LIST, this.live),
+    this.params,
+    this.refresh,
+  );
+  protected readonly orphans = qitsResource(
+    readSettled(ORPHAN_LIST, this.live),
+    this.params,
+    this.refresh,
+  );
+  protected readonly nodes = qitsResource(
+    readSettled(NODE_SWARM_ROLES, this.live),
+    this.params,
+    this.refresh,
+  );
   private readonly reads = [this.swarms, this.services, this.orphans, this.nodes] as const;
 
   protected readonly readForbiddenText = READ_FORBIDDEN;
@@ -127,6 +147,7 @@ export class NodeServicesPage {
   ];
 
   constructor() {
+    for (const read of this.reads) followChanged(this.live, read);
     pollServices(this.reads, () => this.serviceRows().some(isPending));
   }
 

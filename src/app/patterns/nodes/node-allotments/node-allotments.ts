@@ -23,7 +23,8 @@ import {
   withoutAllotment,
 } from '$core/nodes/node-allotments';
 import { NODE_RESOURCES_POLL_MS } from '$core/nodes/node-resources';
-import { NODES_EVENTS } from '$core/nodes/nodes-events';
+import { followChanged, readSettled } from '$core/events/live-changes';
+import { followNodes, nodesRefresh } from '$core/nodes/nodes-live';
 import { nodesRefusal, READ_FORBIDDEN, readForbidden } from '$core/nodes/nodes-refusals';
 import type { AllotmentEntry } from '$core/nodes/nodes.consumes';
 import {
@@ -51,9 +52,9 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * Switching on is asked first, naming the services that have containers there and no percentage, as
  * those get nothing new from then on.
  *
- * Staleness (qits-1270): `NODES_EVENTS` announce a changed percentage and the switch. No event
- * announces that a container takes or frees memory, so the table is read again as often as the
- * node's memory while the page is visible.
+ * Staleness (qits-1270): nodes-control's live stream (`followNodes`) tells of a changed percentage and
+ * of the switch, and without it `NODES_EVENTS` do. Nothing tells that a container takes or frees
+ * memory, so the table is read again as often as the node's memory while the page is visible.
  */
 @Component({
   selector: 'app-node-allotments',
@@ -261,6 +262,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
 })
 export class NodeAllotments {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly live = followNodes();
 
   /** The node's target name. */
   readonly node = input.required<string>();
@@ -270,9 +272,9 @@ export class NodeAllotments {
   readonly switched = output();
 
   protected readonly list = qitsResource(
-    ALLOTMENT_LIST,
+    readSettled(ALLOTMENT_LIST, this.live),
     () => (this.browser && this.node() ? { query: { node: this.node() } } : undefined),
-    { refreshOn: { names: NODES_EVENTS } },
+    { refreshOn: nodesRefresh(this.live) },
   );
   protected readonly rows = computed(
     (): readonly AllotmentEntry[] => (this.list.hasValue() ? this.list.value() : undefined) ?? [],
@@ -340,6 +342,7 @@ export class NodeAllotments {
   };
 
   constructor() {
+    followChanged(this.live, this.list);
     pollWhile({
       active: () => true,
       everyMs: NODE_RESOURCES_POLL_MS,
