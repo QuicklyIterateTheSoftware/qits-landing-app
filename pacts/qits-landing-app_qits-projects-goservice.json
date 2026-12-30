@@ -8865,7 +8865,6 @@
             "nextWorker": {
               "harness": "AGY",
               "itemsLeft": 1,
-              "passedOver": [],
               "reason": null
             },
             "note": "1 item is in work. The next worker comes when none is.",
@@ -9481,20 +9480,6 @@
               },
               {
                 "authenticated": false,
-                "displayName": "Kimi Code",
-                "effortLevels": [],
-                "effortSupported": false,
-                "harness": "KIMI",
-                "harnessVersion": "",
-                "imageVersion": "",
-                "models": [],
-                "modelsEnumerated": false,
-                "probeDetail": "",
-                "probeFailed": false,
-                "shipped": true
-              },
-              {
-                "authenticated": false,
                 "displayName": "Antigravity",
                 "effortLevels": [
                   "none",
@@ -9675,91 +9660,6 @@
                     },
                     {
                       "index": 1,
-                      "rules": {
-                        "$.authenticated": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.displayName": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.effortSupported": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.harness": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.harnessVersion": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.imageVersion": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.modelsEnumerated": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.probeDetail": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.probeFailed": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.shipped": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    },
-                    {
-                      "index": 2,
                       "rules": {
                         "$.authenticated": {
                           "combine": "AND",
@@ -37879,8 +37779,7 @@
               "matchers": [
                 {
                   "match": "type",
-                  "max": 3,
-                  "min": 3
+                  "min": 1
                 }
               ]
             },

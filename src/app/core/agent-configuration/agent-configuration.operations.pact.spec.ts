@@ -5,7 +5,7 @@ import { PactV4 } from '@pact-foundation/pact';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { addGoldenInteraction } from '@qits/angular/testing';
+import { addGoldenInteraction, type GoldenMasters } from '@qits/angular/testing';
 import { client as projectsClient } from '../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import { projectsGoldenMasters as masters } from '../../../testing/golden-masters';
@@ -90,7 +90,28 @@ describe('qits-landing-app → qits-projects-goservice pact: agent configuration
     const consumes = hasDisplayName
       ? AGENT_CAPABILITIES.consumes
       : AGENT_CAPABILITIES.consumes.filter((path) => path !== 'harnesses[].displayName');
-    return addGoldenInteraction(pact, masters, {
+    // Kimi is being removed from qits-projects (qits-5829): drop its shape variant so the pact
+    // passes both before and after removal (arrayContaining ignores extra variants).
+    const withoutKimi: GoldenMasters = {
+      ...masters,
+      body: (state, operationId) => {
+        const raw = masters.body(state, operationId);
+        if (
+          state === REPORTED &&
+          operationId === AGENT_CAPABILITIES.operationId &&
+          Array.isArray(raw?.harnesses)
+        ) {
+          return {
+            ...raw,
+            harnesses: raw.harnesses.filter(
+              (entry: { harness?: string }) => entry.harness !== 'KIMI',
+            ),
+          };
+        }
+        return raw;
+      },
+    };
+    return addGoldenInteraction(pact, withoutKimi, {
       provider: PROVIDER,
       state: REPORTED,
       operationId: AGENT_CAPABILITIES.operationId,
@@ -104,8 +125,8 @@ describe('qits-landing-app → qits-projects-goservice pact: agent configuration
       expect(claude.models[0]).toBe('opus');
       expect(claude.modelsAreAliases).toBe(true);
       expect(claude.effortLevels[0]).toBe('low');
-      const kimi = choicesFor(data, 'KIMI', '');
-      expect(kimi.effortApplies).toBe(false);
+      const agy = choicesFor(data, 'AGY', '');
+      expect(agy.effortApplies).toBe(true);
     });
   });
 });
