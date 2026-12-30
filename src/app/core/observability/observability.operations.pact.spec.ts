@@ -19,6 +19,7 @@ import type {
 } from './observability.consumes';
 import { isRecorded, observabilityGoldenMasters as masters } from '../../../testing/golden-masters';
 import {
+  CONTAINER_USAGE,
   DISMISS_ERROR_ISSUE,
   GET_ERROR_ISSUE,
   LIST_ERROR_ISSUES,
@@ -83,6 +84,10 @@ import {
  * (`workingSetPeakBytes`, qits-4289, from 2026.1220.160711 on), cgroup peak and its day, OOM kills
  * and limit hits, and the same per version.
  *
+ * What the containers of one workspace use now (nodes-146), as the pages of a workspace and an agent ask
+ * for it. The page of a deployment request asks the same with `kind=deployment`, which no recording does: the
+ * interaction binds the list of all, whose first owner is a deployment.
+ *
  * Each interaction comes from the operation itself (`OP.operationId`, `OP.consumes`; `OP.provider`
  * checked against the spec's literal provider), and each test runs the operation's own `fetch`.
  */
@@ -101,6 +106,8 @@ const RULE_BY_NAMES = 'metric rules asked for by the names of project and reposi
 const OPEN_ISSUE =
   'a metric rule with an open issue asked for by the names of project and repository';
 const MEMORY = 'daily memory of two platform services';
+const CONTAINERS = 'containers of a deployment, a workspace and nobody';
+const ONE_OF_THEM = 'containers of a deployment, a workspace and nobody, one of them';
 
 /** Whether the installed golden masters record `operationId` in the stored issues' state. */
 const stored = (operationId: string) => isRecorded(STORED, operationId, masters);
@@ -667,6 +674,31 @@ describe('qits-landing-app → qits-observability-goservice pact: the Observabil
         },
       ));
   }
+
+  it('show-container-use: a workspace’s containers with their sum, an amount nobody knows null', () =>
+    given(CONTAINER_USAGE, ONE_OF_THEM, 'show-container-use').executeTest(async (server) => {
+      const { id } = masters.operation(ONE_OF_THEM, 'getContainerUsage').params;
+      const { data, error } = await at(server.url, () =>
+        CONTAINER_USAGE.fetch({ query: { kind: 'workspace', id } }),
+      );
+      expect(error).toBeUndefined();
+      const [owner] = data?.owners ?? [];
+      expect(owner?.id).toBe(id);
+      expect(owner?.use?.workingSetBytes).toBeGreaterThan(0);
+      expect(owner?.use?.diskReadBytes).toBeNull();
+      expect(owner?.containers?.[0]?.use?.oomKills).toBe(1);
+    }));
+
+  it('show-container-use: a deployment’s containers, with node and version', () =>
+    given(CONTAINER_USAGE, CONTAINERS, 'show-container-use').executeTest(async (server) => {
+      const { data, error } = await at(server.url, () => CONTAINER_USAGE.fetch({}));
+      expect(error).toBeUndefined();
+      const owner = data?.owners?.find((each) => each.kind === 'deployment');
+      expect(owner?.use?.running).toBe(1);
+      expect(owner?.use?.diskReadBytes).toBeGreaterThan(0);
+      expect(owner?.containers?.[0]?.node).toBeTruthy();
+      expect(owner?.containers?.[0]?.version).toBeTruthy();
+    }));
 
   it('open-metric-rule: a rule names its open issue (qits-4748)', () =>
     given(METRIC_RULE, OPEN_ISSUE, 'open-metric-rule').executeTest(async (server) => {

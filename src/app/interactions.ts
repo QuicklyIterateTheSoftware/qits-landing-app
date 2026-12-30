@@ -388,6 +388,12 @@ export const INTERACTIONS = {
   'show-memory-report':
     'The Memory page shows each service’s peak memory against its limit, OOM kills and limit hits',
   /**
+   * `container-use.ts` via `CONTAINER_USAGE` (nodes-146): the pages of a deployment request, a
+   * workspace and an agent show what the containers of that deployment or workspace use now.
+   */
+  'show-container-use':
+    'A deployment’s, workspace’s or agent’s page shows what its containers use now',
+  /**
    * `memory-limits-card.ts` via `MEMORY_LIMITS_READ` (qits-3831): a repository's page shows, for
    * each application it deploys, the limit, the ten-day working-set peak, the headroom and what
    * qits-maintenance's memory-limit rule decides, and why.

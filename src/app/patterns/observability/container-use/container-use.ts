@@ -26,7 +26,7 @@ import { isMissing } from '$core/resources/resource-family';
  * It shows nothing until there is an answer, and nothing when qits-observability does not know the
  * read yet (404).
  *
- * Staleness: read once when it opens, and again on Refresh. No event announces a measurement, and it
+ * Staleness: read once when it opens, and again on Read again. No event announces a measurement, and it
  * does not poll: nodes-153 brings a live stream of the same rows.
  */
 @Component({
@@ -59,7 +59,7 @@ import { isMissing } from '$core/resources/resource-family';
             class="cursor-pointer border-0 bg-transparent p-0 text-sm font-normal text-accent hover:underline"
             (click)="read.reload()"
           >
-            Refresh
+            Read again
           </button>
         </h2>
         @if (owner(); as owner) {

@@ -99,6 +99,12 @@
   ],
   "src/app/routes/agents/[agentId]/agent-overview.page.browser.spec.ts": [
     {
+      "provider": "qits-observability-goservice",
+      "state": "containers of a deployment, a workspace and nobody, one of them",
+      "operationId": "getContainerUsage",
+      "route": "agents/:agentId"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
@@ -3330,6 +3336,12 @@
       "provider": "qits-deployments-goservice",
       "state": "the deployments of an environment asked for by its name",
       "operationId": "listDeployments",
+      "route": "projects/:slug/deployments/requests/:requestId"
+    },
+    {
+      "provider": "qits-observability-goservice",
+      "state": "containers of a deployment, a workspace and nobody",
+      "operationId": "getContainerUsage",
       "route": "projects/:slug/deployments/requests/:requestId"
     },
     {
@@ -6612,6 +6624,12 @@
     }
   ],
   "src/app/routes/workspaces/[slotId]/workspace-slot.page.browser.spec.ts": [
+    {
+      "provider": "qits-observability-goservice",
+      "state": "containers of a deployment, a workspace and nobody, one of them",
+      "operationId": "getContainerUsage",
+      "route": "workspaces/:slotId"
+    },
     {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",

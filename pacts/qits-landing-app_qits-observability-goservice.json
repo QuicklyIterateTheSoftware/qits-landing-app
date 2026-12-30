@@ -1441,6 +1441,1103 @@
         "references": {
           "qits-call": {
             "app": "qits-observability-goservice",
+            "operationId": "getContainerUsage"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-container-use",
+            "kind": "ui",
+            "route": "projects/:slug/deployments/requests/:requestId"
+          }
+        }
+      },
+      "description": "show-container-use: getContainerUsage",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "containers of a deployment, a workspace and nobody"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/observability/api/memory/containers"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "owners": [
+              {
+                "containers": [
+                  {
+                    "id": "c1",
+                    "name": "dev-qits-example.1.x",
+                    "node": "alpha",
+                    "running": true,
+                    "use": {
+                      "limitBytes": 268435456,
+                      "oomKills": 0,
+                      "workingSetBytes": 120000000,
+                      "workingSetPeakBytes": 130000000
+                    },
+                    "version": "2026.1231.120000"
+                  }
+                ],
+                "id": "qits-example",
+                "kind": "deployment",
+                "use": {
+                  "cpuCores": 0.5,
+                  "diskReadBytes": 1048576,
+                  "diskWriteBytes": 2097152,
+                  "limitBytes": 268435456,
+                  "limitHits": 0,
+                  "oomKills": 0,
+                  "running": 1,
+                  "usageBytes": 180000000,
+                  "workingSetBytes": 120000000,
+                  "workingSetPeakBytes": 130000000
+                }
+              },
+              {
+                "containers": [
+                  {
+                    "id": "c3",
+                    "name": "nodes-0c2",
+                    "node": "beta",
+                    "running": false,
+                    "use": {
+                      "limitBytes": null,
+                      "oomKills": 0,
+                      "workingSetBytes": 300000000,
+                      "workingSetPeakBytes": 310000000
+                    },
+                    "version": null
+                  }
+                ],
+                "id": "qits-1",
+                "kind": "release",
+                "use": {
+                  "cpuCores": null,
+                  "diskReadBytes": null,
+                  "diskWriteBytes": null,
+                  "limitBytes": null,
+                  "limitHits": 0,
+                  "oomKills": 0,
+                  "running": 0,
+                  "usageBytes": null,
+                  "workingSetBytes": null,
+                  "workingSetPeakBytes": 310000000
+                }
+              },
+              {
+                "containers": [
+                  {
+                    "id": "c4",
+                    "name": "somebodys",
+                    "node": "beta",
+                    "running": true,
+                    "use": {
+                      "limitBytes": null,
+                      "oomKills": 0,
+                      "workingSetBytes": 5000000,
+                      "workingSetPeakBytes": 15000000
+                    },
+                    "version": null
+                  }
+                ],
+                "id": "somebodys",
+                "kind": "unknown",
+                "use": {
+                  "cpuCores": 0.5,
+                  "diskReadBytes": null,
+                  "diskWriteBytes": null,
+                  "limitBytes": null,
+                  "limitHits": 0,
+                  "oomKills": 0,
+                  "running": 1,
+                  "usageBytes": 65000000,
+                  "workingSetBytes": 5000000,
+                  "workingSetPeakBytes": 15000000
+                }
+              },
+              {
+                "containers": [
+                  {
+                    "id": "c2",
+                    "name": "nodes-0c1",
+                    "node": "beta",
+                    "running": true,
+                    "use": {
+                      "limitBytes": 4294967296,
+                      "oomKills": 1,
+                      "workingSetBytes": 900000000,
+                      "workingSetPeakBytes": 910000000
+                    },
+                    "version": null
+                  }
+                ],
+                "id": "ws-7",
+                "kind": "workspace",
+                "use": {
+                  "cpuCores": 0.5,
+                  "diskReadBytes": null,
+                  "diskWriteBytes": null,
+                  "limitBytes": 4294967296,
+                  "limitHits": 0,
+                  "oomKills": 1,
+                  "running": 1,
+                  "usageBytes": 960000000,
+                  "workingSetBytes": 900000000,
+                  "workingSetPeakBytes": 910000000
+                }
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.owners": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.containers": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.containers[*].id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].node": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].running": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].use.limitBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].use.oomKills": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].use.workingSetBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].use.workingSetPeakBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].version": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.cpuCores": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.diskReadBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.diskWriteBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.limitBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.limitHits": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.oomKills": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.running": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.usageBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.workingSetBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.workingSetPeakBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.containers": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.containers[*].id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].node": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].running": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].use.oomKills": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].use.workingSetBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].use.workingSetPeakBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.limitHits": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.oomKills": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.running": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.workingSetPeakBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 2,
+                      "rules": {
+                        "$.containers": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.containers[*].id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].node": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].running": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].use.oomKills": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].use.workingSetBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].use.workingSetPeakBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.cpuCores": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.limitHits": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.oomKills": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.running": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.usageBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.workingSetBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.workingSetPeakBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 3,
+                      "rules": {
+                        "$.containers": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.containers[*].id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].node": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].running": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].use.limitBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].use.oomKills": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].use.workingSetBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containers[*].use.workingSetPeakBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.id": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.cpuCores": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.limitBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.limitHits": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.oomKills": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.running": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.usageBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.workingSetBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.use.workingSetPeakBytes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-observability-goservice",
+            "operationId": "getContainerUsage"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-container-use",
+            "kind": "ui",
+            "route": "agents/:agentId, workspaces/:slotId"
+          }
+        }
+      },
+      "description": "show-container-use: getContainerUsage",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "containers of a deployment, a workspace and nobody, one of them",
+          "params": {
+            "id": "ws-7",
+            "kind": "workspace"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "query": {
+            "id": {
+              "expression": "${id}",
+              "type": "ProviderState"
+            },
+            "kind": {
+              "expression": "${kind}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^ws-7$"
+                }
+              ]
+            },
+            "kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^workspace$"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/observability/api/memory/containers",
+        "query": {
+          "id": [
+            "ws-7"
+          ],
+          "kind": [
+            "workspace"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "owners": [
+              {
+                "containers": [
+                  {
+                    "id": "c2",
+                    "name": "nodes-0c1",
+                    "node": "beta",
+                    "running": true,
+                    "use": {
+                      "limitBytes": 4294967296,
+                      "oomKills": 1,
+                      "workingSetBytes": 900000000,
+                      "workingSetPeakBytes": 910000000
+                    },
+                    "version": null
+                  }
+                ],
+                "id": "ws-7",
+                "kind": "workspace",
+                "use": {
+                  "cpuCores": 0.5,
+                  "diskReadBytes": null,
+                  "diskWriteBytes": null,
+                  "limitBytes": 4294967296,
+                  "limitHits": 0,
+                  "oomKills": 1,
+                  "running": 1,
+                  "usageBytes": 960000000,
+                  "workingSetBytes": 900000000,
+                  "workingSetPeakBytes": 910000000
+                }
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.owners": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.owners[*].containers": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.owners[*].containers[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.owners[*].containers[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.owners[*].containers[*].node": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.owners[*].containers[*].running": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.owners[*].containers[*].use.limitBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.owners[*].containers[*].use.oomKills": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.owners[*].containers[*].use.workingSetBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.owners[*].containers[*].use.workingSetPeakBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.owners[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.owners[*].kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.owners[*].use.cpuCores": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.owners[*].use.limitBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.owners[*].use.limitHits": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.owners[*].use.oomKills": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.owners[*].use.running": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.owners[*].use.usageBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.owners[*].use.workingSetBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.owners[*].use.workingSetPeakBytes": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-observability-goservice",
             "operationId": "getMemoryReport"
           },
           "qits-trigger": {

@@ -89,6 +89,7 @@ describe('ContainerUse', () => {
     expect(text()).toContain('Highest memory 2.00 GiB');
     expect(text()).toContain('Killed for memory once');
     expect(element.classList).toContain('block');
+    expect(text()).toContain('Reached its limit 3 times, cached files count too');
     expect(text()).toContain('Processors 0.50');
     expect(text()).toContain('Disk since the start not known');
     expect(element.querySelector('[data-shared]')).toBeNull();

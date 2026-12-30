@@ -21,6 +21,8 @@ export interface UseLine {
 const share = (part: number | null | undefined, whole: number | null | undefined) =>
   part != null && whole ? ` (${Math.round((part / whole) * 100)}%)` : '';
 
+const times = (n: number) => (n === 0 ? 'never' : n === 1 ? 'once' : `${n} times`);
+
 /** `1.25 GiB of 4 GiB (31%)`; `not known` when it was not read, and never 0. */
 export function memoryLine(use: UsageOwner['use'] | UsageContainer['use']): string {
   if (use?.workingSetBytes == null) return 'not known';
@@ -41,7 +43,7 @@ export function useLines(owner: UsageOwner): UseLine[] {
     lines.push(
       { name: 'Memory', text: memoryLine(use), from: ['use.workingSetBytes', 'use.limitBytes'] },
       {
-        name: 'With files Linux only keeps',
+        name: 'With cached files',
         text: use.usageBytes == null ? 'not known' : memoryBytes(use.usageBytes),
         from: ['use.usageBytes'],
       },
@@ -61,6 +63,7 @@ export function useLines(owner: UsageOwner): UseLine[] {
     );
   }
   const kills = use?.oomKills ?? 0;
+  const hits = use?.limitHits ?? 0;
   lines.push(
     {
       name:
@@ -70,13 +73,13 @@ export function useLines(owner: UsageOwner): UseLine[] {
     },
     {
       name: 'Killed for memory',
-      text: kills === 0 ? 'never' : kills === 1 ? 'once' : `${kills} times`,
+      text: times(kills),
       from: ['use.oomKills'],
       alarming: kills > 0,
     },
     {
       name: 'Reached its limit',
-      text: `${use?.limitHits ?? 0} times, also for files that Linux only keeps`,
+      text: hits ? `${times(hits)}, cached files count too` : 'never',
       from: ['use.limitHits'],
     },
   );

@@ -420,19 +420,22 @@ function innermostRouted(root: HTMLElement): HTMLElement {
   return routed;
 }
 
-/** The read of `app-container-use`. */
-const CONTAINER_USE_PATH = '/observability/api/memory/containers';
+/** The state of qits-observability that `app-container-use` is shown in. */
+const CONTAINER_USE = 'containers of a deployment, a workspace and nobody';
 
 /** Answers every open frame read its `reads` do not leave to the spec; true if it answered one. */
 async function answerFrameReads(http: HttpTestingController, reads: FrameReads): Promise<boolean> {
   let answered = false;
-  // What a page's containers use (`app-container-use`, nodes-146): a qits-observability from before
-  // the read, as no recording holds an answer yet. The page then shows nothing of it.
-  for (const request of http.match((req) =>
-    req.urlWithParams.split('?')[0].endsWith(CONTAINER_USE_PATH),
+  // What a page's containers use (`app-container-use`, nodes-146), in every page that has it: the
+  // recorded workspace, or the recorded deployment.
+  for (const request of http.match(
+    (req) => req.urlWithParams.split('?')[0] === '/observability/api/memory/containers',
   )) {
     if (request.cancelled) continue;
-    request.flush(null, { status: 404, statusText: 'Not Found' });
+    const of = request.request.urlWithParams.includes('kind=workspace') ? ', one of them' : '';
+    request.flush(
+      await goldenMaster(`${CONTAINER_USE}${of}`, 'getContainerUsage', 'qits-observability'),
+    );
     answered = true;
   }
   for (const read of FRAME_READS) {

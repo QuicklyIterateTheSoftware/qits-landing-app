@@ -928,10 +928,10 @@ What the containers of a thing use (nodes-146, `app-container-use`,
 `patterns/observability/container-use`) is one piece for the pages of a deployment request, a workspace
 and an agent: `kind` and `owned` name whose containers they are (`CONTAINER_USAGE`, qits-observability),
 an agent's being those of its workspace. How many agents share the container is said, and the figures are
-not split. An amount nobody measured is "not known", never 0. It is read on opening and with Refresh, and
+not split. An amount nobody measured is "not known", never 0. It is read on opening and with Read again, and
 does not poll; nodes-153 brings a live stream. A 404 is a qits-observability from before the read, and
-shows nothing. No recording holds the read yet, so only plain specs cover it, and `openRoute` answers it
-with that 404.
+shows nothing. `openRoute` answers the read in every page that has the piece, with the recorded deployment or
+workspace; an owner with several containers is in no recording, so the plain spec derives it.
 
 The clean-up of a node (qits-5497, nodes-control's contract §20.4): below its containers, and so only once
 its agent has reported Docker, `app-node-cleanup` shows what the agent removed in the last 30 days and how
