@@ -7,6 +7,8 @@ export const EDIT_FORBIDDEN =
   'Only an administrator may do this: it needs qits:admin, qits:admin-agent or qits:desk-admin.';
 export const DIRECT_FORBIDDEN =
   'Changing connections needs qits:admin, qits:admin-agent, qits:desk-admin, qits:desk or qits:agent.';
+export const TERMINAL_FORBIDDEN =
+  'Opening a terminal needs qits:admin, qits:admin-agent or qits:desk-admin.';
 
 /**
  * Why nodes-control refused a write, for a person: the role for a 403 (`forbidden`), the page's
@@ -48,6 +50,24 @@ export function nodesRefusal(error: unknown, forbidden: string = EDIT_FORBIDDEN)
       return message
         ? capitalized(message)
         : 'The runner of qits-system has the mirror of this node, so only it can reset it.';
+    case 'agent-too-old':
+      return message
+        ? capitalized(message)
+        : 'The agent of this node has no terminal ability: update it first.';
+    case 'container-not-running':
+      return message ? capitalized(message) : 'The container is not running.';
+    case 'terminal-limit-reached':
+      return message
+        ? capitalized(message)
+        : 'This node already has as many open terminals as it allows.';
+    case 'node-away':
+      return message
+        ? capitalized(message)
+        : 'The node cannot be reached right now: its agent or Docker does not answer.';
+    case 'terminal-unavailable':
+      return message
+        ? capitalized(message)
+        : 'The terminal could not be started right now; try again.';
   }
   return message || `The control service of the nodes refused it (${error.status}).`;
 }

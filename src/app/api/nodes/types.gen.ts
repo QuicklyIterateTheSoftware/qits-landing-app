@@ -59,6 +59,10 @@ export type AgentContainerReport = {
      */
     volumeNames?: Array<string>;
     /**
+     * The names and IDs of all networks that any container of a node in a swarm has, running or not, without Docker's built-in ones. [] outside of a swarm. Left out by an agent from before nodes-106.
+     */
+    containerNetworks?: Array<string>;
+    /**
      * The containers of Swarm's tasks on this node.
      */
     taskContainers?: Array<TaskContainer>;
@@ -1490,7 +1494,7 @@ export type LiveNode = {
      */
     allotmentsApply: boolean;
     /**
-     * Each service that has an allotment or a container there.
+     * Each service that has an allotment, a container or a swarm service there.
      */
     services: Array<ServiceMemory>;
 };
@@ -3332,6 +3336,29 @@ export type ServiceComparison = {
      * Why there is no comparison, for people.
      */
     problem: string | null;
+    /**
+     * Whether the allotments would let the request in now. Nothing is reserved. It is there also with a problem. Left out or null: not known, as from an older version.
+     */
+    room?: ServiceRoom | null;
+};
+
+export type ServiceRoom = {
+    /**
+     * False: putService would refuse the definition for its memory, with this code and message.
+     */
+    free: boolean;
+    /**
+     * no-space, or no-memory-limit. Null when it is free.
+     */
+    code: string | null;
+    /**
+     * For people. Null when it is free.
+     */
+    message: string | null;
+    /**
+     * The id of the node without room. Null when it is free.
+     */
+    node: string | null;
 };
 
 /**
@@ -3386,7 +3413,7 @@ export type ServiceHealth = {
 export type ServiceInspect = unknown;
 
 /**
- * What one service has of the memory of one node, and what it can get there now. In MiB, by the memory limits of its containers.
+ * What one service has of the memory of one node, and what it can get there now. In MiB, by the memory limits of its containers and of the tasks of its swarm services.
  */
 export type ServiceMemory = {
     node: NodeRef;
@@ -3399,7 +3426,7 @@ export type ServiceMemory = {
      */
     applies: boolean;
     /**
-     * Its allotment, in percent of the usable memory of the node. Null: it has none, and only containers there.
+     * Its allotment, in percent of the usable memory of the node. Null: it has none, and only containers or swarm services there.
      */
     percent: number | null;
     /**
@@ -3407,7 +3434,7 @@ export type ServiceMemory = {
      */
     allottedMb: number | null;
     /**
-     * The memory limits of its containers there together, jobs included. It can be more than allottedMb.
+     * The memory limits of its containers there together, jobs included, and of its swarm services (servicesMb). It can be more than allottedMb. A new swarm service or a larger one can get allottedMb - usedMb, whatever is free there.
      */
     usedMb: number;
     /**
@@ -3422,6 +3449,14 @@ export type ServiceMemory = {
      * It was refused there for want of memory, below its allotment, in the last 3 minutes: services that have used up theirs get no new container there meanwhile.
      */
     waits: boolean;
+    /**
+     * The part of usedMb that is of its swarm services: the limit of each task there, once while an update has two copies of it (docs/contract.md, section 16.10).
+     */
+    servicesMb: number;
+    /**
+     * How many of its swarm services there have no memory limit, or none that is known. They count as 0 in usedMb.
+     */
+    servicesWithoutLimit: number;
 };
 
 /**
@@ -4521,9 +4556,13 @@ export type WantedCleanup = {
      */
     registryPrefix: string;
     /**
-     * Only for the acting manager of a swarm, [] for none: the names of the networks that something here needs, in a definition, a request of a container on any node of the swarm or a share, so the agent never removes them. Null, or left out by a control service from before nodes-74: the agent does not look for networks, and reports none, not even one that it removed before.
+     * Only for the acting manager of a swarm, [] for none: the names and IDs of the networks that something here needs, in a definition, a request of a container on any node of the swarm, a share, or any container on another node of the swarm, so the agent never removes them. Null, or left out by a control service from before nodes-74: the agent does not look for networks, and reports none, not even one that it removed before.
      */
     networks: Array<string> | null;
+    /**
+     * True when another node of the swarm cannot be asked what its containers use: the acting manager stops counting unused time for networks and removes none until all other nodes can be asked. Left out when false.
+     */
+    keepNetworks?: boolean;
 };
 
 export type WantedDirectory = {
@@ -7970,7 +8009,12 @@ export type ListServicesResponse = ListServicesResponses[keyof ListServicesRespo
 export type CompareServiceData = {
     body: ServiceRequest;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Only for room of the answer: the names in Docker of the services in this swarm that you remove before you request this one, with commas between them. Their memory is not counted. A name that nobody has, or that counts for nobody, changes nothing.
+         */
+        replaces?: string;
+    };
     url: '/nodes/api/services/comparison';
 };
 
@@ -8130,7 +8174,7 @@ export type PutServiceErrors = {
      */
     404: Problem;
     /**
-     * update-running: the generation before has begun and has no result yet, or it is a takeover that is not done; name-taken: another service here has the name in this swarm; name-fixed: the name or the swarm of a service cannot change; swarm-away: the request has secrets, and no manager of the swarm has ever reported a key for them; too-large: the definitions in this swarm are together larger than its agent reads; ended: it is removed or handed back
+     * update-running: the generation before has begun and has no result yet, or it is a takeover that is not done; name-taken: another service here has the name in this swarm; name-fixed: the name or the swarm of a service cannot change; swarm-away: the request has secrets, and no manager of the swarm has ever reported a key for them; too-large: the definitions in this swarm are together larger than its agent reads; no-space: the allotment of the service that requests it has not so much memory left on the node, for more than this service had before; no-memory-limit: it needs memoryMb on a node whose allotments apply; ended: it is removed or handed back
      */
     409: Problem;
 };
@@ -8315,7 +8359,7 @@ export type PutServiceReplicasErrors = {
      */
     404: Problem;
     /**
-     * update-running: the generation before has no result yet; name-fixed: its takeover failed, so there is nothing to scale; ended: it is removed or handed back
+     * update-running: the generation before has no result yet; name-fixed: its takeover failed, so there is nothing to scale; no-space: the allotment of the service that it is of has no memory left on the node for more tasks; no-memory-limit: it needs a memory limit for more tasks on a node whose allotments apply; ended: it is removed or handed back
      */
     409: Problem;
 };

@@ -110,10 +110,6 @@ export type GlobalPath =
   | 'projects'
   | 'events'
   | 'system'
-  | 'system/swarm/services'
-  | 'system/swarm/nodes'
-  | 'system/swarm/configs'
-  | 'system/swarm/secrets'
   | 'system/targets'
   | 'system/signing-keys'
   | 'system/egress/secrets'
@@ -893,15 +889,10 @@ export class ShellLayout {
   });
 
   /**
-   * The System section's pages below the sidebar's System, one exit per page (qits-2346), listed
-   * while the section is open: the swarm's Services, Nodes and Configs (qits-2348), then Targets
-   * (qits-2351) and Signing keys (qits-4182). qits-2347…qits-2356 each add one more.
+   * The System section's pages below the sidebar's System, one exit per page, listed while the
+   * section is open: Targets (qits-2351), Signing keys (qits-4182) and Egress secrets (qits-5777).
    */
   private readonly systemPages = outcomes('open-sidebar-system-page', {
-    services: exit('system/swarm/services'),
-    nodes: exit('system/swarm/nodes'),
-    configs: exit('system/swarm/configs'),
-    secrets: exit('system/swarm/secrets'),
     targets: exit('system/targets'),
     signingKeys: exit('system/signing-keys'),
     egressSecrets: exit('system/egress/secrets'),
@@ -1055,15 +1046,6 @@ export class ShellLayout {
         label: 'System',
         exit: this.system.open,
         children: [
-          { label: 'Services', exit: system.services, path: system.services.url() },
-          {
-            label: 'Nodes',
-            exit: system.nodes,
-            path: system.nodes.url(),
-            alsoOn: ['/system/terminals'],
-          },
-          { label: 'Configs', exit: system.configs, path: system.configs.url() },
-          { label: 'Secrets', exit: system.secrets, path: system.secrets.url() },
           { label: 'Targets', exit: system.targets, path: system.targets.url() },
           {
             label: 'Signing keys',

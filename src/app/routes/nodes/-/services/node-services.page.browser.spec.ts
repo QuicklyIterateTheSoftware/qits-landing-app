@@ -116,7 +116,6 @@ describe('NodeServicesPage (screenshots)', () => {
 
   it.each([
     ['dev-example', { services: ROLLED_BACK }, `/nodes/-/services/${ID}`, 'service'],
-    ['dev-example', { swarms: UNMANAGED }, '/system/swarm/services/dev-example', 'old'],
     ['platform', {}, '/nodes/platform', 'node'],
     ['see Orphans', { orphans: SERVICE_ORPHAN }, '/nodes/-/orphans', 'orphans'],
   ] as const)('open-node-service: %s with %o opens %s', async (link, states, to, outcome) => {

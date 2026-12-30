@@ -1110,131 +1110,11 @@ export const routes: Routes = [
       // Absolute: the server renderer resolves a relative target here to `/artifacts` (qits-2567).
       { path: 'artifacts/**', redirectTo: '/' },
       {
-        // The System section (qits-2344): qits-system's one swarm, bound to no project. No front
-        // page of its own yet: `/system` and `/system/swarm` open the swarm's services.
+        // The System section: execution targets, signing keys and egress secrets, bound to no
+        // project. `/system` opens Targets (qits-5352 removed the generic swarm and terminal pages).
         path: 'system',
         children: [
-          { path: '', pathMatch: 'full', redirectTo: 'swarm/services' },
-          { path: 'swarm', pathMatch: 'full', redirectTo: 'swarm/services' },
-          {
-            path: 'swarm/services/:id',
-            // An entry point (qits-2049): qits-system-frontend's old `swarm/services/:id` hands
-            // off here with a full-document load (qits-2345); the services list links it too.
-            data: { qitsEntry: true },
-            loadComponent: () =>
-              import('./routes/system/swarm/services/[id]/swarm-service.page').then(
-                (m) => m.SwarmServicePage,
-              ),
-          },
-          {
-            path: 'swarm/services',
-            // An entry point (qits-2049): qits-system-frontend's old `swarm/services` hands off
-            // here with a full-document load, and its bookmarks follow; the sidebar's System
-            // leads to `system`, which redirects here, Services below it names it (qits-2346),
-            // and a service's page leads back.
-            data: { qitsEntry: true },
-            loadComponent: () =>
-              import('./routes/system/swarm/services/swarm-services.page').then(
-                (m) => m.SwarmServicesPage,
-              ),
-          },
-          {
-            path: 'swarm/nodes',
-            // An entry point (qits-2049, qits-2346): qits-system-frontend's old `swarm/nodes` hands
-            // off here with a full-document load, and its bookmarks follow; Nodes below the
-            // sidebar's System leads here too.
-            data: { qitsEntry: true },
-            loadComponent: () =>
-              import('./routes/system/swarm/nodes/swarm-nodes.page').then((m) => m.SwarmNodesPage),
-          },
-          {
-            path: 'swarm/nodes/:id',
-            // An entry point (qits-2049): qits-system-frontend's old `swarm/nodes/:id` hands off
-            // here with a full-document load (qits-2347); the nodes list links it too.
-            data: { qitsEntry: true },
-            loadComponent: () =>
-              import('./routes/system/swarm/nodes/[id]/swarm-node.layout').then(
-                (m) => m.SwarmNodeLayout,
-              ),
-            // The node's tabs (`NODE_TABS`, qits-2354) are added here, one child route each
-            // (qits-2352 containers, qits-2353 images, qits-2355 volumes, qits-2354 networks); the
-            // bare URL shows the node alone.
-            children: [
-              { path: '', children: [] },
-              {
-                // The node's Containers tab (qits-2352): every container on the node qits-system
-                // runs on, filtered to the running ones, with each one's log tail. An entry point:
-                // qits-system-frontend's old `swarm/nodes/:id/containers` hands off here.
-                path: 'containers',
-                data: { qitsEntry: true },
-                loadComponent: () =>
-                  import('./routes/system/swarm/nodes/[id]/containers/swarm-node-containers.page').then(
-                    (m) => m.SwarmNodeContainersPage,
-                  ),
-              },
-              {
-                path: 'images',
-                // An entry point (qits-2049): qits-system-frontend's old
-                // `swarm/nodes/:id/images` hands off here with a full-document load (qits-2353).
-                data: { qitsEntry: true },
-                loadComponent: () =>
-                  import('./routes/system/swarm/nodes/[id]/images/swarm-node-images.page').then(
-                    (m) => m.SwarmNodeImagesPage,
-                  ),
-              },
-              {
-                path: 'volumes',
-                // An entry point (qits-2355): qits-system-frontend's node volumes tab hands off here.
-                data: { qitsEntry: true },
-                loadComponent: () =>
-                  import('./routes/system/swarm/nodes/[id]/volumes/swarm-node-volumes.page').then(
-                    (m) => m.SwarmNodeVolumesPage,
-                  ),
-              },
-              {
-                path: 'networks',
-                // An entry point (qits-2049, qits-2354): qits-system-frontend's old
-                // `swarm/nodes/:id/networks` hands off here with a full-document load.
-                data: { qitsEntry: true },
-                loadComponent: () =>
-                  import('./routes/system/swarm/nodes/[id]/networks/swarm-node-networks.page').then(
-                    (m) => m.SwarmNodeNetworksPage,
-                  ),
-              },
-            ],
-          },
-          {
-            path: 'swarm/configs',
-            // An entry point (qits-2049, qits-2348): qits-system-frontend's old `swarm/configs`
-            // hands off here with a full-document load, and its bookmarks follow; Configs below
-            // the sidebar's System leads here too.
-            data: { qitsEntry: true },
-            loadComponent: () =>
-              import('./routes/system/swarm/configs/swarm-configs.page').then(
-                (m) => m.SwarmConfigsPage,
-              ),
-          },
-          {
-            path: 'swarm/configs/:id',
-            // An entry point (qits-2049): qits-system-frontend's old `swarm/configs/:id` hands off
-            // here with a full-document load (qits-2349); the configs list links it too.
-            data: { qitsEntry: true },
-            loadComponent: () =>
-              import('./routes/system/swarm/configs/[id]/swarm-config.page').then(
-                (m) => m.SwarmConfigPage,
-              ),
-          },
-          {
-            path: 'swarm/secrets',
-            // An entry point (qits-2049, qits-2350): qits-system-frontend's old `swarm/secrets`
-            // hands off here with a full-document load, and its bookmarks follow; Secrets below the
-            // sidebar's System leads here too.
-            data: { qitsEntry: true },
-            loadComponent: () =>
-              import('./routes/system/swarm/secrets/swarm-secrets.page').then(
-                (m) => m.SwarmSecretsPage,
-              ),
-          },
+          { path: '', pathMatch: 'full', redirectTo: 'targets' },
           {
             path: 'targets',
             // An entry point (qits-2049, qits-2351): qits-system-frontend's old `targets` hands off
@@ -1264,17 +1144,6 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./routes/system/egress/secrets/system-egress-secrets.page').then(
                 (m) => m.SystemEgressSecretsPage,
-              ),
-          },
-          {
-            path: 'terminals/:id',
-            // An entry point (qits-2049, qits-2356): qits-system-frontend's old `terminals/:id`
-            // hands off here with a full-document load, its `?node=` kept; a running container's
-            // `bash`/`sh` on a node's Containers tab opens it too.
-            data: { qitsEntry: true },
-            loadComponent: () =>
-              import('./routes/system/terminals/[id]/system-terminal.page').then(
-                (m) => m.SystemTerminalPage,
               ),
           },
         ],
@@ -1426,6 +1295,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./routes/nodes/-/services/[service]/node-service.page').then(
             (m) => m.NodeServicePage,
+          ),
+      },
+      {
+        path: 'nodes/-/terminals/:terminal',
+        loadComponent: () =>
+          import('./routes/nodes/-/terminals/[terminal]/node-terminal.page').then(
+            (m) => m.NodeTerminalPage,
           ),
       },
       {

@@ -534,6 +534,38 @@
           }
         },
         {
+          "operationId": "listNodeConfigs",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/configs",
+          "status": 404,
+          "file": "no-such-target-asked-by-an-admin/listNodeConfigs.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          }
+        },
+        {
+          "operationId": "listNodeSecrets",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/secrets",
+          "status": 404,
+          "file": "no-such-target-asked-by-an-admin/listNodeSecrets.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          }
+        },
+        {
           "operationId": "openTerminal",
           "method": "POST",
           "path": "/nodes/api/nodes/{node}/terminals",
@@ -1889,6 +1921,38 @@
           "operationId": "listNodeVolumes",
           "method": "GET",
           "path": "/nodes/api/nodes/{node}/volumes",
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          }
+        },
+        {
+          "operationId": "listNodeConfigs",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/configs",
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          }
+        },
+        {
+          "operationId": "listNodeSecrets",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/secrets",
           "status": 403,
           "file": null,
           "frozen": {
@@ -4151,22 +4215,6 @@
           }
         },
         {
-          "operationId": "getContainerLogs",
-          "method": "GET",
-          "path": "/nodes/api/containers/{container}/logs",
-          "headers": {
-            "Authorization": "{authorization}"
-          },
-          "status": 409,
-          "file": "a-container-that-was-given-up-asked-by-an-admin/getContainerLogs.json",
-          "frozen": {
-            "ids": [],
-            "instants": [],
-            "strings": [],
-            "listFilteredTo": null
-          }
-        },
-        {
           "operationId": "listOrphans",
           "method": "GET",
           "path": "/nodes/api/orphans",
@@ -4398,22 +4446,6 @@
           }
         },
         {
-          "operationId": "getContainerLogs",
-          "method": "GET",
-          "path": "/nodes/api/containers/{container}/logs",
-          "headers": {
-            "Authorization": "{authorization}"
-          },
-          "status": 404,
-          "file": "no-such-container-asked-by-an-admin/getContainerLogs.json",
-          "frozen": {
-            "ids": [],
-            "instants": [],
-            "strings": [],
-            "listFilteredTo": null
-          }
-        },
-        {
           "operationId": "removeOrphan",
           "method": "DELETE",
           "path": "/nodes/api/orphans/{node}/volume/{container}",
@@ -4557,22 +4589,6 @@
           "operationId": "stopContainer",
           "method": "POST",
           "path": "/nodes/api/containers/{container}/stop",
-          "headers": {
-            "Authorization": "{authorization}"
-          },
-          "status": 403,
-          "file": null,
-          "frozen": {
-            "ids": [],
-            "instants": [],
-            "strings": [],
-            "listFilteredTo": null
-          }
-        },
-        {
-          "operationId": "getContainerLogs",
-          "method": "GET",
-          "path": "/nodes/api/containers/{container}/logs",
           "headers": {
             "Authorization": "{authorization}"
           },
@@ -7634,6 +7650,464 @@
             ],
             "strings": [],
             "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node with managed platform objects, asked by an admin",
+      "slug": "a-node-with-managed-platform-objects-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "listNodeImages",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/images",
+          "status": 200,
+          "file": "a-node-with-managed-platform-objects-asked-by-an-admin/listNodeImages.json",
+          "frozen": {
+            "ids": [],
+            "instants": [
+              "$.images[*].createdAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          }
+        },
+        {
+          "operationId": "listNodeVolumes",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/volumes",
+          "status": 200,
+          "file": "a-node-with-managed-platform-objects-asked-by-an-admin/listNodeVolumes.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          }
+        },
+        {
+          "operationId": "listNodeConfigs",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/configs",
+          "status": 200,
+          "file": "a-node-with-managed-platform-objects-asked-by-an-admin/listNodeConfigs.json",
+          "frozen": {
+            "ids": [],
+            "instants": [
+              "$.configs[*].createdAt",
+              "$.configs[*].updatedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          }
+        },
+        {
+          "operationId": "listNodeSecrets",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/secrets",
+          "status": 200,
+          "file": "a-node-with-managed-platform-objects-asked-by-an-admin/listNodeSecrets.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node ready for a terminal, asked by an admin",
+      "slug": "a-node-ready-for-a-terminal-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "container": "00000000-0000-4000-8000-000000000001"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "openTerminal",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/terminals",
+          "status": 201,
+          "file": "a-node-ready-for-a-terminal-asked-by-an-admin/openTerminal.json",
+          "frozen": {
+            "ids": [
+              "$.id",
+              "$.nodeId",
+              "$.container.id",
+              "$.createdBy"
+            ],
+            "instants": [
+              "$.createdAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "kind": "EXEC",
+            "container": "{container}",
+            "shell": "sh"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node with a live glances terminal, asked by an admin",
+      "slug": "a-node-with-a-live-glances-terminal-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "terminal": "00000000-0000-4000-8000-0000000000fe"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "openTerminal",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/terminals",
+          "status": 200,
+          "file": "a-node-with-a-live-glances-terminal-asked-by-an-admin/openTerminal.json",
+          "frozen": {
+            "ids": [
+              "$.id",
+              "$.nodeId",
+              "$.createdBy"
+            ],
+            "instants": [
+              "$.createdAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "kind": "GLANCES"
+          }
+        },
+        {
+          "operationId": "getTerminal",
+          "method": "GET",
+          "path": "/nodes/api/terminals/{terminal}",
+          "status": 200,
+          "file": "a-node-with-a-live-glances-terminal-asked-by-an-admin/getTerminal.json",
+          "frozen": {
+            "ids": [
+              "$.id",
+              "$.nodeId",
+              "$.createdBy"
+            ],
+            "instants": [
+              "$.createdAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a live terminal to close, asked by an admin",
+      "slug": "a-live-terminal-to-close-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "terminal": "00000000-0000-4000-8000-0000000000fe"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "closeTerminal",
+          "method": "DELETE",
+          "path": "/nodes/api/terminals/{terminal}",
+          "status": 204,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node whose agent has no terminal ability, asked by an admin",
+      "slug": "a-node-whose-agent-has-no-terminal-ability-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "openTerminal",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/terminals",
+          "status": 409,
+          "file": "a-node-whose-agent-has-no-terminal-ability-asked-by-an-admin/openTerminal.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "kind": "GLANCES"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node with a stopped container, asked for a terminal",
+      "slug": "a-node-with-a-stopped-container-asked-for-a-terminal",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "container": "00000000-0000-4000-8000-000000000001"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "openTerminal",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/terminals",
+          "status": 409,
+          "file": "a-node-with-a-stopped-container-asked-for-a-terminal/openTerminal.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "kind": "EXEC",
+            "container": "{container}",
+            "shell": "sh"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node at its terminal limit, asked by an admin",
+      "slug": "a-node-at-its-terminal-limit-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "container": "00000000-0000-4000-8000-000000000001"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "openTerminal",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/terminals",
+          "status": 409,
+          "file": "a-node-at-its-terminal-limit-asked-by-an-admin/openTerminal.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "kind": "EXEC",
+            "container": "{container}",
+            "shell": "sh"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node without a docker agent, asked for a terminal",
+      "slug": "a-node-without-a-docker-agent-asked-for-a-terminal",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "spare"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "openTerminal",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/terminals",
+          "status": 503,
+          "file": "a-node-without-a-docker-agent-asked-for-a-terminal/openTerminal.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "kind": "GLANCES"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node whose agent does not answer a terminal, asked by an admin",
+      "slug": "a-node-whose-agent-does-not-answer-a-terminal-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "openTerminal",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/terminals",
+          "status": 503,
+          "file": "a-node-whose-agent-does-not-answer-a-terminal-asked-by-an-admin/openTerminal.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "kind": "GLANCES"
+          }
+        }
+      ]
+    },
+    {
+      "name": "no such terminal, asked by an admin",
+      "slug": "no-such-terminal-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop",
+        "terminal": "00000000-0000-4000-8000-0000000000fe"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "openTerminal",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/terminals",
+          "status": 404,
+          "file": "no-such-terminal-asked-by-an-admin/openTerminal.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "kind": "EXEC",
+            "container": "foreign-container",
+            "shell": "sh"
+          }
+        },
+        {
+          "operationId": "getTerminal",
+          "method": "GET",
+          "path": "/nodes/api/terminals/{terminal}",
+          "status": 404,
+          "file": "no-such-terminal-asked-by-an-admin/getTerminal.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          }
+        },
+        {
+          "operationId": "closeTerminal",
+          "method": "DELETE",
+          "path": "/nodes/api/terminals/{terminal}",
+          "status": 404,
+          "file": "no-such-terminal-asked-by-an-admin/closeTerminal.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node ready for a terminal, asked with an invalid request",
+      "slug": "a-node-ready-for-a-terminal-asked-with-an-invalid-request",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "openTerminal",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/terminals",
+          "status": 400,
+          "file": "a-node-ready-for-a-terminal-asked-with-an-invalid-request/openTerminal.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "kind": "GLANCES",
+            "shell": "sh"
           }
         }
       ]

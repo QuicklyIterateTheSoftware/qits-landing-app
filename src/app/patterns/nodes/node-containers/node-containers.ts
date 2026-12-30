@@ -11,7 +11,17 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { QitsEntity, QitsEntityList, QitsField, qitsMutation, qitsResource } from '@qits/angular';
+import {
+  exit,
+  outcomes,
+  QitsEntity,
+  QitsEntityList,
+  QitsField,
+  qitsMutation,
+  qitsResource,
+  QitsTriggers,
+  stay,
+} from '@qits/angular';
 import {
   canGiveUp,
   canStart,
@@ -22,7 +32,12 @@ import {
   endLabel,
   healthLabel,
 } from '$core/nodes/node-containers';
-import { nodesRefusal, READ_FORBIDDEN, readForbidden } from '$core/nodes/nodes-refusals';
+import {
+  nodesRefusal,
+  READ_FORBIDDEN,
+  readForbidden,
+  TERMINAL_FORBIDDEN,
+} from '$core/nodes/nodes-refusals';
 import type { ContainerEntry } from '$core/nodes/nodes.consumes';
 import {
   CONTAINER_GIVE_UP,
@@ -30,6 +45,7 @@ import {
   CONTAINER_READ,
   CONTAINER_START,
   CONTAINER_STOP,
+  OPEN_NODE_TERMINAL,
 } from '$core/nodes/nodes.operations';
 import { utcMinute } from '$core/projects/release-requests';
 import { loadState } from '$core/resources/load-state';
@@ -77,6 +93,7 @@ const marks = {
     QitsEntity,
     QitsEntityList,
     QitsField,
+    QitsTriggers,
     Spinner,
   ],
   host: { class: 'block' },
@@ -196,6 +213,28 @@ const marks = {
                         [fieldOf]="row"
                         [qitsField]="marks.verbs"
                       >
+                        @if (row.state === 'running') {
+                          <button
+                            type="button"
+                            [class]="button"
+                            [disabled]="busy() !== null"
+                            [qitsTriggers]="[openingTerminal.terminal, openingTerminal.refused]"
+                            [attr.aria-label]="'bash in ' + (row.reference || row.id)"
+                            (click)="openShell(row, 'bash')"
+                          >
+                            bash
+                          </button>
+                          <button
+                            type="button"
+                            [class]="button"
+                            [disabled]="busy() !== null"
+                            [qitsTriggers]="[openingTerminal.terminal, openingTerminal.refused]"
+                            [attr.aria-label]="'sh in ' + (row.reference || row.id)"
+                            (click)="openShell(row, 'sh')"
+                          >
+                            sh
+                          </button>
+                        }
                         @if (startable(row)) {
                           <button
                             type="button"
@@ -387,6 +426,11 @@ export class NodeContainers {
   private readonly starting = qitsMutation(CONTAINER_START);
   private readonly stopping = qitsMutation(CONTAINER_STOP);
   private readonly givingUp = qitsMutation(CONTAINER_GIVE_UP);
+  private readonly opening = qitsMutation(OPEN_NODE_TERMINAL);
+  protected readonly openingTerminal = outcomes('open-node-terminal', {
+    terminal: exit('nodes/-/terminals/:terminal'),
+    refused: stay(),
+  });
 
   protected readonly stateLabel = containerStateLabel;
   protected readonly tone = containerTone;
@@ -418,6 +462,27 @@ export class NodeContainers {
     return shown.inspect === null || shown.inspect === undefined
       ? ''
       : JSON.stringify(shown.inspect, null, 2);
+  }
+
+  protected async openShell(row: ContainerEntry, shell: 'bash' | 'sh'): Promise<void> {
+    const node = this.node();
+    if (!node || this.busy() !== null) return;
+    this.refusal.set(null);
+    this.busy.set(row.id);
+    try {
+      const opened = await this.opening.run({
+        path: { node },
+        body: { kind: 'EXEC', container: row.id, shell },
+      });
+      if (opened?.id) {
+        void this.openingTerminal.terminal.go({ terminal: opened.id }, { queryParams: { node } });
+      }
+    } catch (error) {
+      this.openingTerminal.refused.reach();
+      this.refusal.set(nodesRefusal(error, TERMINAL_FORBIDDEN));
+    } finally {
+      this.busy.set(null);
+    }
   }
 
   protected async act(row: ContainerEntry, verb: Verb): Promise<void> {

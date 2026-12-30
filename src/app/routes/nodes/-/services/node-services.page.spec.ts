@@ -137,14 +137,12 @@ describe('NodeServicesPage', () => {
     expect(text('[data-service] td:nth-child(2)')).toBe('degraded no room');
   });
 
-  it('keeps those that are not taken over apart, and leads to their old page', async () => {
+  it('keeps those that are not taken over apart as plain text', async () => {
     await open(recorded(NO_SERVICES, UNMANAGED));
     expect(text('[data-unmanaged] tbody')).toBe(
       'dev-example dev:example registry.example.org/example:1',
     );
-    expect(element().querySelector('[data-other] a')?.getAttribute('href')).toBe(
-      '/system/swarm/services/dev-example',
-    );
+    expect(element().querySelector('[data-other] a')).toBeNull();
     expect(element().querySelector('[data-services]')).toBeNull();
     expect(text('[data-no-services]')).toBe('The control service runs no service in this swarm.');
   });

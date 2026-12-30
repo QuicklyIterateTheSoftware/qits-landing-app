@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { QITS_DOMAIN_EVENTS, type QitsDomainEvent } from '@qits/angular';
 import { of, Subject } from 'rxjs';
 import { client as nodesClient } from '../../../api/nodes/client.gen';
@@ -31,6 +31,8 @@ const NO_SWARM = 'a node without a subnet for a swarm, asked by an admin';
 const WITH_SUBNET = 'a node with a subnet for a swarm, asked by an admin';
 const TWO_SWARMS = 'two swarms whose subnets conflict, asked by an admin';
 const MIRROR_AGENT = 'a node whose mirror its agent has, asked by an admin';
+const MANAGED = 'a node with managed platform objects, asked by an admin';
+const TERMINAL_GLANCES = 'a node with a live glances terminal, asked by an admin';
 const API = '/nodes/api';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -91,9 +93,26 @@ describe('NodePage', () => {
     allotments();
     mirror();
     containers();
+    managed();
     cleanup();
     maintenance();
     await redraw();
+  }
+
+  /** Answers the open reads of the node's managed platform objects, if any. */
+  function managed() {
+    for (const read of http.match(`${API}/nodes/${node}/images`)) {
+      read.flush(nodesGoldenMaster(MANAGED, 'listNodeImages'));
+    }
+    for (const read of http.match(`${API}/nodes/${node}/volumes`)) {
+      read.flush(nodesGoldenMaster(MANAGED, 'listNodeVolumes'));
+    }
+    for (const read of http.match(`${API}/nodes/${node}/configs`)) {
+      read.flush(nodesGoldenMaster(MANAGED, 'listNodeConfigs'));
+    }
+    for (const read of http.match(`${API}/nodes/${node}/secrets`)) {
+      read.flush(nodesGoldenMaster(MANAGED, 'listNodeSecrets'));
+    }
   }
 
   /** Answers the open read of the node's mirror, if there is one. */
@@ -533,5 +552,34 @@ describe('NodePage', () => {
     await open('laptop');
     await answer(laptop());
     expect(element().querySelector('app-node-mirror')).toBeNull();
+    expect(element().querySelector('app-node-managed')).toBeNull();
+  });
+
+  it('opens glances from Load (glances) and shows refusals (qits-5352)', async () => {
+    await open('laptop');
+    await answer(nodesGoldenMaster<object>(DOCKER, 'getNode'));
+    expect(element().querySelector('app-node-managed')).not.toBeNull();
+
+    const go = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    await press('Load (glances)');
+    const post = http.expectOne(`${API}/nodes/laptop/terminals`);
+    expect(post.request.method).toBe('POST');
+    expect(post.request.body).toEqual({ kind: 'GLANCES' });
+    post.flush(nodesGoldenMaster(TERMINAL_GLANCES, 'openTerminal'));
+    await redraw();
+    expect(go).toHaveBeenCalledOnce();
+
+    await press('Load (glances)');
+    http
+      .expectOne(`${API}/nodes/laptop/terminals`)
+      .flush(
+        nodesGoldenMaster(
+          'a node whose agent has no terminal ability, asked by an admin',
+          'openTerminal',
+        ),
+        { status: 409, statusText: 'Conflict' },
+      );
+    await redraw();
+    expect(text('[data-glances-refusal]')).toContain('no terminal ability');
   });
 });

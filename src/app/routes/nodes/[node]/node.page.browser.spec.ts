@@ -29,6 +29,8 @@ const DOCKER = 'a node with Docker, asked by an admin';
 const CLEANED = 'a node with unused images, asked by an admin';
 const MIRROR_AGENT = 'a node whose mirror its agent has, asked by an admin';
 const MIRROR_RUNNER = 'a node whose mirror the runner of qits-system has, asked by an admin';
+const MANAGED = 'a node with managed platform objects, asked by an admin';
+const TERMINAL_GLANCES = 'a node with a live glances terminal, asked by an admin';
 const API = '/nodes/api';
 
 /**
@@ -374,6 +376,18 @@ describe('NodePage (screenshots)', () => {
       read.flush(await goldenMaster(NONE, 'listDirectConnections', PROVIDER));
     }
     http
+      .expectOne(`${API}/nodes/laptop/images`)
+      .flush(await goldenMaster(MANAGED, 'listNodeImages', PROVIDER));
+    http
+      .expectOne(`${API}/nodes/laptop/volumes`)
+      .flush(await goldenMaster(MANAGED, 'listNodeVolumes', PROVIDER));
+    http
+      .expectOne(`${API}/nodes/laptop/configs`)
+      .flush(await goldenMaster(MANAGED, 'listNodeConfigs', PROVIDER));
+    http
+      .expectOne(`${API}/nodes/laptop/secrets`)
+      .flush(await goldenMaster(MANAGED, 'listNodeSecrets', PROVIDER));
+    http
       .expectOne(`${API}/nodes/laptop/cleanup`)
       .flush(await goldenMaster(CLEANED, 'getNodeCleanup', PROVIDER));
     await opened.settled();
@@ -439,5 +453,36 @@ describe('NodePage (screenshots)', () => {
       ...opened.page.querySelectorAll('[data-node-mirror-section] button'),
     ].filter((b) => !b.closest('ui-load-failure'));
     expect(actionButtons).toEqual([]);
+  });
+
+  it('opens glances from Load (glances) and shows managed resources without overflow at 390 px (qits-5352)', async () => {
+    const opened = await renderWithMirror(['qits:admin'], MIRROR_AGENT);
+    const view = page.elementLocator(opened.page);
+    await expect.element(view.getByRole('heading', { name: 'Platform resources' })).toBeVisible();
+    await expect.element(view.getByText('swarm-api-key')).toBeVisible();
+
+    await page.viewport(390, 844);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    const main = opened.page.closest('main')!;
+    expect(main.scrollWidth).toBeLessThanOrEqual(main.clientWidth);
+
+    await page.viewport(1280, 2800);
+    await userEvent.click(view.getByRole('button', { name: 'Load (glances)' }));
+    const refused = http.expectOne(`${API}/nodes/laptop/terminals`);
+    refused.flush(null, { status: 403, statusText: 'Forbidden' });
+    await opened.settled();
+    await expect.element(view.getByText(/Opening a terminal needs/)).toBeVisible();
+
+    await userEvent.click(view.getByRole('button', { name: 'Load (glances)' }));
+    const post = http.expectOne(`${API}/nodes/laptop/terminals`);
+    expect(post.request.method).toBe('POST');
+    expect(post.request.body).toEqual({ kind: 'GLANCES' });
+    const term = await goldenMaster<{ id: string }>(TERMINAL_GLANCES, 'openTerminal', PROVIDER);
+    post.flush(term);
+    await vi.waitFor(() =>
+      expect(TestBed.inject(Router).url).toBe(`/nodes/-/terminals/${term.id}?node=laptop`),
+    );
+    await opened.idle();
+    http.match(() => true).forEach((read) => read.flush(null, { status: 404, statusText: '' }));
   });
 });

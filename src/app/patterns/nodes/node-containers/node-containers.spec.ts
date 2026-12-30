@@ -1,10 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { client as nodesClient } from '../../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../../testing/golden-masters';
-import { EDIT_FORBIDDEN } from '$core/nodes/nodes-refusals';
+import { EDIT_FORBIDDEN, TERMINAL_FORBIDDEN } from '$core/nodes/nodes-refusals';
 import { NodeContainers } from './node-containers';
 
 /**
@@ -66,6 +67,7 @@ describe('NodeContainers', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([{ path: '**', children: [] }]),
         provideHeyApiClient(nodesClient),
       ],
     });
@@ -96,7 +98,13 @@ describe('NodeContainers', () => {
   it('stops a running one, and reads the list again', async () => {
     await open();
     const verbs = [...element().querySelectorAll('[data-container] button')];
-    expect(verbs.map((b) => b.textContent?.trim())).toEqual(['Stop', 'Give up…', 'Inspect']);
+    expect(verbs.map((b) => b.textContent?.trim())).toEqual([
+      'bash',
+      'sh',
+      'Stop',
+      'Give up…',
+      'Inspect',
+    ]);
     await press('Stop');
     const stop = http.expectOne(`${API}/containers/${ID}/stop`);
     expect(stop.request.method).toBe('POST');
@@ -149,5 +157,24 @@ describe('NodeContainers', () => {
     expect(element().querySelector('[data-inspect] details')?.hasAttribute('open')).toBe(true);
     await press('Close');
     expect(element().querySelector('[data-inspect]')).toBeNull();
+  });
+
+  it('opens a bash/sh terminal in a running container and shows refusals inline', async () => {
+    await open();
+    const go = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    await press('bash');
+    const post = http.expectOne(`${API}/nodes/laptop/terminals`);
+    expect(post.request.method).toBe('POST');
+    expect(post.request.body).toEqual({ kind: 'EXEC', container: ID, shell: 'bash' });
+    post.flush(nodesGoldenMaster('a node ready for a terminal, asked by an admin', 'openTerminal'));
+    await redraw();
+    expect(go).toHaveBeenCalledOnce();
+
+    await press('sh');
+    http
+      .expectOne(`${API}/nodes/laptop/terminals`)
+      .flush(null, { status: 403, statusText: 'Forbidden' });
+    await redraw();
+    expect(text('[data-container-refusal]')).toBe(TERMINAL_FORBIDDEN);
   });
 });

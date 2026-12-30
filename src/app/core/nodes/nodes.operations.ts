@@ -2,6 +2,7 @@ import { qitsOperation } from '@qits/angular';
 import {
   acceptSuggestion,
   addMaintenanceSchedule,
+  closeTerminal,
   createDevice,
   createJoinToken,
   createNodeSwarm,
@@ -19,21 +20,27 @@ import {
   getNodeMaintenance,
   getNodeMirror,
   getService,
+  getTerminal,
   giveUpContainer,
   listAllotments,
   listContainers,
   listDevices,
   listDirectConnections,
   listMirrors,
+  listNodeConfigs,
+  listNodeImages,
   listNodePaths,
   listNodeResources,
+  listNodeSecrets,
   listNodes,
+  listNodeVolumes,
   listOrphans,
   listServiceResults,
   listServices,
   listSubnets,
   listSuggestions,
   listSwarms,
+  openTerminal,
   putAllotment,
   putAllotmentsState,
   putAllowedPorts,
@@ -67,8 +74,12 @@ import {
   LIST_DEVICES,
   LIST_DIRECT,
   LIST_MIRRORS,
+  LIST_NODE_CONFIGS,
+  LIST_NODE_IMAGES,
   LIST_NODE_NAMES,
+  LIST_NODE_SECRETS,
   LIST_NODE_SWARM_ROLES,
+  LIST_NODE_VOLUMES,
   LIST_NODES,
   LIST_ORPHANS,
   LIST_PATHS,
@@ -81,6 +92,7 @@ import {
   LIST_SWARM_STATES,
   LIST_SWARMS,
   NODES_REFUSAL,
+  OPENED_NODE_TERMINAL,
   PUT_NODE_MIRROR,
   READ_CONTAINER,
   READ_DEVICE_CONNECTION,
@@ -89,6 +101,7 @@ import {
   READ_NODE_CLEANUP,
   READ_NODE_MAINTENANCE,
   READ_NODE_MIRROR,
+  READ_NODE_TERMINAL,
   READ_SERVICE,
   REMOVED_DEVICE,
   REMOVED_ORPHAN,
@@ -769,5 +782,97 @@ export const DELETE_MIRROR_RESET = qitsOperation({
   method: 'DELETE',
   call: deleteMirrorReset,
   consumes: CANCELLED_MIRROR_RESET,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * The platform-only images on a node (`GET /nodes/api/nodes/{node}/images`, qits-5352, nodes-20).
+ */
+export const NODE_IMAGES = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'listNodeImages',
+  method: 'GET',
+  call: listNodeImages,
+  consumes: LIST_NODE_IMAGES,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * The platform-only volumes on a node (`GET /nodes/api/nodes/{node}/volumes`, qits-5352, nodes-20).
+ */
+export const NODE_VOLUMES = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'listNodeVolumes',
+  method: 'GET',
+  call: listNodeVolumes,
+  consumes: LIST_NODE_VOLUMES,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * The platform-only Swarm configs on a node (`GET /nodes/api/nodes/{node}/configs`, qits-5352,
+ * nodes-20).
+ */
+export const NODE_CONFIGS = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'listNodeConfigs',
+  method: 'GET',
+  call: listNodeConfigs,
+  consumes: LIST_NODE_CONFIGS,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * The platform-only secret names on a node (`GET /nodes/api/nodes/{node}/secrets`, qits-5352,
+ * nodes-20). Only names are returned; never any value.
+ */
+export const NODE_SECRETS = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'listNodeSecrets',
+  method: 'GET',
+  call: listNodeSecrets,
+  consumes: LIST_NODE_SECRETS,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * Opens an interactive container shell (`EXEC`) or machine load view (`GLANCES`) on a node
+ * (`POST /nodes/api/nodes/{node}/terminals`, qits-5352, nodes-20): 201 for a new terminal, 200 for
+ * an existing per-node `GLANCES` singleton. Refusals: 400, 403, 404 (`unknown-node` /
+ * `unknown-container`), 409 (`agent-too-old` / `container-not-running` / `terminal-limit-reached`),
+ * 503 (`node-away` / `terminal-unavailable`).
+ */
+export const OPEN_NODE_TERMINAL = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'openTerminal',
+  method: 'POST',
+  call: openTerminal,
+  consumes: OPENED_NODE_TERMINAL,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * One live terminal session (`GET /nodes/api/terminals/{terminal}`, qits-5352, nodes-20); 404
+ * `unknown-terminal`, 403 without an operator role.
+ */
+export const NODE_TERMINAL = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'getTerminal',
+  method: 'GET',
+  call: getTerminal,
+  consumes: READ_NODE_TERMINAL,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * Closes a live terminal session (`DELETE /nodes/api/terminals/{terminal}`, qits-5352, nodes-20):
+ * 204 or 404 `unknown-terminal`.
+ */
+export const CLOSE_NODE_TERMINAL = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'closeTerminal',
+  method: 'DELETE',
+  call: closeTerminal,
+  consumes: STATUS_ONLY,
   errorConsumes: NODES_REFUSAL,
 });

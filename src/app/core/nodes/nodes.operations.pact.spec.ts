@@ -37,6 +37,7 @@ import {
   ALLOTMENT_PUT,
   ALLOTMENTS_SWITCH,
   ALLOWED_PORTS_PUT,
+  CLOSE_NODE_TERMINAL,
   CONTAINER_GIVE_UP,
   CONTAINER_LIST,
   CONTAINER_READ,
@@ -58,6 +59,8 @@ import {
   MEMORY_LIMIT_PUT,
   MIRROR_LIST,
   NODE_CLEANUP,
+  NODE_CONFIGS,
+  NODE_IMAGES,
   NODE_LIST,
   NODE_MAINTENANCE,
   NODE_MAINTENANCE_END,
@@ -70,8 +73,12 @@ import {
   NODE_READ,
   NODE_REMOVE,
   NODE_RESOURCES,
+  NODE_SECRETS,
   NODE_SWARM_CREATE,
   NODE_SWARM_ROLES,
+  NODE_TERMINAL,
+  NODE_VOLUMES,
+  OPEN_NODE_TERMINAL,
   ORPHAN_LIST,
   ORPHAN_REMOVE,
   PUBLIC_ADDRESSES_PUT,
@@ -201,6 +208,18 @@ const SERVICE_STRANGER = 'services, asked by somebody without a role';
 const MIRROR_AGENT = 'a node whose mirror its agent has, asked by an admin';
 const MIRROR_RUNNER = 'a node whose mirror the runner of qits-system has, asked by an admin';
 
+const MANAGED = 'a node with managed platform objects, asked by an admin';
+const TERMINAL_READY = 'a node ready for a terminal, asked by an admin';
+const TERMINAL_GLANCES = 'a node with a live glances terminal, asked by an admin';
+const TERMINAL_CLOSE = 'a live terminal to close, asked by an admin';
+const TERMINAL_OLD_AGENT = 'a node whose agent has no terminal ability, asked by an admin';
+const TERMINAL_STOPPED = 'a node with a stopped container, asked for a terminal';
+const TERMINAL_LIMIT = 'a node at its terminal limit, asked by an admin';
+const TERMINAL_NO_DOCKER = 'a node without a docker agent, asked for a terminal';
+const TERMINAL_UNAVAILABLE = 'a node whose agent does not answer a terminal, asked by an admin';
+const NO_TERMINAL = 'no such terminal, asked by an admin';
+const TERMINAL_INVALID = 'a node ready for a terminal, asked with an invalid request';
+
 /** Whose answers lack what a node or a person does not have; those fields are bound in another state. */
 const PARTLY_RECORDED = new Set(
   [
@@ -218,6 +237,7 @@ const PARTLY_RECORDED = new Set(
     SWARM_LIST,
     MIRROR_LIST,
     NODE_MIRROR_READ,
+    NODE_TERMINAL,
   ].map(({ operationId }) => operationId),
 );
 
@@ -244,11 +264,12 @@ const pact = new PactV4({ consumer: CONSUMER, provider: PROVIDER, dir, logLevel:
 /** The params of `op`'s call, as `state` recorded them. */
 function paramsOf(op: AnyOperation, state: string) {
   const recorded = masters.operation(state, op.operationId);
-  const { node, other, service, suggestion, container, orphan, device } = recorded.params;
+  const { node, other, service, suggestion, container, orphan, device, terminal } = recorded.params;
   const pair = op === DIRECT_PUT || op === DIRECT_DELETE;
   // An orphan's kind is written into the recorded path: `/orphans/{node}/volume/{orphan}`.
   const kind = /\/orphans\/\{node\}\/([a-z]+)\//.exec(recorded.path)?.[1];
   // The page always asks for the removed ones too, which one state recorded.
+  if (op === NODE_TERMINAL || op === CLOSE_NODE_TERMINAL) return { path: { terminal } };
   if (op === SERVICE_READ || op === SERVICE_RESULTS) return { path: { service } };
   if (op.operationId === 'listServices' || op.operationId === 'listSwarms') return {};
   if (op === MAINTENANCE_SCHEDULE_REMOVE) {
@@ -1303,6 +1324,145 @@ const CASES: readonly Case[] = [
     interaction: 'cancel-node-mirror-reset',
     refused: [status, code],
   })),
+  // Platform-only managed resources on a node (qits-5352, nodes-20).
+  {
+    op: NODE_IMAGES,
+    state: MANAGED,
+    interaction: 'show-node-images',
+    answers: ({
+      images,
+    }: {
+      images: { repository: string; tag: string; containers: number }[];
+    }) => {
+      expect(images).toHaveLength(1);
+      expect(images[0].repository).toBe('registry.qits.example.org/qits/example');
+      expect(images[0].tag).toBe('1');
+      expect(images[0].containers).toBe(1);
+    },
+  },
+  { op: NODE_IMAGES, state: STRANGER, interaction: 'show-node-images', refused: [403, null] },
+  {
+    op: NODE_IMAGES,
+    state: UNKNOWN,
+    interaction: 'show-node-images',
+    refused: [404, 'unknown-node'],
+  },
+  {
+    op: NODE_VOLUMES,
+    state: MANAGED,
+    interaction: 'show-node-volumes',
+    answers: ({ volumes }: { volumes: { name: string; kind: string; unused: boolean }[] }) => {
+      expect(volumes).toHaveLength(1);
+      expect(volumes[0].kind).toBe('container');
+      expect(volumes[0].unused).toBe(false);
+    },
+  },
+  { op: NODE_VOLUMES, state: STRANGER, interaction: 'show-node-volumes', refused: [403, null] },
+  {
+    op: NODE_VOLUMES,
+    state: UNKNOWN,
+    interaction: 'show-node-volumes',
+    refused: [404, 'unknown-node'],
+  },
+  {
+    op: NODE_CONFIGS,
+    state: MANAGED,
+    interaction: 'show-node-configs',
+    answers: ({ configs }: { configs: { name: string; usedBy: string[] }[] }) => {
+      expect(configs).toHaveLength(1);
+      expect(configs[0].name).toBe('app-config');
+      expect(configs[0].usedBy).toEqual(['dev-qits-example']);
+    },
+  },
+  { op: NODE_CONFIGS, state: STRANGER, interaction: 'show-node-configs', refused: [403, null] },
+  {
+    op: NODE_CONFIGS,
+    state: UNKNOWN,
+    interaction: 'show-node-configs',
+    refused: [404, 'unknown-node'],
+  },
+  {
+    op: NODE_SECRETS,
+    state: MANAGED,
+    interaction: 'show-node-secrets',
+    answers: ({ secrets }: { secrets: Record<string, unknown>[] }) => {
+      expect(secrets.map((secret) => Object.keys(secret))).toEqual([['name'], ['name']]);
+      expect(secrets.every((secret) => typeof secret['name'] === 'string' && secret['name'])).toBe(
+        true,
+      );
+    },
+  },
+  { op: NODE_SECRETS, state: STRANGER, interaction: 'show-node-secrets', refused: [403, null] },
+  {
+    op: NODE_SECRETS,
+    state: UNKNOWN,
+    interaction: 'show-node-secrets',
+    refused: [404, 'unknown-node'],
+  },
+  // Terminals on nodes (qits-5352, nodes-20).
+  {
+    op: OPEN_NODE_TERMINAL,
+    state: TERMINAL_READY,
+    interaction: 'open-node-terminal',
+    answers: ({ id }: { id: string }) => expect(id).toBeTruthy(),
+  },
+  {
+    op: OPEN_NODE_TERMINAL,
+    state: TERMINAL_GLANCES,
+    interaction: 'open-node-terminal',
+    answers: ({ id }: { id: string }) => expect(id).toBeTruthy(),
+  },
+  ...(
+    [
+      [TERMINAL_INVALID, 400, 'invalid-request'],
+      [STRANGER, 403, null],
+      [UNKNOWN, 404, 'unknown-node'],
+      [NO_TERMINAL, 404, 'unknown-container'],
+      [TERMINAL_OLD_AGENT, 409, 'agent-too-old'],
+      [TERMINAL_STOPPED, 409, 'container-not-running'],
+      [TERMINAL_LIMIT, 409, 'terminal-limit-reached'],
+      [TERMINAL_NO_DOCKER, 503, 'node-away'],
+      [TERMINAL_UNAVAILABLE, 503, 'terminal-unavailable'],
+    ] as const
+  ).map(([state, status, code]): Case => ({
+    op: OPEN_NODE_TERMINAL,
+    state,
+    interaction: 'open-node-terminal',
+    refused: [status, code],
+  })),
+  {
+    op: NODE_TERMINAL,
+    state: TERMINAL_GLANCES,
+    interaction: 'show-node-terminal',
+    answers: ({ node, kind }: { node: string; kind: string }) => {
+      expect(node).toBe('laptop');
+      expect(kind).toBe('GLANCES');
+    },
+  },
+  { op: NODE_TERMINAL, state: STRANGER, interaction: 'show-node-terminal', refused: [403, null] },
+  {
+    op: NODE_TERMINAL,
+    state: NO_TERMINAL,
+    interaction: 'show-node-terminal',
+    refused: [404, 'unknown-terminal'],
+  },
+  {
+    op: CLOSE_NODE_TERMINAL,
+    state: TERMINAL_CLOSE,
+    interaction: 'terminate-node-terminal',
+  },
+  {
+    op: CLOSE_NODE_TERMINAL,
+    state: STRANGER,
+    interaction: 'terminate-node-terminal',
+    refused: [403, null],
+  },
+  {
+    op: CLOSE_NODE_TERMINAL,
+    state: NO_TERMINAL,
+    interaction: 'terminate-node-terminal',
+    refused: [404, 'unknown-terminal'],
+  },
 ];
 
 describe('qits-landing-app → nodes-control-goservice pact: the Nodes pages’ operations', () => {
