@@ -943,26 +943,34 @@
       "response": {
         "body": {
           "content": {
+            "effort": null,
             "harness": "CLAUDE",
             "harnesses": [
               {
                 "displayName": "Claude Code",
+                "effort": null,
                 "harness": "CLAUDE",
+                "model": null,
                 "refusal": null,
                 "usable": true
               },
               {
                 "displayName": "Claude Code",
+                "effort": null,
                 "harness": "CLAUDE",
+                "model": null,
                 "refusal": null,
                 "usable": true
               }
             ],
+            "model": null,
             "newConversationEvery": "24h",
             "nextDueAt": "2026-01-01T00:00:00Z",
+            "nextEffort": null,
             "nextHarness": "AGY",
             "nextHarnessChosen": true,
             "nextHarnessRefusal": null,
+            "nextModel": null,
             "request": null,
             "sessionId": "desk-session-1",
             "since": "2026-01-01T00:00:00Z",
@@ -3807,26 +3815,34 @@
       "response": {
         "body": {
           "content": {
+            "effort": null,
             "harness": "CLAUDE",
             "harnesses": [
               {
                 "displayName": "Claude Code",
+                "effort": null,
                 "harness": "CLAUDE",
+                "model": null,
                 "refusal": null,
                 "usable": true
               },
               {
                 "displayName": "Claude Code",
+                "effort": null,
                 "harness": "CLAUDE",
+                "model": null,
                 "refusal": null,
                 "usable": true
               }
             ],
+            "model": null,
             "newConversationEvery": "24h",
             "nextDueAt": "2026-01-01T00:00:00Z",
+            "nextEffort": null,
             "nextHarness": "CLAUDE",
             "nextHarnessChosen": false,
             "nextHarnessRefusal": null,
+            "nextModel": null,
             "request": null,
             "sessionId": "desk-session-1",
             "since": "2026-01-01T00:00:00Z",
@@ -8863,7 +8879,7 @@
               }
             ],
             "nextWorker": {
-              "harness": "AGY",
+              "harness": "CLAUDE",
               "itemsLeft": 1,
               "reason": null
             },
@@ -10213,26 +10229,34 @@
       "response": {
         "body": {
           "content": {
+            "effort": null,
             "harness": "CLAUDE",
             "harnesses": [
               {
                 "displayName": "Claude Code",
+                "effort": null,
                 "harness": "CLAUDE",
+                "model": null,
                 "refusal": null,
                 "usable": true
               },
               {
                 "displayName": "Claude Code",
+                "effort": null,
                 "harness": "CLAUDE",
+                "model": null,
                 "refusal": null,
                 "usable": true
               }
             ],
+            "model": null,
             "newConversationEvery": "24h",
             "nextDueAt": "2026-01-01T00:00:00Z",
+            "nextEffort": null,
             "nextHarness": "CLAUDE",
             "nextHarnessChosen": false,
             "nextHarnessRefusal": null,
+            "nextModel": null,
             "request": null,
             "sessionId": "desk-session-1",
             "since": "2026-01-01T00:00:00Z",
@@ -10424,26 +10448,34 @@
       "response": {
         "body": {
           "content": {
+            "effort": null,
             "harness": "CLAUDE",
             "harnesses": [
               {
                 "displayName": "Claude Code",
+                "effort": null,
                 "harness": "CLAUDE",
+                "model": null,
                 "refusal": null,
                 "usable": true
               },
               {
                 "displayName": "Antigravity",
+                "effort": null,
                 "harness": "AGY",
+                "model": null,
                 "refusal": "Antigravity is not signed in",
                 "usable": false
               }
             ],
+            "model": null,
             "newConversationEvery": "24h",
             "nextDueAt": "2026-01-01T00:00:00Z",
+            "nextEffort": null,
             "nextHarness": "AGY",
             "nextHarnessChosen": true,
             "nextHarnessRefusal": "Antigravity is not signed in",
+            "nextModel": null,
             "request": null,
             "sessionId": "desk-session-1",
             "since": "2026-01-01T00:00:00Z",
@@ -10676,26 +10708,34 @@
       "response": {
         "body": {
           "content": {
+            "effort": null,
             "harness": "CLAUDE",
             "harnesses": [
               {
                 "displayName": "Claude Code",
+                "effort": null,
                 "harness": "CLAUDE",
+                "model": null,
                 "refusal": null,
                 "usable": true
               },
               {
                 "displayName": "Claude Code",
+                "effort": null,
                 "harness": "CLAUDE",
+                "model": null,
                 "refusal": null,
                 "usable": true
               }
             ],
+            "model": null,
             "newConversationEvery": "24h",
             "nextDueAt": null,
+            "nextEffort": null,
             "nextHarness": "CLAUDE",
             "nextHarnessChosen": false,
             "nextHarnessRefusal": null,
+            "nextModel": null,
             "request": {
               "askedAt": "2026-01-01T00:00:00Z",
               "askedBy": "contract-seeder",
@@ -10925,26 +10965,34 @@
       "response": {
         "body": {
           "content": {
+            "effort": null,
             "harness": "CLAUDE",
             "harnesses": [
               {
                 "displayName": "Claude Code",
+                "effort": null,
                 "harness": "CLAUDE",
+                "model": null,
                 "refusal": null,
                 "usable": true
               },
               {
                 "displayName": "Claude Code",
+                "effort": null,
                 "harness": "CLAUDE",
+                "model": null,
                 "refusal": null,
                 "usable": true
               }
             ],
+            "model": null,
             "newConversationEvery": "24h",
             "nextDueAt": null,
+            "nextEffort": null,
             "nextHarness": "AGY",
             "nextHarnessChosen": true,
             "nextHarnessRefusal": null,
+            "nextModel": null,
             "request": {
               "askedAt": "2026-01-01T00:00:00Z",
               "askedBy": "contract-seeder",
@@ -37486,11 +37534,11 @@
               }
             ],
             "nextWorker": {
-              "harness": "AGY",
+              "harness": "CLAUDE",
               "itemsLeft": 1,
               "passedOver": [
                 {
-                  "harness": "KIMI",
+                  "harness": "AGY",
                   "reason": "it is not signed in"
                 }
               ],
@@ -37504,7 +37552,6 @@
               "changedAt": "2026-01-01T00:00:00Z",
               "changedBy": "dana.weber",
               "harnesses": [
-                "CLAUDE",
                 "CLAUDE",
                 "CLAUDE"
               ],
@@ -37798,9 +37845,6 @@
             "$.settings.harnesses[*]": {
               "combine": "AND",
               "matchers": [
-                {
-                  "match": "type"
-                },
                 {
                   "match": "type"
                 },
@@ -38896,26 +38940,34 @@
       "response": {
         "body": {
           "content": {
+            "effort": null,
             "harness": "CLAUDE",
             "harnesses": [
               {
                 "displayName": "Claude Code",
+                "effort": null,
                 "harness": "CLAUDE",
+                "model": null,
                 "refusal": null,
                 "usable": true
               },
               {
                 "displayName": "Claude Code",
+                "effort": null,
                 "harness": "CLAUDE",
+                "model": null,
                 "refusal": null,
                 "usable": true
               }
             ],
+            "model": null,
             "newConversationEvery": "24h",
             "nextDueAt": null,
+            "nextEffort": null,
             "nextHarness": "CLAUDE",
             "nextHarnessChosen": false,
             "nextHarnessRefusal": null,
+            "nextModel": null,
             "request": {
               "askedAt": "2026-01-01T00:00:00Z",
               "askedBy": "dev",
@@ -39250,26 +39302,34 @@
       "response": {
         "body": {
           "content": {
+            "effort": null,
             "harness": "CLAUDE",
             "harnesses": [
               {
                 "displayName": "Claude Code",
+                "effort": null,
                 "harness": "CLAUDE",
+                "model": null,
                 "refusal": null,
                 "usable": true
               },
               {
                 "displayName": "Claude Code",
+                "effort": null,
                 "harness": "CLAUDE",
+                "model": null,
                 "refusal": null,
                 "usable": true
               }
             ],
+            "model": null,
             "newConversationEvery": "24h",
             "nextDueAt": null,
+            "nextEffort": null,
             "nextHarness": "AGY",
             "nextHarnessChosen": true,
             "nextHarnessRefusal": null,
+            "nextModel": null,
             "request": {
               "askedAt": "2026-01-01T00:00:00Z",
               "askedBy": "dev",
