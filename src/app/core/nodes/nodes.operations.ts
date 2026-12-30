@@ -500,7 +500,8 @@ export const MAINTENANCE_SCHEDULE_ADD = qitsOperation({
 
 /**
  * Ends a recurring window that holds for this time only (`DELETE …/schedules/{schedule}/occurrence`,
- * qits-5915). The same call again changes nothing. 409 `not-holding`, 404 `unknown-schedule`.
+ * qits-5915). `startedAt` says which occurrence is meant, so the next one is never ended in its place. The
+ * same call again changes nothing. 409 `other-occurrence` or `not-holding`, 404 `unknown-schedule`.
  */
 export const MAINTENANCE_OCCURRENCE_END = qitsOperation({
   provider: 'nodes-control-goservice',

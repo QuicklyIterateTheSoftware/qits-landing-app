@@ -44,6 +44,13 @@ import { Spinner } from '$ui/components/spinner/spinner';
 const NOT_ALLOWED =
   'Only an administrator may change the maintenance of a node. Ask one to do it for you.';
 
+/**
+ * Which occurrence of a recurring window is meant: the one that the page showed, never one that has
+ * started since. A nodes-control from before that has no `startedAt`, and ends the one that holds.
+ */
+const occurrenceOf = ({ startedAt }: { startedAt?: string | null }) =>
+  startedAt ? { query: { startedAt } } : {};
+
 /** The derived marks of the section's values. */
 const marks = {
   held: {
@@ -421,7 +428,10 @@ export class NodeMaintenance {
       disabled: this.pending(),
       callback: () =>
         void this.press(() =>
-          this.endingOccurrence.run({ path: { node: this.node(), schedule: row.id } }),
+          this.endingOccurrence.run({
+            path: { node: this.node(), schedule: row.id },
+            ...occurrenceOf(row),
+          }),
         ),
     };
   }

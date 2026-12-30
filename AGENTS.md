@@ -854,7 +854,8 @@ maintenance from its `maintenance`. Times are shown in the browser's zone, as th
 (`localMinute`, qits-5915). A planned start that comes while its form is open is dropped
 (`startedMeanwhile`). A recurring window that holds can be ended for this time only
 (`MAINTENANCE_OCCURRENCE_END`); a nodes-control without that call has no `endedAt` in its windows, and the page
-then does not offer it. `app-maintenance-form` is the form of both kinds. The containers run on
+then does not offer it. It sends the `startedAt` that the page shows, so that the next occurrence is never ended in
+its place (`other-occurrence`), and nothing where nodes-control has no `startedAt` yet. `app-maintenance-form` is the form of both kinds. The containers run on
 by default. A window that stops them is confirmed only below the list `running`, read again for the question.
 While a container of qits-workspaces runs there (a workspace or the desk, `holdsWorkspace`), and for a window
 that starts later, the question says that workspaces and agents pause and go on by themselves (qits-5833), and
