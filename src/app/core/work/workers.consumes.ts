@@ -45,6 +45,8 @@ export const GET_WORK_QUEUE = [
   'workers[].note',
   'workers[].waitsFor',
   'workers[].waitsSince',
+  'workers[].transitionTarget',
+  'workers[].transitionStatus',
   'next[].qualifiedId',
   'next[].title',
   'next[].status',
@@ -90,6 +92,8 @@ export const LIST_WORKERS = [
   'workers[].oomKills',
   'workers[].lastOomMemoryMb',
   'workers[].waitsForQuota',
+  'workers[].transitionTarget',
+  'workers[].transitionStatus',
   'workers[].openItems[].qualifiedId',
   'workers[].openItems[].title',
   'workers[].openItems[].status',
@@ -109,6 +113,17 @@ export const END_WORKER = [
   'name',
   'state',
   'leftOver',
+  'openItems[].qualifiedId',
+  'openItems[].title',
+  'openItems[].status',
+] as const;
+
+/** `WORKER_TRANSITION`: the worker, now ending for transition, and the items moving over. */
+export const TRANSITION_WORKER = [
+  'name',
+  'state',
+  'transitionTarget',
+  'transitionStatus',
   'openItems[].qualifiedId',
   'openItems[].title',
   'openItems[].status',

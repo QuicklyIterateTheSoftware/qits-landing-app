@@ -14,6 +14,7 @@ import {
   deskRefusal,
   knowsHarnesses,
   nextRunsInWords,
+  quotaUsedUpInWords,
   requestInWords,
   whyNotUsable,
 } from './desk-conversation';
@@ -61,6 +62,36 @@ describe('the words about the desk', () => {
     expect(whyNotUsable(agy)).toBe('not signed in');
     expect(whyNotUsable({ ...agy, refusal: 'No node offers it' })).toBe('No node offers it');
     expect(whyNotUsable({ ...agy, refusal: null })).toBe('cannot be used now');
+  });
+
+  it('says beside a harness when its quota is used up and when it resets', () => {
+    const [claude] = DESK_RUNS.harnesses;
+    const now = Date.parse('2026-12-30T10:00:00Z');
+    expect(quotaUsedUpInWords(claude, now)).toBe('');
+    // Degrades cleanly when quotaUsedUp is absent (older service).
+    const { quotaUsedUp: _omitted, ...older } = claude;
+    expect(quotaUsedUpInWords(older as typeof claude, now)).toBe('');
+    expect(
+      quotaUsedUpInWords(
+        { ...claude, quotaUsedUp: { window: 'WEEKLY', resetsAt: '2027-01-03T20:00:00Z' } },
+        now,
+      ),
+    ).toBe('quota used up (weekly limit), resets 2027-01-03 20:00 UTC');
+    expect(
+      quotaUsedUpInWords(
+        { ...claude, quotaUsedUp: { window: 'FIVE_HOUR', resetsAt: '2026-12-30T14:30:00Z' } },
+        now,
+      ),
+    ).toBe('quota used up (5-hour limit), resets 2026-12-30 14:30 UTC');
+    expect(
+      quotaUsedUpInWords({ ...claude, quotaUsedUp: { window: null, resetsAt: null } }, now),
+    ).toBe('quota used up, reset time not known');
+    expect(
+      quotaUsedUpInWords(
+        { ...claude, quotaUsedUp: { window: 'FIVE_HOUR', resetsAt: '2026-12-30T09:59:00Z' } },
+        now,
+      ),
+    ).toBe('');
   });
 
   it('says what an open request is, and who asked', () => {

@@ -63,6 +63,7 @@ export type AgentDto = {
     goalDueSince?: string;
     waitsForQuota?: WaitsForQuota;
     removal?: AgentRemoval;
+    transition?: AgentTransition;
     tokenRenewal?: TokenRenewal;
     lastActivityAt: string | null;
     createdAt: Instant;
@@ -293,6 +294,54 @@ export type AgentRemoval = {
      * Why the agent stayed, in words: the removal is over. Left out while it goes on.
      */
     keptBecause?: string;
+};
+
+export type AgentTransitionStatus = 'HANDOVER' | 'REPLACING' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
+
+/**
+ * A harness transition or handover-only decommission of an ad-hoc agent. Left out when none was asked for.
+ */
+export type AgentTransition = {
+    /**
+     * The target harness of the replacement agent. Left out for a handover-only decommission.
+     */
+    targetHarness?: AgentHarness;
+    status: AgentTransitionStatus;
+    requestedAt: Instant;
+    requestedBy: string;
+    /**
+     * Why the transition was asked for. Left out when none was given.
+     */
+    reason?: string;
+    /**
+     * True when started by the automatic weekly-quota sweep.
+     */
+    automatic: boolean;
+    /**
+     * The agent's final structured handover message, persisted once captured.
+     */
+    handover?: string;
+    handoverAt?: Instant;
+    /**
+     * The UUID of the replacement ad-hoc agent created in the same workspace, once spawned.
+     */
+    replacementAgentId?: string;
+    /**
+     * Why the transition failed, when status is FAILED.
+     */
+    failureReason?: string;
+    completedAt?: Instant;
+};
+
+/**
+ * Starts a harness transition (when harness is set) or a handover-only decommission (when harness is omitted or null).
+ */
+export type TransitionAdhocAgentRequest = {
+    harness?: AgentHarness | null;
+    /**
+     * Optional reason for the transition or handover.
+     */
+    reason?: string;
 };
 
 /**
@@ -1676,6 +1725,10 @@ export type CreateWorkerRequest = {
      * The harness it runs, for as long as it lives (qits-5618). Without it CLAUDE. A request that is sent again with its requestKey keeps the harness of the worker it made.
      */
     harness?: AgentHarness | null;
+    /**
+     * How many open work items this worker starts with at full memory (qits-5866). Captured at creation so later changes to the setting do not resize running workers. Without it, the worker keeps a fixed memory size.
+     */
+    perWorker?: number | null;
 };
 
 export type EndWorkerRequest = {
@@ -1745,7 +1798,158 @@ export type Worker = {
     waitingSince: string | null;
     lastActivityAt: string | null;
     startRefusal: string | null;
+    /**
+     * The container memory limit currently in force, in MiB.
+     */
+    memoryMb: number | null;
+    /**
+     * The target container memory limit computed for the worker's workspace, in MiB.
+     */
+    memoryTargetMb: number | null;
+    /**
+     * The full memory size captured when the worker was created, in MiB.
+     */
+    initialMemoryMb: number | null;
+    /**
+     * Number of OOM kills observed on the worker's workspace.
+     */
+    oomKills: number | null;
+    /**
+     * The container memory limit in force at the moment of the last OOM kill, in MiB.
+     */
+    lastOomMemoryMb: number | null;
+    /**
+     * When the last OOM kill on the worker's workspace was observed.
+     */
+    lastOomAt: string | null;
+    /**
+     * Highest active granted memory floor in MiB for this worker, or null when no grant is active (qits-5869).
+     */
+    memoryGrantMb?: number | null;
+    /**
+     * Qualified id of the work item holding the highest active memory grant, or null when no grant is active (qits-5869).
+     */
+    memoryGrantItem?: string | null;
     waitsForQuota?: WaitsForQuota;
+};
+
+/**
+ * PENDING: waiting for the delivery desk or owner. GRANTED: active temporary memory floor. REFUSED: declined with a reason. RELEASED: returned by the worker or revoked. ENDED: automatically closed when the item finished, moved away, was superseded, or the worker ended.
+ */
+export type WorkerMemoryRequestState = 'PENDING' | 'GRANTED' | 'REFUSED' | 'RELEASED' | 'ENDED';
+
+export type WorkerMemoryRequest = {
+    id: string;
+    agentId: string;
+    workerName: string;
+    itemQualifiedId: string;
+    askedMb: number;
+    requestedMb: number;
+    grantedMb: number | null;
+    reason: string;
+    state: WorkerMemoryRequestState;
+    decidedBy: string | null;
+    decidedAt: string | null;
+    decisionReason: string | null;
+    waitingForRoom: boolean;
+    roomNotifiedAt: string | null;
+    appliedAt: string | null;
+    endedAt: string | null;
+    endedReason: string | null;
+    createdAt: string;
+};
+
+export type WorkerMemoryRequestList = {
+    requests: Array<WorkerMemoryRequest>;
+};
+
+export type CreateWorkerMemoryRequest = {
+    /**
+     * Requested memory size in GiB (capped at the worker's initial allotment size).
+     */
+    gb: number;
+    /**
+     * Qualified id of the open work item held by the worker (e.g. qits-5869).
+     */
+    item: string;
+    /**
+     * Why the worker needs more memory for this item.
+     */
+    reason: string;
+};
+
+export type WorkerMemoryRequestResult = {
+    request: WorkerMemoryRequest;
+    currentMemoryMb: number | null;
+    usedMemoryMb: number | null;
+    initialMemoryMb: number;
+    node: string | null;
+    nodeFreeMemoryMb: number | null;
+    cappedToInitial: boolean;
+    message: string;
+};
+
+export type WorkerMemoryStatus = {
+    workerId: string;
+    workerName: string;
+    memoryMb: number | null;
+    memoryTargetMb: number | null;
+    initialMemoryMb: number;
+    ruleMemoryMb: number;
+    grantMemoryMb: number;
+    usedMemoryMb: number | null;
+    node: string | null;
+    nodeFreeMemoryMb: number | null;
+    waitingForRoom: boolean;
+    activeGrants: Array<WorkerMemoryRequest>;
+    recentRequests: Array<WorkerMemoryRequest>;
+};
+
+export type GrantWorkerMemoryRequest = {
+    /**
+     * Granted memory size in GiB (defaults to the requested size; must not exceed the worker's initial allotment size).
+     */
+    gb?: number | null;
+    /**
+     * Optional note from the desk or owner.
+     */
+    reason?: string | null;
+};
+
+export type WorkerMemoryGrantResult = {
+    request: WorkerMemoryRequest;
+    applied: boolean;
+    waitingForRoom: boolean;
+    currentMemoryMb: number | null;
+    targetMemoryMb: number;
+    message: string;
+};
+
+export type RefuseWorkerMemoryRequest = {
+    /**
+     * Why the request was refused.
+     */
+    reason: string;
+};
+
+export type ReleaseWorkerMemoryRequest = {
+    /**
+     * Qualified id of the work item whose grant or pending request should be released.
+     */
+    item?: string | null;
+    /**
+     * UUID of a specific memory request to release.
+     */
+    id?: string | null;
+    /**
+     * Worker UUID or name (defaults to the calling worker for qits:agent).
+     */
+    worker?: string | null;
+};
+
+export type ReleaseWorkerMemoryResult = {
+    released: number;
+    message: string;
 };
 
 /**
@@ -2130,6 +2334,98 @@ export type ResolveAdhocRemovalResponses = {
 };
 
 export type ResolveAdhocRemovalResponse = ResolveAdhocRemovalResponses[keyof ResolveAdhocRemovalResponses];
+
+export type CancelAdhocTransitionData = {
+    body?: never;
+    path: {
+        /**
+         * The agent, by its id or its name.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/workspaces/api/adhoc/agents/{id}/transition';
+};
+
+export type CancelAdhocTransitionErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * ADHOC_PERSON_ONLY: neither a person's own sign-in nor an admin agent. ADHOC_NOT_LEADER: another person leads it. ADHOC_OTHER_WORKSPACE: an admin agent asks for one outside its own workspace.
+     */
+    403: ApiError;
+    /**
+     * No such ad-hoc agent.
+     */
+    404: ApiError;
+    /**
+     * The name names several agents. ADHOC_ITSELF: an admin agent asks for itself. AGENT_REMOVED: replacement has already begun.
+     */
+    409: ApiError;
+};
+
+export type CancelAdhocTransitionError = CancelAdhocTransitionErrors[keyof CancelAdhocTransitionErrors];
+
+export type CancelAdhocTransitionResponses = {
+    /**
+     * The transition is cancelled and the agent stays.
+     */
+    200: AdhocAgentDto;
+};
+
+export type CancelAdhocTransitionResponse = CancelAdhocTransitionResponses[keyof CancelAdhocTransitionResponses];
+
+export type TransitionAdhocAgentData = {
+    body?: TransitionAdhocAgentRequest;
+    path: {
+        /**
+         * The agent, by its id or its name.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/workspaces/api/adhoc/agents/{id}/transition';
+};
+
+export type TransitionAdhocAgentErrors = {
+    /**
+     * Invalid harness.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * ADHOC_PERSON_ONLY: neither a person's own sign-in nor an admin agent. ADHOC_NOT_LEADER: another person leads it. ADHOC_OTHER_WORKSPACE: an admin agent asks for one outside its own workspace. ADHOC_ADMIN_ONLY: an admin agent, and its leader no longer has qits:admin.
+     */
+    403: ApiError;
+    /**
+     * No such ad-hoc agent.
+     */
+    404: ApiError;
+    /**
+     * ADHOC_SAME_HARNESS: target harness matches the agent's current harness. ADHOC_CANNOT_TRANSITION: agent is stopped, waits for quota, is already removing or transitioning, or its workspace is not running. ADHOC_ITSELF: an admin agent asks for itself. AGENT_REMOVED: the agent is being removed.
+     */
+    409: ApiError;
+    /**
+     * Request body is too large.
+     */
+    413: ApiError;
+};
+
+export type TransitionAdhocAgentError = TransitionAdhocAgentErrors[keyof TransitionAdhocAgentErrors];
+
+export type TransitionAdhocAgentResponses = {
+    /**
+     * The transition or handover-only decommission has started.
+     */
+    200: AdhocAgentDto;
+};
+
+export type TransitionAdhocAgentResponse = TransitionAdhocAgentResponses[keyof TransitionAdhocAgentResponses];
 
 export type StartAdhocAgentData = {
     body?: never;
@@ -4019,7 +4315,7 @@ export type ResolveReleasedBranchResponse = ResolveReleasedBranchResponses[keyof
 
 export type CaptureWorkData = {
     /**
-     * The capture library's payload, plain or gzip. `identity` names the repository in `qits.repository.id`.
+     * The capture library's payload, plain or gzip. `identity` names the repository in `qits.repository.id`. Accepts optional `note` and `screenshot` alongside `dom`, `selection`, and `state`; frozen HTML, any screenshot, and large state are uploaded as work item attachments rather than embedded in the ticket impetus.
      */
     body: {
         [key: string]: unknown;
@@ -5855,12 +6151,7 @@ export type ListWorkspacePluginsData = {
          */
         workspaceId: number;
     };
-    query?: {
-        /**
-         * The agent whose own plugins to use. Left out, the agent home that every container of the daemon shares.
-         */
-        agentId?: string;
-    };
+    query?: never;
     url: '/workspaces/container/{workspaceId}/agent-plugins';
 };
 
@@ -5874,7 +6165,7 @@ export type ListWorkspacePluginsErrors = {
      */
     403: ApiError;
     /**
-     * No such ACTIVE workspace, or `agentId` has no configuration here.
+     * No such ACTIVE workspace.
      */
     404: ApiError;
     /**
@@ -5910,12 +6201,7 @@ export type InstallWorkspacePluginData = {
          */
         pluginId: string;
     };
-    query?: {
-        /**
-         * The agent whose own plugins to use. Left out, the agent home that every container of the daemon shares.
-         */
-        agentId?: string;
-    };
+    query?: never;
     url: '/workspaces/container/{workspaceId}/agent-plugins/{pluginId}/install';
 };
 
@@ -5933,7 +6219,7 @@ export type InstallWorkspacePluginErrors = {
      */
     403: ApiError;
     /**
-     * No such ACTIVE workspace, or `agentId` has no configuration here.
+     * No such ACTIVE workspace.
      */
     404: ApiError;
     /**
@@ -6238,3 +6524,274 @@ export type EndWorkerResponses = {
 };
 
 export type EndWorkerResponse = EndWorkerResponses[keyof EndWorkerResponses];
+
+export type ListWorkerMemoryRequestsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        state?: WorkerMemoryRequestState;
+        /**
+         * Worker UUID or name (e.g. worker-16).
+         */
+        worker?: string;
+        /**
+         * Include recent REFUSED, RELEASED, and ENDED requests.
+         */
+        all?: boolean;
+    };
+    url: '/workspaces/api/workers/memory/requests';
+};
+
+export type ListWorkerMemoryRequestsErrors = {
+    /**
+     * Invalid state or worker filter.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such worker.
+     */
+    404: ApiError;
+};
+
+export type ListWorkerMemoryRequestsError = ListWorkerMemoryRequestsErrors[keyof ListWorkerMemoryRequestsErrors];
+
+export type ListWorkerMemoryRequestsResponses = {
+    /**
+     * The matching worker memory requests.
+     */
+    200: WorkerMemoryRequestList;
+};
+
+export type ListWorkerMemoryRequestsResponse = ListWorkerMemoryRequestsResponses[keyof ListWorkerMemoryRequestsResponses];
+
+export type RequestWorkerMemoryData = {
+    body: CreateWorkerMemoryRequest;
+    path?: never;
+    query?: never;
+    url: '/workspaces/api/workers/memory/requests';
+};
+
+export type RequestWorkerMemoryErrors = {
+    /**
+     * Invalid gb, item, or reason.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * NOT_A_WORKER: only live workers may request memory.
+     */
+    403: ApiError;
+    /**
+     * ITEM_NOT_HELD: the worker does not hold this open item. MEMORY_REQUEST_PENDING: a pending request already exists for this worker and item.
+     */
+    409: ApiError;
+    /**
+     * The body is too large.
+     */
+    413: ApiError;
+};
+
+export type RequestWorkerMemoryError = RequestWorkerMemoryErrors[keyof RequestWorkerMemoryErrors];
+
+export type RequestWorkerMemoryResponses = {
+    /**
+     * The recorded memory request and live container snapshot.
+     */
+    200: WorkerMemoryRequestResult;
+};
+
+export type RequestWorkerMemoryResponse = RequestWorkerMemoryResponses[keyof RequestWorkerMemoryResponses];
+
+export type GetWorkerMemoryStatusData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Worker UUID or name (defaults to the calling worker for qits:agent).
+         */
+        worker?: string;
+    };
+    url: '/workspaces/api/workers/memory/status';
+};
+
+export type GetWorkerMemoryStatusErrors = {
+    /**
+     * worker is required for non-worker callers.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * NOT_A_WORKER: calling agent is not a worker.
+     */
+    403: ApiError;
+    /**
+     * No such worker.
+     */
+    404: ApiError;
+};
+
+export type GetWorkerMemoryStatusError = GetWorkerMemoryStatusErrors[keyof GetWorkerMemoryStatusErrors];
+
+export type GetWorkerMemoryStatusResponses = {
+    /**
+     * The worker's memory status.
+     */
+    200: WorkerMemoryStatus;
+};
+
+export type GetWorkerMemoryStatusResponse = GetWorkerMemoryStatusResponses[keyof GetWorkerMemoryStatusResponses];
+
+export type GrantWorkerMemoryRequestData = {
+    body?: GrantWorkerMemoryRequest;
+    path: {
+        /**
+         * UUID of the worker memory request.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/workspaces/api/workers/memory/requests/{id}/grant';
+};
+
+export type GrantWorkerMemoryRequestErrors = {
+    /**
+     * EXCEEDS_INITIAL_MEMORY, invalid id, gb, or reason.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A project's own desk may not grant worker memory.
+     */
+    403: ApiError;
+    /**
+     * No such memory request.
+     */
+    404: ApiError;
+    /**
+     * Request is not PENDING, worker has ended, or item is no longer held open.
+     */
+    409: ApiError;
+    /**
+     * The body is too large.
+     */
+    413: ApiError;
+};
+
+export type GrantWorkerMemoryRequestError = GrantWorkerMemoryRequestErrors[keyof GrantWorkerMemoryRequestErrors];
+
+export type GrantWorkerMemoryRequestResponses = {
+    /**
+     * The granted request and live resize outcome.
+     */
+    200: WorkerMemoryGrantResult;
+};
+
+export type GrantWorkerMemoryRequestResponse = GrantWorkerMemoryRequestResponses[keyof GrantWorkerMemoryRequestResponses];
+
+export type RefuseWorkerMemoryRequestData = {
+    body: RefuseWorkerMemoryRequest;
+    path: {
+        /**
+         * UUID of the worker memory request.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/workspaces/api/workers/memory/requests/{id}/refuse';
+};
+
+export type RefuseWorkerMemoryRequestErrors = {
+    /**
+     * Invalid id or missing/too-long reason.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A project's own desk may not refuse worker memory.
+     */
+    403: ApiError;
+    /**
+     * No such memory request.
+     */
+    404: ApiError;
+    /**
+     * Request is not PENDING.
+     */
+    409: ApiError;
+    /**
+     * The body is too large.
+     */
+    413: ApiError;
+};
+
+export type RefuseWorkerMemoryRequestError = RefuseWorkerMemoryRequestErrors[keyof RefuseWorkerMemoryRequestErrors];
+
+export type RefuseWorkerMemoryRequestResponses = {
+    /**
+     * The refused memory request.
+     */
+    200: WorkerMemoryRequest;
+};
+
+export type RefuseWorkerMemoryRequestResponse = RefuseWorkerMemoryRequestResponses[keyof RefuseWorkerMemoryRequestResponses];
+
+export type ReleaseWorkerMemoryData = {
+    body?: ReleaseWorkerMemoryRequest;
+    path?: never;
+    query?: never;
+    url: '/workspaces/api/workers/memory/release';
+};
+
+export type ReleaseWorkerMemoryErrors = {
+    /**
+     * Invalid id or missing worker.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A worker may only release its own memory; a project's own desk may not release worker memory.
+     */
+    403: ApiError;
+    /**
+     * No such worker or memory request.
+     */
+    404: ApiError;
+    /**
+     * The body is too large.
+     */
+    413: ApiError;
+};
+
+export type ReleaseWorkerMemoryError = ReleaseWorkerMemoryErrors[keyof ReleaseWorkerMemoryErrors];
+
+export type ReleaseWorkerMemoryResponses = {
+    /**
+     * How many memory requests were released.
+     */
+    200: ReleaseWorkerMemoryResult;
+};
+
+export type ReleaseWorkerMemoryResponse = ReleaseWorkerMemoryResponses[keyof ReleaseWorkerMemoryResponses];

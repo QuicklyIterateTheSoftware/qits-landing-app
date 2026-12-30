@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentResponse, CancelAgentTokenRenewalData, CancelAgentTokenRenewalResponse, CancelAgentWaitData, CancelAgentWaitResponse, CancelDeskWaitData, CancelDeskWaitResponse, CancelProjectAgentWaitData, CancelProjectAgentWaitResponse, CancelWaitData, CancelWaitResponse, CaptureWorkData, CaptureWorkResponse, ClaimAdhocLeaseData, ClaimAdhocLeaseResponse, CleanupBranchData, CleanupBranchResponse, CreateAdhocAgentData, CreateAdhocAgentResponse, CreateAgentWaitData, CreateAgentWaitResponse, CreateDeskWaitData, CreateDeskWaitResponse, CreateProjectAgentWaitData, CreateProjectAgentWaitResponse, CreateWaitData, CreateWaitResponse, CreateWorkerData, CreateWorkerResponse, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentResponse, DeleteAgentPromptDraftData, DeleteAgentPromptDraftResponse, DeleteWorkspaceContainerData, DeleteWorkspaceContainerResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectAgentFilesData, DetectAgentFilesResponse, DiscardAgentData, DiscardAgentResponse, DiscardWorkspaceData, DiscardWorkspaceResponse, EndWorkerData, EndWorkerResponse, EnsureWorkspaceContainerData, EnsureWorkspaceContainerResponse, GetAdhocAgentData, GetAdhocAgentResponse, GetAgentActiveProcessData, GetAgentActiveProcessResponse, GetAgentData, GetAgentPromptAttachmentContentData, GetAgentPromptDraftData, GetAgentPromptDraftResponse, GetAgentResponse, GetAgentTranscriptData, GetAgentTranscriptResponse, GetAgentUsageData, GetAgentUsageResponse, GetMeData, GetMeResponse, GetProjectAgentLastAnswerData, GetProjectAgentLastAnswerResponse, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessResponse, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptResponse, GetWorkspaceCapacityData, GetWorkspaceCapacityResponse, GetWorkspaceData, GetWorkspaceHistoryData, GetWorkspaceHistoryResponse, GetWorkspaceResponse, InstallWorkspacePluginData, InstallWorkspacePluginResponse, InterruptAgentData, InterruptAgentResponse, KeepAdhocAgentData, KeepAdhocAgentResponse, ListAdhocAgentsData, ListAdhocAgentsResponse, ListAgentDispatchReferencesData, ListAgentDispatchReferencesResponse, ListAgentFilesData, ListAgentFilesResponse, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsResponse, ListAgentsData, ListAgentSessionsData, ListAgentSessionsResponse, ListAgentsResponse, ListAgentWaitsData, ListAgentWaitsResponse, ListDeskWaitsData, ListDeskWaitsResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOpenWorkspacesData, ListOpenWorkspacesResponse, ListPlacementNodesData, ListPlacementNodesResponse, ListProjectAgentsData, ListProjectAgentsResponse, ListProjectAgentWaitsData, ListProjectAgentWaitsResponse, ListQuotaHistoryData, ListQuotaHistoryResponse, ListQuotasData, ListQuotasResponse, ListRemovedAdhocLeasesData, ListRemovedAdhocLeasesResponse, ListWaitsData, ListWaitsResponse, ListWorkersData, ListWorkersResponse, ListWorkItemWorkspacesData, ListWorkItemWorkspacesResponse, ListWorkspaceAgentsData, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsResponse, ListWorkspaceAgentsResponse, ListWorkspaceHarnessesData, ListWorkspaceHarnessesResponse, ListWorkspaceHistoryData, ListWorkspaceHistoryResponse, ListWorkspacePluginsData, ListWorkspacePluginsResponse, ListWorkspacesData, ListWorkspacesResponse, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedResponse, MarkAgentDispatchEntityData, MarkAgentDispatchEntityResponse, MergeBranchData, MergeBranchResponse, PromptAgentData, PromptAgentResponse, PutPlacementNodesData, PutPlacementNodesResponse, PutProjectAgentsData, PutProjectAgentsResponse, ReadAgentFileData, ReadAgentFileResponse, RecreateWorkspaceContainerData, RecreateWorkspaceContainerResponse, RefineWorkspacePromptData, RefineWorkspacePromptResponse, RemoveAdhocAgentData, RemoveAdhocAgentResponse, RenewAgentTokenData, RenewAgentTokenResponse, ReplaceAdhocAgentData, ReplaceAdhocAgentResponse, ReportAdhocLeaseData, ReportAdhocLeaseResponse, ReportQuotaData, ReportQuotaResponse, ResolveAdhocRemovalData, ResolveAdhocRemovalResponse, ResolveReleasedBranchData, ResolveReleasedBranchResponse, RestartAgentData, RestartAgentResponse, SaveAgentPromptDraftData, SaveAgentPromptDraftResponse, StartAdhocAgentData, StartAdhocAgentResponse, StopAdhocAgentData, StopAdhocAgentResponse, StopAgentData, StopAgentResponse, StopWorkspaceContainerData, StopWorkspaceContainerResponse, StreamEventsData, StreamEventsResponse, StreamLiveData, StreamLiveResponse, StreamTechnicalProcessData, StreamTechnicalProcessResponse, StreamWorkspaceEventsData, StreamWorkspaceEventsResponse, SweepBranchesData, SweepBranchesResponse, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentResponse, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryResponse, UploadAgentImageData, UploadAgentImageResponse } from '../types.gen';
+import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentResponse, CancelAdhocTransitionData, CancelAdhocTransitionResponse, CancelAgentTokenRenewalData, CancelAgentTokenRenewalResponse, CancelAgentWaitData, CancelAgentWaitResponse, CancelDeskWaitData, CancelDeskWaitResponse, CancelProjectAgentWaitData, CancelProjectAgentWaitResponse, CancelWaitData, CancelWaitResponse, CaptureWorkData, CaptureWorkResponse, ClaimAdhocLeaseData, ClaimAdhocLeaseResponse, CleanupBranchData, CleanupBranchResponse, CreateAdhocAgentData, CreateAdhocAgentResponse, CreateAgentWaitData, CreateAgentWaitResponse, CreateDeskWaitData, CreateDeskWaitResponse, CreateProjectAgentWaitData, CreateProjectAgentWaitResponse, CreateWaitData, CreateWaitResponse, CreateWorkerData, CreateWorkerResponse, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentResponse, DeleteAgentPromptDraftData, DeleteAgentPromptDraftResponse, DeleteWorkspaceContainerData, DeleteWorkspaceContainerResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectAgentFilesData, DetectAgentFilesResponse, DiscardAgentData, DiscardAgentResponse, DiscardWorkspaceData, DiscardWorkspaceResponse, EndWorkerData, EndWorkerResponse, EnsureWorkspaceContainerData, EnsureWorkspaceContainerResponse, GetAdhocAgentData, GetAdhocAgentResponse, GetAgentActiveProcessData, GetAgentActiveProcessResponse, GetAgentData, GetAgentPromptAttachmentContentData, GetAgentPromptDraftData, GetAgentPromptDraftResponse, GetAgentResponse, GetAgentTranscriptData, GetAgentTranscriptResponse, GetAgentUsageData, GetAgentUsageResponse, GetMeData, GetMeResponse, GetProjectAgentLastAnswerData, GetProjectAgentLastAnswerResponse, GetWorkerMemoryStatusData, GetWorkerMemoryStatusResponse, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessResponse, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptResponse, GetWorkspaceCapacityData, GetWorkspaceCapacityResponse, GetWorkspaceData, GetWorkspaceHistoryData, GetWorkspaceHistoryResponse, GetWorkspaceResponse, GrantWorkerMemoryRequestData, GrantWorkerMemoryRequestResponse, InstallWorkspacePluginData, InstallWorkspacePluginResponse, InterruptAgentData, InterruptAgentResponse, KeepAdhocAgentData, KeepAdhocAgentResponse, ListAdhocAgentsData, ListAdhocAgentsResponse, ListAgentDispatchReferencesData, ListAgentDispatchReferencesResponse, ListAgentFilesData, ListAgentFilesResponse, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsResponse, ListAgentsData, ListAgentSessionsData, ListAgentSessionsResponse, ListAgentsResponse, ListAgentWaitsData, ListAgentWaitsResponse, ListDeskWaitsData, ListDeskWaitsResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOpenWorkspacesData, ListOpenWorkspacesResponse, ListPlacementNodesData, ListPlacementNodesResponse, ListProjectAgentsData, ListProjectAgentsResponse, ListProjectAgentWaitsData, ListProjectAgentWaitsResponse, ListQuotaHistoryData, ListQuotaHistoryResponse, ListQuotasData, ListQuotasResponse, ListRemovedAdhocLeasesData, ListRemovedAdhocLeasesResponse, ListWaitsData, ListWaitsResponse, ListWorkerMemoryRequestsData, ListWorkerMemoryRequestsResponse, ListWorkersData, ListWorkersResponse, ListWorkItemWorkspacesData, ListWorkItemWorkspacesResponse, ListWorkspaceAgentsData, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsResponse, ListWorkspaceAgentsResponse, ListWorkspaceHarnessesData, ListWorkspaceHarnessesResponse, ListWorkspaceHistoryData, ListWorkspaceHistoryResponse, ListWorkspacePluginsData, ListWorkspacePluginsResponse, ListWorkspacesData, ListWorkspacesResponse, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedResponse, MarkAgentDispatchEntityData, MarkAgentDispatchEntityResponse, MergeBranchData, MergeBranchResponse, PromptAgentData, PromptAgentResponse, PutPlacementNodesData, PutPlacementNodesResponse, PutProjectAgentsData, PutProjectAgentsResponse, ReadAgentFileData, ReadAgentFileResponse, RecreateWorkspaceContainerData, RecreateWorkspaceContainerResponse, RefineWorkspacePromptData, RefineWorkspacePromptResponse, RefuseWorkerMemoryRequestData, RefuseWorkerMemoryRequestResponse, ReleaseWorkerMemoryData, ReleaseWorkerMemoryResponse, RemoveAdhocAgentData, RemoveAdhocAgentResponse, RenewAgentTokenData, RenewAgentTokenResponse, ReplaceAdhocAgentData, ReplaceAdhocAgentResponse, ReportAdhocLeaseData, ReportAdhocLeaseResponse, ReportQuotaData, ReportQuotaResponse, RequestWorkerMemoryData, RequestWorkerMemoryResponse, ResolveAdhocRemovalData, ResolveAdhocRemovalResponse, ResolveReleasedBranchData, ResolveReleasedBranchResponse, RestartAgentData, RestartAgentResponse, SaveAgentPromptDraftData, SaveAgentPromptDraftResponse, StartAdhocAgentData, StartAdhocAgentResponse, StopAdhocAgentData, StopAdhocAgentResponse, StopAgentData, StopAgentResponse, StopWorkspaceContainerData, StopWorkspaceContainerResponse, StreamEventsData, StreamEventsResponse, StreamLiveData, StreamLiveResponse, StreamTechnicalProcessData, StreamTechnicalProcessResponse, StreamWorkspaceEventsData, StreamWorkspaceEventsResponse, SweepBranchesData, SweepBranchesResponse, TransitionAdhocAgentData, TransitionAdhocAgentResponse, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentResponse, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryResponse, UploadAgentImageData, UploadAgentImageResponse } from '../types.gen';
 
 /**
  * List your ad-hoc agents
@@ -75,6 +75,30 @@ export const resolveAdhocRemovalRequest = <ThrowOnError extends boolean = false>
     responseStyle: 'data',
     method: 'POST',
     url: '/workspaces/api/adhoc/agents/{id}/removal',
+    ...options
+});
+
+/**
+ * Cancel an in-progress ad-hoc agent transition
+ *
+ * Cancels a transition that is still in the HANDOVER phase before replacement begins. The agent stays and is told so if it already heard the handover prompt. Without an active transition nothing changes. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
+ */
+export const cancelAdhocTransitionRequest = <ThrowOnError extends boolean = false>(options: Options<CancelAdhocTransitionData, ThrowOnError>): HttpRequest<CancelAdhocTransitionResponse> => (options?.client ?? client).requestOptions<CancelAdhocTransitionResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'DELETE',
+    url: '/workspaces/api/adhoc/agents/{id}/transition',
+    ...options
+});
+
+/**
+ * Transition an ad-hoc agent to another harness, or run a handover-only decommission
+ *
+ * Asks the ad-hoc agent to push/clean its worktrees and output a structured handover. Once its turn ends cleanly, the handover is persisted in Postgres. When harness is set, a replacement ad-hoc agent on that harness is spawned in the same running workspace with the handover seeded in its initial prompt, and the old agent is then removed. When harness is omitted or null, the handover is preserved and the old agent is removed without replacement. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
+ */
+export const transitionAdhocAgentRequest = <ThrowOnError extends boolean = false>(options: Options<TransitionAdhocAgentData, ThrowOnError>): HttpRequest<TransitionAdhocAgentResponse> => (options?.client ?? client).requestOptions<TransitionAdhocAgentResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/adhoc/agents/{id}/transition',
     ...options
 });
 
@@ -415,7 +439,7 @@ export const cancelAgentTokenRenewalRequest = <ThrowOnError extends boolean = fa
 /**
  * Renew the agent's qits-idp token
  *
- * Gives a live agent a new qits-idp token without ending it (qits-4742): a token with the same claims and Git refs is minted and stored, a RUNNING agent's harness is started again on its session so it reads the new `QITS_TOKEN`, and the old token is revoked. An agent that works is not cut off (qits-5534): the renewal is noted (`renewed: false`) and done once the agent is at rest, however long that takes; `tokenRenewal` of the agent says what it waits for. With `force` it is done at once, and the turn is cut off. A QUEUED or STOPPED agent is not started; its next start carries the new token. An ad-hoc agent is stopped, not restarted, and so is never noted. A standing agent's project-agent token is rotated in place by qits-idp: the same token id, a new value. No token value is answered. A caller holding only `qits:system` is refused (403), though the role check admits it; one holding a person's role as well is that person.
+ * Gives a live agent a new qits-idp token without ending it (qits-4742): a token with the same claims and Git refs is minted and stored, a RUNNING agent's harness is started again on its session so it reads the new `QITS_TOKEN`, and the old token is revoked. An agent that works is not cut off (qits-5534): the renewal is noted (`renewed: false`) and done once the agent is at rest, however long that takes; `tokenRenewal` of the agent says what it waits for. With `force` it is done at once, and the turn is cut off. A QUEUED or STOPPED agent is not started; its next start carries the new token. An ad-hoc agent is stopped, not restarted, and so is never noted. A standing agent's project-agent token is rotated in place by qits-idp: the same token id, a new value. No token value is answered. A caller holding only `qits:system` is refused (403), though the role check admits it; one holding `qits:admin`, `qits:admin-agent`, `qits:desk-admin` or `qits:desk` as well is admitted.
  */
 export const renewAgentTokenRequest = <ThrowOnError extends boolean = false>(options: Options<RenewAgentTokenData, ThrowOnError>): HttpRequest<RenewAgentTokenResponse> => (options?.client ?? client).requestOptions<RenewAgentTokenResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1075,6 +1099,78 @@ export const endWorkerRequest = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
+ * List worker memory requests
+ *
+ * Lists worker memory requests (qits-5869). Defaults to PENDING and GRANTED requests; pass all=true to include recent REFUSED, RELEASED, and ENDED rows.
+ */
+export const listWorkerMemoryRequestsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListWorkerMemoryRequestsData, ThrowOnError>): HttpRequest<ListWorkerMemoryRequestsResponse> => (options?.client ?? client).requestOptions<ListWorkerMemoryRequestsResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/workers/memory/requests',
+    ...options
+});
+
+/**
+ * Request more memory for a worker
+ *
+ * Allows a live worker to request a temporary memory grant for one open work item it holds (qits-5869). Requests above the worker's initial allotment size are cut to that size. Publishes WorkerMemoryRequested to wake the platform's delivery desk.
+ */
+export const requestWorkerMemoryRequest = <ThrowOnError extends boolean = false>(options: Options<RequestWorkerMemoryData, ThrowOnError>): HttpRequest<RequestWorkerMemoryResponse> => (options?.client ?? client).requestOptions<RequestWorkerMemoryResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/workers/memory/requests',
+    ...options
+});
+
+/**
+ * Show worker memory status
+ *
+ * Shows a worker's present container memory size, target, initial allotment, rule size, active grants, live usage, node free memory, and recent requests (qits-5869).
+ */
+export const getWorkerMemoryStatusRequest = <ThrowOnError extends boolean = false>(options?: Options<GetWorkerMemoryStatusData, ThrowOnError>): HttpRequest<GetWorkerMemoryStatusResponse> => (options?.client ?? client).requestOptions<GetWorkerMemoryStatusResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/api/workers/memory/status',
+    ...options
+});
+
+/**
+ * Grant a worker memory request
+ *
+ * Grants a pending worker memory request (full or reduced, capped at the worker's initial allotment size), applies live container growth without restarting the container, and notifies the worker (qits-5869).
+ */
+export const grantWorkerMemoryRequestRequest = <ThrowOnError extends boolean = false>(options: Options<GrantWorkerMemoryRequestData, ThrowOnError>): HttpRequest<GrantWorkerMemoryRequestResponse> => (options?.client ?? client).requestOptions<GrantWorkerMemoryRequestResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/workers/memory/requests/{id}/grant',
+    ...options
+});
+
+/**
+ * Refuse a worker memory request
+ *
+ * Refuses a pending worker memory request with a reason and notifies the worker (qits-5869).
+ */
+export const refuseWorkerMemoryRequestRequest = <ThrowOnError extends boolean = false>(options: Options<RefuseWorkerMemoryRequestData, ThrowOnError>): HttpRequest<RefuseWorkerMemoryRequestResponse> => (options?.client ?? client).requestOptions<RefuseWorkerMemoryRequestResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/workers/memory/requests/{id}/refuse',
+    ...options
+});
+
+/**
+ * Release worker memory grant(s)
+ *
+ * Releases matching PENDING or GRANTED worker memory requests and reconciles container memory back to the rule target (qits-5869).
+ */
+export const releaseWorkerMemoryRequest = <ThrowOnError extends boolean = false>(options?: Options<ReleaseWorkerMemoryData, ThrowOnError>): HttpRequest<ReleaseWorkerMemoryResponse> => (options?.client ?? client).requestOptions<ReleaseWorkerMemoryResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/api/workers/memory/release',
+    ...options
+});
+
+/**
  * List your ad-hoc agents
  *
  * The live agents the caller leads, newest first, each with its workspace, session and open work items. Only a person signed in with the qits CLI, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
@@ -1132,6 +1228,26 @@ export const keepAdhocAgentResource = <ThrowOnError extends boolean = false>(opt
 export const resolveAdhocRemovalResource = <ThrowOnError extends boolean = false>(options: () => Options<ResolveAdhocRemovalData, ThrowOnError> | undefined) => httpResource<ResolveAdhocRemovalResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? resolveAdhocRemovalRequest(opts) : undefined;
+});
+
+/**
+ * Cancel an in-progress ad-hoc agent transition
+ *
+ * Cancels a transition that is still in the HANDOVER phase before replacement begins. The agent stays and is told so if it already heard the handover prompt. Without an active transition nothing changes. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
+ */
+export const cancelAdhocTransitionResource = <ThrowOnError extends boolean = false>(options: () => Options<CancelAdhocTransitionData, ThrowOnError> | undefined) => httpResource<CancelAdhocTransitionResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? cancelAdhocTransitionRequest(opts) : undefined;
+});
+
+/**
+ * Transition an ad-hoc agent to another harness, or run a handover-only decommission
+ *
+ * Asks the ad-hoc agent to push/clean its worktrees and output a structured handover. Once its turn ends cleanly, the handover is persisted in Postgres. When harness is set, a replacement ad-hoc agent on that harness is spawned in the same running workspace with the handover seeded in its initial prompt, and the old agent is then removed. When harness is omitted or null, the handover is preserved and the old agent is removed without replacement. Only a person, signed in with the qits CLI or in the browser, and only for the agents they lead. An admin agent may do it too, in the ad-hoc workspace it runs in itself.
+ */
+export const transitionAdhocAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<TransitionAdhocAgentData, ThrowOnError> | undefined) => httpResource<TransitionAdhocAgentResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? transitionAdhocAgentRequest(opts) : undefined;
 });
 
 /**
@@ -1409,7 +1525,7 @@ export const cancelAgentTokenRenewalResource = <ThrowOnError extends boolean = f
 /**
  * Renew the agent's qits-idp token
  *
- * Gives a live agent a new qits-idp token without ending it (qits-4742): a token with the same claims and Git refs is minted and stored, a RUNNING agent's harness is started again on its session so it reads the new `QITS_TOKEN`, and the old token is revoked. An agent that works is not cut off (qits-5534): the renewal is noted (`renewed: false`) and done once the agent is at rest, however long that takes; `tokenRenewal` of the agent says what it waits for. With `force` it is done at once, and the turn is cut off. A QUEUED or STOPPED agent is not started; its next start carries the new token. An ad-hoc agent is stopped, not restarted, and so is never noted. A standing agent's project-agent token is rotated in place by qits-idp: the same token id, a new value. No token value is answered. A caller holding only `qits:system` is refused (403), though the role check admits it; one holding a person's role as well is that person.
+ * Gives a live agent a new qits-idp token without ending it (qits-4742): a token with the same claims and Git refs is minted and stored, a RUNNING agent's harness is started again on its session so it reads the new `QITS_TOKEN`, and the old token is revoked. An agent that works is not cut off (qits-5534): the renewal is noted (`renewed: false`) and done once the agent is at rest, however long that takes; `tokenRenewal` of the agent says what it waits for. With `force` it is done at once, and the turn is cut off. A QUEUED or STOPPED agent is not started; its next start carries the new token. An ad-hoc agent is stopped, not restarted, and so is never noted. A standing agent's project-agent token is rotated in place by qits-idp: the same token id, a new value. No token value is answered. A caller holding only `qits:system` is refused (403), though the role check admits it; one holding `qits:admin`, `qits:admin-agent`, `qits:desk-admin` or `qits:desk` as well is admitted.
  */
 export const renewAgentTokenResource = <ThrowOnError extends boolean = false>(options: () => Options<RenewAgentTokenData, ThrowOnError> | undefined) => httpResource<RenewAgentTokenResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1948,4 +2064,64 @@ export const createWorkerResource = <ThrowOnError extends boolean = false>(optio
 export const endWorkerResource = <ThrowOnError extends boolean = false>(options: () => Options<EndWorkerData, ThrowOnError> | undefined) => httpResource<EndWorkerResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? endWorkerRequest(opts) : undefined;
+});
+
+/**
+ * List worker memory requests
+ *
+ * Lists worker memory requests (qits-5869). Defaults to PENDING and GRANTED requests; pass all=true to include recent REFUSED, RELEASED, and ENDED rows.
+ */
+export const listWorkerMemoryRequestsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListWorkerMemoryRequestsData, ThrowOnError> | undefined) => httpResource<ListWorkerMemoryRequestsResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listWorkerMemoryRequestsRequest(opts) : undefined;
+});
+
+/**
+ * Request more memory for a worker
+ *
+ * Allows a live worker to request a temporary memory grant for one open work item it holds (qits-5869). Requests above the worker's initial allotment size are cut to that size. Publishes WorkerMemoryRequested to wake the platform's delivery desk.
+ */
+export const requestWorkerMemoryResource = <ThrowOnError extends boolean = false>(options: () => Options<RequestWorkerMemoryData, ThrowOnError> | undefined) => httpResource<RequestWorkerMemoryResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? requestWorkerMemoryRequest(opts) : undefined;
+});
+
+/**
+ * Show worker memory status
+ *
+ * Shows a worker's present container memory size, target, initial allotment, rule size, active grants, live usage, node free memory, and recent requests (qits-5869).
+ */
+export const getWorkerMemoryStatusResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetWorkerMemoryStatusData, ThrowOnError> | undefined) => httpResource<GetWorkerMemoryStatusResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getWorkerMemoryStatusRequest(opts) : undefined;
+});
+
+/**
+ * Grant a worker memory request
+ *
+ * Grants a pending worker memory request (full or reduced, capped at the worker's initial allotment size), applies live container growth without restarting the container, and notifies the worker (qits-5869).
+ */
+export const grantWorkerMemoryRequestResource = <ThrowOnError extends boolean = false>(options: () => Options<GrantWorkerMemoryRequestData, ThrowOnError> | undefined) => httpResource<GrantWorkerMemoryRequestResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? grantWorkerMemoryRequestRequest(opts) : undefined;
+});
+
+/**
+ * Refuse a worker memory request
+ *
+ * Refuses a pending worker memory request with a reason and notifies the worker (qits-5869).
+ */
+export const refuseWorkerMemoryRequestResource = <ThrowOnError extends boolean = false>(options: () => Options<RefuseWorkerMemoryRequestData, ThrowOnError> | undefined) => httpResource<RefuseWorkerMemoryRequestResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? refuseWorkerMemoryRequestRequest(opts) : undefined;
+});
+
+/**
+ * Release worker memory grant(s)
+ *
+ * Releases matching PENDING or GRANTED worker memory requests and reconciles container memory back to the rule target (qits-5869).
+ */
+export const releaseWorkerMemoryResource = <ThrowOnError extends boolean = false>(options?: () => Options<ReleaseWorkerMemoryData, ThrowOnError> | undefined) => httpResource<ReleaseWorkerMemoryResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? releaseWorkerMemoryRequest(opts) : undefined;
 });

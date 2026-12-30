@@ -231,6 +231,11 @@ export const INTERACTIONS = {
   'create-worker': 'New worker on the Workers tab makes one, with the queue on or off',
   /** `worker-entry.ts` via `WORKER_END` (qits-5552): Decommission, or the end by force. */
   'end-worker': 'Decommission on the Workers tab ends a worker and frees its tickets',
+  /** `worker-entry.ts` via `WORKER_TRANSITION` (qits-5993): Switch harness. */
+  'transition-worker':
+    'Switch harness on the Workers tab transitions a worker to another harness and moves its open tickets',
+  /** `adhoc-actions.ts` (qits-5993): link from a transitioned ad-hoc agent to its replacement. */
+  'open-replacement-agent': 'Replacement agent link opens the replacement ad-hoc agent',
   /**
    * `lines-of-code.ts` via `LOC_LIST` (qits-2146), once a card's languages first open: every
    * card's lines of code, one request.

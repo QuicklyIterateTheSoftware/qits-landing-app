@@ -1,15 +1,19 @@
 import { qitsOperation } from '@qits/angular';
 import {
+  cancelAdhocTransition,
   keepAdhocAgent,
   removeAdhocAgent,
   resolveAdhocRemoval,
   stopAdhocAgent,
+  transitionAdhocAgent,
 } from '../../api/workspaces';
 import {
+  CANCEL_ADHOC_TRANSITION,
   KEEP_ADHOC_AGENT,
   REMOVE_ADHOC_AGENT,
   RESOLVE_ADHOC_REMOVAL,
   STOP_ADHOC_AGENT,
+  TRANSITION_ADHOC_AGENT,
 } from './adhoc-actions.consumes';
 import { REFUSAL } from './agent-actions.consumes';
 
@@ -64,5 +68,25 @@ export const ADHOC_KEEP = qitsOperation({
   method: 'DELETE',
   call: keepAdhocAgent,
   consumes: KEEP_ADHOC_AGENT,
+  errorConsumes: REFUSAL,
+});
+
+/** Starts a harness transition or handover-only decommission of an ad-hoc agent (qits-5989). */
+export const ADHOC_TRANSITION = qitsOperation({
+  provider: 'qits-workspaces-goservice',
+  operationId: 'transitionAdhocAgent',
+  method: 'POST',
+  call: transitionAdhocAgent,
+  consumes: TRANSITION_ADHOC_AGENT,
+  errorConsumes: REFUSAL,
+});
+
+/** Cancels an in-progress ad-hoc agent transition while it is still handing over (qits-5989). */
+export const ADHOC_CANCEL_TRANSITION = qitsOperation({
+  provider: 'qits-workspaces-goservice',
+  operationId: 'cancelAdhocTransition',
+  method: 'DELETE',
+  call: cancelAdhocTransition,
+  consumes: CANCEL_ADHOC_TRANSITION,
   errorConsumes: REFUSAL,
 });

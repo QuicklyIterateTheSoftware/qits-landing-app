@@ -6,6 +6,7 @@ import {
   listWorkers,
   listWorkLoads,
   setWorkQueue,
+  transitionWorker,
 } from '../../api/projects';
 import {
   CREATE_WORKER,
@@ -13,6 +14,7 @@ import {
   GET_WORK_QUEUE,
   LIST_WORK_LOADS,
   LIST_WORKERS,
+  TRANSITION_WORKER,
   WORKERS_REFUSAL,
 } from './workers.consumes';
 
@@ -68,6 +70,16 @@ export const WORKER_END = qitsOperation({
   method: 'POST',
   call: endWorker,
   consumes: END_WORKER,
+  errorConsumes: WORKERS_REFUSAL,
+});
+
+/** Starts transitioning a live worker to another harness; its open items move to the replacement. */
+export const WORKER_TRANSITION = qitsOperation({
+  provider: 'qits-projects-goservice',
+  operationId: 'transitionWorker',
+  method: 'POST',
+  call: transitionWorker,
+  consumes: TRANSITION_WORKER,
   errorConsumes: WORKERS_REFUSAL,
 });
 
