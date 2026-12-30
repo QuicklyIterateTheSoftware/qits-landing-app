@@ -1,11 +1,13 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { LIVE_GRACE_MS, LIVE_RECONNECT_MIN_MS } from '$core/events/live-stream';
+import { LIVE_GRACE_MS, LIVE_HIDDEN_MS, LIVE_RECONNECT_MIN_MS } from '$core/events/live-stream';
 import { LIVE_LINGER_MS } from '$core/events/live-subjects';
+import { WEB_SOCKET, type WebSocketLike } from '$core/platform/web-socket';
+import { BearerWebSocket } from '@qits/angular';
 import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
 import { FakeUseStreams } from '../../../testing/use-stream';
 import { followUse, USE_SUBJECTS, UseLive } from './use-live';
-import type { UseSubject } from './use-source';
+import { provideUseSource, type UseSubject } from './use-source';
 
 const SHOP = { kind: 'deployment', id: 'shop' };
 const WS = { kind: 'workspace', id: 'ws-7' };
@@ -101,6 +103,39 @@ describe('followUse (nodes-153)', () => {
     expect(streams.opened).toHaveLength(2);
   });
 
+  it('says nothing of what the caller may not see, and goes on with the rest', async () => {
+    const shop = follow(() => SHOP);
+    const other = follow(() => WS);
+    await settle();
+    streams.opened[0].tell({ kind: 'refused', id: 'workspace/ws-7', row: WS });
+    streams.opened[0].answer(SHOP);
+    expect(other()).toBeUndefined();
+    expect(shop()).toEqual(SHOP);
+  });
+
+  it('closes the connection of a tab that is hidden for a while, and asks again when it is shown', async () => {
+    let visibility: DocumentVisibilityState = 'visible';
+    const state = vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
+    const turn = (to: DocumentVisibilityState) => {
+      visibility = to;
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    follow(() => SHOP);
+    await settle();
+    streams.opened[0].answer(SHOP);
+    turn('hidden');
+    await settle(LIVE_HIDDEN_MS - 1);
+    expect(streams.opened[0].closed).toBe(false);
+    await settle(1);
+    expect(streams.opened[0].closed).toBe(true);
+    await settle(10 * LIVE_HIDDEN_MS);
+    expect(streams.opened).toHaveLength(1);
+    turn('visible');
+    await settle();
+    expect(streams.opened[1].asked).toEqual([['deployment/shop']]);
+    state.mockRestore();
+  });
+
   it('asks for no more than the service takes, and says nothing of the rest', async () => {
     const live = TestBed.inject(UseLive);
     for (let n = 0; n <= USE_SUBJECTS; n++) live.hold({ kind: 'deployment', id: `${n}` });
@@ -109,5 +144,62 @@ describe('followUse (nodes-153)', () => {
     expect(streams.opened[0].asked[0]).toHaveLength(USE_SUBJECTS);
     expect(live.told({ kind: 'deployment', id: `${USE_SUBJECTS - 1}` })).toBeNull();
     expect(live.told({ kind: 'deployment', id: `${USE_SUBJECTS}` })).toBeUndefined();
+  });
+});
+
+describe('followUse over a WebSocket (nodes-153)', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it.each([
+    [1000, 'the token has expired'],
+    [1012, 'nodes-control was replaced'],
+  ])('connects again after %i (%s), with a new token and its list', async (code) => {
+    vi.useFakeTimers();
+    const sockets: { bearer: string; sent: string[]; socket: WebSocketLike }[] = [];
+    let tokens = 0;
+    const connect = (url: string) =>
+      new BearerWebSocket(
+        url,
+        async () => `token-${++tokens}`,
+        (_, protocols) => {
+          const sent: string[] = [];
+          const socket = {
+            ...{ onopen: null, onmessage: null, onclose: null, onerror: null },
+            ...{ readyState: 1, close: () => {}, send: (message: string) => sent.push(message) },
+          } as unknown as WebSocketLike;
+          sockets.push({ bearer: protocols?.[1] ?? '', sent, socket });
+          return socket;
+        },
+      );
+    TestBed.configureTestingModule({
+      providers: [
+        provideUseSource(),
+        provideTestPlatformOrigins({ nodes: 'https://nodes.example.org' }),
+        { provide: WEB_SOCKET, useValue: connect },
+      ],
+    });
+    const shop = TestBed.runInInjectionContext(() => followUse(() => SHOP));
+    const pass = async (ms = 0) => {
+      TestBed.tick();
+      await vi.advanceTimersByTimeAsync(ms);
+    };
+    const tell = (at: number, frame: object) =>
+      sockets[at].socket.onmessage?.(new MessageEvent('message', { data: JSON.stringify(frame) }));
+    await pass();
+    sockets[0].socket.onopen?.(new Event('open'));
+    tell(0, { ...SHOP, row: { n: 1 } });
+    tell(0, { kind: 'ready', list: 1 });
+    expect(shop()).toEqual({ n: 1 });
+
+    sockets[0].socket.onclose?.({ code } as CloseEvent);
+    await pass(3 * LIVE_RECONNECT_MIN_MS);
+    expect(shop()).toEqual({ n: 1 });
+    expect(sockets.map(({ bearer }) => bearer)).toEqual(['token-1', 'token-2']);
+    sockets[1].socket.onopen?.(new Event('open'));
+    expect(sockets[1].sent.map((sent) => JSON.parse(sent))).toEqual([
+      { list: 2, subscribe: [SHOP] },
+    ]);
+    tell(1, { ...SHOP, row: { n: 2 } });
+    expect(shop()).toEqual({ n: 2 });
   });
 });

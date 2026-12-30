@@ -9,9 +9,10 @@ describe('provideUseSource (nodes-153)', () => {
     sockets = [];
     const connect = (url: string) => {
       const sent: string[] = [];
-      const socket = {
+      const socket: (typeof sockets)[number] = {
         ...{ onopen: null, onmessage: null, onclose: null, onerror: null },
-        ...{ url, sent, readyState: 0, close: () => {} },
+        ...{ url, sent, readyState: 0 },
+        close: () => socket.onclose?.({ code: 1006 } as CloseEvent),
         send: (message: string) => sent.push(message),
       };
       sockets.push(socket);
@@ -53,5 +54,14 @@ describe('provideUseSource (nodes-153)', () => {
     const failed = Array.from({ length: USE_HANDSHAKES }, () => refusals(1006, false));
     expect(failed).toEqual([undefined, undefined, 404]);
     expect(refusals(1008, true)).toBe(400);
+  });
+
+  it('counts no handshake that the page itself broke off', () => {
+    const left = Array.from({ length: USE_HANDSHAKES }, () => {
+      const source = open();
+      source.close();
+      return source.refused;
+    });
+    expect(left).toEqual([undefined, undefined, undefined]);
   });
 });

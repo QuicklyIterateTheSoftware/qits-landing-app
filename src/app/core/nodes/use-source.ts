@@ -45,6 +45,7 @@ export function provideUseSource(): Provider {
         let message: string | undefined;
         let refused: number | undefined;
         let opened = false;
+        let left = false;
         const source: UseSource = {
           onmessage: null,
           onerror: null,
@@ -55,7 +56,10 @@ export function provideUseSource(): Provider {
             message = JSON.stringify({ list, subscribe: subjects });
             if (socket.readyState === WEB_SOCKET_OPEN) socket.send(message);
           },
-          close: () => socket.close(),
+          close: () => {
+            left = true;
+            socket.close();
+          },
         } as UseSource;
         socket.onopen = () => {
           opened = true;
@@ -65,7 +69,7 @@ export function provideUseSource(): Provider {
         socket.onmessage = (event) => source.onmessage?.(event);
         socket.onclose = (event) => {
           if (event.code === POLICY_VIOLATION) refused = 400;
-          else if (!opened && ++failed >= USE_HANDSHAKES) refused = 404;
+          else if (!opened && !left && ++failed >= USE_HANDSHAKES) refused = 404;
           source.onerror?.(event);
         };
         return source;

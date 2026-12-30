@@ -24,6 +24,9 @@ export const USE_LIVE_PATH = '/nodes/api/use/live';
 /** The most subjects that nodes-control takes on one connection. What comes later is only read. */
 export const USE_SUBJECTS = 200;
 
+/** The frame for a subject that the caller may not see. The connection goes on with the others. */
+const USE_REFUSED = 'refused';
+
 /** What the stream says of a subject: its row, or null when nothing of it is known to run. */
 export type Told = object | null;
 
@@ -101,6 +104,13 @@ export class UseLive implements LiveReader {
   started(): void {}
 
   frame({ kind, id, row, gone }: LiveFrame): void {
+    if (kind === USE_REFUSED) {
+      // Its id is the subject's `kind/id`. No figures is not the same as nothing that runs.
+      const entry = this.held.get(`${id}`);
+      if (entry) entry.heard = true;
+      entry?.told.set(undefined);
+      return;
+    }
     const entry = this.held.get(`${kind}/${id}`);
     if (!entry) return;
     entry.heard = true;

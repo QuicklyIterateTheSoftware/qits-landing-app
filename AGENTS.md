@@ -120,6 +120,8 @@ for all that it shows: each `followUse` adds its subject to the list, which is s
 a `LiveStream` as well (`USE_SOURCE`, `core/nodes/use-source.ts`), so its pauses and the closing in a hidden tab are the
 same, which matters here: the agents measure for it only while somebody watches. After three handshakes in a row that
 failed it counts as a nodes-control without the stream, as a browser does not tell a 404 from a restart.
+When the token expires (close code 1000) or nodes-control is replaced (1012) it connects again with a new token and
+sends its list. A subject that the caller may not see comes as `refused`: `followUse` then says nothing of it, and the rest goes on.
 
 All but `followRequest` only say what to read again (`LiveChanges`). A reader has three parts
 (`core/events/live-changes.ts`): `readSettled` around its operation, so that its first read waits for
