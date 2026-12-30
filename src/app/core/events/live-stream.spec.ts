@@ -39,6 +39,7 @@ describe('LiveStream (qits-5566)', () => {
       started: () => told.push('started'),
       frame: (frame: { kind: string }) => told.push(frame.kind),
       ready: () => told.push('ready'),
+      foreign: ({ kind }: { kind: string }) => kind === 'foreign',
     };
     const { useValue } = streams.provider as unknown as { useValue: LiveSourceFactory };
     stream = new LiveStream('/live', reader, factory ?? useValue, page);
@@ -63,6 +64,30 @@ describe('LiveStream (qits-5566)', () => {
     last().onmessage?.(new MessageEvent('message', { data: 'no json' }));
     expect(stream.mode()).toBe('live');
     expect(told).toEqual(['started', 'step', 'ready', 'lease']);
+  });
+
+  it('is away at once and never dials again after a frame of another stream (nodes-104)', () => {
+    open();
+    last().tell({ kind: 'foreign', id: 'x' }, { kind: 'ready' });
+    expect(stream.mode()).toBe('away');
+    expect(last().closed).toBe(true);
+    expect(told).toEqual(['started']);
+    vi.advanceTimersByTime(600_000);
+    expect(streams.opened).toHaveLength(1);
+  });
+
+  it('is away after the grace when the service went back to another stream, until its own is back (nodes-104)', () => {
+    open();
+    last().tell({ kind: 'ready' });
+    last().fail();
+    for (let passed = 0; passed < LIVE_GRACE_MS; passed += 500) {
+      vi.advanceTimersByTime(500);
+      if (!last().closed) last().tell({ kind: 'foreign', id: 'x' }, { kind: 'ready' });
+    }
+    expect(stream.mode()).toBe('away');
+    vi.advanceTimersByTime(LIVE_SILENCE_MS / 2);
+    last().tell({ kind: 'ready' });
+    expect(stream.mode()).toBe('live');
   });
 
   it('is away at once and never dials again after a 404: an older service', async () => {

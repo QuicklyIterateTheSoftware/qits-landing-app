@@ -64,7 +64,9 @@ import {
   DEVICE_LIST,
   DEVICE_REMOVE,
 } from '$core/nodes/nodes.operations';
+import { followChanged, readSettled } from '$core/events/live-changes';
 import { DEVICE_EVENTS } from '$core/nodes/nodes-events';
+import { followNodes, nodesRefresh } from '$core/nodes/nodes-live';
 import { WIREGUARD_KEYS, withPrivateKey } from '$core/network-access/wireguard-keys';
 import { utcMinute } from '$core/projects/release-requests';
 import { PlatformOrigins } from '$core/platform/platform-origins';
@@ -194,8 +196,9 @@ type PrivateEdgeRead =
  * value its field or the fields it is derived from (`qitsField`). A machine's owner joins `nodes` to
  * the peer, and a device's owner a username to the subject, which no mark can say.
  *
- * Staleness (qits-1270): `DEVICE_EVENTS` read the devices of both networks and the entrance again. The
- * nodes and the private edge are read again after an own change and on Retry only.
+ * Staleness (qits-1270): `DEVICE_EVENTS` and nodes-control's live stream (`followNodes`, for a device
+ * just seen) read the devices of both networks and the entrance again. The nodes and
+ * the private edge are read again after an own change and on Retry only.
  */
 @Component({
   selector: 'app-network-access-page',
@@ -786,28 +789,30 @@ export class NetworkAccessPage {
   /** The link just made: shown once, until Done or leaving the page. */
   protected readonly link = signal<DeviceLink | null>(null);
 
+  private readonly live = followNodes();
+
   /** Every entry of the old VPN: devices and machines. */
   protected readonly peers = qitsResource(
-    PEER_LIST,
+    readSettled(PEER_LIST, this.live),
     () => (this.browser ? { ...IN_TIME } : undefined),
     {
-      refreshOn: { names: DEVICE_EVENTS },
+      refreshOn: nodesRefresh(this.live, DEVICE_EVENTS),
       showsReloadError: true,
     },
   );
 
   /** The devices of the new network, removed ones too: a phone's old entry ends when it moves. */
   protected readonly entries = qitsResource(
-    DEVICE_LIST,
+    readSettled(DEVICE_LIST, this.live),
     () => (this.browser ? { query: { removed: true }, ...IN_TIME } : undefined),
-    { refreshOn: { names: DEVICE_EVENTS }, showsReloadError: true },
+    { refreshOn: nodesRefresh(this.live, DEVICE_EVENTS), showsReloadError: true },
   );
 
   /** Whether the new network takes devices. */
   protected readonly entrance = qitsResource(
-    DEVICE_ENTRANCE,
+    readSettled(DEVICE_ENTRANCE, this.live),
     () => (this.browser ? { ...IN_TIME } : undefined),
-    { refreshOn: { names: DEVICE_EVENTS } },
+    { refreshOn: nodesRefresh(this.live, DEVICE_EVENTS) },
   );
 
   /**
@@ -951,6 +956,9 @@ export class NetworkAccessPage {
   };
 
   constructor() {
+    followChanged(this.live, this.peers);
+    followChanged(this.live, this.entries);
+    followChanged(this.live, this.entrance);
     effect(() => this.people.want(this.devices().map(({ owner }) => owner)));
     // Leaving the page drops a config or a link still shown.
     inject(DestroyRef).onDestroy(() => {

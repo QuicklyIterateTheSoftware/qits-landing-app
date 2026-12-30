@@ -23,6 +23,7 @@ export const LIVE_LINGER_MS = 2_000;
 /**
  * The reader of a stream that only says what changed (qits-5566, qits-5603): `pick` takes from a
  * frame what it names, nothing of a frame that is not meant. What it was before, the read door says.
+ * `foreign` knows the frames that only another stream has ({@link LiveReader.foreign}).
  */
 export class LiveChanges<T> implements LiveReader {
   private readonly connections = signal(0);
@@ -33,7 +34,10 @@ export class LiveChanges<T> implements LiveReader {
   /** What changed, by frame. */
   readonly changed = this.told.asObservable();
 
-  constructor(private readonly pick: (frame: LiveFrame) => readonly T[] | undefined) {}
+  constructor(
+    private readonly pick: (frame: LiveFrame) => readonly T[] | undefined,
+    readonly foreign: (frame: LiveFrame) => boolean = () => false,
+  ) {}
 
   started(): void {}
 

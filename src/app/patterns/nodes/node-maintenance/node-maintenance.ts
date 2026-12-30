@@ -20,7 +20,8 @@ import {
   windowBody,
   windowEnd,
 } from '$core/nodes/node-maintenance';
-import { NODES_EVENTS } from '$core/nodes/nodes-events';
+import { followChanged, readSettled } from '$core/events/live-changes';
+import { followNodes, nodesRefresh } from '$core/nodes/nodes-live';
 import { nodesRefusal, READ_FORBIDDEN, readForbidden } from '$core/nodes/nodes-refusals';
 import type { MaintenanceScheduleEntry } from '$core/nodes/nodes.consumes';
 import {
@@ -76,8 +77,8 @@ const marks = {
  * Writes need an administrator's role; a refusal says so. After each one the page
  * reads the node again too (`changed`), whose `maintenance` it shows.
  *
- * Staleness (qits-1270): `NodesChanged` announces a window that is set, ended, added or removed, and
- * one that starts or ends by the clock.
+ * Staleness (qits-1270): nodes-control's live stream (`followNodes`) tells of a window that is set,
+ * ended, added or removed, and of one that starts or ends by the clock; without it `NODES_EVENTS` do.
  */
 @Component({
   selector: 'app-node-maintenance',
@@ -339,6 +340,7 @@ const marks = {
 })
 export class NodeMaintenance {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly live = followNodes();
 
   /** The node's name, as its target is called. */
   readonly node = input.required<string>();
@@ -346,9 +348,9 @@ export class NodeMaintenance {
   readonly changed = output();
 
   protected readonly read = qitsResource(
-    NODE_MAINTENANCE,
+    readSettled(NODE_MAINTENANCE, this.live),
     () => (this.browser && this.node() ? { path: { node: this.node() } } : undefined),
-    { refreshOn: { names: NODES_EVENTS } },
+    { refreshOn: nodesRefresh(this.live) },
   );
   protected readonly answer = computed(() =>
     this.read.hasValue() ? this.read.value() : undefined,
@@ -403,6 +405,10 @@ export class NodeMaintenance {
   }));
 
   /** When a recurring window starts next, or that it holds or was ended for this time. */
+  constructor() {
+    followChanged(this.live, this.read);
+  }
+
   protected start(row: MaintenanceScheduleEntry): string {
     if (row.holds) return 'holds now';
     const next = localMinute(row.nextStartsAt);

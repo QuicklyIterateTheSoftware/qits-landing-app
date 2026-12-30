@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { QitsApiError, qitsResource } from '@qits/angular';
+import { followChanged, readSettled } from '$core/events/live-changes';
 import { PageVisibility } from '$core/events/page-visibility';
 import { pollWhile } from '$core/events/poll-while';
 import {
@@ -19,7 +20,7 @@ import {
   type NodeResourcesView,
 } from './node-resources';
 import type { NodeResourcesEntry } from './nodes.consumes';
-import { NODES_EVENTS } from './nodes-events';
+import { followNodes, nodesRefresh } from './nodes-live';
 import { READ_FORBIDDEN } from './nodes-refusals';
 import { NODE_RESOURCES } from './nodes.operations';
 
@@ -52,8 +53,8 @@ interface Answer {
  *
  * Staleness (qits-1270): the agents send new values every 15 s and no event announces them, so while
  * the page is visible `NODE_RESOURCES` is read again as often (`pollWhile`), and once when the tab is
- * shown again. `NODES_EVENTS` read it again too, since a node may have joined or gone, and so does
- * the page's Refresh (`reload`).
+ * shown again. A change of the nodes reads it again too (`followNodes`, without the stream
+ * `NODES_EVENTS`), since one may have joined or gone, and so does the page's Refresh (`reload`).
  *
  * A read again that fails leaves the last values, and `problem` says so. They do not stay current:
  * each attempt, also one that fails or gets no answer, counts their age anew (`resourcesView`), so
@@ -63,10 +64,16 @@ interface Answer {
 export class NodeResourcesRead {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  readonly resource = qitsResource(NODE_RESOURCES, () => (this.browser ? {} : undefined), {
-    refreshOn: { names: NODES_EVENTS },
-    showsReloadError: true,
-  });
+  private readonly live = followNodes();
+
+  readonly resource = qitsResource(
+    readSettled(NODE_RESOURCES, this.live),
+    () => (this.browser ? {} : undefined),
+    {
+      refreshOn: nodesRefresh(this.live),
+      showsReloadError: true,
+    },
+  );
 
   /** The last answer: kept when a read again fails, whatever its status. */
   private readonly last = linkedSignal<readonly NodeResourcesEntry[] | undefined, Answer | null>({
@@ -116,6 +123,7 @@ export class NodeResourcesRead {
   });
 
   constructor() {
+    followChanged(this.live, this.resource);
     // An answer is stamped when it comes, not when the page first shows a value of it.
     effect(() => void this.last());
     pollWhile({

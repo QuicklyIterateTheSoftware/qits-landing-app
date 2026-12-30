@@ -8,7 +8,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { QitsEntityList, qitsResource } from '@qits/angular';
+import { followChanged, readSettled } from '$core/events/live-changes';
 import { SERVICE_EVENTS } from '$core/nodes/nodes-events';
+import { followNodes, nodesRefresh } from '$core/nodes/nodes-live';
 import { SERVICE_RESULTS } from '$core/nodes/nodes.operations';
 import { pollServices } from '$core/nodes/poll-services';
 import { loadState } from '$core/resources/load-state';
@@ -22,7 +24,8 @@ import { Spinner } from '$ui/components/spinner/spinner';
  * opened. nodes-control keeps the last 20 with the present one, which the page shows above it and
  * which is left out here.
  *
- * Staleness (qits-1270): like the page, `SERVICE_EVENTS` and a poll while visible, once opened.
+ * Staleness (qits-1270): like the page, the live stream of the nodes, `SERVICE_EVENTS` and a poll
+ * while visible, once opened.
  */
 @Component({
   selector: 'app-service-results',
@@ -65,11 +68,12 @@ export class ServiceResults {
 
   private readonly fold = viewChild.required<ElementRef<HTMLDetailsElement>>('fold');
   protected readonly opened = signal(false);
+  private readonly live = followNodes();
 
   protected readonly read = qitsResource(
-    SERVICE_RESULTS,
+    readSettled(SERVICE_RESULTS, this.live),
     () => (this.opened() ? { path: { service: this.service() } } : undefined),
-    { refreshOn: { names: SERVICE_EVENTS, debounceMs: 1_000 } },
+    { refreshOn: nodesRefresh(this.live, SERVICE_EVENTS, 1_000) },
   );
   protected readonly state = computed(() => loadState(this.read));
   protected readonly earlier = computed(() =>
@@ -79,6 +83,7 @@ export class ServiceResults {
   );
 
   constructor() {
+    followChanged(this.live, this.read);
     pollServices([this.read], () => false);
   }
 

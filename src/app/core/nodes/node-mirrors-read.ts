@@ -1,8 +1,9 @@
 import { isPlatformBrowser } from '@angular/common';
 import { computed, effect, inject, Injectable, linkedSignal, PLATFORM_ID } from '@angular/core';
 import { QitsApiError, qitsResource } from '@qits/angular';
+import { followChanged, readSettled } from '$core/events/live-changes';
 import type { NodeMirrorSummary } from './nodes.consumes';
-import { NODES_EVENTS } from './nodes-events';
+import { followNodes, nodesRefresh } from './nodes-live';
 import { READ_FORBIDDEN } from './nodes-refusals';
 import { MIRROR_LIST } from './nodes.operations';
 
@@ -10,8 +11,8 @@ import { MIRROR_LIST } from './nodes.operations';
  * Every node's mirror, as the Nodes overview shows it (qits-5792). One call answers all nodes.
  * A page provides its own, so nothing is read while no such page is open.
  *
- * Staleness (qits-1270): `NodesChanged` announces mirror changes, so `NODES_EVENTS` read them
- * again, and the page's Refresh reads the same (`reload`).
+ * Staleness (qits-1270): nodes-control's live stream (`followNodes`) tells of mirror changes, and
+ * without it `NODES_EVENTS` do. The page's Refresh reads the same (`reload`).
  *
  * A read again that fails leaves the last answer, and `problem` says so.
  */
@@ -19,10 +20,16 @@ import { MIRROR_LIST } from './nodes.operations';
 export class NodeMirrorsRead {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  readonly resource = qitsResource(MIRROR_LIST, () => (this.browser ? {} : undefined), {
-    refreshOn: { names: NODES_EVENTS },
-    showsReloadError: true,
-  });
+  private readonly live = followNodes();
+
+  readonly resource = qitsResource(
+    readSettled(MIRROR_LIST, this.live),
+    () => (this.browser ? {} : undefined),
+    {
+      refreshOn: nodesRefresh(this.live),
+      showsReloadError: true,
+    },
+  );
 
   /** The last answer: kept when a read again fails, whatever its status. */
   private readonly last = linkedSignal<
@@ -59,6 +66,7 @@ export class NodeMirrorsRead {
   });
 
   constructor() {
+    followChanged(this.live, this.resource);
     // An answer is kept when it comes, not when the page first shows a value of it.
     effect(() => void this.last());
   }

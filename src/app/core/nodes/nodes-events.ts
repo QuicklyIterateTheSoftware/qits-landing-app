@@ -1,7 +1,8 @@
 import { DEPLOYMENT_EVENTS } from '$core/updates/app-updates';
 
 /**
- * The events after which the Nodes pages read again everything they show (qits-5015).
+ * The events after which the Nodes pages read again everything they show (qits-5015), while
+ * nodes-control's live stream does not tell the same (`followNodes`, nodes-104).
  *
  * - `NodesChanged`, nodes-control's: which nodes changed and how, at most once in 5 seconds and at
  *   most once in 60 while only agents report. It has no values and one node's change can show at

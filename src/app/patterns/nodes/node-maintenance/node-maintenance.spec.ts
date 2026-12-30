@@ -6,6 +6,7 @@ import { filter, Subject } from 'rxjs';
 import { client as nodesClient } from '../../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../../testing/golden-masters';
+import { FakeLiveStreams } from '../../../../testing/live-release';
 import { localMinute, localTime } from '$core/nodes/node-maintenance';
 import type { NodeMaintenanceAnswer } from '$core/nodes/nodes.consumes';
 import { READ_FORBIDDEN } from '$core/nodes/nodes-refusals';
@@ -410,5 +411,17 @@ describe('NodeMaintenance', () => {
       .flush(null, { status: 403, statusText: 'Forbidden' });
     await redraw();
     expect(text('[role="alert"]')).toBe(READ_FORBIDDEN);
+  });
+
+  it("reads again when nodes-control's live stream names a node (nodes-104)", async () => {
+    const streams = new FakeLiveStreams();
+    streams.readyAtOnce = true;
+    TestBed.configureTestingModule({ providers: [streams.provider] });
+    await open(ended());
+    http.expectNone(() => true);
+    streams.open('of=nodes')[0].tell({ kind: 'nodes', ids: ['a-node'] });
+    await redraw();
+    await answerRead(held());
+    expect(text('[data-held]')).toContain('kernel upgrade');
   });
 });

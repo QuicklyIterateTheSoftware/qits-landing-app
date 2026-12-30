@@ -42,6 +42,13 @@ describe('NodeServicePage', () => {
   let http: HttpTestingController;
   let events: Subject<QitsDomainEvent>;
   let fixture: ComponentFixture<unknown>;
+  let streams: FakeLiveStreams;
+
+  // No live stream: the moves of a service are read at once, and polled.
+  beforeEach(() => {
+    streams = new FakeLiveStreams();
+    streams.exist = false;
+  });
 
   afterEach(() => {
     vi.useRealTimers();
@@ -61,9 +68,6 @@ describe('NodeServicePage', () => {
   /** The page of a viewer with `roles`; without any nobody is signed in. */
   async function start(...roles: string[]) {
     events = new Subject();
-    // No live stream: the moves of a service are read at once, and polled.
-    const streams = new FakeLiveStreams();
-    streams.exist = false;
     const token = ['', btoa(JSON.stringify({ groups: roles })), ''].join('.');
     TestBed.configureTestingModule({
       providers: [
@@ -569,4 +573,23 @@ describe('NodeServicePage', () => {
       expect(element().querySelectorAll('[data-log-stream]')).toHaveLength(2);
     },
   );
+
+  it("reads again when nodes-control's live stream names a node, the earlier changes too (nodes-104)", async () => {
+    streams.exist = true;
+    streams.readyAtOnce = true;
+    await open(HEALTHY);
+    const fold = element().querySelector<HTMLDetailsElement>('[data-earlier]')!;
+    fold.open = true;
+    fold.dispatchEvent(new Event('toggle'));
+    await redraw();
+    const results = () =>
+      http.expectOne(`${SERVICE}/results`).flush(nodesGoldenMaster(PUT_BACK, 'listServiceResults'));
+    results();
+    await redraw();
+    streams.open('of=nodes')[0].tell({ kind: 'nodes', ids: ['a-node'] });
+    await redraw();
+    results();
+    await answer(ROLLED_BACK);
+    expect(text('[data-last-result] [data-outcome]')).toBe('rolled back');
+  });
 });

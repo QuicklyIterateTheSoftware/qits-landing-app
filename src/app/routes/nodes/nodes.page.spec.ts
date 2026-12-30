@@ -7,6 +7,8 @@ import { filter, Subject } from 'rxjs';
 import { client as nodesClient } from '../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../testing/golden-masters';
+import { FakeLiveStreams } from '../../../testing/live-release';
+import type { LiveFrame } from '$core/events/live-stream';
 import { localMinute } from '$core/nodes/node-maintenance';
 import type { NodeEntry, NodeResourcesEntry, SubnetsAnswer } from '$core/nodes/nodes.consumes';
 import { DIRECT_FORBIDDEN, READ_FORBIDDEN } from '$core/nodes/nodes-refusals';
@@ -30,9 +32,13 @@ describe('NodesPage', () => {
   let fixture: ComponentFixture<NodesPage>;
 
   let events: Subject<QitsDomainEvent>;
+  let streams: FakeLiveStreams;
 
   beforeEach(() => {
     events = new Subject();
+    // Without a stream, as with a nodes-control from before it, the page follows the events.
+    streams = new FakeLiveStreams();
+    streams.exist = false;
     const named = (names: readonly string[]) =>
       events.pipe(filter((event) => names.includes(event.name)));
     TestBed.configureTestingModule({
@@ -42,6 +48,7 @@ describe('NodesPage', () => {
         provideRouter([{ path: '**', children: [] }]),
         provideHeyApiClient(nodesClient),
         { provide: QITS_DOMAIN_EVENTS, useValue: { on: named } },
+        streams.provider,
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -435,6 +442,68 @@ describe('NodesPage', () => {
     await redraw();
     expect(pair('laptop platform')).toBeNull();
     expect(element().textContent).toContain('No node has reported a path to another yet.');
+  });
+
+  describe('with the live stream of nodes-control (nodes-104)', () => {
+    afterEach(() => vi.useRealTimers());
+
+    /** Sends the event, and lets the time pass in which its burst is held. */
+    const nodesChanged = async () => {
+      vi.useFakeTimers();
+      events.next({ name: 'NodesChanged' } as QitsDomainEvent);
+      await vi.advanceTimersByTimeAsync(5_000);
+      vi.useRealTimers();
+      await redraw();
+    };
+    /** Opens the page, whose stream says `first` before the page reads. */
+    async function openLive(...first: readonly LiveFrame[]) {
+      streams.exist = true;
+      fixture = TestBed.createComponent(NodesPage);
+      fixture.detectChanges();
+      await settle();
+      http.expectNone(() => true);
+      streams.open()[0].tell(...first);
+      await settle();
+      await answerAll();
+    }
+    async function answerAll() {
+      http.expectOne(`${API}/resources`).flush(resources());
+      http.expectOne(`${API}/subnets`).flush(subnets());
+      http.expectOne(`${API}/mirrors`).flush(mirrors());
+      http.expectOne(`${API}/nodes`).flush(list(NODES, 'listNodes'));
+      http.expectOne(`${API}/direct-connections`).flush(list(NODES, 'listDirectConnections'));
+      http.expectOne(`${API}/suggestions`).flush(list(NONE, 'listSuggestions'));
+      await redraw();
+      http.expectOne(`${API}/nodes/laptop/paths`).flush(list(NODES, 'listNodePaths'));
+      http.expectOne(`${API}/nodes/platform/paths`).flush([]);
+      await redraw();
+    }
+
+    it('reads everything again when it names a node, over one connection, and passes over the events', async () => {
+      await openLive({ kind: 'ready' });
+      expect(streams.opened).toHaveLength(1);
+      expect(streams.opened[0].url).toMatch(/\/nodes\/api\/live\?of=nodes$/);
+      await nodesChanged();
+      http.expectNone(() => true);
+      // The id may be of any node: a removed one is missing among them.
+      streams.open()[0].tell({ kind: 'nodes', ids: ['some-node'] });
+      await redraw();
+      await answerAll();
+    });
+
+    it('reads everything again once the stream is back', async () => {
+      await openLive({ kind: 'ready' });
+      streams.reconnect('of=nodes');
+      await redraw();
+      await answerAll();
+    });
+
+    it('follows the events when an older nodes-control sends its other stream', async () => {
+      await openLive({ kind: 'container', id: 'c', row: {} }, { kind: 'ready' });
+      expect(streams.open()).toHaveLength(0);
+      await nodesChanged();
+      await answerAll();
+    });
   });
 
   it('reads everything again when nodes-control says that nodes changed', async () => {

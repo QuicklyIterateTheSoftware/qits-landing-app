@@ -7,6 +7,7 @@ import { of, Subject } from 'rxjs';
 import { client as nodesClient } from '../../../../api/nodes/client.gen';
 import { provideHeyApiClient } from '../../../../api/nodes/client/client.gen';
 import { nodesGoldenMaster } from '../../../../../testing/golden-masters';
+import { FakeLiveStreams } from '../../../../../testing/live-release';
 import { NodeAddPage } from './node-add.page';
 
 const NODES = 'nodes, asked by an admin';
@@ -192,5 +193,17 @@ describe('NodeAddPage', () => {
     }, 4000);
     await redraw();
     expect(field<HTMLSelectElement>('target').value).toBe('spare');
+  });
+
+  it("reads again when nodes-control's live stream names a node (nodes-104)", async () => {
+    const streams = new FakeLiveStreams();
+    streams.readyAtOnce = true;
+    TestBed.configureTestingModule({ providers: [streams.provider] });
+    await open();
+    http.expectNone(() => true);
+    streams.open('of=nodes')[0].tell({ kind: 'nodes', ids: ['a-node'] });
+    await redraw();
+    http.expectOne(`${API}/nodes`).flush(nodesGoldenMaster(NODES, 'listNodes'));
+    await redraw();
   });
 });

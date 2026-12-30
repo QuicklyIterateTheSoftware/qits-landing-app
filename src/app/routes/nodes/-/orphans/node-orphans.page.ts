@@ -22,7 +22,9 @@ import {
 } from '@qits/angular';
 import { deleteAtLabel, orphanKey, orphanSize } from '$core/nodes/node-containers';
 import { waitsForManager } from '$core/nodes/node-services';
+import { followChanged, readSettled } from '$core/events/live-changes';
 import { SERVICE_EVENTS } from '$core/nodes/nodes-events';
+import { followNodes, nodesRefresh } from '$core/nodes/nodes-live';
 import { nodesRefusal, READ_FORBIDDEN, readForbidden } from '$core/nodes/nodes-refusals';
 import type { OrphanEntry } from '$core/nodes/nodes.consumes';
 import { ORPHAN_LIST, ORPHAN_REMOVE, SWARM_STATES } from '$core/nodes/nodes.operations';
@@ -60,8 +62,8 @@ const marks = {
  * removes it types its name first (the owner's decision in qits-5769).
  *
  * Staleness (qits-1270): nodes-control announces no orphan, nor its removal, so the page polls while it
- * is visible, every 15 s and every 5 s while one is being removed (`pollServices`). A Remove and
- * `SERVICE_EVENTS` read at once.
+ * is visible, every 15 s and every 5 s while one is being removed (`pollServices`). A Remove,
+ * `SERVICE_EVENTS` and a change of the nodes (`followNodes`) read at once.
  */
 @Component({
   selector: 'app-node-orphans-page',
@@ -311,6 +313,7 @@ const marks = {
 })
 export class NodeOrphansPage {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly live = followNodes();
 
   protected readonly leaving = outcomes('leave-node-orphans', { node: exit('nodes/:node') });
 
@@ -321,9 +324,13 @@ export class NodeOrphansPage {
   protected readonly dangerButton =
     'mr-1 cursor-pointer rounded-md border border-danger-line bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger hover:bg-surface-muted disabled:cursor-default disabled:opacity-60';
 
-  protected readonly list = qitsResource(ORPHAN_LIST, () => (this.browser ? {} : undefined), {
-    refreshOn: { names: SERVICE_EVENTS, debounceMs: 1_000 },
-  });
+  protected readonly list = qitsResource(
+    readSettled(ORPHAN_LIST, this.live),
+    () => (this.browser ? {} : undefined),
+    {
+      refreshOn: nodesRefresh(this.live, SERVICE_EVENTS, 1_000),
+    },
+  );
   protected readonly rows = computed(
     (): readonly OrphanEntry[] => (this.list.hasValue() ? this.list.value() : undefined) ?? [],
   );
@@ -362,6 +369,7 @@ export class NodeOrphansPage {
   ];
 
   constructor() {
+    followChanged(this.live, this.list);
     pollServices([this.list, this.swarms], () =>
       this.rows().some(({ state }) => state === 'removing'),
     );

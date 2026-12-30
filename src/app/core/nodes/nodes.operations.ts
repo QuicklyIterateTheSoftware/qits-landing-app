@@ -453,7 +453,8 @@ export const NODE_CLEANUP = qitsOperation({
 
 /**
  * The maintenance windows of a node (`GET /nodes/api/nodes/{node}/maintenance`, qits-5349, contract
- * §14.13). `NodesChanged` announces a window that is set, removed, starts or ends. 404 `unknown-node`.
+ * §14.13). nodes-control's live stream tells of a window that is set, removed, starts or
+ * ends. 404 `unknown-node`.
  */
 export const NODE_MAINTENANCE = qitsOperation({
   provider: 'nodes-control-goservice',

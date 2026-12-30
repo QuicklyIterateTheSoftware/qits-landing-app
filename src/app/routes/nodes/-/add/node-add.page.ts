@@ -22,7 +22,8 @@ import {
 } from '@qits/angular';
 import { map } from 'rxjs';
 import { LIFETIME, LIFETIMES, MEMORY, memoryOf } from '$core/nodes/node-settings';
-import { NODES_EVENTS } from '$core/nodes/nodes-events';
+import { followChanged, readSettled } from '$core/events/live-changes';
+import { followNodes, nodesRefresh } from '$core/nodes/nodes-live';
 import {
   nodesRefusal,
   outsideUnavailable,
@@ -55,7 +56,8 @@ const FIELD =
  * The targets are nodes-control's own list, which has every target of qits-system. `?target=` names
  * the one a node's page came from.
  *
- * Staleness (qits-1270): `NODES_EVENTS` read the targets again.
+ * Staleness (qits-1270): nodes-control's live stream (`followNodes`), and `NODES_EVENTS` without it,
+ * read the targets again.
  */
 @Component({
   selector: 'app-node-add-page',
@@ -214,6 +216,7 @@ const FIELD =
 })
 export class NodeAddPage {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly live = followNodes();
 
   protected readonly leaving = outcomes('leave-add-node', { overview: exit('nodes') });
 
@@ -224,9 +227,13 @@ export class NodeAddPage {
   protected readonly value = (event: Event) =>
     (event.target as HTMLInputElement | HTMLSelectElement).value;
 
-  protected readonly nodes = qitsResource(NODE_LIST, () => (this.browser ? {} : undefined), {
-    refreshOn: { names: NODES_EVENTS },
-  });
+  protected readonly nodes = qitsResource(
+    readSettled(NODE_LIST, this.live),
+    () => (this.browser ? {} : undefined),
+    {
+      refreshOn: nodesRefresh(this.live),
+    },
+  );
   protected readonly state = computed(() => loadState(this.nodes));
   protected readonly forbidden = computed(() => readForbidden(this.nodes));
   protected readonly readForbiddenText = READ_FORBIDDEN;
@@ -285,6 +292,7 @@ export class NodeAddPage {
   };
 
   constructor() {
+    followChanged(this.live, this.nodes);
     inject(DestroyRef).onDestroy(() => this.made.set(null));
   }
 
