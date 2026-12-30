@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { exit, outcomes, QitsExit } from '@qits/angular';
 import { isGateway, LINK_LABELS, type NodeLink, suggestionOf, wayOf } from '$core/nodes/node-links';
 import { maintenanceTitle } from '$core/nodes/node-maintenance';
+import { NodeMirrorsRead } from '$core/nodes/node-mirrors-read';
 import { NodeNetwork } from '$core/nodes/node-network';
 import { cpuBadge } from '$core/nodes/node-resources';
 import { NodeResourcesRead } from '$core/nodes/node-resources-read';
@@ -65,7 +66,7 @@ function titleOf(link: NodeLink): string {
     QitsExit,
     Spinner,
   ],
-  providers: [NodeNetwork, NodeResourcesRead, NodeSubnetsRead],
+  providers: [NodeNetwork, NodeResourcesRead, NodeSubnetsRead, NodeMirrorsRead],
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[96rem] px-4 pt-6 pb-12 md:px-6 md:pt-8">
@@ -129,6 +130,15 @@ function titleOf(link: NodeLink): string {
                         class="mt-0 mb-2 text-sm text-warning-strong"
                         role="status"
                         data-subnets-problem
+                      >
+                        {{ problem }}
+                      </p>
+                    }
+                    @if (mirrors.problem(); as problem) {
+                      <p
+                        class="mt-0 mb-2 text-sm text-warning-strong"
+                        role="status"
+                        data-mirrors-problem
                       >
                         {{ problem }}
                       </p>
@@ -225,6 +235,7 @@ export class NodesPage {
   protected readonly network = inject(NodeNetwork);
   protected readonly resources = inject(NodeResourcesRead);
   protected readonly subnets = inject(NodeSubnetsRead);
+  protected readonly mirrors = inject(NodeMirrorsRead);
 
   protected readonly opening = outcomes('open-node', {
     node: exit('nodes/:node'),
@@ -298,6 +309,7 @@ export class NodesPage {
     this.network.reload();
     this.resources.reload();
     this.subnets.reload();
+    this.mirrors.reload();
   }
 
   /** Every conflict of the node's subnets in one text, for its card; null without one. */

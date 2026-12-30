@@ -18,6 +18,8 @@ const SUGGESTED = 'a suggested direct connection, asked by an admin';
 const RESOURCES = 'the resources of nodes, asked by an agent of the platform';
 const NO_SWARM = 'a node without a subnet for a swarm, asked by an admin';
 const TWO_SWARMS = 'two swarms whose subnets conflict, asked by an admin';
+const MIRROR_AGENT = 'a node whose mirror its agent has, asked by an admin';
+const MIRROR_RUNNER = 'a node whose mirror the runner of qits-system has, asked by an admin';
 const API = '/nodes/api';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -69,6 +71,12 @@ describe('NodesPage', () => {
 
   const resources = () => list(RESOURCES, 'listNodeResources') as NodeResourcesEntry[];
   const subnets = (state = NO_SWARM) => nodesGoldenMaster<SubnetsAnswer>(state, 'listSubnets');
+  const mirrors = (state = MIRROR_AGENT) => list(state, 'listMirrors');
+  const mirrorRow = (node: string) =>
+    element()
+      .querySelector(`[data-node-row="${node}"] [data-node-mirror]`)
+      ?.textContent?.replace(/\s+/g, ' ')
+      .trim();
   const swarmSubnet = (node: string) =>
     element()
       .querySelector(`[data-node-row="${node}"] app-node-swarm-subnet`)
@@ -100,12 +108,14 @@ describe('NodesPage', () => {
     nodes?: object[],
     values: object[] = resources(),
     used: object = subnets(),
+    mirrorList: object[] = mirrors(),
   ) {
     fixture = TestBed.createComponent(NodesPage);
     fixture.detectChanges();
     await settle();
     http.expectOne(`${API}/resources`).flush(values);
     http.expectOne(`${API}/subnets`).flush(used);
+    http.expectOne(`${API}/mirrors`).flush(mirrorList);
     await answer(suggestions, nodes);
   }
 
@@ -193,6 +203,7 @@ describe('NodesPage', () => {
     await settle();
     http.expectOne(`${API}/resources`).flush(null, { status, statusText: 'Refused' });
     http.expectOne(`${API}/subnets`).flush(subnets());
+    http.expectOne(`${API}/mirrors`).flush(mirrors());
     await answer();
     expect(element().querySelector('[data-resources-problem]')?.textContent?.trim()).toBe(said);
     expect(row('laptop')).toContain('Memory, CPU and storage: not known');
@@ -205,6 +216,7 @@ describe('NodesPage', () => {
     fixture.detectChanges();
     await settle();
     http.expectOne(`${API}/resources`).flush(resources());
+    http.expectOne(`${API}/mirrors`).flush(mirrors());
     await answer();
     expect(swarmSubnet('laptop')).toBe('Swarm subnet–');
     http.expectOne(`${API}/subnets`).flush(subnets());
@@ -261,6 +273,7 @@ describe('NodesPage', () => {
     await settle();
     http.expectOne(`${API}/resources`).flush(resources());
     http.expectOne(`${API}/subnets`).flush(null, { status, statusText: 'Refused' });
+    http.expectOne(`${API}/mirrors`).flush(mirrors());
     await answer();
     expect(element().querySelector('[data-subnets-problem]')?.textContent?.trim()).toBe(said);
     expect(swarmSubnet('laptop')).toBe('Swarm subnetnot known');
@@ -279,9 +292,11 @@ describe('NodesPage', () => {
       .expectOne(`${API}/resources`)
       .flush([{ ...laptop, cpu: { cores: 4, busyPercent: 99.6 } }, ...others]);
     http.expectOne(`${API}/subnets`).flush(subnets(TWO_SWARMS));
+    http.expectOne(`${API}/mirrors`).flush(mirrors(MIRROR_RUNNER));
     await answer();
     expect(card('laptop').textContent?.trim()).toBe('100%');
     expect(swarmSubnet('laptop')).toContain('10.0.0.0/8');
+    expect(mirrorRow('laptop')).toBe('Mirrorrunner, serves');
     expect(document.activeElement).toBe(link);
     expect(link.isConnected).toBe(true);
   });
@@ -293,6 +308,7 @@ describe('NodesPage', () => {
     http.expectOne(`${API}/nodes`).flush(list(NONE, 'listNodes'));
     http.expectOne(`${API}/resources`).flush([]);
     http.expectOne(`${API}/subnets`).flush(subnets(NONE));
+    http.expectOne(`${API}/mirrors`).flush([]);
     http.expectOne(`${API}/direct-connections`).flush(list(NONE, 'listDirectConnections'));
     http.expectOne(`${API}/suggestions`).flush(list(NONE, 'listSuggestions'));
     await redraw();
@@ -305,7 +321,14 @@ describe('NodesPage', () => {
     fixture = TestBed.createComponent(NodesPage);
     fixture.detectChanges();
     await settle();
-    for (const read of ['nodes', 'resources', 'subnets', 'direct-connections', 'suggestions']) {
+    for (const read of [
+      'nodes',
+      'resources',
+      'subnets',
+      'mirrors',
+      'direct-connections',
+      'suggestions',
+    ]) {
       http.expectOne(`${API}/${read}`).flush(null, { status: 403, statusText: 'Forbidden' });
     }
     await redraw();
@@ -434,6 +457,7 @@ describe('NodesPage', () => {
     }, 4000);
     http.expectOne(`${API}/resources`).flush(resources());
     http.expectOne(`${API}/subnets`).flush(subnets());
+    http.expectOne(`${API}/mirrors`).flush(mirrors());
     http.expectOne(`${API}/direct-connections`).flush([]);
     http.expectOne(`${API}/suggestions`).flush([]);
     // Its old paths answer late, or never: they are not shown any more.
@@ -465,5 +489,28 @@ describe('NodesPage', () => {
     http.expectOne(`${API}/suggestions`).flush([]);
     await redraw();
     expect(pair('laptop nas')).toBeNull();
+  });
+
+  it('shows who runs each joined node’s mirror and whether it serves (qits-5792)', async () => {
+    await open();
+    expect(mirrorRow('laptop')).toBe('Mirroragent, serves');
+    expect(mirrorRow('platform')).toBe('Mirrorrunner, not reported');
+    expect(mirrorRow('spare')).toBeUndefined();
+  });
+
+  it.each([
+    [500, 'The mirrors could not be read.'],
+    [403, `The mirrors could not be read. ${READ_FORBIDDEN}`],
+  ])('keeps the rest of the page when the mirrors answer %i', async (status, said) => {
+    fixture = TestBed.createComponent(NodesPage);
+    fixture.detectChanges();
+    await settle();
+    http.expectOne(`${API}/resources`).flush(resources());
+    http.expectOne(`${API}/subnets`).flush(subnets());
+    http.expectOne(`${API}/mirrors`).flush(null, { status, statusText: 'Refused' });
+    await answer();
+    expect(element().querySelector('[data-mirrors-problem]')?.textContent?.trim()).toBe(said);
+    expect(mirrorRow('laptop')).toBe('Mirrornot known');
+    expect(row('laptop')).toContain('CPU 12.5% of 4 cores');
   });
 });

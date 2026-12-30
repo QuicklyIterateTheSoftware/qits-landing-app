@@ -9,6 +9,7 @@ import {
   type OpenedRoute,
 } from '../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../testing/browser/shell-menus';
+import { signedInAs, signOut } from '../../../../testing/browser/signed-in-as';
 
 const PROVIDER = 'nodes-control';
 const NODES = 'nodes, asked by an admin';
@@ -24,6 +25,10 @@ const SWITCH_FAILED = 'a node whose switch to a swarm failed, asked by an admin'
 const UNREPORTED = 'a node beside one whose agent does not report its subnets, asked by an admin';
 const IN_SWARM = 'a node with allotments, asked by an admin';
 const MAINTAINED = 'a node in maintenance, asked by an admin';
+const DOCKER = 'a node with Docker, asked by an admin';
+const CLEANED = 'a node with unused images, asked by an admin';
+const MIRROR_AGENT = 'a node whose mirror its agent has, asked by an admin';
+const MIRROR_RUNNER = 'a node whose mirror the runner of qits-system has, asked by an admin';
 const API = '/nodes/api';
 
 /**
@@ -41,6 +46,7 @@ describe('NodePage (screenshots)', () => {
   });
   afterEach(async () => {
     http.verify();
+    signOut();
     await page.viewport(800, 600);
   });
 
@@ -323,5 +329,115 @@ describe('NodePage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('missing', { kind: 'ERROR' });
     await follow(opened, 'See all nodes', '/nodes');
+  });
+
+  /**
+   * Opens a Docker-enabled node with `groups` in the viewer's JWT and `mirrorState` as its mirror.
+   */
+  async function renderWithMirror(
+    groups: readonly string[],
+    mirrorState: string,
+  ): Promise<OpenedRoute> {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [...signedInAs('alice', groups), provideAppRoute()],
+    });
+    http = TestBed.inject(HttpTestingController);
+    await page.viewport(1280, 2800);
+    const opened = await openRoute('/nodes/laptop');
+    http.expectOne(`${API}/nodes/laptop`).flush(await goldenMaster(DOCKER, 'getNode', PROVIDER));
+    http
+      .expectOne(`${API}/nodes/laptop/paths`)
+      .flush(await goldenMaster(NODES, 'listNodePaths', PROVIDER));
+    http.expectOne(`${API}/nodes`).flush(await goldenMaster(NODES, 'listNodes', PROVIDER));
+    http
+      .expectOne(`${API}/resources`)
+      .flush(await goldenMaster(RESOURCES, 'listNodeResources', PROVIDER));
+    http.expectOne(`${API}/subnets`).flush(await goldenMaster(NO_SWARM, 'listSubnets', PROVIDER));
+    http
+      .expectOne(`${API}/direct-connections`)
+      .flush(await goldenMaster(NODES, 'listDirectConnections', PROVIDER));
+    http
+      .expectOne(`${API}/suggestions`)
+      .flush(await goldenMaster(NONE, 'listSuggestions', PROVIDER));
+    await opened.idle();
+    http
+      .expectOne(`${API}/nodes/laptop/maintenance`)
+      .flush(await goldenMaster(MAINTAINED, 'endNodeMaintenance', PROVIDER));
+    for (const read of http.match((r) => r.url.includes(`${API}/allotments`))) {
+      read.flush(await goldenMaster(IN_SWARM, 'listAllotments', PROVIDER));
+    }
+    http
+      .expectOne(`${API}/nodes/laptop/mirror`)
+      .flush(await goldenMaster(mirrorState, 'getNodeMirror', PROVIDER));
+    for (const read of http.match((r) => r.url.includes(`${API}/containers`))) {
+      read.flush(await goldenMaster(NONE, 'listDirectConnections', PROVIDER));
+    }
+    http
+      .expectOne(`${API}/nodes/laptop/cleanup`)
+      .flush(await goldenMaster(CLEANED, 'getNodeCleanup', PROVIDER));
+    await opened.settled();
+    return opened;
+  }
+
+  it('lets an admin switch a mirror from runner to agent, reset git and cancel the reset (qits-5792)', async () => {
+    const opened = await renderWithMirror(['qits:admin'], MIRROR_RUNNER);
+    const view = page.elementLocator(opened.page);
+    const section = view.getByRole('region', { name: 'Mirror' });
+    await expect.element(section.getByText('http://172.20.0.1:47380/git/')).toBeVisible();
+
+    await userEvent.click(section.getByRole('button', { name: 'Switch to agent…' }));
+    const switchDialog = section.getByRole('alertdialog', { name: 'Switch mirror to agent' });
+    await expect.element(switchDialog).toMatchTextContent('Running release steps finish first');
+    await expect.element(switchDialog).toMatchTextContent('about 2 hours');
+
+    await userEvent.click(switchDialog.getByRole('button', { name: 'Switch to agent' }));
+    await opened.idle();
+    const put = http.expectOne(`${API}/nodes/laptop/mirror`);
+    expect(put.request.method).toBe('PUT');
+    expect(put.request.body).toEqual({ manager: 'agent' });
+    put.flush(await goldenMaster(MIRROR_RUNNER, 'putNodeMirror', PROVIDER));
+    await opened.idle();
+    http
+      .expectOne(`${API}/nodes/laptop/mirror`)
+      .flush(await goldenMaster(MIRROR_AGENT, 'getNodeMirror', PROVIDER));
+    await opened.settled();
+
+    await userEvent.click(section.getByRole('button', { name: 'Reset git…' }));
+    const resetDialog = section.getByRole('alertdialog', { name: 'Reset git mirror' });
+    await expect.element(resetDialog).toMatchTextContent('emptied and refilled from the platform');
+    await userEvent.click(resetDialog.getByRole('button', { name: 'Reset git' }));
+    await opened.idle();
+    const post = http.expectOne(`${API}/nodes/laptop/mirror/resets`);
+    expect(post.request.method).toBe('POST');
+    expect(post.request.body).toEqual({ part: 'git' });
+    const withReset = await goldenMaster(MIRROR_AGENT, 'resetNodeMirror', PROVIDER);
+    post.flush(withReset);
+    await opened.idle();
+    http.expectOne(`${API}/nodes/laptop/mirror`).flush(withReset);
+    await opened.settled();
+
+    await userEvent.click(section.getByRole('button', { name: 'Cancel git reset' }));
+    await opened.idle();
+    const del = http.expectOne(`${API}/nodes/laptop/mirror/resets/git`);
+    expect(del.request.method).toBe('DELETE');
+    const cancelled = await goldenMaster(MIRROR_AGENT, 'deleteMirrorReset', PROVIDER);
+    del.flush(cancelled);
+    await opened.idle();
+    http.expectOne(`${API}/nodes/laptop/mirror`).flush(cancelled);
+    await opened.settled();
+    await expect.element(section.getByRole('button', { name: 'Reset git…' })).toBeVisible();
+  });
+
+  it('shows the mirror state read-only without action buttons for a non-admin viewer (qits-5792)', async () => {
+    const opened = await renderWithMirror(['qits:desk'], MIRROR_AGENT);
+    const view = page.elementLocator(opened.page);
+    const section = view.getByRole('region', { name: 'Mirror' });
+    await expect.element(section.getByText('http://172.20.0.1:47380/git/')).toBeVisible();
+    expect(opened.page.querySelector('[data-mirror-actions]')).toBeNull();
+    const actionButtons = [
+      ...opened.page.querySelectorAll('[data-node-mirror-section] button'),
+    ].filter((b) => !b.closest('ui-load-failure'));
+    expect(actionButtons).toEqual([]);
   });
 });

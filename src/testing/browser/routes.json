@@ -1048,6 +1048,36 @@
     },
     {
       "provider": "nodes-control-goservice",
+      "state": "a node whose mirror its agent has, asked by an admin",
+      "operationId": "deleteMirrorReset",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node whose mirror its agent has, asked by an admin",
+      "operationId": "getNodeMirror",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node whose mirror its agent has, asked by an admin",
+      "operationId": "resetNodeMirror",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node whose mirror the runner of qits-system has, asked by an admin",
+      "operationId": "getNodeMirror",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node whose mirror the runner of qits-system has, asked by an admin",
+      "operationId": "putNodeMirror",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
       "state": "a node whose subnet for a swarm conflicts, asked by an admin",
       "operationId": "listSubnets",
       "route": "nodes/:node"
@@ -1066,6 +1096,12 @@
     },
     {
       "provider": "nodes-control-goservice",
+      "state": "a node with Docker, asked by an admin",
+      "operationId": "getNode",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
       "state": "a node with a subnet for a swarm, asked by an admin",
       "operationId": "listSubnets",
       "route": "nodes/:node"
@@ -1073,7 +1109,19 @@
     {
       "provider": "nodes-control-goservice",
       "state": "a node with allotments, asked by an admin",
+      "operationId": "listAllotments",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node with allotments, asked by an admin",
       "operationId": "putAllotmentsState",
+      "route": "nodes/:node"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a node with unused images, asked by an admin",
+      "operationId": "getNodeCleanup",
       "route": "nodes/:node"
     },
     {
@@ -1158,6 +1206,12 @@
   "src/app/routes/nodes/nodes.page.browser.spec.ts": [
     {
       "provider": "nodes-control-goservice",
+      "state": "a node whose mirror its agent has, asked by an admin",
+      "operationId": "listMirrors",
+      "route": "nodes"
+    },
+    {
+      "provider": "nodes-control-goservice",
       "state": "a node without a subnet for a swarm, asked by an admin",
       "operationId": "listSubnets",
       "route": "nodes"
@@ -1172,6 +1226,12 @@
       "provider": "nodes-control-goservice",
       "state": "no nodes, asked by an admin",
       "operationId": "listDirectConnections",
+      "route": "nodes"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "no nodes, asked by an admin",
+      "operationId": "listMirrors",
       "route": "nodes"
     },
     {

@@ -359,6 +359,76 @@
           }
         },
         {
+          "operationId": "getNodeMirror",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/mirror",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 404,
+          "file": "no-such-target-asked-by-an-admin/getNodeMirror.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putNodeMirror",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/mirror",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "manager": "agent"
+          },
+          "status": 404,
+          "file": "no-such-target-asked-by-an-admin/putNodeMirror.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "resetNodeMirror",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/mirror/resets",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "part": "git"
+          },
+          "status": 404,
+          "file": "no-such-target-asked-by-an-admin/resetNodeMirror.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "deleteMirrorReset",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/mirror/resets/git",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 404,
+          "file": "no-such-target-asked-by-an-admin/deleteMirrorReset.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
           "operationId": "listAllotments",
           "method": "GET",
           "path": "/nodes/api/allotments",
@@ -1040,6 +1110,96 @@
             "strings": [],
             "listFilteredTo": null
           }
+        },
+        {
+          "operationId": "listMirrors",
+          "method": "GET",
+          "path": "/nodes/api/mirrors",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "nodes-asked-by-an-admin/listMirrors.json",
+          "frozen": {
+            "ids": [
+              "$[*].node.id"
+            ],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "getNodeMirror",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/mirror",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "nodes-asked-by-an-admin/getNodeMirror.json",
+          "frozen": {
+            "ids": [
+              "$.node.id"
+            ],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putNodeMirror",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/mirror",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "manager": "agent"
+          },
+          "status": 409,
+          "file": "nodes-asked-by-an-admin/putNodeMirror.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "resetNodeMirror",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/mirror/resets",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "part": "git"
+          },
+          "status": 409,
+          "file": "nodes-asked-by-an-admin/resetNodeMirror.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "deleteMirrorReset",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/mirror/resets/git",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 409,
+          "file": "nodes-asked-by-an-admin/deleteMirrorReset.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
         }
       ]
     },
@@ -1554,6 +1714,92 @@
           }
         },
         {
+          "operationId": "listMirrors",
+          "method": "GET",
+          "path": "/nodes/api/mirrors",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "getNodeMirror",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/mirror",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putNodeMirror",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/mirror",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "manager": "agent"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "resetNodeMirror",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/mirror/resets",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "part": "git"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "deleteMirrorReset",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/mirror/resets/git",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
           "operationId": "listAllotments",
           "method": "GET",
           "path": "/nodes/api/allotments",
@@ -2024,6 +2270,60 @@
           }
         },
         {
+          "operationId": "putNodeMirror",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/mirror",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "manager": "agent"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "resetNodeMirror",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/mirror/resets",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "part": "git"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "deleteMirrorReset",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/mirror/resets/git",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
           "operationId": "putAllotmentsState",
           "method": "PUT",
           "path": "/nodes/api/nodes/{node}/allotments",
@@ -2259,6 +2559,22 @@
             "strings": [],
             "listFilteredTo": null
           }
+        },
+        {
+          "operationId": "listMirrors",
+          "method": "GET",
+          "path": "/nodes/api/mirrors",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "no-nodes-asked-by-an-admin/listMirrors.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
         }
       ]
     },
@@ -2410,6 +2726,61 @@
           },
           "status": 400,
           "file": "nodes-asked-by-an-admin-with-wrong-values/putSwarmSubnet.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putNodeMirror",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/mirror",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "manager": "agent",
+            "version": "newest"
+          },
+          "status": 400,
+          "file": "nodes-asked-by-an-admin-with-wrong-values/putNodeMirror.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "resetNodeMirror",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/mirror/resets",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "part": "everything"
+          },
+          "status": 400,
+          "file": "nodes-asked-by-an-admin-with-wrong-values/resetNodeMirror.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "deleteMirrorReset",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/mirror/resets/everything",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 400,
+          "file": "nodes-asked-by-an-admin-with-wrong-values/deleteMirrorReset.json",
           "frozen": {
             "ids": [],
             "instants": [],
@@ -7056,6 +7427,211 @@
           "frozen": {
             "ids": [],
             "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node whose mirror the runner of qits-system has, asked by an admin",
+      "slug": "a-node-whose-mirror-the-runner-of-qits-system-has-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "listMirrors",
+          "method": "GET",
+          "path": "/nodes/api/mirrors",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-whose-mirror-the-runner-of-qits-system-has-asked-by-an-admin/listMirrors.json",
+          "frozen": {
+            "ids": [
+              "$[*].node.id"
+            ],
+            "instants": [
+              "$[*].lastCallAt",
+              "$[*].reported.startedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "getNodeMirror",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/mirror",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-whose-mirror-the-runner-of-qits-system-has-asked-by-an-admin/getNodeMirror.json",
+          "frozen": {
+            "ids": [
+              "$.node.id"
+            ],
+            "instants": [
+              "$.lastCallAt",
+              "$.reported.startedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putNodeMirror",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/mirror",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "manager": "agent"
+          },
+          "status": 200,
+          "file": "a-node-whose-mirror-the-runner-of-qits-system-has-asked-by-an-admin/putNodeMirror.json",
+          "frozen": {
+            "ids": [
+              "$.node.id"
+            ],
+            "instants": [
+              "$.lastCallAt",
+              "$.reported.startedAt",
+              "$.switchedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node whose mirror its agent has, asked by an admin",
+      "slug": "a-node-whose-mirror-its-agent-has-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "listMirrors",
+          "method": "GET",
+          "path": "/nodes/api/mirrors",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-whose-mirror-its-agent-has-asked-by-an-admin/listMirrors.json",
+          "frozen": {
+            "ids": [
+              "$[*].node.id"
+            ],
+            "instants": [
+              "$[*].lastCallAt",
+              "$[*].reported.startedAt",
+              "$[*].switchedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "getNodeMirror",
+          "method": "GET",
+          "path": "/nodes/api/nodes/{node}/mirror",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-whose-mirror-its-agent-has-asked-by-an-admin/getNodeMirror.json",
+          "frozen": {
+            "ids": [
+              "$.node.id"
+            ],
+            "instants": [
+              "$.lastCallAt",
+              "$.reported.startedAt",
+              "$.switchedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putNodeMirror",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/mirror",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "manager": "runner"
+          },
+          "status": 200,
+          "file": "a-node-whose-mirror-its-agent-has-asked-by-an-admin/putNodeMirror.json",
+          "frozen": {
+            "ids": [
+              "$.node.id"
+            ],
+            "instants": [
+              "$.lastCallAt",
+              "$.reported.startedAt",
+              "$.switchedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "resetNodeMirror",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/mirror/resets",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "part": "git"
+          },
+          "status": 200,
+          "file": "a-node-whose-mirror-its-agent-has-asked-by-an-admin/resetNodeMirror.json",
+          "frozen": {
+            "ids": [
+              "$.node.id"
+            ],
+            "instants": [
+              "$.lastCallAt",
+              "$.reported.startedAt",
+              "$.switchedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "deleteMirrorReset",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/mirror/resets/git",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-node-whose-mirror-its-agent-has-asked-by-an-admin/deleteMirrorReset.json",
+          "frozen": {
+            "ids": [
+              "$.node.id"
+            ],
+            "instants": [
+              "$.lastCallAt",
+              "$.reported.startedAt",
+              "$.switchedAt"
+            ],
             "strings": [],
             "listFilteredTo": null
           }
