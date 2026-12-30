@@ -3,7 +3,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
 import {
   openRoute,
@@ -141,6 +141,18 @@ describe('DeploymentRequestPage (screenshots)', () => {
       }
     },
   );
+
+  it('opens the containers of the version that ended', async () => {
+    const { opened } = await answered(DEPLOYED);
+    await page.viewport(1140, 1500);
+    const ended = opened.page.querySelector('app-use-figures details')!;
+    await userEvent.click(ended.querySelector('summary')!);
+    await commands.parkPointer();
+    expect(ended.hasAttribute('open')).toBe(true);
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('ended-containers-open', { kind: 'DATA' });
+  });
 
   it('offers Approve and Decline on a held request, which queued no deployment', async () => {
     const { opened, view } = await answered(HELD, true);
