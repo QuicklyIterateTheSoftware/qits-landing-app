@@ -2546,6 +2546,12 @@
           "encoded": false
         },
         "generators": {
+          "body": {
+            "$.address": {
+              "expression": "${address}",
+              "type": "ProviderState"
+            }
+          },
           "header": {
             "Authorization": {
               "expression": "${authorization}",
@@ -2566,6 +2572,17 @@
           ]
         },
         "matchingRules": {
+          "body": {
+            "$.address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^192\\.168\\.1\\.5$"
+                }
+              ]
+            }
+          },
           "header": {
             "Authorization": {
               "combine": "AND",
@@ -2803,6 +2820,12 @@
           "encoded": false
         },
         "generators": {
+          "body": {
+            "$.address": {
+              "expression": "${address}",
+              "type": "ProviderState"
+            }
+          },
           "header": {
             "Authorization": {
               "expression": "${authorization}",
@@ -2823,6 +2846,17 @@
           ]
         },
         "matchingRules": {
+          "body": {
+            "$.address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^192\\.168\\.1\\.5$"
+                }
+              ]
+            }
+          },
           "header": {
             "Authorization": {
               "combine": "AND",
@@ -3073,6 +3107,12 @@
           "encoded": false
         },
         "generators": {
+          "body": {
+            "$.address": {
+              "expression": "${address}",
+              "type": "ProviderState"
+            }
+          },
           "header": {
             "Authorization": {
               "expression": "${authorization}",
@@ -3093,6 +3133,17 @@
           ]
         },
         "matchingRules": {
+          "body": {
+            "$.address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^192\\.168\\.7\\.7$"
+                }
+              ]
+            }
+          },
           "header": {
             "Authorization": {
               "combine": "AND",
@@ -6217,6 +6268,12 @@
           "encoded": false
         },
         "generators": {
+          "body": {
+            "$.subnet": {
+              "expression": "${subnet}",
+              "type": "ProviderState"
+            }
+          },
           "header": {
             "Authorization": {
               "expression": "${authorization}",
@@ -6237,6 +6294,17 @@
           ]
         },
         "matchingRules": {
+          "body": {
+            "$.subnet": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^172\\.16\\.0\\.0/20$"
+                }
+              ]
+            }
+          },
           "header": {
             "Authorization": {
               "combine": "AND",
@@ -6346,6 +6414,12 @@
           "encoded": false
         },
         "generators": {
+          "body": {
+            "$.subnet": {
+              "expression": "${subnet}",
+              "type": "ProviderState"
+            }
+          },
           "header": {
             "Authorization": {
               "expression": "${authorization}",
@@ -6366,6 +6440,17 @@
           ]
         },
         "matchingRules": {
+          "body": {
+            "$.subnet": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^172\\.17\\.0\\.0/20$"
+                }
+              ]
+            }
+          },
           "header": {
             "Authorization": {
               "combine": "AND",
@@ -6770,6 +6855,12 @@
           "encoded": false
         },
         "generators": {
+          "body": {
+            "$.subnet": {
+              "expression": "${subnet}",
+              "type": "ProviderState"
+            }
+          },
           "header": {
             "Authorization": {
               "expression": "${authorization}",
@@ -6790,6 +6881,17 @@
           ]
         },
         "matchingRules": {
+          "body": {
+            "$.subnet": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^172\\.16\\.0\\.0/20$"
+                }
+              ]
+            }
+          },
           "header": {
             "Authorization": {
               "combine": "AND",
@@ -7331,6 +7433,12 @@
           "encoded": false
         },
         "generators": {
+          "body": {
+            "$.subnet": {
+              "expression": "${subnet}",
+              "type": "ProviderState"
+            }
+          },
           "header": {
             "Authorization": {
               "expression": "${authorization}",
@@ -7351,6 +7459,17 @@
           ]
         },
         "matchingRules": {
+          "body": {
+            "$.subnet": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^172\\.16\\.0\\.0/20$"
+                }
+              ]
+            }
+          },
           "header": {
             "Authorization": {
               "combine": "AND",
@@ -10217,6 +10336,12 @@
           "encoded": false
         },
         "generators": {
+          "body": {
+            "$.target": {
+              "expression": "${node}",
+              "type": "ProviderState"
+            }
+          },
           "header": {
             "Authorization": {
               "expression": "${authorization}",
@@ -10233,6 +10358,17 @@
           ]
         },
         "matchingRules": {
+          "body": {
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^spare$"
+                }
+              ]
+            }
+          },
           "header": {
             "Authorization": {
               "combine": "AND",
@@ -10333,6 +10469,12 @@
           "encoded": false
         },
         "generators": {
+          "body": {
+            "$.target": {
+              "expression": "${node}",
+              "type": "ProviderState"
+            }
+          },
           "header": {
             "Authorization": {
               "expression": "${authorization}",
@@ -10349,6 +10491,17 @@
           ]
         },
         "matchingRules": {
+          "body": {
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^spare$"
+                }
+              ]
+            }
+          },
           "header": {
             "Authorization": {
               "combine": "AND",
@@ -10459,6 +10612,12 @@
           "encoded": false
         },
         "generators": {
+          "body": {
+            "$.target": {
+              "expression": "${node}",
+              "type": "ProviderState"
+            }
+          },
           "header": {
             "Authorization": {
               "expression": "${authorization}",
@@ -10475,6 +10634,17 @@
           ]
         },
         "matchingRules": {
+          "body": {
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^spare$"
+                }
+              ]
+            }
+          },
           "header": {
             "Authorization": {
               "combine": "AND",
@@ -10584,6 +10754,12 @@
           "encoded": false
         },
         "generators": {
+          "body": {
+            "$.target": {
+              "expression": "${node}",
+              "type": "ProviderState"
+            }
+          },
           "header": {
             "Authorization": {
               "expression": "${authorization}",
@@ -10600,6 +10776,17 @@
           ]
         },
         "matchingRules": {
+          "body": {
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^nowhere$"
+                }
+              ]
+            }
+          },
           "header": {
             "Authorization": {
               "combine": "AND",
@@ -10699,6 +10886,12 @@
           "encoded": false
         },
         "generators": {
+          "body": {
+            "$.target": {
+              "expression": "${node}",
+              "type": "ProviderState"
+            }
+          },
           "header": {
             "Authorization": {
               "expression": "${authorization}",
@@ -10715,6 +10908,17 @@
           ]
         },
         "matchingRules": {
+          "body": {
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^nowhere$"
+                }
+              ]
+            }
+          },
           "header": {
             "Authorization": {
               "combine": "AND",
@@ -10815,6 +11019,12 @@
           "encoded": false
         },
         "generators": {
+          "body": {
+            "$.target": {
+              "expression": "${node}",
+              "type": "ProviderState"
+            }
+          },
           "header": {
             "Authorization": {
               "expression": "${authorization}",
@@ -10831,6 +11041,17 @@
           ]
         },
         "matchingRules": {
+          "body": {
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^laptop$"
+                }
+              ]
+            }
+          },
           "header": {
             "Authorization": {
               "combine": "AND",
@@ -10931,6 +11152,12 @@
           "encoded": false
         },
         "generators": {
+          "body": {
+            "$.target": {
+              "expression": "${node}",
+              "type": "ProviderState"
+            }
+          },
           "header": {
             "Authorization": {
               "expression": "${authorization}",
@@ -10947,6 +11174,17 @@
           ]
         },
         "matchingRules": {
+          "body": {
+            "$.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^laptop$"
+                }
+              ]
+            }
+          },
           "header": {
             "Authorization": {
               "combine": "AND",
@@ -13031,6 +13269,12 @@
           "encoded": false
         },
         "generators": {
+          "body": {
+            "$.container": {
+              "expression": "${container}",
+              "type": "ProviderState"
+            }
+          },
           "header": {
             "Authorization": {
               "expression": "${authorization}",
@@ -13051,6 +13295,17 @@
           ]
         },
         "matchingRules": {
+          "body": {
+            "$.container": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^00000000-0000-4000-8000-000000000001$"
+                }
+              ]
+            }
+          },
           "header": {
             "Authorization": {
               "combine": "AND",
@@ -13161,6 +13416,12 @@
           "encoded": false
         },
         "generators": {
+          "body": {
+            "$.container": {
+              "expression": "${container}",
+              "type": "ProviderState"
+            }
+          },
           "header": {
             "Authorization": {
               "expression": "${authorization}",
@@ -13181,6 +13442,17 @@
           ]
         },
         "matchingRules": {
+          "body": {
+            "$.container": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^00000000-0000-4000-8000-000000000001$"
+                }
+              ]
+            }
+          },
           "header": {
             "Authorization": {
               "combine": "AND",
@@ -13781,6 +14053,12 @@
           "encoded": false
         },
         "generators": {
+          "body": {
+            "$.container": {
+              "expression": "${container}",
+              "type": "ProviderState"
+            }
+          },
           "header": {
             "Authorization": {
               "expression": "${authorization}",
@@ -13801,6 +14079,17 @@
           ]
         },
         "matchingRules": {
+          "body": {
+            "$.container": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^00000000-0000-4000-8000-000000000001$"
+                }
+              ]
+            }
+          },
           "header": {
             "Authorization": {
               "combine": "AND",

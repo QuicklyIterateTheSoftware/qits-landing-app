@@ -63,7 +63,8 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^0000000000000000000000000000000000000001$"
                 }
               ]
             }
@@ -1388,7 +1389,8 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^0000000000000000000000000000000000000001$"
                 }
               ]
             }
@@ -5214,7 +5216,8 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^csl-rr-1$"
                 }
               ]
             }
@@ -34506,7 +34509,8 @@
               "combine": "AND",
               "matchers": [
                 {
-                  "match": "type"
+                  "match": "regex",
+                  "regex": "^0000000000000000000000000000000000000001$"
                 }
               ]
             }
