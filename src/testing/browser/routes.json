@@ -442,6 +442,12 @@
     },
     {
       "provider": "qits-projects-goservice",
+      "state": "a container reported its harness capabilities",
+      "operationId": "getAgentCapabilities",
+      "route": "desk"
+    },
+    {
+      "provider": "qits-projects-goservice",
       "state": "a desk in a conversation",
       "operationId": "getFrontDeskConversation",
       "route": "desk"

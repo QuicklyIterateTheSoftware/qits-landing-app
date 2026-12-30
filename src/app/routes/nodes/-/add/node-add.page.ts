@@ -100,7 +100,12 @@ const FIELD =
                 The line carries the token, so give it to nobody else. It is shown only now and
                 stored nowhere. If it is lost, make another invite: that ends this one.
               </p>
-              <app-copy-text [text]="invite.line" label="Copy" data-join-line />
+              <app-copy-text
+                [text]="invite.line"
+                label="Copy"
+                data-join-line
+                data-qits-capture-redact
+              />
             </section>
             <div class="flex flex-wrap items-start gap-2">
               <ui-action-button [action]="done" />

@@ -35,6 +35,7 @@ import { provideHeyApiClient } from './api/projects/client/client.gen';
 import { routes } from './app.routes';
 import { gateSessionInterceptor, provideGateSession } from '$core/auth/gate-session';
 import { provideLiveSource } from '$core/events/live-source';
+import { provideUseSource } from '$core/nodes/use-source';
 import { VisibleDomainEvents } from '$core/events/visible-domain-events';
 import { PlatformOrigins, type PlatformApp } from '$core/platform/platform-origins';
 import { provideAppUpdates } from '$core/updates/app-updates';
@@ -106,6 +107,8 @@ export const appConfig: ApplicationConfig = {
     ),
     // qits-release's own live stream, read as the event stream is (qits-5566).
     provideLiveSource(),
+    // nodes-control's stream of what containers use, a WebSocket (nodes-153).
+    provideUseSource(),
     provideGateSession(),
     // Each generated client sends its calls through this app's HttpClient.
     provideHeyApiClient(projectsClient),

@@ -659,6 +659,14 @@ export type FrontDeskConversation = {
      */
     harness: AgentHarness | null;
     /**
+     * The explicit model override the desk runs now, as qits-workspaces says it; null for the harness default or when unknown
+     */
+    model?: string | null;
+    /**
+     * The explicit reasoning effort override the desk runs now, as qits-workspaces says it; null for the harness default or when unknown
+     */
+    effort?: string | null;
+    /**
      * What the desk does now, as listAgents says it; FAILED while there is a startRefusal. Null when qits-workspaces could not be asked, or runs no desk
      */
     state: NamedAgentState | null;
@@ -670,6 +678,14 @@ export type FrontDeskConversation = {
      * The harness of the desk's next new conversation, the daily one included: the chosen one, and the one it runs while nobody has chosen. Null when that is not known
      */
     nextHarness: AgentHarness | null;
+    /**
+     * The explicit model override configured for nextHarness; null for the harness default
+     */
+    nextModel?: string | null;
+    /**
+     * The explicit reasoning effort override configured for nextHarness; null for the harness default
+     */
+    nextEffort?: string | null;
     /**
      * Somebody chose nextHarness
      */
@@ -705,6 +721,14 @@ export type FrontDeskHarnessOption = {
      * Whether an active usage limit of this harness's provider is used up now; null when none is, or when qits-workspaces could not be asked
      */
     quotaUsedUp: FrontDeskHarnessQuotaUsedUp | null;
+    /**
+     * The optional model override configured for this harness; null for the harness default
+     */
+    model?: string | null;
+    /**
+     * The optional reasoning effort override configured for this harness; null for the harness default
+     */
+    effort?: string | null;
 };
 
 /**
@@ -725,9 +749,21 @@ export type FrontDeskHarness = 'CLAUDE' | 'AGY';
 
 export type ChooseFrontDeskHarness = {
     /**
-     * The harness of the desk's next new conversation. Left out, nothing is changed
+     * The harness of the desk's next new conversation (required when model or effort is provided). Left out, nothing is changed
      */
     harness?: FrontDeskHarness;
+    /**
+     * Optional model override for the given harness. Empty string or null clears back to the harness default; omitted leaves it unchanged
+     */
+    model?: string | null;
+    /**
+     * Optional reasoning effort override for the given harness. Empty string or null clears back to the harness default; omitted leaves it unchanged
+     */
+    effort?: string | null;
+    /**
+     * When true, updates model/effort for the given harness without switching nextHarness
+     */
+    keepHarness?: boolean;
 };
 
 export type RequestFrontDeskConversation = {

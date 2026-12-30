@@ -3,12 +3,27 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
+  ElementRef,
   inject,
   input,
+  linkedSignal,
   PLATFORM_ID,
+  type Signal,
+  untracked,
+  viewChild,
 } from '@angular/core';
 import { QitsApiError, QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
+import { rereadForStream } from '$core/events/reread-for-stream';
+import { followUse } from '$core/nodes/use-live';
 import type { OwnerKind, Use } from '$core/observability/container-use';
+import {
+  missingIn,
+  withHighs,
+  withLive,
+  type Highs,
+  type LiveUse,
+} from '$core/observability/live-use';
 import type { UsageContainer } from '$core/observability/observability.consumes';
 import { CONTAINER_USAGE } from '$core/observability/observability.operations';
 import { isMissing } from '$core/resources/resource-family';
@@ -37,8 +52,10 @@ interface Part {
  * yet (404), and nothing while no node measures at all (`measuredAt` is null). To a caller who may
  * not see it (403, or one bound to a project, who is told of deployments only) it says that.
  *
- * Staleness: read once when it opens, and again on Read again. No event announces a measurement, and it
- * does not poll: nodes-153 brings a live stream of the same rows.
+ * Staleness: read once when it opens. From then on nodes-control's stream tells what runs now
+ * (`followUse`, nodes-153), about every 5 s, and the read keeps what the stream does not have: what
+ * ended, and the highest of the day. It is read again when the stream tells of other containers or of
+ * a kill, and when the stream is lost. Without the stream there is Read again. It does not poll.
  */
 @Component({
   selector: 'app-container-use',
@@ -62,19 +79,23 @@ interface Part {
       </p>
     } @else if (known()) {
       <section aria-labelledby="container-use" [qitsEntityList]="read">
-        <h2
-          id="container-use"
-          class="m-0 mb-2 flex flex-wrap items-baseline gap-3 text-base font-semibold text-fg"
-        >
-          What it uses now
-          <button
-            type="button"
-            class="cursor-pointer border-0 bg-transparent p-0 text-sm font-normal text-accent hover:underline"
-            (click)="read.reload()"
-          >
-            Read again
-          </button>
-        </h2>
+        <div class="mb-2 flex flex-wrap items-baseline gap-3 text-base">
+          <h2 #heading id="container-use" tabindex="-1" class="m-0 text-base font-semibold text-fg">
+            What it uses now
+          </h2>
+          @if (live()) {
+            <span class="text-sm font-normal text-fg-muted" data-live>live</span>
+          } @else {
+            <button
+              #again
+              type="button"
+              class="cursor-pointer border-0 bg-transparent p-0 text-sm font-normal text-accent hover:underline"
+              (click)="read.reload()"
+            >
+              Read again
+            </button>
+          }
+        </div>
         @if (owner(); as owner) {
           <div class="flex flex-col gap-3">
             @if (agents() > 1) {
@@ -164,7 +185,29 @@ export class ContainerUse {
   });
 
   private readonly answer = computed(() => (this.read.hasValue() ? this.read.value() : undefined));
-  protected readonly owner = computed(() => this.answer()?.owners?.[0]);
+  private readonly stream = followUse(() => {
+    const id = this.owned();
+    return this.browser && id && !this.refused() ? { kind: this.kind(), id } : undefined;
+  }) as Signal<LiveUse | null | undefined>;
+  /** Its newest row, with the highest memory of all its rows since the page was opened. */
+  private readonly told = linkedSignal<
+    LiveUse | null | undefined,
+    { row: LiveUse | null | undefined; highs: Highs }
+  >({
+    source: this.stream,
+    computation: (row, before) => {
+      const highs: Highs = before?.value.highs ?? new Map();
+      return row ? withHighs(row, highs) : { row, highs };
+    },
+  });
+  private readonly measured = computed(() => this.answer()?.owners?.[0]);
+  /** The read with what the stream tells, while the two are of the same containers. */
+  private readonly now = computed(() => {
+    const { row } = this.told();
+    return row && this.answer() ? withLive(this.measured(), row) : undefined;
+  });
+  protected readonly live = computed(() => !!this.now());
+  protected readonly owner = computed(() => this.now() ?? this.measured());
   protected readonly containers = computed(() => this.owner()?.containers ?? []);
 
   /** They may not see it: by the answer, or since they are told of deployments only. */
@@ -172,7 +215,7 @@ export class ContainerUse {
     const error = this.read.status() === 'error' ? this.read.error() : undefined;
     return (
       (error instanceof QitsApiError && error.status === 403) ||
-      (!this.owner() &&
+      (!this.measured() &&
         !!this.answer()?.measuredAt &&
         !!this.answer()?.deploymentsOnly &&
         this.kind() !== 'deployment')
@@ -196,6 +239,24 @@ export class ContainerUse {
       from: ['versions'],
     };
   });
+
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+  private readonly again = viewChild<ElementRef<HTMLElement>>('again');
+
+  constructor() {
+    // Read again goes when the stream comes. Who has the focus on it keeps their place.
+    effect(() => {
+      const button = this.live() && untracked(this.again)?.nativeElement;
+      if (button && button.ownerDocument.activeElement === button)
+        untracked(this.heading)?.nativeElement.focus();
+    });
+    rereadForStream(
+      this.read,
+      () => this.stream() !== undefined,
+      () => (this.answer() ? missingIn(this.measured(), this.stream() ?? null) : ''),
+    );
+  }
+
   /** The sum of all versions, when there are others than the one shown. */
   protected readonly whole = computed(() => {
     const version = this.version();

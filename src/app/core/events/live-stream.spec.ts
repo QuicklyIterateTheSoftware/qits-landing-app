@@ -99,6 +99,31 @@ describe('LiveStream (qits-5566)', () => {
     expect(streams.opened).toHaveLength(1);
   });
 
+  it('tries again later after a 404 of a door that does not say why, and when the tab is shown', () => {
+    const page = { hid, shown, hidden: () => hidden } as unknown as PageVisibility;
+    const { useValue } = streams.provider as unknown as { useValue: LiveSourceFactory };
+    const reader = { started() {}, frame() {}, ready() {}, againAfterMs: 100_000 };
+    stream = new LiveStream('/live', reader, useValue, page);
+    last().fail(404);
+    expect(stream.mode()).toBe('away');
+    vi.advanceTimersByTime(99_999);
+    expect(streams.opened).toHaveLength(1);
+    vi.advanceTimersByTime(1);
+    expect(streams.opened).toHaveLength(2);
+    last().fail(404);
+    hide();
+    vi.advanceTimersByTime(LIVE_HIDDEN_MS - 1);
+    show(); // a short look elsewhere is no reason
+    expect(streams.opened).toHaveLength(2);
+    hide();
+    vi.advanceTimersByTime(200_000);
+    expect(streams.opened).toHaveLength(2);
+    show();
+    expect(streams.opened).toHaveLength(3);
+    last().tell({ kind: 'ready' });
+    expect(stream.mode()).toBe('live');
+  });
+
   it('is away without a door at all', () => {
     open(() => null);
     expect(stream.mode()).toBe('away');

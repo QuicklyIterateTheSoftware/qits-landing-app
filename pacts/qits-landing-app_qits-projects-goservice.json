@@ -9439,7 +9439,7 @@
             "app": "qits-landing-app",
             "interaction": "show-agent-capabilities",
             "kind": "ui",
-            "route": "agent-configuration/surfaces/:surface, agents/workers"
+            "route": "agent-configuration/surfaces/:surface, agents/workers, desk"
           }
         }
       },

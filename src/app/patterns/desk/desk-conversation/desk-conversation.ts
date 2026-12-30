@@ -14,6 +14,8 @@ import {
   type Signal,
 } from '@angular/core';
 import { QitsEntity, QitsField, qitsMutation, qitsResource } from '@qits/angular';
+import { AGENT_CAPABILITIES } from '$core/agent-configuration/agent-configuration.operations';
+import { choicesFor, effortOptions } from '$core/agent-configuration/harness-choices';
 import { harnessName } from '$core/agent-configuration/harness-names';
 import { DELIVERY_DESK_PROJECT } from '$core/desk/delivery-desk';
 import {
@@ -24,6 +26,7 @@ import {
   DESK_READ_ONLY,
   deskRefusal,
   knowsHarnesses,
+  modelEffortInWords,
   nextRunsInWords,
   neverBegan,
   NOW_CUTS_OFF,
@@ -124,6 +127,15 @@ const DESK = { projectId: DELIVERY_DESK_PROJECT } as const;
                     [qitsField]="marks.harness"
                     data-harness
                     >{{ harnessName(shown.harness) }}</span
+                  >
+                }
+                @if (modelEffortInWords(shown.model, shown.effort); as runningConfig) {
+                  <span
+                    class="text-fg-soft"
+                    [fieldOf]="shown"
+                    [qitsField]="marks.runningConfig"
+                    data-running-config
+                    >({{ runningConfig }})</span
                   >
                 }
                 @if (shown.state; as now) {
@@ -300,30 +312,95 @@ const DESK = { projectId: DELIVERY_DESK_PROJECT } as const;
                 <legend class="sr-only">Harness of the next desk</legend>
                 <p class="m-0 font-semibold" aria-hidden="true">Harness of the next desk</p>
                 <div
-                  class="mt-1 flex flex-col gap-1"
+                  class="mt-1 flex flex-col gap-2"
                   [fieldOf]="shown"
                   [qitsField]="marks.harnesses"
                 >
                   @for (option of shown.harnesses; track option.harness) {
-                    <label class="flex cursor-pointer items-baseline gap-2 py-0.5">
-                      <input
-                        type="radio"
-                        name="desk-harness"
-                        class="m-0 shrink-0 translate-y-0.5"
-                        [value]="option.harness"
-                        [checked]="next() === option.harness"
-                        (change)="choose(option)"
-                      />
-                      <span class="min-w-0 wrap-anywhere"
-                        ><span class="font-medium">{{ option.displayName }}</span>
-                        @if (whyNotUsable(option); as why) {
-                          <span class="text-warning-strong"> – {{ why }}</span>
+                    @let choices = harnessChoices(option);
+                    @let modelValue = draftModel(option);
+                    @let effortValue = draftEffort(option);
+                    <div class="flex flex-col gap-1" [attr.data-harness-row]="option.harness">
+                      <label class="flex cursor-pointer items-baseline gap-2 py-0.5">
+                        <input
+                          type="radio"
+                          name="desk-harness"
+                          class="m-0 shrink-0 translate-y-0.5"
+                          [value]="option.harness"
+                          [checked]="next() === option.harness"
+                          (change)="choose(option)"
+                        />
+                        <span class="min-w-0 wrap-anywhere"
+                          ><span class="font-medium">{{ option.displayName }}</span>
+                          @if (whyNotUsable(option); as why) {
+                            <span class="text-warning-strong"> – {{ why }}</span>
+                          }
+                          @if (quotaUsedUpInWords(option); as quota) {
+                            <span class="text-warning-strong" data-quota-used-up>
+                              – {{ quota }}</span
+                            >
+                          }
+                        </span>
+                      </label>
+                      <form
+                        class="flex flex-wrap items-end gap-2 pl-6"
+                        (submit)="$event.preventDefault(); saveConfig(option)"
+                      >
+                        <label class="flex min-w-0 flex-col gap-0.5 text-xs text-fg-soft">
+                          <span>Model</span>
+                          <input
+                            type="text"
+                            class="h-7 w-44 max-w-full rounded border border-line bg-surface px-2 text-xs text-fg"
+                            [attr.name]="'desk-model-' + option.harness"
+                            [attr.aria-label]="option.displayName + ' model'"
+                            [attr.list]="'desk-model-options-' + option.harness"
+                            placeholder="Harness default"
+                            autocomplete="off"
+                            spellcheck="false"
+                            [value]="modelValue"
+                            (input)="setDraftModel(option.harness, textOfEvent($event))"
+                          />
+                          <datalist [id]="'desk-model-options-' + option.harness">
+                            @for (model of choices.models; track model) {
+                              <option [value]="model"></option>
+                            }
+                          </datalist>
+                        </label>
+                        @if (choices.effortApplies) {
+                          <label class="flex min-w-0 flex-col gap-0.5 text-xs text-fg-soft">
+                            <span>Effort</span>
+                            <select
+                              class="h-7 rounded border border-line bg-surface px-2 text-xs text-fg"
+                              [attr.name]="'desk-effort-' + option.harness"
+                              [attr.aria-label]="option.displayName + ' effort'"
+                              [value]="effortValue"
+                              (change)="setDraftEffort(option.harness, textOfEvent($event))"
+                            >
+                              <option value="" [selected]="effortValue === ''">
+                                Harness default
+                              </option>
+                              @for (level of harnessEffortOptions(option); track level) {
+                                <option [value]="level" [selected]="effortValue === level">
+                                  {{ level }}
+                                </option>
+                              }
+                            </select>
+                          </label>
                         }
-                        @if (quotaUsedUpInWords(option); as quota) {
-                          <span class="text-warning-strong" data-quota-used-up> – {{ quota }}</span>
+                        @if (
+                          !readOnly() && (isDirty(option) || savingHarness() === option.harness)
+                        ) {
+                          <button
+                            type="submit"
+                            class="h-7 cursor-pointer rounded border border-line bg-surface-subtle px-2.5 text-xs font-medium text-fg disabled:cursor-not-allowed disabled:opacity-50"
+                            [disabled]="!!busy()"
+                            [attr.data-save-harness]="option.harness"
+                          >
+                            {{ savingHarness() === option.harness ? 'Saving…' : 'Save' }}
+                          </button>
                         }
-                      </span>
-                    </label>
+                      </form>
+                    </div>
                   }
                 </div>
                 @if (!shown.nextHarnessChosen) {
@@ -406,8 +483,17 @@ export class DeskConversation {
     return !!desk && knowsHarnesses(desk);
   });
 
+  /** What the harnesses reported, for per-harness model suggestions and effort levels. */
+  protected readonly capabilities = qitsResource(AGENT_CAPABILITIES, () =>
+    this.browser && this.known() ? {} : undefined,
+  );
+  private readonly catalogue = computed(() =>
+    this.capabilities.hasValue() ? this.capabilities.value() : undefined,
+  );
+
   protected readonly marks = {
     harness: { derived: ['harness'] },
+    runningConfig: { derived: ['model', 'effort'] },
     state: { derived: ['state'] },
     conversation: { derived: ['sessionId', 'since', 'request'] },
     startRefusal: { derived: ['startRefusal'] },
@@ -415,7 +501,7 @@ export class DeskConversation {
     waitsFor: { derived: ['waitsForText'] },
     asked: { derived: ['askedAt', 'askedBy'] },
     harnesses: { derived: ['harnesses', 'nextHarness'] },
-    nextHarness: { derived: ['nextHarness', 'nextHarnessChosen'] },
+    nextHarness: { derived: ['nextHarness', 'nextModel', 'nextEffort', 'nextHarnessChosen'] },
     nextHarnessRefusal: { derived: ['nextHarnessRefusal'] },
     wayBack: { derived: ['harness', 'state', 'startRefusal'] },
     hint: { derived: ['sessionId', 'request', 'harnesses'] },
@@ -424,6 +510,7 @@ export class DeskConversation {
   protected readonly harnessName = harnessName;
   protected readonly sentence = sentence;
   protected readonly conversationInWords = conversationInWords;
+  protected readonly modelEffortInWords = modelEffortInWords;
   protected readonly neverBegan = neverBegan;
   protected readonly requestInWords = requestInWords;
   protected readonly askedInWords = askedInWords;
@@ -449,6 +536,19 @@ export class DeskConversation {
   /** The harness that is being chosen, until the service answers. */
   private readonly picked = signal<string | null>(null);
   protected readonly next = computed(() => this.picked() ?? this.desk()?.nextHarness);
+
+  /** Unsaved per-harness model/effort edits, keyed by harness code. */
+  private readonly drafts = signal<
+    Readonly<Record<string, { readonly model?: string; readonly effort?: string }>>
+  >({});
+  /** The harness whose model/effort save is in flight. */
+  protected readonly savingHarness = signal<string | null>(null);
+  private pendingConfig: {
+    readonly harness: DeskHarnessOption['harness'];
+    readonly displayName: string;
+    readonly model: string;
+    readonly effort: string;
+  } | null = null;
 
   /** The desk that the open question is about; null while nothing is asked. */
   private readonly asked = signal<string | null>(null);
@@ -531,6 +631,53 @@ export class DeskConversation {
     void this.send('choose');
   }
 
+  protected draftModel(option: DeskHarnessOption): string {
+    return this.drafts()[option.harness]?.model ?? option.model ?? '';
+  }
+
+  protected draftEffort(option: DeskHarnessOption): string {
+    return this.drafts()[option.harness]?.effort ?? option.effort ?? '';
+  }
+
+  protected setDraftModel(harness: string, model: string): void {
+    this.drafts.update((all) => ({ ...all, [harness]: { ...all[harness], model } }));
+  }
+
+  protected setDraftEffort(harness: string, effort: string): void {
+    this.drafts.update((all) => ({ ...all, [harness]: { ...all[harness], effort } }));
+  }
+
+  protected isDirty(option: DeskHarnessOption): boolean {
+    return (
+      this.draftModel(option).trim() !== (option.model ?? '').trim() ||
+      this.draftEffort(option).trim() !== (option.effort ?? '').trim()
+    );
+  }
+
+  protected harnessChoices(option: DeskHarnessOption) {
+    return choicesFor(this.catalogue(), option.harness, this.draftModel(option));
+  }
+
+  protected harnessEffortOptions(option: DeskHarnessOption): readonly string[] {
+    return effortOptions(this.harnessChoices(option), this.draftEffort(option));
+  }
+
+  protected textOfEvent(event: Event): string {
+    return (event.target as HTMLInputElement | HTMLSelectElement).value;
+  }
+
+  protected saveConfig(option: DeskHarnessOption): void {
+    const choices = this.harnessChoices(option);
+    this.pendingConfig = {
+      harness: option.harness,
+      displayName: option.displayName,
+      model: this.draftModel(option).trim(),
+      effort: choices.effortApplies ? this.draftEffort(option).trim() : '',
+    };
+    this.savingHarness.set(option.harness);
+    void this.send('configure');
+  }
+
   private open(): void {
     const desk = this.desk();
     if (!desk) return;
@@ -560,8 +707,19 @@ export class DeskConversation {
       if (desk) this.read.set(desk);
       this.asked.set(null);
       if (write === 'keep' && !desk?.request) this.said.set('This desk stays.');
-      // The pressed button is gone; a radio keeps the focus.
-      if (write !== 'choose') this.focus(desk?.request ? this.waiting : this.facts);
+      if (write === 'configure' && this.pendingConfig) {
+        const { harness, displayName } = this.pendingConfig;
+        this.drafts.update((all) => {
+          const rest = { ...all };
+          delete rest[harness];
+          return rest;
+        });
+        this.said.set(`Saved ${displayName} settings.`);
+      }
+      // The pressed button is gone; a radio or inline save keeps focus.
+      if (write !== 'choose' && write !== 'configure') {
+        this.focus(desk?.request ? this.waiting : this.facts);
+      }
     } catch (failure) {
       const refused = deskRefusal(write, failure);
       if (refused.forbidden) {
@@ -575,6 +733,8 @@ export class DeskConversation {
       this.read.reload();
     } finally {
       this.picked.set(null);
+      this.savingHarness.set(null);
+      this.pendingConfig = null;
       this.busy.set(null);
     }
   }
@@ -585,6 +745,16 @@ export class DeskConversation {
         return this.choosing.run({
           path: DESK,
           body: { harness: this.picked() as DeskHarnessOption['harness'] },
+        });
+      case 'configure':
+        return this.choosing.run({
+          path: DESK,
+          body: {
+            harness: this.pendingConfig!.harness,
+            model: this.pendingConfig!.model,
+            effort: this.pendingConfig!.effort,
+            keepHarness: true,
+          },
         });
       case 'keep':
         return this.keeping.run({ path: DESK });
