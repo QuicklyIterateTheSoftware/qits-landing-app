@@ -215,6 +215,43 @@ describe('ContainerUse', () => {
     expect(fresh.element.querySelector('[data-gone]')?.textContent).toContain('Not known yet');
   });
 
+  // As it was live on 2026-12-30: release 2026.1230.122914 of qits-gateway changed nothing that its
+  // container runs, so the one of the commit before went on.
+  it('says that a release runs on the containers of an earlier version, and shows those', async () => {
+    const before = 'a6e830f25fbb0c5d1f0f4c1f5f0f8b7d2c3e4a51';
+    const answer = twoVersions([container('kept', { version: before })]);
+    answer.owners[0].containers.pop();
+    const { element } = await show(
+      { kind: 'deployment', owned: 'qits-gateway', version: 'b'.repeat(40), expected: true },
+      answer,
+    );
+    expect(element.querySelector('[data-gone]')?.textContent).toContain(
+      'It runs on the containers of an earlier version.',
+    );
+    const whole = element.querySelector('[data-whole]')!;
+    expect(rowsOf(whole.querySelector('ul'))[0]).toContain('box-kept alpha · a6e830f25f');
+    expect(whole.textContent).not.toContain(before);
+  });
+
+  it('does not take all containers for those of a version whose commit is not known', async () => {
+    const { element } = await show(
+      { kind: 'deployment', owned: 'shop', version: null, expected: true },
+      twoVersions([container('new', { version: '2' })], {}),
+    );
+    expect(element.querySelector('[data-gone]')?.textContent).toContain('is not known');
+    expect(element.querySelectorAll('app-use-figures')).toHaveLength(1);
+    expect(element.querySelector('[data-whole] app-use-figures')).not.toBeNull();
+  });
+
+  it('does not say that the version of now no longer runs while it starts again', async () => {
+    const { element } = await show(
+      { kind: 'deployment', owned: 'shop', version: '1', expected: true },
+      twoVersions([]),
+    );
+    const idle = element.querySelector('[data-idle]')?.textContent;
+    expect(idle).toContain('None of its containers runs at the moment.');
+  });
+
   it('tells a container that is not heard of from one that ended', async () => {
     const silent = container('b', {
       node: 'beta',
@@ -305,6 +342,9 @@ describe('ContainerUse', () => {
       owners: [],
     });
     expect(bound.text()).toBe('You may not see what it uses.');
+    TestBed.resetTestingModule();
+    const nothing = await show(inputs, { measuredAt: null, deploymentsOnly: true, owners: [] });
+    expect(nothing.text()).toBe('');
     TestBed.resetTestingModule();
     const deployment = await show(
       { kind: 'deployment', owned: 'shop' },

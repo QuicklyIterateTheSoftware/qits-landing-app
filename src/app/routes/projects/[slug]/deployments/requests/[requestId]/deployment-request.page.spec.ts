@@ -60,11 +60,14 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
     let streams: FakeLiveStreams;
     /** What was asked of the use of its containers. */
     let usage: string[];
+    /** The answer to that. */
+    let used: object;
     const releaseReload = vi.fn();
     const recorded = (state: string) => deploymentsGoldenMaster(state, 'getDeploymentRequest');
 
     beforeEach(() => {
       events = new Subject<DomainEvent>();
+      used = { owners: [] };
       streams = new FakeLiveStreams();
       streams.exist = false;
       releaseReload.mockReset();
@@ -142,7 +145,7 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
         else read.flush(services);
       }
       usage = reads('/observability/api/memory/containers').map((read) => {
-        read.flush({ owners: [] });
+        read.flush(used);
         return read.request.urlWithParams;
       });
       await settle();
@@ -208,6 +211,44 @@ describe.skipIf(!isRecorded(DEPLOYED, 'getDeploymentRequest', deploymentsGoldenM
       const { applicationName } = recorded(DEPLOYED).deploymentRequest;
       expect(usage).toHaveLength(1);
       expect(usage[0]).toContain(`?kind=deployment&id=${applicationName}`);
+    });
+
+    it('knows its containers by the commit of the deployment, not by the release version (nodes-146)', async () => {
+      const { deployment, deploymentRequest } = recorded(DEPLOYED);
+      expect(deployment.commitSha).not.toBe(deploymentRequest.version);
+      const container = (id: string, version: string) => ({
+        id,
+        name: `box-${id}`,
+        node: 'alpha',
+        version,
+        state: 'running',
+        seenAt: '2026-12-30T11:00:05Z',
+        use: { running: 1, oomKills: 0, limitHits: 0 },
+      });
+      const versions = [deployment.commitSha, 'b'.repeat(40)].map((version) => ({
+        version,
+        use: { running: 1, oomKills: 0, limitHits: 0 },
+      }));
+      used = {
+        measuredAt: '2026-12-30T11:00:05Z',
+        owners: [
+          {
+            kind: 'deployment',
+            id: deploymentRequest.applicationName,
+            use: { running: 2, oomKills: 0, limitHits: 0 },
+            versions,
+            containers: [
+              container('own', versions[0].version),
+              container('old', versions[1].version),
+            ],
+          },
+        ],
+      };
+      const { element } = await render(DEPLOYED);
+      const [own, all] = [...element.querySelectorAll('app-container-use app-use-figures')];
+      expect(own.textContent).toContain('on alpha');
+      expect(own.querySelector('ul')).toBeNull();
+      expect(all.querySelectorAll('li')).toHaveLength(2);
     });
 
     it('asks nothing of it before a deployment (nodes-146)', async () => {

@@ -59,7 +59,7 @@ import { UseRow } from './use-row';
           </dd>
         }
       </dl>
-      @if (containers().length > 1 || silent().length) {
+      @if (named() || containers().length > 1 || silent().length) {
         @if (present().length) {
           <ul [class]="list" aria-label="Its containers">
             @for (container of present(); track container.id) {
@@ -95,6 +95,8 @@ export class UseFigures {
   readonly idle = input.required<string>();
   /** The field that all figures come from, when they are not the owner's own `use`. */
   readonly from = input<readonly 'versions'[]>();
+  /** Name also the only container: it is another one than the page is about. */
+  readonly named = input(false);
   /** Without red: a kill in here is no news of what the page shows. */
   readonly calm = input(false);
 
@@ -110,7 +112,7 @@ export class UseFigures {
   /** The node, when it is one container that is shown by its sum only. */
   protected readonly on = computed(() => {
     const [only, more] = this.containers();
-    return only?.node && !more ? ` on ${only.node}` : '';
+    return only?.node && !more && !this.named() ? ` on ${only.node}` : '';
   });
   protected readonly silence = computed(() => {
     const silent = this.silent();
