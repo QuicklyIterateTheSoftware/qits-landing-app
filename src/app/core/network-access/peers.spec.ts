@@ -1,89 +1,35 @@
+import { describe, expect, it } from 'vitest';
 import {
   ADD_FORBIDDEN,
   addDeviceRefusal,
-  configState,
-  managementOf,
+  DEVICE_NAME_RULE,
   isDeviceName,
-  networkAccessRefusal,
-  REVOKE_FORBIDDEN,
+  PEER_FILTERS,
+  REMOVE_FORBIDDEN,
 } from './peers';
-import type { PeerEntry } from './peers.consumes';
 
-const DEVICE = 'a device peer behind an announced private edge';
-const NODE = 'a joined node';
-
-describe('managementOf', () => {
-  it('reads management, else a NODE is the platform’s and any other peer a person’s', () => {
-    expect(managementOf({ kind: 'DEVICE', management: 'CLI' })).toBe('CLIENT');
-    expect(managementOf({ kind: 'DEVICE', management: 'CLIENT' })).toBe('CLIENT');
-    expect(managementOf({ kind: 'NODE' })).toBe('PLATFORM');
-    expect(managementOf({ kind: 'DEVICE' })).toBe('MANUAL');
+describe('peers helpers', () => {
+  it('offers all, mine and removed filters', () => {
+    expect(PEER_FILTERS).toEqual(['all', 'mine', 'removed']);
   });
-});
 
-describe('configState', () => {
-  it('asks a person to download again only for a peer managed by hand', () => {
-    const stale = { status: 'ACTIVE', configCurrent: false };
-    expect(configState({ ...stale, management: 'MANUAL' })?.hint).toBe(
-      'Download the config again.',
-    );
-    expect(configState({ ...stale, management: 'CLI' })?.hint).not.toMatch(/download/i);
-    expect(configState({ ...stale, management: 'CLIENT' })?.hint).toBe(
-      'The qits client on that device brings it up to date.',
-    );
-    expect(configState({ ...stale, kind: 'NODE' })?.hint).not.toMatch(/download/i);
-    expect(configState({ status: 'ACTIVE', configCurrent: true })).toEqual({
-      current: true,
-      hint: '',
-    });
-    expect(configState({ status: 'REVOKED', configCurrent: false })).toBeUndefined();
+  it('validates device names as DNS labels', () => {
+    expect(isDeviceName('phone')).toBe(true);
+    expect(isDeviceName('pixel-8-pro')).toBe(true);
+    expect(isDeviceName('a')).toBe(true);
+    expect(isDeviceName('')).toBe(false);
+    expect(isDeviceName('-bad')).toBe(false);
+    expect(isDeviceName('bad-')).toBe(false);
+    expect(isDeviceName('Bad_Name')).toBe(false);
+    expect(isDeviceName('a'.repeat(64))).toBe(false);
+    expect(DEVICE_NAME_RULE).toContain('DNS label');
   });
-});
 
-describe('networkAccessRefusal', () => {
-  it('says the credential’s refusal on a 403, else what the status means', () => {
-    expect(networkAccessRefusal(undefined, 403, REVOKE_FORBIDDEN)).toBe(REVOKE_FORBIDDEN);
-    expect(networkAccessRefusal(undefined, 404, REVOKE_FORBIDDEN)).toBe(
-      'The peer no longer exists.',
-    );
-    expect(networkAccessRefusal(undefined, 409, REVOKE_FORBIDDEN)).toBe(
-      'No private edge has announced itself yet.',
-    );
-    expect(networkAccessRefusal({ message: 'Nope.' }, 500, REVOKE_FORBIDDEN)).toBe('Nope.');
-    expect(networkAccessRefusal(undefined, 500, REVOKE_FORBIDDEN)).toBe(
-      'The service refused it (HTTP 500).',
-    );
-    expect(networkAccessRefusal(undefined, undefined, REVOKE_FORBIDDEN)).toBe(
-      'The service is unreachable.',
-    );
-  });
-});
-
-describe('addDeviceRefusal', () => {
-  it('says the service’s own words on a 400 or a 409, and the credential’s refusal on a 403', () => {
-    const name =
-      'name must be a DNS label: lower-case letters, digits and inner dashes, at most 63';
-    expect(addDeviceRefusal({ message: name }, 400)).toBe(name);
-    expect(addDeviceRefusal({ message: 'you already have an active peer of this name' }, 409)).toBe(
-      'you already have an active peer of this name',
-    );
-    expect(addDeviceRefusal({ message: 'the tunnel address pool is exhausted' }, 409)).toBe(
-      'the tunnel address pool is exhausted',
-    );
+  it('formats device refusals', () => {
     expect(addDeviceRefusal(undefined, 403)).toBe(ADD_FORBIDDEN);
-    // Not the private edge's 409, which is the config read's.
-    expect(addDeviceRefusal(undefined, 409)).toBe('The service refused it (HTTP 409).');
+    expect(addDeviceRefusal(undefined, 403, REMOVE_FORBIDDEN)).toBe(REMOVE_FORBIDDEN);
+    expect(addDeviceRefusal({ message: 'name already taken' }, 409)).toBe('name already taken');
+    expect(addDeviceRefusal(undefined, 500)).toBe('The service refused it (HTTP 500).');
     expect(addDeviceRefusal(undefined, undefined)).toBe('The service is unreachable.');
-  });
-});
-
-describe('isDeviceName', () => {
-  it('takes a DNS label, as the service does', () => {
-    for (const name of ['laptop', 'a', 'my-phone-2', 'x'.repeat(63)]) {
-      expect(isDeviceName(name)).toBe(true);
-    }
-    for (const name of ['', 'Laptop', '-phone', 'phone-', 'my phone', 'my_phone', 'x'.repeat(64)]) {
-      expect(isDeviceName(name)).toBe(false);
-    }
   });
 });

@@ -14,7 +14,6 @@ export type PlatformApp =
   | 'egress'
   | 'artifacts'
   | 'system'
-  | 'network-access'
   | 'observability'
   | 'orchestrator'
   | 'toggles'
@@ -37,7 +36,6 @@ export const HOST_LABELS: Readonly<Record<PlatformApp, string>> = {
   egress: 'egress',
   artifacts: 'registry',
   system: 'system',
-  'network-access': 'network-access',
   observability: 'observability',
   orchestrator: 'orchestrator',
   toggles: 'toggles',

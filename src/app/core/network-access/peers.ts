@@ -1,9 +1,6 @@
-import type { PeerEntry } from './peers.consumes';
-
 /**
- * The Network access pane's helpers (epic qits-1977): its filters, how a refusal reads, and Add
- * device's name rule (qits-2262). The reads, the writes and the configs are operations (`peers.operations.ts`, qits-2146), which the
- * pane reads through `qitsResource` and writes through `qitsMutation`.
+ * The Network access page's helpers: its filters, how a refusal reads, and Add device's name rule
+ * (qits-2262).
  */
 
 /** The page's filters: what is connected, the visitor's own of it, and what was removed. */
@@ -12,21 +9,15 @@ export const PEER_FILTERS = ['all', 'mine', 'removed'] as const;
 /** One of {@link PEER_FILTERS}. */
 export type PeerFilter = (typeof PEER_FILTERS)[number];
 
-/** The 403 a revoke answers a credential without a writing role (`qits:agent`, a viewer). */
-export const REVOKE_FORBIDDEN = 'Your credential may not revoke peers.';
-
 /** The 403 a removal answers a person who may not remove the device. */
 export const REMOVE_FORBIDDEN = 'Only an administrator may remove it there.';
-
-/** The 403 a config read answers a credential that may not read the peer's config. */
-export const CONFIG_FORBIDDEN = 'Your credential may not read this peer’s config.';
 
 /** The 403 an add answers a credential that may not add devices. */
 export const ADD_FORBIDDEN = 'Your credential may not add devices.';
 
 /**
- * A device's name, as the service checks it (`PeerValidation.NAME`): a DNS label of lower-case
- * letters, digits and inner dashes, at most 63 characters.
+ * A device's name, as the service checks it: a DNS label of lower-case letters, digits and inner
+ * dashes, at most 63 characters.
  */
 export const DEVICE_NAME = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
 
@@ -40,27 +31,8 @@ export function isDeviceName(name: string): boolean {
 }
 
 /**
- * Asks Angular's `HttpRequest` for the body as text: the generated options do not name
- * `responseType`, but the client hands every option to the request's init, which reads it.
- */
-export const AS_TEXT = { responseType: 'text' } as const;
-
-/** Why a write or a read was refused, for a person. The service sends no body on a 403. */
-export function networkAccessRefusal(
-  error: unknown,
-  httpStatus: number | undefined,
-  forbidden: string,
-): string {
-  if (httpStatus === 403) return forbidden;
-  if (httpStatus === 404) return 'The peer no longer exists.';
-  if (httpStatus === 409) return 'No private edge has announced itself yet.';
-  return messageOf(error) ?? refusedWithout(httpStatus);
-}
-
-/**
- * Why an add was refused, for a person (qits-2262): a 400 or a 409 in the service's own words (a
- * bad name or key; a key or a name already active, a full address pool), a 403 `ADD_FORBIDDEN`.
- * Unlike {@link networkAccessRefusal}, a 409 here is not about the private edge.
+ * Why an add or removal was refused, for a person: a 400 or a 409 in the service's own words (a
+ * bad name or key; a key or a name already active, a full address pool), a 403 `forbidden`.
  */
 export function addDeviceRefusal(
   error: unknown,
@@ -83,41 +55,4 @@ function refusedWithout(httpStatus: number | undefined): string {
   return httpStatus
     ? `The service refused it (HTTP ${httpStatus}).`
     : 'The service is unreachable.';
-}
-
-/**
- * Who keeps a peer's config current (qits-3503): PLATFORM is a machine, no device. CLIENT is a
- * qits client: the CLI's `qits network-access up`, or the qits Android app (qits-2749).
- */
-export type PeerManagement = 'PLATFORM' | 'CLIENT' | 'MANUAL';
-
-/**
- * Who keeps `peer`'s config current: its `management`, or for a service older than qits-3503, a
- * NODE the platform and any other peer a person. The service answers CLIENT, and a release before
- * qits-2749 answered CLI for the same thing: both are CLIENT.
- */
-export function managementOf(peer: PeerEntry): PeerManagement {
-  const management = peer.management;
-  if (management === 'CLI' || management === 'CLIENT') return 'CLIENT';
-  if (management === 'PLATFORM' || management === 'MANUAL') return management;
-  return peer.kind === 'NODE' ? 'PLATFORM' : 'MANUAL';
-}
-
-/**
- * A peer's config state, for its row. A revoked peer has none. `hint` says who acts when the
- * config is not current; only a peer managed by hand asks a person to download it again.
- */
-export function configState(
-  peer: PeerEntry,
-): { readonly current: boolean; readonly hint: string } | undefined {
-  if (peer.status !== 'ACTIVE') return undefined;
-  if (peer.configCurrent !== false) return { current: true, hint: '' };
-  switch (managementOf(peer)) {
-    case 'PLATFORM':
-      return { current: false, hint: 'Its runner brings it up to date.' };
-    case 'CLIENT':
-      return { current: false, hint: 'The qits client on that device brings it up to date.' };
-    default:
-      return { current: false, hint: 'Download the config again.' };
-  }
 }
