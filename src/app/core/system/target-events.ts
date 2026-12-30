@@ -3,7 +3,7 @@
  * connection coming up or dropping refreshes `connected`; a rename changes its name.
  *
  * Not the leases: `TargetLeaseChanged` tells only of those that ended (qits-5566), so what they move
- * (`used`, `releaseMemory`, the queued count, a target's leases) is read by the clock,
+ * (`used`, a target's leases) is read by the clock,
  * {@link TARGETS_POLL_MS}.
  */
 export const TARGET_EVENTS = ['TargetConnectionChanged', 'TargetRenamed'] as const;

@@ -24,7 +24,6 @@ import {
   OWN_RESERVE,
   QUARANTINED,
   REGISTERED_RUNNER,
-  RUNNING_RELEASE_LEASE,
   SIZED_BY_MEMORY,
   WITHOUT_ARTIFACTS_MIRROR,
   WITHOUT_IMAGE_MIRROR,
@@ -40,8 +39,6 @@ const TARGET = `${LIST}/${ID}`;
 const LEASES = `/system/api/leases?targetId=${ID}`;
 /** Every target's release preparer, read when a card's Leases open (qits-4253). */
 const PREPARERS = '/release/api/preparers';
-/** The RELEASE leases queued for release memory, read once for every card (qits-3532). */
-const CAPACITY = '/system/api/targets/capacity?slotType=RELEASE';
 /** The target's ad hoc maintenance window, and its recurring ones (qits-3705). */
 const MAINTENANCE = `${TARGET}/maintenance`;
 const SCHEDULES = `${MAINTENANCE}/schedules`;
@@ -87,13 +84,6 @@ interface FakeStream {
  * turns it on with "a target without an image mirror"'s patch (`edit-image-mirror`), and Reset
  * image cache is asked and kept (`confirm-reset-images`), resets with that state's reset, and says
  * a refusal on the card.
- * Release memory (qits-3532): every recorded list says the target offers none, so each card's
- * release row reads `none`, and the queued count is "a running release lease"'s (0), read with the
- * list. The Edit's release memory is said wrong under it (`edit-release-invalid`), refused above
- * the node's memory (`edit-refused-release`, RELEASE_MEMORY_EXCEEDS_MEMORY) and refused for want
- * of a role (403), all statuses only; no recording patches it, so a Save that lands, a card
- * offering release memory and a target's RELEASE leases are the plain spec's
- * (`target-card.spec.ts`).
  *
  * Maintenance (qits-3705): a target in an ad hoc window, holding a schedule, is "a target with a
  * maintenance schedule"'s list (`maintenance`); Start maintenance is "a connected target"'s
@@ -108,8 +98,8 @@ interface FakeStream {
  * list holds the preparer's own lease, so that no table lists it is the plain spec's.
  *
  * On a phone the leases table scrolls sideways in its card (qits-4374): `leases` shows its start,
- * `leases-end` its end. The recorded leases hold 36 character refs and a long owner, but no detail
- * and no RELEASE lease, so those long values are the plain spec's.
+ * `leases-end` its end. The recorded leases hold 36 character refs and a long owner, but no detail,
+ * so those long values are the plain spec's.
  *
  * The shell's outcomes are shot once (`shootShellMenus`). The live stream (`EVENT_SOURCE`, the
  * transport seam) is fed a `TargetConnectionChanged` by hand; what the leases move is read by the
@@ -146,13 +136,10 @@ describe('SystemTargetsPage (screenshots)', () => {
   });
 
   afterEach(async () => {
-    // A test that never answers the list (a read still open, a 403) leaves the queued count's
-    // read open too: it is not what the test is about.
-    http.match((request) => request.urlWithParams === CAPACITY);
     // The shell's machines menu reads the nodes again every 15 s, so a test that moves the
     // clock that far may leave such a read open.
     http.match((request) => request.url === '/nodes/api/resources');
-    // So are the list and an open Leases (qits-5566).
+    // So may the list and an open Leases (qits-5566).
     http.match(
       ({ method, url, urlWithParams }) =>
         method === 'GET' && (url === LIST || url === PREPARERS || urlWithParams === LEASES),
@@ -176,17 +163,11 @@ describe('SystemTargetsPage (screenshots)', () => {
       // A read again by the clock gives way to the one a press asks for.
       .filter((read) => !read.cancelled);
 
-  /**
-   * Answers the list read from `state`'s recording, and the queued count's open read (qits-3532)
-   * from "a running release lease"'s: 0 queued.
-   */
+  /** Answers the list read from `state`'s recording. */
   async function answer(opened: OpenedRoute, state: string) {
     const [read, ...more] = reads();
     expect(more).toHaveLength(0);
     read.flush(await goldenMaster(state, 'listTargets', SYSTEM));
-    for (const count of http.match((request) => request.urlWithParams === CAPACITY)) {
-      count.flush(await goldenMaster(RUNNING_RELEASE_LEASE, 'getTargetCapacity', SYSTEM));
-    }
     await opened.settled();
   }
 
@@ -240,8 +221,8 @@ describe('SystemTargetsPage (screenshots)', () => {
         .map((row) => row.textContent?.trim());
       expect(slots[1]).toMatch(/workspace\s*1\s*2\s*—/);
       expect(slots[2]).toMatch(/desk\s*1\s*1\s*—/);
-      // Release memory (qits-3532) is a row of its own, as memory; the recorded target offers none.
-      expect(slots[3]).toMatch(/^release\s*none$/);
+      // No row of release memory (qits-6002).
+      expect(slots).toHaveLength(3);
       await expect.element(card.getByText('Passed', { exact: true })).toBeVisible();
       // The recorded memory reports nothing yet, so no Memory or Host memory line; the node memory
       // reserve is the service's own figure, there from the start.
@@ -576,70 +557,11 @@ describe('SystemTargetsPage (screenshots)', () => {
     },
   );
 
-  it.each(WIDTHS)(
-    'release memory that is no whole number of MB is said under it, and Save sends nothing (%s)',
-    async (width) => {
-      const { opened, card } = await render(DECLARED);
-      await card.getByRole('button', { name: 'Edit', exact: true }).click();
-      const form = card.getByRole('form', { name: 'Edit lab' });
-      const release = form.getByRole('textbox', { name: 'Release memory (MB)' });
-      // The recorded target offers none: the field is empty, and Offer none has nothing to clear.
-      await expect.element(release).toHaveValue('');
-      await expect.element(form.getByRole('button', { name: 'Offer none' })).toBeDisabled();
-      await userEvent.fill(release, '8 GB');
-      await opened.settled();
-      const said = 'Release memory is a whole number of MB, 0 or more.';
-      await expect.element(form).toMatchTextContent(said);
-      await expect.element(release).toHaveAttribute('aria-invalid', 'true');
-      await expect.element(release).toHaveAccessibleDescription(said);
-      await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
-      await shootWidth(opened.frame, 'edit-release-invalid', width, 'ERROR');
-      // Offer none empties the field again: nothing to send.
-      await form.getByRole('button', { name: 'Offer none' }).click();
-      await expect.element(release).toHaveValue('');
-      expect(form.getByText(said).elements()).toHaveLength(0);
-      await expect.element(form.getByRole('button', { name: 'Save' })).toBeDisabled();
-      expect(http.match((request) => request.method === 'PATCH')).toHaveLength(0);
-    },
-  );
-
-  it.each(WIDTHS)(
-    'edit-target sent: release memory above the node’s memory is refused under it (%s)',
-    async (width) => {
-      const { opened, card } = await render(DECLARED);
-      await card.getByRole('button', { name: 'Edit', exact: true }).click();
-      const form = card.getByRole('form', { name: 'Edit lab' });
-      const release = form.getByRole('textbox', { name: 'Release memory (MB)' });
-      await userEvent.fill(release, '64000');
-      await form.getByRole('button', { name: 'Save' }).click();
-      await opened.idle();
-      const patch = one('PATCH', TARGET);
-      expect(patch.request.body).toEqual({ releaseMemory: 64000 });
-      const message =
-        'Target lab holds at most 7000 MB of release memory (its memory less its node memory' +
-        ' reserve), not 64000';
-      patch.flush(
-        { code: 'RELEASE_MEMORY_EXCEEDS_MEMORY', message },
-        { status: 400, statusText: 'Bad Request' },
-      );
-      await opened.settled();
-      expect(reached()).toEqual(['edit-target:sent']);
-      // Said once, under the release memory, in the service's words; the draft stays open.
-      await expect.element(form.getByRole('alert')).toHaveTextContent(message);
-      await expect.element(card.getByRole('alert')).toHaveTextContent(message);
-      await expect.element(release).toHaveAccessibleDescription(message);
-      await expect.element(release).toHaveAttribute('aria-invalid', 'true');
-      await expect.element(release).toHaveValue('64000');
-      expect(reads()).toHaveLength(0);
-      await shootWidth(opened.frame, 'edit-refused-release', width, 'ERROR');
-    },
-  );
-
-  it('edit-target sent: release memory set without the write role is refused on the card', async () => {
+  it('edit-target sent: an edit without the write role is refused on the card', async () => {
     const { opened, card } = await render(DECLARED);
     await card.getByRole('button', { name: 'Edit', exact: true }).click();
     const form = card.getByRole('form', { name: 'Edit lab' });
-    await userEvent.fill(form.getByRole('textbox', { name: 'Release memory (MB)' }), '8000');
+    await userEvent.fill(form.getByRole('textbox', { name: 'Description' }), 'rebuilt');
     await form.getByRole('button', { name: 'Save' }).click();
     await opened.idle();
     one('PATCH', TARGET).flush(null, { status: 403, statusText: 'Forbidden' });
@@ -1520,14 +1442,11 @@ describe('SystemTargetsPage (screenshots)', () => {
     await answer(opened, CONNECTED_WITH_LEASES);
   });
 
-  it('reads the list and the queued release count again every 5 s (qits-5566)', async () => {
+  it('reads the list again every 5 s (qits-5566)', async () => {
     const pass = movableClock();
     const { opened } = await render();
     await pass(TARGETS_POLL_MS);
     await opened.idle();
-    const counts = http.match((request) => request.urlWithParams === CAPACITY);
-    expect(counts).toHaveLength(1);
-    counts[0].flush(await goldenMaster(RUNNING_RELEASE_LEASE, 'getTargetCapacity', SYSTEM));
     await answer(opened, CONNECTED_WITH_LEASES);
   });
 });

@@ -820,8 +820,8 @@ others' paths), so the ids are not read. The time of the last contact changes wi
 as old as the last read.
 
 Since qits-5342 a node on qits-release's list (`GET /release/api/placement-nodes`) runs its releases in
-containers of nodes-control, no longer as leases of its target. So for such a node the leases of the
-Targets page show no running release; the containers do (`qits nodes containers list`: one per request,
+containers of nodes-control, no longer as leases of its target. So the Targets page shows no release
+lease and no release memory (qits-6002); the containers do (`qits nodes containers list`: one per request,
 the preparer, the keeper of the files and the shared image builder). A step's node is still `targetName`.
 
 A joined node's memory, CPU and storage (qits-5331) come from `NODE_RESOURCES` (`listNodeResources`), one
@@ -1155,11 +1155,7 @@ in the server's order (`li[app-target-card]`, `patterns/system/target-card/`, th
 input): name, description and hostname; Connected / Disconnected, since when or last seen
 (`formatRelativeTime`), the runner's version; a Quarantined chip with its reason and time and
 Greenlight, only while quarantined; slots used of the total, and per type used, reserved and
-maximum (`—`: no ceiling; `core/system/target-rows.ts`), then the release row (qits-3532,
-`core/system/release-memory.ts`): the release memory the target offers to RELEASE leases, as memory
-(`4000 / 8000 MB leased · 4000 MB free`, then `· 2 leases wait for release memory` from the page's
-one `RELEASE_CAPACITY` read, `getTargetCapacity?slotType=RELEASE`, since a queued lease has no target
-until granted), or a quiet `none`; each harness's sign-in (PRESENT / ABSENT
+maximum (`—`: no ceiling; `core/system/target-rows.ts`); each harness's sign-in (PRESENT / ABSENT
 / UNKNOWN, when checked), Check sign-in, the harness's sign-in flow (`app-target-sign-in`,
 `patterns/system/target-sign-in/`) and its manual `loginCommand` / `kimiLoginCommand` / `agyLoginCommand` behind a
 disclosure with Copy (`app-copy-text`, `patterns/workspaces/copy-text/`); the last health check and
@@ -1177,18 +1173,15 @@ and the next builds there fetch everything again, then `TARGET_MIRROR_RESET` wit
 whether it is on or off: asked first, saying the next build on this target pulls its base images
 from the platform again, then `TARGET_MIRROR_RESET` with `{"mirror":"images"}`); Leases reading
 `TARGET_LEASES` (`listLeases?targetId=`, `core/system/leases.operations.ts`) on opening ("This
-target holds no leases." when none; its RELEASE leases in a table of their own, Release leases:
-work key, step `ownerRef`, the MB held, state as a chip, a QUEUED one "Queued · waits for release
-memory", and age from the grant or, queued, the request; the lease with `role` `PREPARER` is in no
-table but a block above them, `app-target-preparer`, qits-4253: qits-release's
+target holds no leases." when none; a RELEASE lease is not listed, qits-6002, `slotLeases` in
+`core/system/target-leases.ts`; the lease with `role` `PREPARER` is a block above them, `app-target-preparer`, qits-4253: qits-release's
 `RELEASE_PREPARERS`, `getReleasePreparers`, cut to the target by its name, read when Leases open and again
 every 5 s while it is on a visible page (`PREPARERS_EVERY_MS`, qits-5566); state, memory, the steps that run or
 wait there and the last that ended, in the words of `core/release/preparers.ts`; one that holds
 memory without a step is never called idle, as an image push runs there unlisted; a 503 says so and
 leaves the leases; a preparer whose target is gone has no card and is shown nowhere; on a phone
-each leases table scrolls sideways in its own box, qits-4374); Edit (description, reservations, slots
-ceiling, node memory reserve, release memory in whole MB, `{"releaseMemory": n}`, emptied, 0 or
-**Offer none** `null`, the Git mirror checkbox, `{"gitMirror": true|false}`, the Artifacts mirror checkbox,
+the leases table scrolls sideways in its own box, qits-4374); Edit (description, reservations, slots
+ceiling, node memory reserve, the Git mirror checkbox, `{"gitMirror": true|false}`, the Artifacts mirror checkbox,
 `{"artifactsMirror": true|false}`, and the Image mirror checkbox, `{"imageMirror": true|false}`,
 in the same PATCH; Save sends only what changed, `targetPatch`), Rotate registration
 token (an optional slots total 0..1024, then the new one-time install line), and Delete, asked on
@@ -1220,16 +1213,15 @@ Every write is an outcome of its own (`declare-target`, `edit-target`, `rotate-t
 `request-target-login-check`, `start-target-sign-in`, `submit-target-sign-in-code`,
 `cancel-target-sign-in`), and a refusal stays on the card in the page's words
 (`core/system/target-refusals.ts`: `TARGET_NAME_TAKEN`, `RESERVATIONS_EXCEED_TOTAL`,
-`MAXIMUM_BELOW_RESERVATION`, `RELEASE_MEMORY_EXCEEDS_MEMORY` and a release memory it cannot read,
-said verbatim under the release memory, `TARGET_BUSY`, `TARGET_UNAVAILABLE`, `SIGN_IN_RUNNING`,
+`MAXIMUM_BELOW_RESERVATION`, `TARGET_BUSY`, `TARGET_UNAVAILABLE`, `SIGN_IN_RUNNING`,
 `SIGN_IN_NOT_AWAITING_CODE`, `SIGN_IN_NOT_FOUND`, a 403's admin role, a 503's commissioning).
 `[]` is "No targets are declared yet." with the form still shown; a 403 names the read roles; any
 other failure says the targets could not be read, with Retry. Staleness: the list's `refreshOn`,
 `TARGET_EVENTS`, `TargetDeleted`, `TargetOomKilled`, `TargetMaintenanceStarted` and
 `TargetMaintenanceEnded` → the whole list, debounced 1 s; what the
-leases move is told by no event (qits-5566), so the list, the queued release count and an open Leases
+leases move is told by no event (qits-5566), so the list and an open Leases
 are read again every 5 s while the tab is shown (`pollRead`, `TARGETS_POLL_MS`). A
-created, patched (release memory included) or greenlit target, a rotated token and a health check's result publish no event:
+created, patched or greenlit target, a rotated token and a health check's result publish no event:
 the page reads the list again after each of its own writes, and Refresh covers a change made
 elsewhere (the CLI, another person). A sign-in that has not settled is read again every 2 s
 (`pollWhile`, above), never otherwise. The pact (`targets.operations.pact.spec.ts`;
@@ -1244,10 +1236,8 @@ on in "a target without an artifacts mirror" and off in "a target keeping an art
 its cache reset (202, `reset-target-artifacts`) in both, `[].artifactsMirror` bound only where the
 list's recording holds it (those interactions skip themselves until the `@qits/system-golden-masters`
 pin records qits-3004's states), with the two checks' 409 TARGET_UNAVAILABLE as refusal rows, and their 202s in "a connected
-target"; `[].releaseMemory` bound in every list, null in every pinned recording, and the queued
-release count (`show-release-queue`) in "a running release lease" with its bearer; no pinned state
-lists a target offering release memory, patches it, or lists a RELEASE lease by `targetId`, so
-those are the plain spec's (`target-card.spec.ts`); greenlight in "a quarantined target"; a rotation in "a registered runner"; a sign-in
+target"; no pinned state lists a RELEASE lease by `targetId`, so that none is shown is the plain
+spec's (`target-card.spec.ts`); greenlight in "a quarantined target"; a rotation in "a registered runner"; a sign-in
 started in "a connected target", and followed, given its code and cancelled in "a connected target
 with a claude sign-in awaiting its code"; a target's leases, `listLeases` with `targetId` as a
 query, in "a connected target with leases" (recorded as the index's `query` from
@@ -1515,7 +1505,7 @@ call that has every node once, from the start, since its icon's ring shows the b
 Its panel has a row per machine with bars for CPU, memory, the fullest file system and the memory for
 containers (`useBars`, `busiestCpu`, `core/nodes/node-use.ts`). Values that are out of date say since when
 and do not count for the ring, also when nodes-control stops answering (`answerAge`); a node that has sent none says so. A machine
-that is itself a container says in a tooltip that the memory is its own, not its host's (`inContainer`). Leases, slots and release memory are
+that is itself a container says in a tooltip that the memory is its own, not its host's (`inContainer`). Leases and slots are
 qits-system's: only the Targets page shows them. It reads again every 15 s while the page is visible, one request at a
 time (`pollWhile`, `NODE_RESOURCES_POLL_MS`: no event tells of measurements); a 403 ends that until the menu
 is opened again, and a failed read again keeps the last figures and says so in the panel. `openRoute` answers

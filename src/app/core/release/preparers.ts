@@ -1,5 +1,5 @@
+import type { ChipTone } from '$ui/components/chip/chip';
 import { formatInstant, formatRelativeTime } from '$core/release-requests/release-request-model';
-import { releaseLeaseState, type ReleaseLeaseState } from '$core/system/release-memory';
 import { durationBetween, elapsedSince } from '$core/time/duration';
 import type { PreparerCommand, ReleasePreparer } from './preparers.consumes';
 import { stepStateLabel } from './release-steps';
@@ -19,15 +19,39 @@ export const PREPARER_PURPOSE =
  */
 export const PREPARERS_EVERY_MS = 5_000;
 
-/** The preparer's lease as its chip says it; a queued one waits for more than memory alone. */
-export const preparerState = (state: string | null | undefined): ReleaseLeaseState =>
-  state === 'QUEUED' ? { label: 'Queued', tone: 'waiting' } : releaseLeaseState(state);
+/** How a preparer's state reads, and its chip's tone. */
+export interface PreparerState {
+  readonly label: string;
+  readonly tone: ChipTone;
+}
+
+/** The preparer's state as its chip says it; one this app does not know by its own name. */
+export function preparerState(state: string | null | undefined): PreparerState {
+  switch (state) {
+    case 'QUEUED':
+      return { label: 'Queued', tone: 'waiting' };
+    case 'GRANTED':
+      return { label: 'Granted', tone: 'ok' };
+    case 'RUNNING':
+      return { label: 'Running', tone: 'ok' };
+    case 'ENDING':
+      return { label: 'Ending', tone: 'neutral' };
+    case 'FAILED':
+      return { label: 'Failed', tone: 'failed' };
+    case 'EXITED':
+      return { label: 'Exited', tone: 'neutral' };
+    case 'ENDED':
+      return { label: 'Ended', tone: 'neutral' };
+    default:
+      return { label: state || 'Unknown', tone: 'neutral' };
+  }
+}
 
 const holds = (preparer: ReleasePreparer) => (preparer.memoryHeldMb ?? 0) > 0;
 const asks = (preparer: ReleasePreparer) => (preparer.memoryAskedMb ?? 0) > 0;
 
 /**
- * Its release memory: `idle, limit 128 MB`, `320 MB held, limit 448 MB`, `1000 MB held, waits for
+ * Its memory: `idle, limit 128 MB`, `320 MB held, limit 448 MB`, `1000 MB held, waits for
  * 2000 MB, limit 1000 MB`. Idle is only one that runs, holds and awaits nothing and has no step.
  */
 export function preparerMemory(preparer: ReleasePreparer): string {
