@@ -32,6 +32,7 @@ import {
   MAINTENANCE_USERFLOW_TRACES,
   BUMP_STANDING_READ,
   MEMORY_LIMITS_READ,
+  PROJECT_PACT_EDGES,
 } from './maintenance.operations';
 
 /**
@@ -215,7 +216,7 @@ const versionsOf = (state: string) => {
 /** The re-read `state` recorded, as the status cell sends it. */
 const ingestOf = (state: string) => {
   const body = masters.operation(state, MAINTENANCE_INGEST_SBOM.operationId).body as {
-    ecosystem: string;
+    ecosystem: 'maven' | 'npm' | 'docker' | 'go' | 'daemon';
     name: string;
     version: string;
   };
@@ -233,6 +234,17 @@ const tracesOf = (state: string) => {
 
 /** A repository's memory-limit decisions, OOM-killed and raised (qits-3831). */
 const MEMORY_DECIDED = 'the memory-limit decision of one repository';
+
+/** A project's resolved Pact edges, and one with none (qits-6077). */
+const WITH_PACT_EDGES = 'a project with pact edges';
+const WITHOUT_PACT_EDGES = 'a project with no pact edges';
+
+/** The Deployments graph page's request for the Pact edges `state` recorded. */
+const pactEdgesOf = (state: string) => {
+  const { query, params } = masters.operation(state, PROJECT_PACT_EDGES.operationId);
+  const resolved = (value: string) => value.replace(/\{(\w+)}/g, (_, name: string) => params[name]);
+  return { query: { project: resolved(singleQueryValue(query['project'])) } };
+};
 
 /** The Memory card's request for the repository `state` recorded the decisions of. */
 const limitsOf = (state: string) => {
@@ -693,6 +705,41 @@ describe('qits-landing-app → qits-maintenance-service pact: the bumps menu’s
           expect(typeof decisions[0]?.workingSetPeakBytes).toBe('number');
           expect(typeof decisions[0]?.headroomBytes).toBe('number');
           expect(data?.window?.until).toBeTruthy();
+        },
+      ),
+  );
+
+  it.skipIf(!isRecorded(WITH_PACT_EDGES, PROJECT_PACT_EDGES.operationId, masters))(
+    'show-project-deployments: a project’s resolved Pact consumer-provider repository edges',
+    () =>
+      given(PROJECT_PACT_EDGES, WITH_PACT_EDGES, 'show-project-deployments').executeTest(
+        async (server) => {
+          const request = pactEdgesOf(WITH_PACT_EDGES);
+          const { data, error } = await at(server.url, () => PROJECT_PACT_EDGES.fetch(request));
+          expect(error).toBeUndefined();
+          expect(data?.project).toBe(request.query.project);
+          const edges = data?.edges ?? [];
+          expect(edges.length).toBeGreaterThan(0);
+          expect(
+            edges.every(
+              (edge) =>
+                !!edge.consumerRepository && !!edge.providerRepository && !!edge.providerName,
+            ),
+          ).toBe(true);
+        },
+      ),
+  );
+
+  it.skipIf(!isRecorded(WITHOUT_PACT_EDGES, PROJECT_PACT_EDGES.operationId, masters))(
+    'show-project-deployments: a project with no Pact edges',
+    () =>
+      given(PROJECT_PACT_EDGES, WITHOUT_PACT_EDGES, 'show-project-deployments').executeTest(
+        async (server) => {
+          const request = pactEdgesOf(WITHOUT_PACT_EDGES);
+          const { data, error } = await at(server.url, () => PROJECT_PACT_EDGES.fetch(request));
+          expect(error).toBeUndefined();
+          expect(data?.project).toBe(request.query.project);
+          expect(data?.edges).toEqual([]);
         },
       ),
   );

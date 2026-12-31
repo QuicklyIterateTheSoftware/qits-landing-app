@@ -11,6 +11,7 @@ import {
   listArtifactVersions,
   listDependencies,
   listDependencyDependents,
+  listPactEdges,
   listRepositoryDependents,
   listUserflowTraces,
 } from '../../api/maintenance';
@@ -25,6 +26,7 @@ import {
   LIST_ARTIFACTS,
   LIST_DEPENDENCIES,
   LIST_DEPENDENCY_DEPENDENTS,
+  LIST_PACT_EDGES,
   MEMORY_LIMITS,
   REPOSITORY,
   REPOSITORY_DEPENDENTS,
@@ -238,4 +240,17 @@ export const MEMORY_LIMITS_READ = qitsOperation({
   method: 'GET',
   call: getMemoryLimits,
   consumes: MEMORY_LIMITS,
+});
+
+/**
+ * Resolved Pact consumer → provider repository edges touching a project (`listPactEdges?project=`,
+ * `/maintenance/api/pact-edges`, qits-6077): strictly Pact-only (no SBOM or pin heuristics), used
+ * by the Deployments graph page to draw directed dependency edges on tile selection.
+ */
+export const PROJECT_PACT_EDGES = qitsOperation({
+  provider: 'qits-maintenance-service',
+  operationId: 'listPactEdges',
+  method: 'GET',
+  call: listPactEdges,
+  consumes: LIST_PACT_EDGES,
 });

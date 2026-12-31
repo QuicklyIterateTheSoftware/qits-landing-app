@@ -134,17 +134,6 @@ describe('DeploymentRequestsPage (screenshots)', () => {
     await opened.settled();
   });
 
-  it('opens the section’s address on the Requests page', async () => {
-    const opened = await openRoute((project) => `/projects/${project.slug}/deployments`);
-    expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/deployments/requests`,
-    );
-    listReads()[0]?.flush(
-      await goldenMaster(WITHOUT_REQUESTS, 'listDeploymentRequests', 'qits-deployments'),
-    );
-    await opened.settled();
-  });
-
   it('says once that there are none when the project has no deployment requests', async () => {
     const { opened, view } = await answered(WITHOUT_REQUESTS);
     await expect.element(view).toMatchTextContent('No deployment requests yet');

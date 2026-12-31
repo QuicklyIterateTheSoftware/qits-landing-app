@@ -49,7 +49,7 @@ describe('placeOf', () => {
     expect(placeOf({ ecosystem: 'docker', name: 'bare' })).toBeUndefined();
     expect(placeOf({ ecosystem: 'docker', name: 'qits/' })).toBeUndefined();
     expect(placeOf({ ecosystem: 'pypi', name: 'thing' })).toBeUndefined();
-    expect(placeOf({ ecosystem: 'npm' })).toBeUndefined();
+    expect(placeOf({ ecosystem: 'npm', name: '' })).toBeUndefined();
   });
 
   it('keeps a nested image path whole after the namespace', () => {

@@ -36,7 +36,7 @@ import type { LoadState } from '$ui/components/spinner/spinner';
 import { Stat } from '$ui/components/stat/stat';
 
 /** No answer yet. */
-const NO_LIMITS: MemoryLimits = { decisions: [] };
+const NO_LIMITS: MemoryLimits = { window: { from: '', until: '' }, decisions: [] };
 
 /**
  * The component page's Memory card (qits-3831): for each application the repository deploys, its

@@ -38,7 +38,7 @@ describe('memory-limits', () => {
   });
 
   it('says every other reason', () => {
-    const at = (reason: MemoryLimitDecision['reason'], proposed?: string) =>
+    const at = (reason: MemoryLimitDecision['reason'], proposed: string | null = null) =>
       decisionLabel({ reason, proposed, current: '256m' });
     expect(at('RAISE_SQUEEZED', '384m')).toBe('Raise to 384m');
     expect(at('RAISE_PEAK', '384m')).toBe('Raise to 384m');

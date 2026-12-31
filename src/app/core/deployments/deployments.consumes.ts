@@ -5,6 +5,7 @@ import type {
   ListDeploymentRequestsResponses,
   ListDeploymentsResponses,
   ListMovesResponses,
+  ListServiceHomesResponses,
   MoveApplicationResponses,
 } from '../../api/deployments';
 import type { Consumed } from '@qits/angular';
@@ -162,6 +163,35 @@ export const LIST_APPLICATION_CONTAINERS = [
   'deployments[].containerName',
 ] as const;
 
+/**
+ * `listDeployments?environmentId=` (qits-6077): one tier's deployments, newest first, cut to what
+ * the Deployments graph page's tiles show (version, status, container name and timestamps).
+ */
+export const LIST_DEPLOYMENT_TILES = [
+  'deployments[].id',
+  'deployments[].applicationName',
+  'deployments[].environmentName',
+  'deployments[].version',
+  'deployments[].status',
+  'deployments[].containerName',
+  'deployments[].createdAt',
+  'deployments[].finishedAt',
+] as const;
+
+/**
+ * `listServiceHomes` (qits-6077): where each deployed service runs (Docker or nodes-control), the
+ * node hostname it sits on, its nodes-control service id when known, and any last-move problem.
+ */
+export const LIST_SERVICE_HOMES = [
+  'services[].service',
+  'services[].applicationName',
+  'services[].environmentName',
+  'services[].home',
+  'services[].node',
+  'services[].nodesId',
+  'services[].problem',
+] as const;
+
 /** One deployment request and its deployment, cut to what the request's page reads. */
 export type DeploymentRequestAnswer = Consumed<
   GetDeploymentRequestResponses[200],
@@ -190,6 +220,16 @@ export type DeployedApplication = NonNullable<
 /** One deployment, cut to its application and swarm service. */
 export type ApplicationContainer = NonNullable<
   Consumed<ListDeploymentsResponses[200], typeof LIST_APPLICATION_CONTAINERS>['deployments']
+>[number];
+
+/** One tier deployment, cut to what the Deployments graph page's tiles read. */
+export type DeploymentTileRow = NonNullable<
+  Consumed<ListDeploymentsResponses[200], typeof LIST_DEPLOYMENT_TILES>['deployments']
+>[number];
+
+/** One service home, cut to what the Deployments graph page's tiles read. */
+export type ServiceHomeRow = NonNullable<
+  Consumed<ListServiceHomesResponses[200], typeof LIST_SERVICE_HOMES>['services']
 >[number];
 
 /**

@@ -107,7 +107,7 @@ export class SbomStatus {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   /** The artifact's ecosystem as maintenance keys it (`maven`, `npm`). */
-  readonly ecosystem = input.required<string>();
+  readonly ecosystem = input.required<'maven' | 'npm' | 'docker' | 'go' | 'daemon'>();
   /** The artifact's name in `mt_pin` spelling (`groupId:artifactId`, `@scope/name`). */
   readonly name = input.required<string>();
   /** The release version of this row. */

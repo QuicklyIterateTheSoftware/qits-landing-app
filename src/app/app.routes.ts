@@ -104,9 +104,10 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * `traces/<traceId>` (`ObservabilityTracePage`, qits-2343, `?source=`) one of its traces as a
  * waterfall, reached from a trace id on the Traces, Errors and Logs pages.
  *
- * The Deployments section (qits-2315): `projects/<slug>/deployments` is a parent with no
- * component, like Observability; `/deployments` opens `requests` (`DeploymentRequestsPage`, the
- * project's deployment requests, pending and completed) by a relative `redirectTo`.
+ * The Deployments section (qits-2315, qits-6077): `projects/<slug>/deployments` renders the
+ * project's deployment graph (`ProjectDeploymentsPage`), one status tile per deployed application
+ * with Pact dependency edges on tile selection. `requests` (`DeploymentRequestsPage`) lists the
+ * project's deployment requests, pending and completed.
  * `requests/by-release/<repository>/<version>` (`DeploymentRequestsByReleasePage`, qits-2323) is the
  * requests one release produced, its variants' included (the repository by name, an older link's id
  * replaced by it): one opens its page in its place, several
@@ -800,11 +801,17 @@ export const routes: Routes = [
         ':repo/entities/:entity',
       ]),
       {
-        // The Deployments section (qits-2315): no layout of its own, one page per view.
+        // The Deployments section (qits-2315, qits-6077): no layout of its own, one page per view.
         path: 'projects/:slug/deployments',
         children: [
-          // Relative, as the Observability section's: see "The Deployments section".
-          { path: '', pathMatch: 'full', redirectTo: 'requests' },
+          {
+            path: '',
+            pathMatch: 'full',
+            loadComponent: () =>
+              import('./routes/projects/[slug]/deployments/project-deployments.page').then(
+                (m) => m.ProjectDeploymentsPage,
+              ),
+          },
           {
             path: 'requests',
             loadComponent: () =>

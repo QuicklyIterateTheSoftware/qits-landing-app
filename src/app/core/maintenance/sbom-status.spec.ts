@@ -25,8 +25,8 @@ describe('sbom-status', () => {
     // A row without a version is left out; a repeated version keeps the first.
     const repeated = statusesByVersion([
       ...rows,
-      { version: rows[0].version, sbomStatus: 'X' },
-      {},
+      { version: rows[0].version, sbomStatus: 'X', sbomError: null, ingestedAt: null },
+      { version: '', sbomStatus: 'PENDING', sbomError: null, ingestedAt: null },
     ]);
     expect(repeated.size).toBe(rows.length);
     expect(repeated.get(rows[0].version!)?.sbomStatus).toBe(rows[0].sbomStatus);

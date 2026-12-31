@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetAdoptionByReleaseData, GetAdoptionByReleaseErrors, GetAdoptionByReleaseResponses, GetBumpData, GetBumpErrors, GetBumpResponses, GetBumpStandingData, GetBumpStandingErrors, GetBumpStandingResponses, GetMemoryLimitsData, GetMemoryLimitsErrors, GetMemoryLimitsResponses, GetRepositoryArchiveBlockersData, GetRepositoryArchiveBlockersErrors, GetRepositoryArchiveBlockersResponses, GetRepositoryData, GetRepositoryDownstreamData, GetRepositoryDownstreamErrors, GetRepositoryDownstreamResponses, GetRepositoryErrors, GetRepositoryResponses, GetSbomCheckReportData, GetSbomCheckReportErrors, GetSbomCheckReportResponses, GetScanData, GetScanErrors, GetScanResponses, IngestArtifactSbomData, IngestArtifactSbomErrors, IngestArtifactSbomResponses, ListArtifactsData, ListArtifactsErrors, ListArtifactsResponses, ListArtifactVersionsData, ListArtifactVersionsErrors, ListArtifactVersionsResponses, ListBumpsData, ListBumpsErrors, ListBumpsResponses, ListDependenciesData, ListDependenciesErrors, ListDependenciesResponses, ListDependencyChangesData, ListDependencyChangesErrors, ListDependencyChangesResponses, ListDependencyDependentsData, ListDependencyDependentsErrors, ListDependencyDependentsResponses, ListDependencyPinsData, ListDependencyPinsErrors, ListDependencyPinsResponses, ListDeployedPactInteractionsData, ListDeployedPactInteractionsErrors, ListDeployedPactInteractionsResponses, ListDeployedPactsData, ListDeployedPactsErrors, ListDeployedPactsResponses, ListImagePinsData, ListImagePinsErrors, ListImagePinsResponses, ListLatestAdoptionData, ListLatestAdoptionErrors, ListLatestAdoptionResponses, ListPendingBumpsData, ListPendingBumpsErrors, ListPendingBumpsResponses, ListRepositoriesData, ListRepositoriesErrors, ListRepositoriesResponses, ListRepositoryDependentsData, ListRepositoryDependentsErrors, ListRepositoryDependentsResponses, ListUserflowTracesData, ListUserflowTracesErrors, ListUserflowTracesResponses, RequestScanData, RequestScanErrors, RequestScanResponses, RunSbomCheckData, RunSbomCheckErrors, RunSbomCheckResponses } from './types.gen';
+import type { GetAdoptionByReleaseData, GetAdoptionByReleaseErrors, GetAdoptionByReleaseResponses, GetBumpStandingData, GetBumpStandingErrors, GetBumpStandingResponses, GetMemoryLimitsData, GetMemoryLimitsErrors, GetMemoryLimitsResponses, GetRepositoryArchiveBlockersData, GetRepositoryArchiveBlockersErrors, GetRepositoryArchiveBlockersResponses, GetRepositoryData, GetRepositoryDownstreamData, GetRepositoryDownstreamErrors, GetRepositoryDownstreamResponses, GetRepositoryErrors, GetRepositoryResponses, GetSbomCheckReportData, GetSbomCheckReportErrors, GetSbomCheckReportResponses, GetScanData, GetScanErrors, GetScanResponses, IngestArtifactSbomData, IngestArtifactSbomErrors, IngestArtifactSbomResponses, ListArtifactsData, ListArtifactsErrors, ListArtifactsResponses, ListArtifactVersionsData, ListArtifactVersionsErrors, ListArtifactVersionsResponses, ListDependenciesData, ListDependenciesErrors, ListDependenciesResponses, ListDependencyDependentsData, ListDependencyDependentsErrors, ListDependencyDependentsResponses, ListDependencyPinsData, ListDependencyPinsErrors, ListDependencyPinsResponses, ListDeployedPactInteractionsData, ListDeployedPactInteractionsErrors, ListDeployedPactInteractionsResponses, ListDeployedPactsData, ListDeployedPactsErrors, ListDeployedPactsResponses, ListImagePinsData, ListImagePinsErrors, ListImagePinsResponses, ListLatestAdoptionData, ListLatestAdoptionErrors, ListLatestAdoptionResponses, ListPactEdgesData, ListPactEdgesErrors, ListPactEdgesResponses, ListRepositoriesData, ListRepositoriesErrors, ListRepositoriesResponses, ListRepositoryDependentsData, ListRepositoryDependentsErrors, ListRepositoryDependentsResponses, ListUserflowTracesData, ListUserflowTracesErrors, ListUserflowTracesResponses, RequestScanData, RequestScanErrors, RequestScanResponses, RunSbomCheckData, RunSbomCheckErrors, RunSbomCheckResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -68,38 +68,13 @@ export const listArtifactVersions = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
- * The newest bumps, of one repository or of all of them
- */
-export const listBumps = <ThrowOnError extends boolean = false>(options?: Options<ListBumpsData, ThrowOnError>): RequestResult<ListBumpsResponses, ListBumpsErrors, ThrowOnError> => (options?.client ?? client).get<ListBumpsResponses, ListBumpsErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/maintenance/api/bumps',
-    ...options
-});
-
-/**
- * The newest bumps still on their way
- */
-export const listPendingBumps = <ThrowOnError extends boolean = false>(options?: Options<ListPendingBumpsData, ThrowOnError>): RequestResult<ListPendingBumpsResponses, ListPendingBumpsErrors, ThrowOnError> => (options?.client ?? client).get<ListPendingBumpsResponses, ListPendingBumpsErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/maintenance/api/bumps/pending',
-    ...options
-});
-
-/**
  * Where every owed bump stands, and what the dispatcher would send now
+ *
+ * project and repository leave only the matching rows in standing, picks and refused, and owed and held count those rows. outcome, summary, capacity, free and ciQueued stay platform-wide, and blockedBy still names every repository a bump waits on. A project or repository nobody knows answers empty lists.
  */
 export const getBumpStanding = <ThrowOnError extends boolean = false>(options?: Options<GetBumpStandingData, ThrowOnError>): RequestResult<GetBumpStandingResponses, GetBumpStandingErrors, ThrowOnError> => (options?.client ?? client).get<GetBumpStandingResponses, GetBumpStandingErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/maintenance/api/bumps/standing',
-    ...options
-});
-
-/**
- * One bump with the changes it sent
- */
-export const getBump = <ThrowOnError extends boolean = false>(options: Options<GetBumpData, ThrowOnError>): RequestResult<GetBumpResponses, GetBumpErrors, ThrowOnError> => (options.client ?? client).get<GetBumpResponses, GetBumpErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/maintenance/api/bumps/{id}',
     ...options
 });
 
@@ -122,16 +97,9 @@ export const listDependencyDependents = <ThrowOnError extends boolean = false>(o
 });
 
 /**
- * What each bump commit moved, with the releases, requests and tickets it pulled in
- */
-export const listDependencyChanges = <ThrowOnError extends boolean = false>(options?: Options<ListDependencyChangesData, ThrowOnError>): RequestResult<ListDependencyChangesResponses, ListDependencyChangesErrors, ThrowOnError> => (options?.client ?? client).get<ListDependencyChangesResponses, ListDependencyChangesErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/maintenance/api/dependency-changes',
-    ...options
-});
-
-/**
  * The consumer pact versions a provider's deployed consumers were built against
+ *
+ * Deployed are the versions qits-deployments runs, the runners qits-system lists, and the agents the nodes control service lists. While that last one does not answer, the versions of its last answer keep counting.
  */
 export const listDeployedPacts = <ThrowOnError extends boolean = false>(options?: Options<ListDeployedPactsData, ThrowOnError>): RequestResult<ListDeployedPactsResponses, ListDeployedPactsErrors, ThrowOnError> => (options?.client ?? client).get<ListDeployedPactsResponses, ListDeployedPactsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -158,7 +126,18 @@ export const getMemoryLimits = <ThrowOnError extends boolean = false>(options?: 
 });
 
 /**
+ * Pact-only consumer-to-provider repository edges resolved through live provider claims
+ */
+export const listPactEdges = <ThrowOnError extends boolean = false>(options?: Options<ListPactEdgesData, ThrowOnError>): RequestResult<ListPactEdgesResponses, ListPactEdgesErrors, ThrowOnError> => (options?.client ?? client).get<ListPactEdgesResponses, ListPactEdgesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/maintenance/api/pact-edges',
+    ...options
+});
+
+/**
  * Every internal artifact version the platform's manifests still pin
+ *
+ * What a clean-up must keep: the pins of every repository's main, of every release not on main yet, of every deployed or rollback release, and of the commit every open release request would release (qits-5370), with the images and daemons a pinned package carries and the pacts of what is deployed. A request is open until it is FINALIZED, WITHDRAWN or OBSOLETE; one that has not folded yet pins nothing. via says what holds a pin that is not main's own, such as 'the open release request qprgs-rr-248'.
  */
 export const listDependencyPins = <ThrowOnError extends boolean = false>(options?: Options<ListDependencyPinsData, ThrowOnError>): RequestResult<ListDependencyPinsResponses, ListDependencyPinsErrors, ThrowOnError> => (options?.client ?? client).get<ListDependencyPinsResponses, ListDependencyPinsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -168,6 +147,8 @@ export const listDependencyPins = <ThrowOnError extends boolean = false>(options
 
 /**
  * Every external docker image tag the platform's manifests still pin
+ *
+ * The external images the manifests of every repository's main name, and those of the commit every open release request would release (qits-5370).
  */
 export const listImagePins = <ThrowOnError extends boolean = false>(options?: Options<ListImagePinsData, ThrowOnError>): RequestResult<ListImagePinsResponses, ListImagePinsErrors, ThrowOnError> => (options?.client ?? client).get<ListImagePinsResponses, ListImagePinsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -241,13 +222,13 @@ export const runSbomCheck = <ThrowOnError extends boolean = false>(options?: Opt
 /**
  * Re-scan the manifests and refresh the latest versions
  */
-export const requestScan = <ThrowOnError extends boolean = false>(options: Options<RequestScanData, ThrowOnError>): RequestResult<RequestScanResponses, RequestScanErrors, ThrowOnError> => (options.client ?? client).post<RequestScanResponses, RequestScanErrors, ThrowOnError>({
+export const requestScan = <ThrowOnError extends boolean = false>(options?: Options<RequestScanData, ThrowOnError>): RequestResult<RequestScanResponses, RequestScanErrors, ThrowOnError> => (options?.client ?? client).post<RequestScanResponses, RequestScanErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/maintenance/api/scans',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options.headers
+        ...options?.headers
     }
 });
 

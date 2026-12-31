@@ -2974,6 +2974,27 @@ export const INTERACTIONS = {
    * session transcripts.
    */
   'show-agent-archived-chat': 'An ended agent’s Chat tab shows its archived session transcripts',
+  /**
+   * `project-deployments.page.ts` via `DEPLOYED_APPLICATIONS`, `PROJECT_TIER_DEPLOYMENTS`,
+   * `SERVICE_HOMES`, `SERVICE_LIST` and `PROJECT_PACT_EDGES` (qits-6077): the Deployments page
+   * shows one status tile per deployed application of the project and draws Pact dependency edges
+   * when a tile is selected.
+   */
+  'show-project-deployments':
+    'The Deployments page shows the project’s deployment status tiles and Pact dependency edges',
+  /**
+   * `project-deployments.page.ts` (qits-6077): the header Requests action opens the project's
+   * Deployment requests page. Navigates only, and names no pact.
+   */
+  'open-project-deployment-requests':
+    'Requests on the Deployments page opens the project’s deployment requests',
+  /**
+   * `deployment-graph.ts` (qits-6077): a deployment tile opens its repository's overview, its
+   * active release's deployment requests, or its swarm service's detail page. Navigates only, and
+   * names no pact.
+   */
+  'open-deployment-tile-link':
+    'A deployment tile opens its component, its active release’s deployment requests or its swarm service',
 } as const;
 
 /** A slug from {@link INTERACTIONS}. A slug that is not in the catalog does not compile. */

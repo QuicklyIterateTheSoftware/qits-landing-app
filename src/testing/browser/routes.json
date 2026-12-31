@@ -3433,6 +3433,62 @@
       "route": "projects/:slug/components"
     }
   ],
+  "src/app/routes/projects/[slug]/deployments/project-deployments.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a service that was taken over, asked by an admin",
+      "operationId": "listServices",
+      "route": "projects/:slug/deployments"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/deployments"
+    },
+    {
+      "provider": "qits-deployments-goservice",
+      "state": "an application running in an environment",
+      "operationId": "listApplications",
+      "route": "projects/:slug/deployments"
+    },
+    {
+      "provider": "qits-deployments-goservice",
+      "state": "services at home in Docker and at nodes-control",
+      "operationId": "listServiceHomes",
+      "route": "projects/:slug/deployments"
+    },
+    {
+      "provider": "qits-deployments-goservice",
+      "state": "the deployments of an environment asked for by its name",
+      "operationId": "listDeployments",
+      "route": "projects/:slug/deployments"
+    },
+    {
+      "provider": "qits-maintenance-service",
+      "state": "a project with pact edges",
+      "operationId": "listPactEdges",
+      "route": "projects/:slug/deployments"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/deployments"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "projects/:slug/deployments"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/deployments"
+    }
+  ],
   "src/app/routes/projects/[slug]/deployments/requests/[requestId]/deployment-request.page.browser.spec.ts": [
     {
       "provider": "nodes-control-goservice",
