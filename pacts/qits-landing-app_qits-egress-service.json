@@ -60,8 +60,9 @@
       "response": {
         "body": {
           "content": {
-            "secrets": [
+            "inventory": [
               {
+                "accountLabel": null,
                 "command": "qits egress secrets set HETZNER_DNS",
                 "configured": true,
                 "consecutive401": 0,
@@ -70,15 +71,23 @@
                 "description": "DNS records and ACME TLS certificates via Hetzner Cloud API",
                 "expiresAt": null,
                 "first401At": null,
+                "hosts": [
+                  "api.hetzner.cloud"
+                ],
+                "kind": "GRANT_SECRET",
                 "last401At": null,
                 "lastAcceptedAt": "2026-01-01T00:00:00Z",
                 "lastProbeAt": "2026-01-01T00:00:00Z",
                 "lastProbeStatus": 200,
+                "lastRefreshAt": null,
+                "lastRefreshError": null,
+                "managePath": null,
                 "name": "HETZNER_DNS",
                 "openIssue": null,
                 "permissions": [],
                 "projectSlug": null,
                 "provider": "hetzner",
+                "refreshExpiresAt": null,
                 "routes": [
                   {
                     "inject": "bearer",
@@ -95,9 +104,11 @@
                 ],
                 "settingKey": "QITS_EGRESS_SECRET_HETZNER_DNS",
                 "shortName": "HETZNER_DNS",
-                "status": "OK"
+                "status": "OK",
+                "testable": true
               },
               {
+                "accountLabel": null,
                 "command": "qits egress secrets set GITHUB_BACKUP --project qits",
                 "configured": true,
                 "consecutive401": 3,
@@ -106,10 +117,17 @@
                 "description": "qits-egress backup git push and archive twin rename for project qits",
                 "expiresAt": null,
                 "first401At": "2026-01-01T00:00:00Z",
+                "hosts": [
+                  "api.github.com"
+                ],
+                "kind": "GRANT_SECRET",
                 "last401At": "2026-01-01T00:00:00Z",
                 "lastAcceptedAt": null,
                 "lastProbeAt": null,
                 "lastProbeStatus": null,
+                "lastRefreshAt": null,
+                "lastRefreshError": null,
+                "managePath": null,
                 "name": "PROJECT_QITS_GITHUB_BACKUP",
                 "openIssue": "qits-42",
                 "permissions": [
@@ -118,6 +136,7 @@
                 ],
                 "projectSlug": "qits",
                 "provider": "github",
+                "refreshExpiresAt": null,
                 "routes": [
                   {
                     "inject": "bearer",
@@ -132,7 +151,214 @@
                 ],
                 "settingKey": "QITS_EGRESS_SECRET_PROJECT_QITS_GITHUB_BACKUP",
                 "shortName": "GITHUB_BACKUP",
-                "status": "REFUSED"
+                "status": "REFUSED",
+                "testable": true
+              },
+              {
+                "accountLabel": "agent@example.test",
+                "command": "",
+                "configured": true,
+                "consecutive401": 0,
+                "createTokenNote": null,
+                "createTokenUrl": null,
+                "description": "Managed Antigravity OAuth login held in PostgreSQL and injected on Google Antigravity API requests",
+                "expiresAt": "2026-01-01T00:00:00Z",
+                "first401At": null,
+                "hosts": [
+                  "aicode.googleapis.com",
+                  "aicode.googleapis.com",
+                  "aicode.googleapis.com",
+                  "aicode.googleapis.com",
+                  "aicode.googleapis.com",
+                  "aicode.googleapis.com",
+                  "aicode.googleapis.com"
+                ],
+                "kind": "HARNESS_OAUTH",
+                "last401At": null,
+                "lastAcceptedAt": null,
+                "lastProbeAt": null,
+                "lastProbeStatus": null,
+                "lastRefreshAt": null,
+                "lastRefreshError": null,
+                "managePath": "/agent-configuration",
+                "name": "AGY_OAUTH",
+                "openIssue": null,
+                "permissions": [],
+                "projectSlug": null,
+                "provider": "google",
+                "refreshExpiresAt": null,
+                "routes": [],
+                "settingKey": "",
+                "shortName": "agy",
+                "status": "OK",
+                "testable": false
+              },
+              {
+                "accountLabel": "max",
+                "command": "",
+                "configured": true,
+                "consecutive401": 0,
+                "createTokenNote": null,
+                "createTokenUrl": null,
+                "description": "Managed Claude Code OAuth login held in PostgreSQL and injected on Anthropic API requests",
+                "expiresAt": "2026-01-01T00:00:00Z",
+                "first401At": null,
+                "hosts": [
+                  "api.anthropic.com",
+                  "api.anthropic.com",
+                  "api.anthropic.com"
+                ],
+                "kind": "HARNESS_OAUTH",
+                "last401At": null,
+                "lastAcceptedAt": null,
+                "lastProbeAt": null,
+                "lastProbeStatus": null,
+                "lastRefreshAt": null,
+                "lastRefreshError": null,
+                "managePath": "/agent-configuration",
+                "name": "CLAUDE_OAUTH",
+                "openIssue": null,
+                "permissions": [
+                  "user:inference",
+                  "user:inference",
+                  "user:inference"
+                ],
+                "projectSlug": null,
+                "provider": "anthropic",
+                "refreshExpiresAt": "2026-01-01T00:00:00Z",
+                "routes": [],
+                "settingKey": "",
+                "shortName": "claude",
+                "status": "OK",
+                "testable": false
+              },
+              {
+                "accountLabel": null,
+                "command": "qits deployments settings set --application qits-egress-goservice --environment dev --key QITS_EGRESS_AGY_CLIENT_ID --secret",
+                "configured": true,
+                "consecutive401": 0,
+                "createTokenNote": null,
+                "createTokenUrl": null,
+                "description": "Google OAuth2 client ID used to refresh the held Antigravity login",
+                "expiresAt": null,
+                "first401At": null,
+                "hosts": [
+                  "oauth2.googleapis.com"
+                ],
+                "kind": "OAUTH_CLIENT_SECRET",
+                "last401At": null,
+                "lastAcceptedAt": null,
+                "lastProbeAt": null,
+                "lastProbeStatus": null,
+                "lastRefreshAt": null,
+                "lastRefreshError": null,
+                "managePath": null,
+                "name": "AGY_CLIENT_ID",
+                "openIssue": null,
+                "permissions": [],
+                "projectSlug": null,
+                "provider": "google",
+                "refreshExpiresAt": null,
+                "routes": [],
+                "settingKey": "QITS_EGRESS_AGY_CLIENT_ID",
+                "shortName": "AGY_CLIENT_ID",
+                "status": "OK",
+                "testable": false
+              }
+            ],
+            "secrets": [
+              {
+                "accountLabel": null,
+                "command": "qits egress secrets set HETZNER_DNS",
+                "configured": true,
+                "consecutive401": 0,
+                "createTokenNote": null,
+                "createTokenUrl": "https://console.hetzner.cloud/",
+                "description": "DNS records and ACME TLS certificates via Hetzner Cloud API",
+                "expiresAt": null,
+                "first401At": null,
+                "hosts": [
+                  "api.hetzner.cloud"
+                ],
+                "kind": "GRANT_SECRET",
+                "last401At": null,
+                "lastAcceptedAt": "2026-01-01T00:00:00Z",
+                "lastProbeAt": "2026-01-01T00:00:00Z",
+                "lastProbeStatus": 200,
+                "lastRefreshAt": null,
+                "lastRefreshError": null,
+                "managePath": null,
+                "name": "HETZNER_DNS",
+                "openIssue": null,
+                "permissions": [],
+                "projectSlug": null,
+                "provider": "hetzner",
+                "refreshExpiresAt": null,
+                "routes": [
+                  {
+                    "inject": "bearer",
+                    "methods": [
+                      "DELETE",
+                      "DELETE",
+                      "DELETE",
+                      "DELETE"
+                    ],
+                    "name": "hetzner",
+                    "principal": "application:qits-dns-service",
+                    "target": "https://api.hetzner.cloud"
+                  }
+                ],
+                "settingKey": "QITS_EGRESS_SECRET_HETZNER_DNS",
+                "shortName": "HETZNER_DNS",
+                "status": "OK",
+                "testable": true
+              },
+              {
+                "accountLabel": null,
+                "command": "qits egress secrets set GITHUB_BACKUP --project qits",
+                "configured": true,
+                "consecutive401": 3,
+                "createTokenNote": "Choose All repositories on GitHub (GitHub cannot preselect it).",
+                "createTokenUrl": "https://github.com/settings/personal-access-tokens/new?administration=write&contents=write&description=qits-egress+backup+git+push+and+archive+twin+rename+for+project+qits&expires_in=365&name=qits-backup-QuicklyIterateTheSoftware&target_name=QuicklyIterateTheSoftware",
+                "description": "qits-egress backup git push and archive twin rename for project qits",
+                "expiresAt": null,
+                "first401At": "2026-01-01T00:00:00Z",
+                "hosts": [
+                  "api.github.com"
+                ],
+                "kind": "GRANT_SECRET",
+                "last401At": "2026-01-01T00:00:00Z",
+                "lastAcceptedAt": null,
+                "lastProbeAt": null,
+                "lastProbeStatus": null,
+                "lastRefreshAt": null,
+                "lastRefreshError": null,
+                "managePath": null,
+                "name": "PROJECT_QITS_GITHUB_BACKUP",
+                "openIssue": "qits-42",
+                "permissions": [
+                  "administration:write",
+                  "administration:write"
+                ],
+                "projectSlug": "qits",
+                "provider": "github",
+                "refreshExpiresAt": null,
+                "routes": [
+                  {
+                    "inject": "bearer",
+                    "methods": [
+                      "GET",
+                      "GET"
+                    ],
+                    "name": "project-qits-backup-api",
+                    "principal": "application:qits-githost-goservice",
+                    "target": "https://api.github.com/repos/QuicklyIterateTheSoftware"
+                  }
+                ],
+                "settingKey": "QITS_EGRESS_SECRET_PROJECT_QITS_GITHUB_BACKUP",
+                "shortName": "GITHUB_BACKUP",
+                "status": "REFUSED",
+                "testable": true
               }
             ]
           },
@@ -146,7 +372,7 @@
         },
         "matchingRules": {
           "body": {
-            "$.secrets": {
+            "$.inventory": {
               "combine": "AND",
               "matchers": [
                 {
@@ -188,6 +414,32 @@
                           ]
                         },
                         "$.description": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.hosts": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.hosts[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.kind": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -327,6 +579,14 @@
                               "match": "type"
                             }
                           ]
+                        },
+                        "$.testable": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
                         }
                       }
                     },
@@ -382,6 +642,32 @@
                           ]
                         },
                         "$.first401At": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.hosts": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.hosts[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.kind": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -536,6 +822,916 @@
                               "match": "type"
                             }
                           ]
+                        },
+                        "$.testable": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 2,
+                      "rules": {
+                        "$.accountLabel": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.command": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.configured": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.consecutive401": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.description": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.expiresAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.hosts": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 7,
+                              "min": 7
+                            }
+                          ]
+                        },
+                        "$.hosts[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.managePath": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.provider": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.settingKey": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.shortName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.testable": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 3,
+                      "rules": {
+                        "$.accountLabel": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.command": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.configured": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.consecutive401": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.description": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.expiresAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.hosts": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 3,
+                              "min": 3
+                            }
+                          ]
+                        },
+                        "$.hosts[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.managePath": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.permissions": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 3,
+                              "min": 3
+                            }
+                          ]
+                        },
+                        "$.permissions[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.provider": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.refreshExpiresAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.settingKey": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.shortName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.testable": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 4,
+                      "rules": {
+                        "$.command": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.configured": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.consecutive401": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.description": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.hosts": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.hosts[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.provider": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.settingKey": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.shortName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.testable": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "$.secrets": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.command": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.configured": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.consecutive401": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.createTokenUrl": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.description": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.hosts": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.hosts[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.lastAcceptedAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.lastProbeAt": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.lastProbeStatus": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.provider": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.routes[*].inject": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes[*].methods": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 4,
+                              "min": 4
+                            }
+                          ]
+                        },
+                        "$.routes[*].methods[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes[*].name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes[*].principal": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes[*].target": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.settingKey": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.shortName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.testable": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.command": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.configured": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.consecutive401": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.createTokenNote": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.createTokenUrl": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.description": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.first401At": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.hosts": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.hosts[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.last401At": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.openIssue": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.permissions": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 2,
+                              "min": 2
+                            }
+                          ]
+                        },
+                        "$.permissions[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.projectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.provider": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.routes[*].inject": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes[*].methods": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 2,
+                              "min": 2
+                            }
+                          ]
+                        },
+                        "$.routes[*].methods[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes[*].name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes[*].principal": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.routes[*].target": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.settingKey": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.shortName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.testable": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
                         }
                       }
                     }
@@ -618,6 +1814,115 @@
       "response": {
         "body": {
           "content": {
+            "inventory": [
+              {
+                "accountLabel": null,
+                "command": "",
+                "configured": false,
+                "consecutive401": 0,
+                "createTokenNote": null,
+                "createTokenUrl": null,
+                "description": "Managed Antigravity OAuth login held in PostgreSQL and injected on Google Antigravity API requests",
+                "expiresAt": null,
+                "first401At": null,
+                "hosts": [
+                  "aicode.googleapis.com",
+                  "aicode.googleapis.com",
+                  "aicode.googleapis.com",
+                  "aicode.googleapis.com",
+                  "aicode.googleapis.com",
+                  "aicode.googleapis.com",
+                  "aicode.googleapis.com"
+                ],
+                "kind": "HARNESS_OAUTH",
+                "last401At": null,
+                "lastAcceptedAt": null,
+                "lastProbeAt": null,
+                "lastProbeStatus": null,
+                "lastRefreshAt": null,
+                "lastRefreshError": null,
+                "managePath": "/agent-configuration",
+                "name": "AGY_OAUTH",
+                "openIssue": null,
+                "permissions": [],
+                "projectSlug": null,
+                "provider": "google",
+                "refreshExpiresAt": null,
+                "routes": [],
+                "settingKey": "",
+                "shortName": "agy",
+                "status": "MISSING",
+                "testable": false
+              },
+              {
+                "accountLabel": null,
+                "command": "",
+                "configured": false,
+                "consecutive401": 0,
+                "createTokenNote": null,
+                "createTokenUrl": null,
+                "description": "Managed Claude Code OAuth login held in PostgreSQL and injected on Anthropic API requests",
+                "expiresAt": null,
+                "first401At": null,
+                "hosts": [
+                  "api.anthropic.com",
+                  "api.anthropic.com",
+                  "api.anthropic.com"
+                ],
+                "kind": "HARNESS_OAUTH",
+                "last401At": null,
+                "lastAcceptedAt": null,
+                "lastProbeAt": null,
+                "lastProbeStatus": null,
+                "lastRefreshAt": null,
+                "lastRefreshError": null,
+                "managePath": "/agent-configuration",
+                "name": "CLAUDE_OAUTH",
+                "openIssue": null,
+                "permissions": [],
+                "projectSlug": null,
+                "provider": "anthropic",
+                "refreshExpiresAt": null,
+                "routes": [],
+                "settingKey": "",
+                "shortName": "claude",
+                "status": "MISSING",
+                "testable": false
+              },
+              {
+                "accountLabel": null,
+                "command": "qits deployments settings set --application qits-egress-goservice --environment dev --key QITS_EGRESS_AGY_CLIENT_ID --secret",
+                "configured": false,
+                "consecutive401": 0,
+                "createTokenNote": null,
+                "createTokenUrl": null,
+                "description": "Google OAuth2 client ID used to refresh the held Antigravity login",
+                "expiresAt": null,
+                "first401At": null,
+                "hosts": [
+                  "oauth2.googleapis.com"
+                ],
+                "kind": "OAUTH_CLIENT_SECRET",
+                "last401At": null,
+                "lastAcceptedAt": null,
+                "lastProbeAt": null,
+                "lastProbeStatus": null,
+                "lastRefreshAt": null,
+                "lastRefreshError": null,
+                "managePath": null,
+                "name": "AGY_CLIENT_ID",
+                "openIssue": null,
+                "permissions": [],
+                "projectSlug": null,
+                "provider": "google",
+                "refreshExpiresAt": null,
+                "routes": [],
+                "settingKey": "QITS_EGRESS_AGY_CLIENT_ID",
+                "shortName": "AGY_CLIENT_ID",
+                "status": "MISSING",
+                "testable": false
+              }
+            ],
             "secrets": []
           },
           "contentType": "application/json",
@@ -629,6 +1934,391 @@
           ]
         },
         "matchingRules": {
+          "body": {
+            "$.inventory": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.command": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.configured": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.consecutive401": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.description": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.hosts": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 7,
+                              "min": 7
+                            }
+                          ]
+                        },
+                        "$.hosts[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.managePath": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.provider": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.settingKey": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.shortName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.testable": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.command": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.configured": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.consecutive401": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.description": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.hosts": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 3,
+                              "min": 3
+                            }
+                          ]
+                        },
+                        "$.hosts[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.managePath": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.provider": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.settingKey": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.shortName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.testable": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 2,
+                      "rules": {
+                        "$.command": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.configured": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.consecutive401": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.description": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.hosts": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type",
+                              "max": 1,
+                              "min": 1
+                            }
+                          ]
+                        },
+                        "$.hosts[*]": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.provider": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.settingKey": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.shortName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.testable": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
           "header": {
             "Content-Type": {
               "combine": "AND",

@@ -2,6 +2,7 @@ import {
   agentHolderName,
   asAssignee,
   assigneeOf,
+  hasAssignee,
   sameAssignee,
   statedAssignee,
   type Assignee,
@@ -19,6 +20,15 @@ describe('assignees (qits-5034)', () => {
     });
     expect(assigneeOf({ assignee: null, assigneeType: null })).toBeNull();
     expect(assigneeOf(undefined)).toBeNull();
+  });
+
+  it('tells whether anyone holds an item, by name or by type and id (qits-6079)', () => {
+    expect(hasAssignee({ assignee: 'dana.weber' })).toBe(true);
+    expect(hasAssignee({ assignee: null, assigneeType: 'AGENT', assigneeId: 'a-1' })).toBe(true);
+    expect(hasAssignee({ assignee: '   ', assigneeType: null, assigneeId: null })).toBe(false);
+    expect(hasAssignee({ assignee: null, assigneeType: 'USER', assigneeId: null })).toBe(false);
+    expect(hasAssignee(null)).toBe(false);
+    expect(hasAssignee(undefined)).toBe(false);
   });
 
   it('tells holders apart by id, two without one by name', () => {

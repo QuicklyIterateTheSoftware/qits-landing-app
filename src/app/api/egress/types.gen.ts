@@ -54,6 +54,25 @@ export type ClaudeCredentialStatus = {
     lastRefreshError: string | null;
 };
 
+/**
+ * One observed Claude usage window (FIVE_HOUR or WEEKLY) captured from proxied response headers or an on-demand usage poll.
+ */
+export type ClaudeQuotaLimit = {
+    window: 'FIVE_HOUR' | 'WEEKLY';
+    usedPercent: number;
+    resetsAt: string | null;
+    observedAt: string;
+};
+
+/**
+ * Latest observed Claude usage limits held by qits-egress.
+ */
+export type ClaudeQuotaStatus = {
+    limits: Array<ClaudeQuotaLimit>;
+    rateLimitedUntil: string | null;
+    refreshError: string | null;
+};
+
 export type CredentialHeld = {
     /**
      * Always true.
@@ -62,14 +81,17 @@ export type CredentialHeld = {
 };
 
 /**
- * State and replacement metadata of one declared egress secret — never carries a secret value or hash.
+ * State and replacement metadata of one egress secret — never carries a secret value, token, client secret, or hash.
  */
 export type EgressSecretDto = {
     name: string;
     shortName: string;
+    kind: 'GRANT_SECRET' | 'OAUTH_CLIENT_SECRET' | 'HARNESS_OAUTH';
+    testable: boolean;
     projectSlug: string | null;
     settingKey: string;
     command: string;
+    managePath: string | null;
     configured: boolean;
     status: 'OK' | 'EXPIRING' | 'REFUSED' | 'MISSING' | 'UNKNOWN';
     consecutive401: number;
@@ -77,10 +99,15 @@ export type EgressSecretDto = {
     last401At: string | null;
     lastAcceptedAt: string | null;
     expiresAt: string | null;
+    refreshExpiresAt: string | null;
+    lastRefreshAt: string | null;
+    lastRefreshError: string | null;
     lastProbeAt: string | null;
     lastProbeStatus: number | null;
     openIssue: string | null;
+    accountLabel: string | null;
     routes: Array<EgressSecretRouteDto>;
+    hosts: Array<string>;
     provider: string | null;
     description: string | null;
     createTokenUrl: string | null;
@@ -89,7 +116,14 @@ export type EgressSecretDto = {
 };
 
 export type EgressSecretList = {
+    /**
+     * Grant-declared egress secrets (GRANT_SECRET only, preserved for backward compatibility).
+     */
     secrets: Array<EgressSecretDto>;
+    /**
+     * Complete unified inventory of every secret held by qits-egress (GRANT_SECRET, OAUTH_CLIENT_SECRET, HARNESS_OAUTH).
+     */
+    inventory: Array<EgressSecretDto>;
 };
 
 export type EgressSecretRouteDto = {
@@ -255,7 +289,7 @@ export type PutAgyCredentialErrors = {
      */
     401: unknown;
     /**
-     * Not the runner
+     * Not the credential writer
      */
     403: Error;
     /**
@@ -325,7 +359,7 @@ export type PutClaudeCredentialErrors = {
      */
     401: unknown;
     /**
-     * Not the runner
+     * Not the credential writer
      */
     403: Error;
     /**
@@ -348,6 +382,35 @@ export type PutClaudeCredentialResponses = {
 };
 
 export type PutClaudeCredentialResponse = PutClaudeCredentialResponses[keyof PutClaudeCredentialResponses];
+
+export type GetClaudeQuotaData = {
+    body?: never;
+    path?: never;
+    query?: {
+        refresh?: boolean;
+    };
+    url: '/egress/api/claude-quota';
+};
+
+export type GetClaudeQuotaErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type GetClaudeQuotaResponses = {
+    /**
+     * The latest observed Claude quota snapshot
+     */
+    200: ClaudeQuotaStatus;
+};
+
+export type GetClaudeQuotaResponse = GetClaudeQuotaResponses[keyof GetClaudeQuotaResponses];
 
 export type GetGrantTableData = {
     body?: never;

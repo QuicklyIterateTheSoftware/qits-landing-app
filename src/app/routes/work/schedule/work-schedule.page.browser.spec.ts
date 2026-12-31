@@ -91,9 +91,15 @@ describe('WorkSchedulePage (screenshots)', () => {
       await expect.element(locator).toMatchTextContent('Refined epic');
       await expect.element(locator).toMatchTextContent('Ready for dev ticket');
       await expect.element(locator).toMatchTextContent('It does what it says.');
-      // A started ticket nobody holds waits here, a started epic does not (qits-5519).
+      // Started epics and tickets nobody holds wait here (qits-5519, qits-6079).
       await expect.element(locator).toMatchTextContent('Implementing ticket');
-      await expect.element(locator).not.toMatchTextContent('Implementing epic');
+      await expect.element(locator).toMatchTextContent('Implementing epic');
+      // Only one assignee option (Unassigned), so Assigned to is hidden (qits-6079).
+      await expect
+        .element(
+          page.elementLocator(opened.frame.querySelector<HTMLElement>('[data-assigned-to]')!),
+        )
+        .not.toBeVisible();
       if (picture === 'lists') {
         await expect.element(frame).toMatchScreenshot('lists', { kind: 'DATA' });
       }

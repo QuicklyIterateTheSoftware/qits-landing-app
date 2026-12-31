@@ -15,9 +15,9 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@an
 @Component({
   selector: 'ui-stat',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block' },
+  host: { class: 'block min-w-0' },
   template: `
-    <dl class="bg-surface-muted">
+    <dl class="h-full bg-surface-muted">
       <div>
         <dt
           class="w-fit min-w-1/2 bg-surface-active py-0.5 text-xs leading-4 font-semibold text-fg"

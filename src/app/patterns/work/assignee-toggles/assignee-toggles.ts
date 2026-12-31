@@ -9,13 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import {
-  AssigneeFilter,
-  holderKey,
-  NOBODY,
-  UNASSIGNED,
-  type WorkHolder,
-} from '$core/work/assignee-filter';
+import { AssigneeFilter, type WorkHolder } from '$core/work/assignee-filter';
 import { InProgressViewStore } from '$core/work/in-progress-view';
 import { SelectedWork } from '$core/work/selected-work';
 import { drawnOn } from '$core/work/work-tabs';
@@ -148,6 +142,8 @@ export class AssigneeToggles {
 
   /** The open tab, by its segment. */
   readonly tab = input<string>();
+  /** The tab's options, when the parent already computed them (`WorkLayout`). */
+  readonly options = input<readonly WorkHolder[]>();
   /** Finds the holders in a list instead of showing a button for each. */
   protected readonly search = computed(() => this.tab() === 'archive');
 
@@ -157,12 +153,14 @@ export class AssigneeToggles {
 
   /** The holders of what the tab shows with no filter, not of all the project's work. */
   private readonly listed = computed((): readonly WorkHolder[] => {
-    const drawn = drawnOn(this.tab(), this.work.graph(), {
-      epicBoards: this.views.view() === 'epics',
-      agentItems: this.workspaces.agentSet(),
-    });
-    const holders = this.filter.holdersAmong(drawn);
-    return drawn.some((entry) => holderKey(entry) === UNASSIGNED) ? [NOBODY, ...holders] : holders;
+    const provided = this.options();
+    if (provided) return provided;
+    return this.filter.optionsAmong(
+      drawnOn(this.tab(), this.work.graph(), {
+        epicBoards: this.views.view() === 'epics',
+        agentItems: this.workspaces.agentSet(),
+      }),
+    );
   });
   /**
    * The chosen holders, in the order they were chosen, for those without a button by themselves: on

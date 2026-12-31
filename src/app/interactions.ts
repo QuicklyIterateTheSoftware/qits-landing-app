@@ -1235,19 +1235,27 @@ export const INTERACTIONS = {
    */
   'export-signing-key': 'The confirmed Export saves the signing key’s keystore and password',
   /**
-   * `system-egress-secrets.page.ts` via `EGRESS_SECRETS` (qits-5777): the System section's Egress
-   * secrets page lists every egress secret declared in the adopted grant table, its status, expiry,
-   * open issue, prefilled token link and single-statement CLI command — never a secret value.
-   * Refresh, and a deployment going live or failing, read them again.
+   * `system-egress-secrets.page.ts` via `EGRESS_SECRETS` (qits-5777, qits-6076): the System
+   * section's Egress secrets page lists every secret held by `qits-egress` — grant secrets,
+   * managed harness OAuth logins, and OAuth client secrets — with status, expiry, open issue,
+   * prefilled token link, management link, and single-statement CLI command — never a secret
+   * value. Refresh, and a deployment going live or failing, read them again.
    */
   'show-egress-secrets':
-    'The Egress secrets page lists every declared egress secret with its status and replacement command',
+    'The Egress secrets page lists every secret held by qits-egress with its status and management actions',
   /**
    * `system-egress-secrets.page.ts` via `TEST_EGRESS_SECRET_OP` (qits-5777): Test stored secret
    * probes the secret's adopted target with `stored: true` (admins and system only), showing the
    * result and refreshing the list, or saying why it was refused.
    */
   'test-egress-secret': 'Test stored secret probes an adopted egress secret at its upstream target',
+  /**
+   * `system-egress-secrets.page.ts` (qits-6076): a managed harness OAuth card's link opens Agent
+   * configuration (`/agent-configuration`) for sign-in or renewal. Navigates only, and names no
+   * pact.
+   */
+  'open-egress-secret-agent-configuration':
+    'A managed harness OAuth card on Egress secrets opens Agent configuration for sign-in or renewal',
   /**
    * `system-targets.page.ts` via `TARGET_ROWS` (qits-2351): the System section's Targets page lists
    * qits-system's execution targets, each with its connection, quarantine, slots, sign-ins, last
