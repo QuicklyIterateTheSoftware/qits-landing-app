@@ -16,6 +16,7 @@ import { TerminalScreen, type ScreenFrames, type ScreenSize } from './terminal-s
     (resized)="sizes.push($event)"
     (openLink)="links.push($event)"
     (activeAgentChange)="agents.push($event)"
+    (openImages)="images.push($event)"
     (imagePaste)="pasted.push($event)"
   />`,
 })
@@ -27,6 +28,7 @@ class Screen {
   readonly typed: string[] = [];
   readonly links: string[] = [];
   readonly agents: string[] = [];
+  readonly images: string[] = [];
   readonly pasted: (readonly File[])[] = [];
   readonly frames = signal<ScreenFrames>({
     generation: 1,
@@ -82,7 +84,7 @@ describe('TerminalScreen (screenshots)', () => {
     expect(dark).not.toBe(light);
   });
 
-  it('cancels and forwards F1-F12, Shift+F1-F12 and Escape under screenReaderMode without blocking Alt/Meta/Ctrl+Shift shortcuts (qits-6045, qits-6108)', async () => {
+  it('cancels and forwards F1-F12, Shift+F1-F12 and Escape under screenReaderMode without blocking Alt/Meta/Ctrl+Shift shortcuts (qits-6045, qits-6094, qits-6108)', async () => {
     const fixture = TestBed.createComponent(Screen);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
@@ -199,7 +201,7 @@ describe('TerminalScreen (screenshots)', () => {
     }
   });
 
-  it('emits openLink and activeAgentChange from private OSC 5113 frames (qits-6045)', async () => {
+  it('emits openLink, activeAgentChange, and openImages from private OSC 5113 frames (qits-6045, qits-6094)', async () => {
     const fixture = TestBed.createComponent(Screen);
     fixture.detectChanges();
     await fixture.componentInstance.screen().drawn();
@@ -210,6 +212,8 @@ describe('TerminalScreen (screenshots)', () => {
         ...fixture.componentInstance.frames().chunks,
         '\x1b]5113;agent;agent-42\x1b\\',
         '\x1b]5113;open;https://qits.example/work/detail/qits-6045\x1b\\',
+        '\x1b]5113;images;agent-42\x1b\\',
+        '\x1b]5113;images;\x1b\\',
       ],
     });
     fixture.detectChanges();
@@ -217,6 +221,7 @@ describe('TerminalScreen (screenshots)', () => {
 
     expect(fixture.componentInstance.agents).toEqual(['agent-42']);
     expect(fixture.componentInstance.links).toEqual(['https://qits.example/work/detail/qits-6045']);
+    expect(fixture.componentInstance.images).toEqual(['agent-42']);
   });
 
   it('captures image pastes on xterm’s textarea before xterm stops propagation (qits-6045)', async () => {

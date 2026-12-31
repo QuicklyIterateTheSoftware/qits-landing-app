@@ -163,11 +163,25 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
     await answerActingAgents(http);
     await opened.settled();
     await expect
-      .element(view.getByRole('link', { name: 'developer', exact: true }).first())
+      .element(view.getByRole('button', { name: 'developer', exact: true }).first())
       .toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('by-agents', { kind: 'DATA' });
+  });
+
+  it('opens an Agent InfoCard popover for an acting agent', async () => {
+    const { opened, view } = await shown('byAgents');
+    await answerActingAgents(http);
+    await opened.settled();
+    await view.getByRole('button', { name: 'developer', exact: true }).first().click();
+    await opened.settled();
+    await answerActingAgents(http, ['standing']);
+    await opened.settled();
+    await expect.element(view.getByRole('group', { name: 'developer', exact: true })).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('agent-popover', { kind: 'DATA' });
   });
 
   it('leave-repository-release-request list: “← Release requests” opens the repository’s list', async () => {

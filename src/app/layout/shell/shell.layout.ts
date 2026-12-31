@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterOutlet, type Params } from '@angular/router';
 import {
   exit,
   external,
@@ -19,6 +19,7 @@ import {
   type ExitOutcome,
   type ExternalOutcome,
 } from '@qits/angular';
+import { ActiveSwarmNodes } from '$core/nodes/active-swarm-nodes';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { PROJECT_LIST, PROJECT_RELEASE_REQUESTS } from '$core/projects/projects.operations';
 import { latestReleaseRequest, requestBadge, requestTitle } from '$core/projects/release-requests';
@@ -139,6 +140,8 @@ type GlobalQuery = ProjectScope['query'] extends () => infer Q ? Q : never;
 
 /** One of a global section's own pages, below it in the sidebar while the section is open. */
 export interface GlobalChild {
+  /** Stable tracking key when several children share a `path` (e.g. per-node Services submenus). */
+  readonly key?: string;
   readonly label: string;
   /** Its `exit(...)` outcome, rendered through `[qitsExit]` and current on its page. */
   readonly exit: ExitOutcome<GlobalPath>;
@@ -146,8 +149,10 @@ export interface GlobalChild {
   readonly path: string;
   /** Its exit's params, for a page that takes some (an Orchestrator process's `kind`). */
   readonly params?: Readonly<Record<string, string>>;
-  /** Its link's query: the chosen projects, which the Work and Releases pages keep (qits-5892). */
-  readonly query?: GlobalQuery;
+  /** Its link's query: the chosen projects (qits-5892), or a node filter (qits-6098). */
+  readonly query?: Params | null | undefined;
+  /** Explicit `aria-current`, where query params decide instead of path alone (qits-6098). */
+  readonly current?: 'page' | null;
   /** A page below it has no name of its own for the trail (a build step's number). */
   readonly unnamed?: boolean;
   /** Match only the exact path, not child routes below it (e.g. Agents → Active at `/agents`). */
@@ -181,6 +186,8 @@ export type GlobalLink =
       readonly query?: GlobalQuery;
       /** A line below the label: what is newest in the section, with a chip. */
       readonly note?: NavNote;
+      /** Keep `children` visible even when the URL is outside this section (Nodes Services, qits-6098). */
+      readonly alwaysOpen?: boolean;
       /** The section's own pages, listed below it in the sidebar while the section is open. */
       readonly children?: readonly GlobalChild[];
     }
@@ -445,14 +452,15 @@ export interface NavNote {
                   class="m-0 mt-0.5 mb-1 ml-3 list-none border-l border-line pl-2"
                   [class.hidden]="openGlobalChildren(link).length === 0"
                 >
-                  @for (child of openGlobalChildren(link); track child.path) {
+                  @for (child of openGlobalChildren(link); track child.key ?? child.path) {
                     <li>
                       <a
-                        class="block rounded-md px-3 py-[0.3rem] text-sm text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
+                        class="block truncate rounded-md px-3 py-[0.3rem] text-sm text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
                         [qitsExit]="child.exit"
                         [exitParams]="child.params"
                         [exitQueryParams]="child.query"
                         [exitCurrent]="globalChildCurrent(child)"
+                        [title]="child.label"
                         (click)="closeNav()"
                         >{{ child.label }}</a
                       >
@@ -660,6 +668,7 @@ export interface NavNote {
 export class ShellLayout {
   private readonly selected = inject(SelectedProject);
   private readonly scope = inject(ProjectScope);
+  private readonly activeSwarmNodes = inject(ActiveSwarmNodes);
   protected readonly releaseRequests = inject(ProjectReleaseRequests);
   protected readonly activeAgents = inject(ActiveAgents);
 
@@ -976,9 +985,16 @@ export class ShellLayout {
   protected readonly globalLinks = computed((): readonly GlobalLink[] => {
     if (this.selected.slug() !== undefined) return [];
     if (this.ui() === 'nodes') {
-      const { overview, services, add, orphans } = this.nodesPages;
+      const { overview, services, serviceNode, add, orphans } = this.nodesPages;
+      const url = this.selected.url();
       const path = this.path();
-      const inServices = path === services.url() || path.startsWith(`${services.url()}/`);
+      const servicesUrl = services.url();
+      const inServices = path === servicesUrl || path.startsWith(`${servicesUrl}/`);
+      const queryIndex = url.indexOf('?');
+      const rawQuery = queryIndex >= 0 ? url.slice(queryIndex + 1).split('#')[0] : '';
+      const rawNode =
+        path === servicesUrl ? new URLSearchParams(rawQuery).get('node')?.trim() : undefined;
+      const selectedServiceNode = rawNode ? rawNode : null;
       return [
         {
           kind: 'exit',
@@ -996,8 +1012,21 @@ export class ShellLayout {
           kind: 'exit',
           label: 'Services',
           exit: services,
-          // The entry of a service's page too.
-          current: !inServices ? null : path === services.url() ? 'page' : 'true',
+          // The entry of a service's page and per-node filtered services too (qits-6098).
+          current: !inServices
+            ? null
+            : path === servicesUrl && !selectedServiceNode
+              ? 'page'
+              : 'true',
+          alwaysOpen: true,
+          children: this.activeSwarmNodes.active().map((target) => ({
+            key: `node:${target}`,
+            label: target,
+            exit: serviceNode,
+            path: servicesUrl,
+            query: { node: target },
+            current: path === servicesUrl && selectedServiceNode === target ? 'page' : null,
+          })),
         },
         { kind: 'exit', label: 'Orphans', exit: orphans },
         { kind: 'exit', label: 'Add a node', exit: add },
@@ -1154,10 +1183,11 @@ export class ShellLayout {
     ];
   });
 
-  /** The pages of the Nodes UI (qits-5015), the sidebar's only entries while the page is in it. */
+  /** The pages of the Nodes UI (qits-5015, qits-6098), the sidebar's only entries while the page is in it. */
   private readonly nodesPages = outcomes('open-sidebar-nodes-page', {
     overview: exit('nodes'),
     services: exit('nodes/-/services'),
+    serviceNode: exit('nodes/-/services'),
     add: exit('nodes/-/add'),
     orphans: exit('nodes/-/orphans'),
   });
@@ -1476,7 +1506,8 @@ export class ShellLayout {
   protected globalCurrentOf(
     link: GlobalLink & { kind: 'exit' },
   ): 'page' | 'true' | null | undefined {
-    if (!link.children?.length) return link.current;
+    if (link.current !== undefined) return link.current;
+    if (!link.children?.length) return undefined;
     if (!this.isInGlobal(link)) return null;
     return link.children.some((child) =>
       child.exact
@@ -1488,11 +1519,12 @@ export class ShellLayout {
   }
 
   /**
-   * A global section's page's `aria-current`: `page` on a page it stays current on outside its
-   * own path (`alsoOn`, qits-2356), exact path match when `exact` is set, else unbound so
-   * `[qitsExit]`'s path rule decides.
+   * A global section's page's `aria-current`: explicit `child.current` when provided (qits-6098),
+   * `page` on a page it stays current on outside its own path (`alsoOn`, qits-2356), exact path
+   * match when `exact` is set, else unbound so `[qitsExit]`'s path rule decides.
    */
   protected globalChildCurrent(child: GlobalChild): 'page' | null | undefined {
+    if (child.current !== undefined) return child.current;
     if (this.isAlsoAt(child)) return 'page';
     if (child.exact) return this.path() === child.path ? 'page' : null;
     return undefined;
@@ -1504,12 +1536,12 @@ export class ShellLayout {
   }
 
   /**
-   * A global section's own pages as the sidebar renders them (qits-2346): all of them while the
-   * URL is within the section, none otherwise. Not rendered rather than hidden, as `openChildren`
-   * (qits-2225).
+   * A global section's own pages as the sidebar renders them (qits-2346, qits-6098): all of them
+   * while `alwaysOpen` is set or the URL is within the section, none otherwise. Not rendered rather
+   * than hidden, as `openChildren` (qits-2225).
    */
   protected openGlobalChildren(link: GlobalLink & { kind: 'exit' }): readonly GlobalChild[] {
-    return this.isInGlobal(link) ? (link.children ?? []) : [];
+    return link.alwaysOpen || this.isInGlobal(link) ? (link.children ?? []) : [];
   }
 
   /**

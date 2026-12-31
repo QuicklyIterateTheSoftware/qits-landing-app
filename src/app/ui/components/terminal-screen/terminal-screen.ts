@@ -17,14 +17,14 @@ import type { IDisposable, Terminal } from '@xterm/xterm';
 import { pastedImages } from '$core/images/image-paste';
 import { scrollPane } from '$ui/dom/scroll-pane';
 
-/** Private OSC code emitted by `qits agents open --web` (qits-6045): `open;<url>` and `agent;<id>`. */
+/** Private OSC code emitted by `qits agents open --web` (qits-6045, qits-6094): `open;<url>`, `agent;<id>`, `images;<id>`. */
 const QITS_WEB_OSC = 5113;
 
 /**
  * Keys that xterm.js 6.0 skips cancelling when `screenReaderMode: true` and neither `Ctrl` nor
  * `Alt` is held, letting browser defaults (F5 reload, F7 caret browsing, F10 context menu, F11
  * fullscreen, F12 DevTools, F1/F3/F6) or native `<dialog>` `Escape` close hijack them instead of
- * reaching the TUI (qits-6045, qits-6108).
+ * reaching the TUI (qits-6045, qits-6094, qits-6108).
  */
 const CAPTURED_KEYS: ReadonlySet<string> = new Set([
   'F1',
@@ -104,6 +104,8 @@ export class TerminalScreen {
   readonly openLink = output<string>();
   /** Emitted on private `OSC 5113;agent;<agentId>` from `qits agents open --web`. */
   readonly activeAgentChange = output<string>();
+  /** Emitted on private `OSC 5113;images;<agentId>` from `qits agents open --web`. */
+  readonly openImages = output<string>();
   /** Emitted on a DOM `paste` carrying image files while `attached` and `acceptImagePaste` are true. */
   readonly imagePaste = output<readonly File[]>();
 
@@ -208,6 +210,7 @@ export class TerminalScreen {
           const value = payload.slice(sep + 1);
           if (verb === 'open' && value) this.openLink.emit(value);
           else if (verb === 'agent' && value) this.activeAgentChange.emit(value);
+          else if (verb === 'images' && value) this.openImages.emit(value);
         }
         return true;
       }),

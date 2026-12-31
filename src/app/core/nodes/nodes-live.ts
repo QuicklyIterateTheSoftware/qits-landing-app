@@ -19,14 +19,14 @@ export type FollowedNodes = Signal<Followed<LiveChanges<string>> | undefined>;
 const OTHER_STREAM: ReadonlySet<string> = new Set(['node', 'container', 'service']);
 
 /**
- * Follows the nodes, while the caller lives (nodes-104): one stream for the tab. While it is live, it
- * tells whatever `NODES_EVENTS` do. The ids are not read: a removed node may be missing among them,
- * and one node's change can show at another. Of containers, services, memory, devices and deployments
- * it tells nothing. Call it in an injection context.
+ * Follows the nodes, while the caller lives and `active` holds (nodes-104, qits-6098): one stream
+ * for the tab. While it is live, it tells whatever `NODES_EVENTS` do. The ids are not read: a
+ * removed node may be missing among them, and one node's change can show at another. Of containers,
+ * services, memory, devices and deployments it tells nothing. Call it in an injection context.
  */
-export function followNodes(): FollowedNodes {
+export function followNodes(active: () => boolean = () => true): FollowedNodes {
   return followSubject(
-    () => NODES_LIVE_PATH,
+    () => (active() ? NODES_LIVE_PATH : undefined),
     (streams, path) =>
       streams.subject(
         'nodes',
