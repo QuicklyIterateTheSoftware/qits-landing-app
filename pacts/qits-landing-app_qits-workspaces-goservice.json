@@ -4052,7 +4052,7 @@
       "response": {
         "body": {
           "content": {
-            "grantable": 1
+            "grantable": 2
           },
           "contentType": "application/json",
           "encoded": false
@@ -9393,7 +9393,7 @@
       "response": {
         "body": {
           "content": {
-            "technicalProcessId": "00000000-0000-4000-8000-000000000101"
+            "technicalProcessId": "00000000-0000-4000-8000-000000000100"
           },
           "contentType": "application/json",
           "encoded": false
