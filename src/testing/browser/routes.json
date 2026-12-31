@@ -1657,6 +1657,44 @@
       "route": "orchestrator/processes/:kind"
     }
   ],
+  "src/app/routes/people/[userId]/person.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "people/:userId"
+    },
+    {
+      "provider": "qits-idp-service",
+      "state": "an admin signed in to the CLI",
+      "operationId": "listUserSubjects",
+      "route": "people/:userId"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "people/:userId"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "work of two projects that one agent holds",
+      "operationId": "listWork",
+      "route": "people/:userId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "release requests of two projects a person takes part in",
+      "operationId": "listReleaseRequests",
+      "route": "people/:userId"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "people/:userId"
+    }
+  ],
   "src/app/routes/projects/[slug]/components/[repo]/adoption/[version]/repository-adoption.page.browser.spec.ts": [
     {
       "provider": "nodes-control-goservice",
@@ -5298,6 +5336,12 @@
       "provider": "nodes-control-goservice",
       "state": "the resources of nodes, asked by an agent of the platform",
       "operationId": "listNodeResources",
+      "route": "releases/requests"
+    },
+    {
+      "provider": "qits-idp-service",
+      "state": "an admin signed in to the CLI",
+      "operationId": "listUserSubjects",
       "route": "releases/requests"
     },
     {
