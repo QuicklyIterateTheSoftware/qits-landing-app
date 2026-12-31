@@ -1,8 +1,10 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { page } from 'vitest/browser';
+import type { WorkEntry } from '$core/work/work.consumes';
 import { IN_PROGRESS_VIEW_KEY } from '$core/work/in-progress-view';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
+import { assignDevEpics, assignedWorkAnswer } from '../../../../testing/browser/recorded-work';
 import { openRoute, provideAppRoute } from '../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 import { workListReads } from '../../../../testing/browser/work-reads';
@@ -45,14 +47,22 @@ describe('WorkInProgressPage (screenshots)', () => {
   });
 
   /** The page of the recorded project, with its active agents answered and its work requested. */
-  async function shown(answerWork = true, workState = EVERY_STATUS) {
+  async function shown(
+    answerWork = true,
+    workState = EVERY_STATUS,
+    mapEntity: (entity: WorkEntry) => WorkEntry = assignDevEpics,
+  ) {
     const opened = await openRoute((project) => `/work/in-progress?project=${project.slug}`, {
       work: 'unanswered',
       agents: 'a project with agents bound to work items',
     });
     const work = workListReads(http, opened.project.slug);
     if (answerWork) {
-      work.flush(await goldenMaster(workState, 'listWork'));
+      if (workState === 'a project with no work') {
+        work.flush(await goldenMaster(workState, 'listWork'));
+      } else {
+        work.flush(await assignedWorkAnswer(workState, mapEntity));
+      }
     }
     await opened.settled();
     return { opened, work, element: page.elementLocator(opened.page) };
@@ -192,6 +202,31 @@ describe('WorkInProgressPage (screenshots)', () => {
     await panel.getByRole('radio', { name: 'Inline' }).click();
     await expect.poll(() => epicBoards(element.element())).toEqual([]);
     expect(localStorage.getItem(IN_PROGRESS_VIEW_KEY)).toBe('inline');
+  });
+
+  it('shows assigned REPORTED and REFINED items in Before dev with status tags (qits-6079)', async () => {
+    await page.viewport(1040, 1200);
+    const { element } = await shown(true, EVERY_STATUS, (entity) =>
+      entity.title === 'Reported epic' || entity.title === 'Refined ticket'
+        ? {
+            ...entity,
+            assignee: 'dana.weber',
+            assigneeType: 'USER',
+            assigneeId: '00000000-0000-4000-8000-000000000012',
+          }
+        : entity,
+    );
+    const before = page.elementLocator(
+      element.element().querySelector<HTMLElement>('section[aria-label="Before dev"]')!,
+    );
+    await expect.element(before).toBeVisible();
+    await expect.element(before).toMatchTextContent('Before dev');
+    await expect.element(before).toMatchTextContent('Reported epic');
+    await expect.element(before).toMatchTextContent('Refined ticket');
+    const tags = [...before.element().querySelectorAll('ui-tag')].map((t) => t.textContent?.trim());
+    expect(tags).toEqual(expect.arrayContaining(['reported', 'refined']));
+    // Unassigned dev-status epics stay off In Progress.
+    expect(epicBoards(element.element())).toEqual([]);
   });
 
   it('says that nothing is in progress', async () => {

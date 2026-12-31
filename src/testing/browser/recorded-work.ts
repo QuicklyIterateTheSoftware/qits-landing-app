@@ -3,9 +3,10 @@ import type { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, type Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { outcomeRecords } from '@qits/angular/testing/browser';
+import { outcomeRecords, recorded } from '@qits/angular/testing/browser';
 import { userEvent, type Locator } from 'vitest/browser';
 import { goldenMaster } from './golden-master';
+import type { WorkEntry } from '$core/work/work.consumes';
 import type { WorkNode } from '$core/work/work-tree';
 import { SelectedWork } from '$core/work/selected-work';
 import { WorkspaceActivity } from '$core/workspaces/workspace-activity';
@@ -45,15 +46,54 @@ export function routedQualifiedId(): string | null {
   return inject(ActivatedRoute).snapshot.paramMap.get('qualifiedId');
 }
 
+const DEV_STATUSES = new Set(['READY_FOR_DEV', 'IMPLEMENTING', 'IMPLEMENTED', 'VERIFYING']);
+
+/**
+ * Assigns every unassigned dev-status epic (`READY_FOR_DEV` through `VERIFYING`) to the recorded
+ * user `dana.weber`, since recorded golden masters have `assignee: null` on epics and unassigned
+ * epics wait on Schedule rather than In Progress (qits-6079).
+ */
+export function assignDevEpics(entity: WorkEntry): WorkEntry {
+  return entity.archetype === 'EPIC' &&
+    entity.status &&
+    DEV_STATUSES.has(entity.status) &&
+    !entity.assignee?.trim() &&
+    !(entity.assigneeType && entity.assigneeId)
+    ? {
+        ...entity,
+        assignee: 'dana.weber',
+        assigneeType: 'USER',
+        assigneeId: '00000000-0000-4000-8000-000000000012',
+      }
+    : entity;
+}
+
+/**
+ * `listWork` of `state`, transformed through `mapEntity` (default {@link assignDevEpics}) and
+ * registered via `recorded(...)` so the browser golden-master guard accepts it.
+ */
+export async function assignedWorkAnswer(
+  state: string,
+  mapEntity: (entity: WorkEntry) => WorkEntry = assignDevEpics,
+) {
+  const answer = await goldenMaster<{ entities: WorkEntry[] }>(state, 'listWork');
+  return recorded(
+    { ...answer, entities: answer.entities.map(mapEntity) },
+    { provider: 'qits-projects-goservice', state, operationId: 'listWork' },
+  );
+}
+
 /**
  * Opens `/work/<view>/<qualifiedId>?project=<recorded slug>` and answers the project list, then the
- * project's work from `state`. Returns the host's element, its width fixed by the host.
+ * project's work from `state` (optionally mapped through `mapEntity`). Returns the host's element,
+ * its width fixed by the host.
  */
 export async function openRecordedWork(
   http: HttpTestingController,
   view: string,
   qualifiedId: string,
   state: string,
+  mapEntity?: (entity: WorkEntry) => WorkEntry,
 ): Promise<{ element: HTMLElement; harness: RouterTestingHarness }> {
   const list = await goldenMaster('a project exists', 'listProjects');
   const project = list.entries[0].project;
@@ -68,7 +108,9 @@ export async function openRecordedWork(
   await settle();
   TestBed.tick();
   await settle();
-  const work = await goldenMaster(state, 'listWork');
+  const work = mapEntity
+    ? await assignedWorkAnswer(state, mapEntity)
+    : await goldenMaster(state, 'listWork');
   workListReads(http, project.slug).flush(work);
   await settle();
   await settle();

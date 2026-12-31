@@ -232,11 +232,10 @@ describe('WorkLayout', () => {
     const { counts, answered } = await shown('in-progress');
     expect(counts()).toEqual(Array(7).fill(undefined));
     await answered('a project with work in every status');
-    // Schedule: the REFINED and the READY_FOR_DEV epic and ticket, and the three started tickets,
-    // which nobody holds (qits-5519). In Progress: an epic per board status (READY_FOR_DEV first),
-    // and the started epic; not its feature. No
-    // Archive count: the open reads hold no closed epic or ticket (qits-5108).
-    expect(counts()).toEqual([undefined, 2, 7, 5, 2, undefined, undefined]);
+    // All recorded entities are unassigned: Refinement has the 2 REPORTED items, Schedule has all
+    // 11 REFINED / READY_FOR_DEV / started unassigned epics and tickets (no double counting),
+    // In Progress has 0, Acceptance has 2 VERIFIED items. No Archive count until closed items load.
+    expect(counts()).toEqual([undefined, 2, 11, 0, 2, undefined, undefined]);
   });
 
   it('counts the Archive once a page reads the closed items too (qits-5108)', async () => {
@@ -253,17 +252,20 @@ describe('WorkLayout', () => {
     await settle();
     TestBed.tick();
     await settle();
-    expect(counts()).toEqual([undefined, 2, 7, 5, 2, 4, undefined]);
+    expect(counts()).toEqual([undefined, 2, 11, 0, 2, 4, undefined]);
   });
 
-  describe('Assigned to (qits-5498)', () => {
+  describe('Assigned to (qits-5498, qits-6079)', () => {
     const STATE = 'a project with work in every status';
     const entities: WorkEntry[] = goldenMaster(STATE, 'listProjectWork').entities;
     const [epic, ticket] = ['EPIC', 'TICKET'].map(
       (archetype) =>
         entities.find((e) => e.archetype === archetype && e.status === 'REPORTED')!.qualifiedId!,
     );
-    /** The recorded work, its REPORTED epic held by a user and its REPORTED ticket by an agent. */
+    const verifiedEpic = entities.find(
+      (e) => e.archetype === 'EPIC' && e.status === 'VERIFIED',
+    )!.qualifiedId!;
+    /** The recorded work, its REPORTED epic held by a user and its REPORTED ticket by an agent (both in In Progress preDev). */
     const held = {
       entities: entities.map((e): WorkEntry => {
         if (e.qualifiedId === epic)
@@ -299,43 +301,87 @@ describe('WorkLayout', () => {
       return { bar, labels, pressed, click, allShows, hidden };
     };
 
-    it('offers every holder, marks the gone one, and counts what the choice keeps', async () => {
-      const { harness, counts } = await shown('refinement', [
+    it('offers every holder on In Progress, marks the gone one, counts what the choice keeps, and bypasses + restores across single-option tabs', async () => {
+      const withMixedAcceptance = {
+        entities: held.entities.map((e): WorkEntry =>
+          e.qualifiedId === verifiedEpic
+            ? { ...e, assignee: 'dana.weber', assigneeType: 'USER', assigneeId: 'u-1' }
+            : e,
+        ),
+      };
+      const { harness, counts } = await shown('in-progress', [
         { entities: [{ qualifiedId: ticket }] },
       ]);
-      await answer(harness, held);
+      await answer(harness, withMixedAcceptance);
       const { labels, pressed, click, allShows, hidden } = parts(harness);
-      // Nobody else holds what the tab shows, and none of it is unassigned.
+      // Both assigned REPORTED items are on In Progress (preDev); nobody else holds what the tab shows.
+      expect(hidden()).toBe(false);
       expect(labels()).toEqual(['All', 'dana.weber', 'red-fox (Orphan)']);
       expect(pressed()).toEqual([]);
-      expect(counts()).toEqual([undefined, 2, 7, 5, 2, undefined, undefined]);
+      expect(counts()).toEqual([undefined, 0, 11, 2, 2, undefined, undefined]);
       await click('red-fox (Orphan)');
-      expect(counts()).toEqual([undefined, 1, 0, 0, 0, undefined, undefined]);
+      expect(counts()).toEqual([undefined, 0, 0, 1, 0, undefined, undefined]);
       expect(allShows()).toBe(false);
       await click('dana.weber');
       expect(pressed()).toEqual(['dana.weber', 'red-fox (Orphan)']);
-      expect(counts()).toEqual([undefined, 2, 0, 0, 0, undefined, undefined]);
+      expect(counts()).toEqual([undefined, 0, 0, 2, 1, undefined, undefined]);
       expect(allShows()).toBe(true);
       await click('dana.weber');
-      // The choice stays on another tab, behind those who hold what that one shows.
+      // Switching to Schedule (1 option: Unassigned) hides the bar AND shows unfiltered counts,
+      // while keeping red-fox selected in memory.
+      await harness.navigateByUrl(`/work/schedule?project=${project.slug}`);
+      expect(hidden()).toBe(true);
+      expect(counts()).toEqual([undefined, 0, 11, 2, 2, undefined, undefined]);
+      // Switching to Acceptance (2 options: Unassigned + dana.weber) shows the bar again and
+      // applies the preserved red-fox choice, keeping red-fox offered as an extra button.
       await harness.navigateByUrl(`/work/acceptance?project=${project.slug}`);
-      expect(labels()).toEqual(['All', 'Unassigned', 'red-fox (Orphan)']);
+      expect(hidden()).toBe(false);
+      expect(labels()).toEqual(['All', 'Unassigned', 'dana.weber', 'red-fox (Orphan)']);
       expect(pressed()).toEqual(['red-fox (Orphan)']);
       await click('red-fox (Orphan)');
       await click('Unassigned');
-      expect(counts()).toEqual([undefined, 0, 7, 5, 2, undefined, undefined]);
+      expect(counts()).toEqual([undefined, 0, 11, 0, 1, undefined, undefined]);
       expect(hidden()).toBe(false);
       // Ideas and Orphaned have none, and show the others' counts unfiltered.
       await harness.navigateByUrl(`/work/ideas?project=${project.slug}`);
       expect(hidden()).toBe(true);
-      expect(counts()).toEqual([undefined, 2, 7, 5, 2, undefined, undefined]);
+      expect(counts()).toEqual([undefined, 0, 11, 2, 2, undefined, undefined]);
       await harness.navigateByUrl(`/work/orphaned?project=${project.slug}`);
       expect(hidden()).toBe(true);
-      expect(counts()).toEqual([undefined, 2, 7, 5, 2, undefined, undefined]);
+      expect(counts()).toEqual([undefined, 0, 11, 2, 2, undefined, undefined]);
+    });
+
+    it('hides Assigned to whenever the open tab has one or zero distinct options', async () => {
+      // Unassigned golden master: Refinement has [Unassigned] (1), Schedule has [Unassigned] (1),
+      // In Progress has [] (0), Acceptance has [Unassigned] (1), Archive has [Unassigned] (1).
+      const { harness } = await shown('refinement');
+      // Hidden while loading (0 options).
+      expect(parts(harness).hidden()).toBe(true);
+      await answer(harness, { entities });
+      expect(parts(harness).hidden()).toBe(true);
+      for (const tab of ['schedule', 'in-progress', 'acceptance', 'archive']) {
+        await harness.navigateByUrl(`/work/${tab}?project=${project.slug}`);
+        expect(parts(harness).hidden(), tab).toBe(true);
+      }
+      // Single holder on In Progress (1 option: dana.weber) stays hidden too.
+      const singleHolder = {
+        entities: entities.map((e): WorkEntry =>
+          e.qualifiedId === epic
+            ? { ...e, assignee: 'dana.weber', assigneeType: 'USER', assigneeId: 'u-1' }
+            : e,
+        ),
+      };
+      await harness.navigateByUrl(`/work/in-progress?project=${project.slug}`);
+      TestBed.inject(SelectedWork).wantClosed(TestBed.inject(DestroyRef));
+      await answer(harness, singleHolder);
+      expect(parts(harness).hidden()).toBe(true);
+      // Archive with all unassigned archived items (1 option) stays hidden as well.
+      await harness.navigateByUrl(`/work/archive?project=${project.slug}`);
+      expect(parts(harness).hidden()).toBe(true);
     });
 
     it('keeps each count of the row as wide as it is unfiltered', async () => {
-      const { harness, counts } = await shown('refinement');
+      const { harness, counts } = await shown('in-progress');
       const reported = held.entities.find((e) => e.qualifiedId === ticket)!;
       await answer(harness, {
         entities: [
@@ -349,17 +395,17 @@ describe('WorkLayout', () => {
       const width = () =>
         harness.routeNativeElement!.querySelectorAll<HTMLElement>(
           'nav[aria-label=Work] li a span',
-        )[1].style.minWidth;
-      expect(counts()[1]).toBe(12);
+        )[3].style.minWidth;
+      expect(counts()[3]).toBe(12);
       const unfiltered = width();
       expect(unfiltered).toContain('2ch');
       await parts(harness).click('dana.weber');
-      expect(counts()[1]).toBe(1);
+      expect(counts()[3]).toBe(1);
       expect(width()).toBe(unfiltered);
     });
 
     it('turns every button off with All', async () => {
-      const { harness, counts } = await shown('refinement');
+      const { harness, counts } = await shown('in-progress');
       await answer(harness, held);
       const { pressed, click, allShows } = parts(harness);
       await click('red-fox');
@@ -368,7 +414,7 @@ describe('WorkLayout', () => {
       expect(pressed()).toEqual([]);
       expect(allShows()).toBe(false);
       expect(document.activeElement?.textContent?.trim()).toBe('dana.weber');
-      expect(counts()).toEqual([undefined, 2, 7, 5, 2, undefined, undefined]);
+      expect(counts()).toEqual([undefined, 0, 11, 2, 2, undefined, undefined]);
     });
 
     /** The same two holders, of the closed epic and ticket. */
@@ -467,7 +513,7 @@ describe('WorkLayout', () => {
     });
 
     it('marks nobody and says so when it is not known who is gone', async () => {
-      const { harness } = await shown('refinement', [
+      const { harness } = await shown('in-progress', [
         { message: 'qits-idp does not answer' },
         { status: 503, statusText: 'Service Unavailable' },
       ]);
@@ -481,9 +527,19 @@ describe('WorkLayout', () => {
     });
 
     it('reads the work and who is gone again when a holder changes', async () => {
-      const { harness } = await shown('refinement', [{ entities: [{ qualifiedId: ticket }] }]);
-      await answer(harness, held);
-      const { labels, click, pressed } = parts(harness);
+      const implTicket = entities.find(
+        (e) => e.archetype === 'TICKET' && e.status === 'IMPLEMENTING',
+      )!.qualifiedId!;
+      const threeHolders = {
+        entities: held.entities.map((e): WorkEntry =>
+          e.qualifiedId === implTicket
+            ? { ...e, assignee: 'nora.berg', assigneeType: 'USER', assigneeId: 'u-2' }
+            : e,
+        ),
+      };
+      const { harness } = await shown('in-progress', [{ entities: [{ qualifiedId: ticket }] }]);
+      await answer(harness, threeHolders);
+      const { labels, click, pressed, hidden } = parts(harness);
       await click('red-fox (Orphan)');
       events.next({
         name: 'EntityAssigned',
@@ -492,14 +548,16 @@ describe('WorkLayout', () => {
       await new Promise((resolve) => setTimeout(resolve, WORK_REFRESH_DEBOUNCE_MS + 50));
       http.expectOne(`/projects/api/work/orphaned?project=${project.slug}`).flush({ entities: [] });
       await answer(harness, {
-        entities: held.entities.map((e): WorkEntry =>
+        entities: threeHolders.entities.map((e): WorkEntry =>
           e.qualifiedId === ticket
             ? { ...e, assignee: 'dana.weber', assigneeType: 'USER', assigneeId: 'u-1' }
             : e,
         ),
       });
-      // The chosen one stays offered, though it holds nothing now, and is not called gone.
-      expect(labels()).toEqual(['All', 'dana.weber', 'red-fox']);
+      // Two holders still remain so the bar stays visible; the chosen one stays offered, though it
+      // holds nothing now, and is not called gone.
+      expect(hidden()).toBe(false);
+      expect(labels()).toEqual(['All', 'dana.weber', 'nora.berg', 'red-fox']);
       expect(pressed()).toEqual(['red-fox']);
     });
   });
@@ -593,14 +651,14 @@ describe('WorkLayout', () => {
     ).toEqual([
       ['Ideas', `/work/ideas?project=${project.slug}`, '', null],
       ['Refinement', `/work/refinement?project=${project.slug}`, '2', null],
-      ['Schedule', `/work/schedule?project=${project.slug}`, '7', 'page'],
-      ['In Progress', `/work/in-progress?project=${project.slug}`, '5', null],
+      ['Schedule', `/work/schedule?project=${project.slug}`, '11', 'page'],
+      ['In Progress', `/work/in-progress?project=${project.slug}`, '0', null],
       ['Acceptance', `/work/acceptance?project=${project.slug}`, '2', null],
       ['Archive', `/work/archive?project=${project.slug}`, '', null],
       ['Orphaned', `/work/orphaned?project=${project.slug}`, '', null],
     ]);
     expect(links().every((a) => a.hasAttribute('data-qits-outcome'))).toBe(true);
-    expect(name().textContent?.replace(/\s+/g, ' ').trim()).toBe('Schedule 7');
+    expect(name().textContent?.replace(/\s+/g, ' ').trim()).toBe('Schedule 11');
     expect(name().querySelector('span')!.classList.contains('hidden')).toBe(false);
     // The phone bar's gear shows on In Progress only.
     const barGear = name().nextElementSibling!;
@@ -648,7 +706,7 @@ describe('WorkLayout', () => {
     vi.useRealTimers();
     await settle();
     expectNoProjectWorkRead(http, project.slug);
-    expect(counts()).toEqual([undefined, 2, 7, 5, 2, undefined, undefined]);
+    expect(counts()).toEqual([undefined, 2, 11, 0, 2, undefined, undefined]);
     // The open workspaces are `WorkspacesStore.follow`'s, narrowed (or not) on their own.
     for (const read of http.match(OPEN_WORKSPACES)) {
       read.flush(workspacesGoldenMaster(BOUND, 'listOpenWorkspaces'));

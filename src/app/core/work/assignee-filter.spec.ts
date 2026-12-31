@@ -1,5 +1,24 @@
-import { assignedTo, holderKey, holderKeys, holdersOf, UNASSIGNED } from './assignee-filter';
+import { DestroyRef, signal } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { client as projectsClient } from '../../api/projects/client.gen';
+import { provideHeyApiClient } from '../../api/projects/client/client.gen';
+import {
+  assignedTo,
+  AssigneeFilter,
+  holderKey,
+  holderKeys,
+  holdersOf,
+  NOBODY,
+  optionsOf,
+  UNASSIGNED,
+} from './assignee-filter';
+import { hasAssignee } from './assignees';
+import { SelectedWork } from './selected-work';
 import type { WorkEntry } from './work.consumes';
+import { WorkGraph } from './work-tree';
 
 const entry = (qualifiedId: string, more: Partial<WorkEntry> = {}) =>
   ({
@@ -81,5 +100,83 @@ describe('the filter by holder', () => {
       ['old-helper', false],
       ['dana', true],
     ]);
+  });
+
+  it('agrees with hasAssignee on every holder shape (qits-6079)', () => {
+    const samples = [
+      entry('a', dana),
+      entry('b', { assignee: null, assigneeType: 'AGENT', assigneeId: 'a-1' }),
+      entry('c', { assignee: 'old-helper' }),
+      entry('d', { assignee: 'tok-workspace-agent-01-x' }),
+      entry('e', { assignee: '   ' }),
+      entry('f', { assignee: null, assigneeType: null, assigneeId: null }),
+    ];
+    for (const sample of samples) {
+      expect(hasAssignee(sample), sample.qualifiedId ?? undefined).toBe(
+        holderKey(sample) !== UNASSIGNED,
+      );
+    }
+  });
+
+  it('builds options with Unassigned first only when a non-issue entry is unassigned (qits-6079)', () => {
+    expect(optionsOf([entry('a', dana), entry('b', fox)], new Set()).map((o) => o.name)).toEqual([
+      'dana',
+      'fox',
+    ]);
+    // An unassigned issue does not add Unassigned.
+    expect(
+      optionsOf([entry('a', dana), entry('i', { archetype: 'ISSUE' })], new Set()).map(
+        (o) => o.name,
+      ),
+    ).toEqual(['dana']);
+    expect(optionsOf([entry('a', dana), entry('u')], new Set()).map((o) => o.key)).toEqual([
+      NOBODY.key,
+      holderKey(entry('a', dana)),
+    ]);
+    expect(optionsOf([entry('u')], new Set())).toEqual([NOBODY]);
+    expect(optionsOf([], new Set())).toEqual([]);
+  });
+
+  it('applies choices to graph only while active holds, preserving selection across inactive tabs (qits-6079)', () => {
+    const entries = [
+      entry('t-1', { status: 'IMPLEMENTING', ...dana }),
+      entry('t-2', { status: 'IMPLEMENTING', ...fox }),
+      entry('t-3', { status: 'REPORTED' }),
+    ];
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideHeyApiClient(projectsClient),
+        {
+          provide: SelectedWork,
+          useValue: {
+            entries: signal(entries),
+            graph: signal(new WorkGraph(entries)),
+            projects: signal(undefined),
+          },
+        },
+      ],
+    });
+    const filter = TestBed.inject(AssigneeFilter);
+    const destroy = TestBed.inject(DestroyRef);
+    const active = signal(true);
+    filter.follow(destroy, () => false, active);
+
+    filter.toggle({ key: holderKey(entries[0]), name: 'dana', orphaned: false });
+    expect(filter.graph().count('board')).toBe(1);
+    expect(filter.graph().count('backlog')).toBe(0);
+
+    // Moving to a single-option tab turns active off: graph returns unfiltered work, choices kept.
+    active.set(false);
+    expect(filter.choices().size).toBe(1);
+    expect(filter.graph().count('board')).toBe(2);
+    expect(filter.graph().count('backlog')).toBe(1);
+
+    // Returning to a multi-option tab restores filtering without losing the selection.
+    active.set(true);
+    expect(filter.graph().count('board')).toBe(1);
+    expect(filter.graph().count('backlog')).toBe(0);
   });
 });

@@ -1,3 +1,4 @@
+import { hasAssignee } from './assignees';
 import { hasEpicBoard } from './epic-board';
 import type { WorkEntry } from './work.consumes';
 import { BOARD_COLUMNS } from './work-statuses';
@@ -7,29 +8,29 @@ import { BOARD_COLUMNS } from './work-statuses';
  * board, the backlog, the acceptance list and the archive so that all four group the same way.
  *
  * - **Parent**: an entity's `parentQualifiedId` (epic › feature › task).
- * - **Phase**: where an entity belongs. Its own status decides: REPORTED is the backlog, REFINED
- *   the schedule (refined, waiting for a person to schedule it), READY_FOR_DEV / IMPLEMENTING /
- *   IMPLEMENTED / VERIFYING the board, VERIFIED the acceptance list, DONE / DROPPED the archive.
- *   A READY_FOR_DEV epic or ticket is also listed on the Schedule tab, as scheduled and not
- *   started (`scheduling`), so it can be unscheduled there; its phase stays the board's. A ticket
- *   nobody holds is never on the board (qits-5519): in a board status it is in the schedule too,
- *   where it waits for somebody. A status this map does not know falls back to the backlog, rather
- *   than being drawn nowhere (the app holds no status model of its own; the fallback is a safety
- *   net, not a model). Features and tasks hold a status of their own too (qits-763), so a task can
- *   be on the board while its epic waits in Acceptance; the epic is then the task's context there.
- *   An entity without a status takes its nearest ancestor's. One exception: an ancestor in the
- *   archive (DONE, DROPPED) takes every item below it there, so a finished or dropped epic archives
- *   its whole tree (qits-projects closes the open pieces with an epic's move to DONE, qits-1685, but
- *   moves none when an epic is DROPPED). An entity whose parent the work does not hold has such an
- *   ancestor (the work pages read the closed items only in the Archive, qits-5108): it is archived
- *   too.
+ * - **Phase**: where an entity belongs (qits-6079). `DONE` and `DROPPED` are always the archive,
+ *   `VERIFIED` is always the acceptance list. Any open pre-`VERIFIED` status is driven by whether
+ *   the item's root epic or ticket has a holder (`hasAssignee`): if held, it is in progress
+ *   (`board` — `REPORTED`, `REFINED`, and unknown statuses in `preDev`, `READY_FOR_DEV` through
+ *   `VERIFYING` on the board / epic boards); if unassigned, `REPORTED` (and any unknown status, as
+ *   a safety net so nothing is drawn nowhere) is in Refinement (`backlog`), while `REFINED`,
+ *   `READY_FOR_DEV`, `IMPLEMENTING`, `IMPLEMENTED` and `VERIFYING` are in Schedule (`schedule`).
+ *   Features and tasks hold a status of their own too (qits-763), and inherit their owning root
+ *   epic's assignee, so a task can be on the board while its epic waits in Acceptance; the epic is
+ *   then the task's context there. An entity without a status takes its nearest ancestor's. One
+ *   exception: an ancestor in the archive (DONE, DROPPED) takes every item below it there, so a
+ *   finished or dropped epic archives its whole tree (qits-projects closes the open pieces with an
+ *   epic's move to DONE, qits-1685, but moves none when an epic is DROPPED). An entity whose parent
+ *   the work does not hold has such an ancestor (the work pages read the closed items only in the
+ *   Archive, qits-5108): it is archived too.
  * - **Column** (on the board): READY_FOR_DEV 0, IMPLEMENTING 1, IMPLEMENTED 2, VERIFYING 3, by
- *   the entity's own status (or that ancestor's). A feature or task still REFINED below a started
- *   epic is in the schedule phase, so, like a REPORTED one, it is not on the board.
+ *   the entity's own status (or that ancestor's) when its phase is `'board'`. Assigned `REPORTED`,
+ *   `REFINED` or unknown statuses have no column (`undefined`) and are drawn in `preDev` rather
+ *   than the Kanban columns.
  * - **Tree** for one phase: every entity in that phase, plus its ancestors, which appear as
  *   `context` (a quiet header for a parent that lives elsewhere).
- * - **Epic boards** (qits-2051): In Progress's default view draws each root epic on the board
- *   (READY_FOR_DEV to VERIFYING, `hasEpicBoard`) with its own epic board, its whole subtree
+ * - **Epic boards** (qits-2051): In Progress's default view draws each assigned root epic on the
+ *   board (READY_FOR_DEV to VERIFYING, `hasEpicBoard`) with its own epic board, its whole subtree
  *   (`epicBoards`), Verified column included. `tree(phase, { withoutEpicBoards: true })` leaves
  *   such an epic's tree out: the board for the rest, and Acceptance, which would list again what
  *   that board's Verified column shows. An epic off the board keeps its pieces that are on it, as
@@ -42,38 +43,25 @@ import { BOARD_COLUMNS } from './work-statuses';
 
 export type Phase = 'backlog' | 'schedule' | 'board' | 'acceptance' | 'archive';
 
-const PHASE_BY_STATUS: Readonly<Record<string, Phase>> = {
-  REPORTED: 'backlog',
-  REFINED: 'schedule',
-  READY_FOR_DEV: 'board',
-  IMPLEMENTING: 'board',
-  IMPLEMENTED: 'board',
-  VERIFYING: 'board',
-  VERIFIED: 'acceptance',
-  DONE: 'archive',
-  DROPPED: 'archive',
-};
+/** Unassigned open statuses that belong to Schedule rather than Refinement. */
+const SCHEDULE_STATUSES: ReadonlySet<string> = new Set([
+  'REFINED',
+  'READY_FOR_DEV',
+  'IMPLEMENTING',
+  'IMPLEMENTED',
+  'VERIFYING',
+]);
 
 /**
- * `status`'s phase, or `'backlog'` for a word this map does not know: the app holds no status
- * model of its own (the javadoc rule above), so an unrecognised word is a safety net rather than a
- * model of what that word means. Without it such an entity would be drawn nowhere.
+ * `status`'s phase given whether the item's root has an assignee (qits-6079). Unknown statuses
+ * fall back to `'board'` when assigned and `'backlog'` when unassigned: the app holds no status
+ * model of its own, so an unrecognised word is a safety net rather than a model of what it means.
  */
-function phaseOfStatus(status: string): Phase {
-  return PHASE_BY_STATUS[status] ?? 'backlog';
-}
-
-/**
- * The phase of an item by its own status. A ticket nobody holds is not in progress, however far it
- * is (qits-5519): it goes back to the schedule. An epic without a holder stays on the board, with
- * the pieces others hold.
- */
-function ownPhase(entry: WorkEntry): Phase | undefined {
-  if (!entry.status) return undefined;
-  const phase = phaseOfStatus(entry.status);
-  return phase === 'board' && entry.archetype === 'TICKET' && !entry.assignee?.trim()
-    ? 'schedule'
-    : phase;
+function phaseForStatus(status: string, assigned: boolean): Phase {
+  if (status === 'DONE' || status === 'DROPPED') return 'archive';
+  if (status === 'VERIFIED') return 'acceptance';
+  if (assigned) return 'board';
+  return SCHEDULE_STATUSES.has(status) ? 'schedule' : 'backlog';
 }
 
 /** Each board status's column: its index in `BOARD_COLUMNS`. */
@@ -136,15 +124,16 @@ export class WorkGraph {
   }
 
   /**
-   * The entity's phase, from its own status or its nearest ancestor's; undefined if none has one.
-   * An ancestor in the archive takes it there, whatever its own status.
+   * The entity's phase, from its own status or its nearest ancestor's and its root's assignee;
+   * undefined if none has a status. An ancestor in the archive takes it there, whatever its own
+   * status.
    */
   phaseOf(entry: WorkEntry): Phase | undefined {
     if (this.closedParent(entry)) return 'archive';
     const parent = this.parentEntry(entry);
     if (parent && this.phaseOf(parent) === 'archive') return 'archive';
-    const owner = this.statusOwner(entry);
-    return owner && ownPhase(owner);
+    const status = this.statusOf(entry);
+    return status ? phaseForStatus(status, hasAssignee(this.rootOf(entry))) : undefined;
   }
 
   /** The entity's own status, or its nearest ancestor's (a feature's or task's epic); else none. */
@@ -160,10 +149,10 @@ export class WorkGraph {
   }
 
   /**
-   * The Schedule tab's lists, epics and tickets only (a feature or a task moves with its epic),
-   * each by number (`byNumber`): `toSchedule`, every REFINED one; `scheduled`, every
-   * READY_FOR_DEV one (scheduled, not started: started is IMPLEMENTING); `unheld`, every started
-   * ticket nobody holds.
+   * The Schedule tab's lists, unassigned epics and tickets only (a feature or a task moves with
+   * its epic), each by number (`byNumber`): `toSchedule`, every unassigned REFINED one;
+   * `scheduled`, every unassigned READY_FOR_DEV one; `unheld`, every started (IMPLEMENTING,
+   * IMPLEMENTED, VERIFYING) epic or ticket nobody holds.
    */
   scheduling(): {
     readonly toSchedule: readonly WorkEntry[];
@@ -171,18 +160,15 @@ export class WorkGraph {
     readonly unheld: readonly WorkEntry[];
   } {
     const roots = this.entries.filter(
-      (entry) => entry.archetype === 'EPIC' || entry.archetype === 'TICKET',
+      (entry) =>
+        (entry.archetype === 'EPIC' || entry.archetype === 'TICKET') &&
+        this.phaseOf(entry) === 'schedule',
     );
     return {
       toSchedule: roots.filter((entry) => entry.status === 'REFINED').sort(byNumber),
       scheduled: roots.filter((entry) => entry.status === 'READY_FOR_DEV').sort(byNumber),
       unheld: roots
-        .filter(
-          (entry) =>
-            entry.status !== 'REFINED' &&
-            entry.status !== 'READY_FOR_DEV' &&
-            ownPhase(entry) === 'schedule',
-        )
+        .filter((entry) => entry.status !== 'REFINED' && entry.status !== 'READY_FOR_DEV')
         .sort(byNumber),
     };
   }
@@ -191,7 +177,8 @@ export class WorkGraph {
   count(phase: Phase): number {
     return this.entries.filter(
       (entry) =>
-        (entry.archetype === 'EPIC' || entry.archetype === 'TICKET') && ownPhase(entry) === phase,
+        (entry.archetype === 'EPIC' || entry.archetype === 'TICKET') &&
+        this.phaseOf(entry) === phase,
     ).length;
   }
 
@@ -218,20 +205,45 @@ export class WorkGraph {
   }
 
   /**
-   * The tree of every entity in `phase`, with their ancestors as context, in tree order. With
+   * The tree of every entity in `phase`, with their ancestors as context, in tree order. For
+   * `'board'`, only entities with a dev column (READY_FOR_DEV..VERIFYING) are matched; assigned
+   * pre-dev items (`REPORTED`, `REFINED`, or unknown) are returned by {@link preDev}. With
    * `withoutEpicBoards`, without the trees {@link epicBoards} draws.
    */
   tree(phase: Phase, options: TreeOptions = {}): readonly WorkNode[] {
     const apart = !!options.withoutEpicBoards;
     return this.treeWhere(
-      (entry) => this.phaseOf(entry) === phase && !(apart && this.onEpicBoard(entry)),
+      (entry) =>
+        this.phaseOf(entry) === phase &&
+        (phase !== 'board' || this.columnOf(entry) !== undefined) &&
+        !(apart && this.onEpicBoard(entry)),
       phase === 'board',
     );
   }
 
   /**
-   * Every root epic drawn with its own epic board (its own status READY_FOR_DEV to VERIFYING,
-   * `hasEpicBoard`), each with its whole subtree as {@link nodeOf} gives it, in the trees' order.
+   * Work drawn in In Progress's "Before dev" section (qits-6079), deduplicated into one tree:
+   * assigned pre-dev items (`phase === 'board'` with no dev column, outside any epic board) and
+   * unassigned earlier items (`backlog` or `schedule`) that an active agent is working on.
+   */
+  preDev(agentItems: ReadonlySet<string> = new Set()): readonly WorkNode[] {
+    return this.treeWhere((entry) => {
+      const phase = this.phaseOf(entry);
+      if (phase === 'board' && this.columnOf(entry) === undefined && !this.onEpicBoard(entry)) {
+        return true;
+      }
+      return (
+        !!entry.qualifiedId &&
+        agentItems.has(entry.qualifiedId) &&
+        (phase === 'backlog' || phase === 'schedule')
+      );
+    }, false);
+  }
+
+  /**
+   * Every assigned root epic drawn with its own epic board (its own status READY_FOR_DEV to
+   * VERIFYING, `hasEpicBoard`), each with its whole subtree as {@link nodeOf} gives it, in the
+   * trees' order.
    */
   epicBoards(): readonly WorkNode[] {
     return this.entries
@@ -240,6 +252,7 @@ export class WorkGraph {
           entry.qualifiedId &&
           !this.parentOf.has(entry.qualifiedId) &&
           entry.archetype === 'EPIC' &&
+          this.phaseOf(entry) === 'board' &&
           hasEpicBoard(entry),
       )
       .sort(byPriority)
@@ -315,12 +328,23 @@ export class WorkGraph {
     return { entry, children, context: false, tasks: this.tasksBelow(entry) };
   }
 
-  /** Whether `entry` is in a tree {@link epicBoards} draws: its root is an epic with a board. */
+  /** Whether `entry` is in a tree {@link epicBoards} draws: its root is an assigned epic with a board. */
   private onEpicBoard(entry: WorkEntry): boolean {
+    const root = this.rootOf(entry);
+    return root.archetype === 'EPIC' && this.phaseOf(root) === 'board' && hasEpicBoard(root);
+  }
+
+  /** `entry`'s root ancestor in this graph, or `entry` itself when it has no parent here. */
+  private rootOf(entry: WorkEntry): WorkEntry {
     let root = entry;
-    for (let parent = this.parentEntry(root); parent; parent = this.parentEntry(root))
+    for (
+      let hops = 0, parent = this.parentEntry(root);
+      parent && hops < 16;
+      parent = this.parentEntry(root), hops++
+    ) {
       root = parent;
-    return root.archetype === 'EPIC' && hasEpicBoard(root);
+    }
+    return root;
   }
 
   /**

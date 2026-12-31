@@ -27,11 +27,8 @@ export const WORK_TABS: readonly WorkTab[] = [
   {
     segment: 'schedule',
     label: 'Schedule',
-    // All of the page's lists: to schedule, scheduled and not started, started and held by nobody.
-    count: (graph) => {
-      const { toSchedule, scheduled, unheld } = graph.scheduling();
-      return toSchedule.length + scheduled.length + unheld.length;
-    },
+    // All of the page's unassigned lists: to schedule, scheduled and not started, started and unheld.
+    count: (graph) => graph.count('schedule'),
   },
   { segment: 'in-progress', label: 'In Progress', count: (graph) => graph.count('board') },
   { segment: 'acceptance', label: 'Acceptance', count: (graph) => graph.count('acceptance') },
@@ -70,8 +67,9 @@ export function drawnOn(
     }
     case 'in-progress':
       return [
+        ...graph.preDev(agentItems),
         ...graph.tree('board'),
-        ...graph.treeOf(agentItems, ['backlog', 'schedule', 'acceptance', 'archive']),
+        ...graph.treeOf(agentItems, ['acceptance', 'archive']),
       ].map((node) => node.entry);
     case 'acceptance':
       return graph.tree('acceptance', { withoutEpicBoards: epicBoards }).map((node) => node.entry);

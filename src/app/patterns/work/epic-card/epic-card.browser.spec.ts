@@ -11,6 +11,7 @@ import { SelectedWork } from '$core/work/selected-work';
 import { BOARD_COLUMNS } from '$core/work/work-statuses';
 import { Board } from '$ui/components/board/board';
 import {
+  assignDevEpics,
   nodeOf,
   openRecordedWork,
   follow,
@@ -90,7 +91,13 @@ describe('EpicCard (screenshots)', () => {
   });
 
   async function shown(state: string, qualifiedId: string, title: string) {
-    const { element, harness } = await openRecordedWork(http, 'board', qualifiedId, state);
+    const { element, harness } = await openRecordedWork(
+      http,
+      'board',
+      qualifiedId,
+      state,
+      assignDevEpics,
+    );
     const locator = page.elementLocator(element);
     await expect.element(locator).toMatchTextContent(title);
     return { element, locator, harness };

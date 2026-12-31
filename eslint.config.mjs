@@ -88,6 +88,13 @@ const TWO_PROJECTS_ANSWERS = [
  */
 const SERVICE_MOVE_ANSWERS = ['deployedAsAnswer', 'movesOfAnswer', 'newCopyAnswer'];
 
+/**
+ * The answer of `src/testing/browser/recorded-work.ts` (qits-6079): qits-projects' recorded
+ * `listWork` with holders set on epics or archived items, because the recorded golden masters have
+ * `assignee: null` on epics and unassigned epics wait on Schedule rather than In Progress.
+ */
+const ASSIGNED_WORK_ANSWERS = ['assignedWorkAnswer'];
+
 export default tseslint.config(
   { ignores: ['dist/', '.angular/', 'src/app/api/', '.baselines/'] },
   { files: ['**/*.ts'], languageOptions: { parser: tseslint.parser } },
@@ -123,7 +130,7 @@ export default tseslint.config(
             'WEB_SOCKET',
             'WIREGUARD_KEYS',
           ],
-          goldenMaster: `[gG]olden_?[mM]aster|^(${[...RELEASE_REQUEST_ANSWERS, ...CHANGED_SCREENSHOT_ANSWERS, ...DATABASE_FILE_ANSWERS, ...PUBLIC_EDGE_ANSWERS, ...RELEASE_REPORT_ANSWERS, ...TEST_REPORT_ANSWERS, ...USAGE_ANSWERS, ...TWO_PROJECTS_ANSWERS, ...SERVICE_MOVE_ANSWERS].join('|')})$`,
+          goldenMaster: `[gG]olden_?[mM]aster|^(${[...RELEASE_REQUEST_ANSWERS, ...CHANGED_SCREENSHOT_ANSWERS, ...DATABASE_FILE_ANSWERS, ...PUBLIC_EDGE_ANSWERS, ...RELEASE_REPORT_ANSWERS, ...TEST_REPORT_ANSWERS, ...USAGE_ANSWERS, ...TWO_PROJECTS_ANSWERS, ...SERVICE_MOVE_ANSWERS, ...ASSIGNED_WORK_ANSWERS].join('|')})$`,
         },
       ],
       // The screenshot specs' app route helper sets every client up, as `app.config.ts` does

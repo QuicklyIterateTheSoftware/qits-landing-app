@@ -6,6 +6,7 @@ import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page } from 'vitest/browser';
 import { IN_PROGRESS_VIEW_KEY } from '$core/work/in-progress-view';
 import { goldenMaster } from '../../../testing/browser/golden-master';
+import { assignedWorkAnswer } from '../../../testing/browser/recorded-work';
 import { openRoute, provideAppRoute, type OpenedRoute } from '../../../testing/browser/app-route';
 import { shootProjectFilter } from '../../../testing/browser/project-filter';
 import {
@@ -77,7 +78,7 @@ describe('WorkLayout (screenshots)', () => {
     // Tall enough for the whole board below the tabs: the shell shows only what is in the viewport.
     await page.viewport(1040, 2000);
     const { opened, locate, frame, work, project } = await shown('in-progress');
-    work.flush(await goldenMaster('a project with work in every status', 'listWork'));
+    work.flush(await assignedWorkAnswer('a project with work in every status'));
     await opened.settled();
     const element = locate();
     const tabs = element.getByRole('navigation', { name: 'Work' }).getByRole('link');
@@ -85,7 +86,7 @@ describe('WorkLayout (screenshots)', () => {
     expect(tabs.elements().map((a) => a.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
       'Ideas',
       'Refinement 2',
-      'Schedule 7',
+      'Schedule 6',
       'In Progress 5',
       'Acceptance 2',
       // No count until the Archive has read the closed items (qits-5108).
@@ -113,7 +114,7 @@ describe('WorkLayout (screenshots)', () => {
   // it reaches across the gear, which sits beside the link inside the same `<li>`.
   it('underlines the active tab’s li, including the gear, and not an inactive one', async () => {
     const { opened, locate, work } = await shown('in-progress');
-    work.flush(await goldenMaster('a project with work in every status', 'listWork'));
+    work.flush(await assignedWorkAnswer('a project with work in every status'));
     await opened.settled();
     const element = locate();
     const tabs = element.getByRole('navigation', { name: 'Work' }).getByRole('link');
@@ -128,10 +129,17 @@ describe('WorkLayout (screenshots)', () => {
       .toBeVisible();
   });
 
-  // qits-5498: the filter by holder, above every tab's page but Orphaned's and Workers'.
+  // qits-5498, qits-6079: the filter by holder shows when the open tab has >= 2 distinct options.
   it('filters the page and the counts by who holds the work', async () => {
     const { opened, locate, frame, work } = await shown('in-progress');
-    work.flush(await goldenMaster('an epic in detail', 'listWork'));
+    // Assign the implementing epic to a second holder beside dana.weber's ticket so In Progress has 2 options.
+    work.flush(
+      await assignedWorkAnswer('an epic in detail', (entity) =>
+        entity.archetype === 'EPIC' && entity.status === 'IMPLEMENTING'
+          ? { ...entity, assignee: 'red-fox', assigneeType: 'AGENT', assigneeId: 'a-1' }
+          : entity,
+      ),
+    );
     await opened.settled();
     const group = locate().getByRole('group', { name: 'Assigned to' });
     const buttons = [...group.element().querySelectorAll('button')];
@@ -143,8 +151,8 @@ describe('WorkLayout (screenshots)', () => {
     const before = places();
     const all = page.elementLocator(buttons[0]);
     await expect.element(all).not.toBeVisible();
-    await group.getByRole('button', { name: 'Unassigned' }).click();
     await group.getByRole('button', { name: 'dana.weber' }).click();
+    await group.getByRole('button', { name: 'red-fox' }).click();
     await opened.settled();
     await expect.element(all).toBeVisible();
     // All came without moving anything.
@@ -155,10 +163,40 @@ describe('WorkLayout (screenshots)', () => {
     expect(places()).toEqual(before);
   });
 
-  // qits-5519: too many holders for buttons there.
+  it('hides Assigned to on Refinement and Schedule where only one option exists (qits-6079)', async () => {
+    for (const tab of ['refinement', 'schedule'] as const) {
+      const { opened, locate, work } = await shown(tab);
+      work.flush(await goldenMaster('a project with work in every status', 'listWork'));
+      await opened.settled();
+      const bar = locate().element().querySelector<HTMLElement>('[data-assigned-to]')!;
+      await expect.element(page.elementLocator(bar)).not.toBeVisible();
+      if (tab === 'schedule') {
+        for (const read of http.match((r) => /^\/projects\/api\/work\/[^/]+$/.test(r.url))) {
+          read.flush(null, { status: 404, statusText: 'Not Found' });
+        }
+        await opened.idle();
+      }
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [provideAppRoute()] });
+      http = TestBed.inject(HttpTestingController);
+    }
+  });
+
+  // qits-5519, qits-6079: too many holders for buttons on Archive; shown when >= 2 options exist.
   it('finds the holders of the Archive in a list', async () => {
     const { opened, locate, frame, work } = await shown('archive');
-    work.flush(await goldenMaster('a project with work in every status', 'listWork'));
+    work.flush(
+      await assignedWorkAnswer('a project with work in every status', (entity) =>
+        entity.archetype === 'EPIC' && entity.status === 'DONE'
+          ? {
+              ...entity,
+              assignee: 'dana.weber',
+              assigneeType: 'USER',
+              assigneeId: '00000000-0000-4000-8000-000000000012',
+            }
+          : entity,
+      ),
+    );
     await opened.settled();
     const field = locate().getByRole('combobox', { name: 'Search assignees' });
     await field.click();
@@ -195,7 +233,7 @@ describe('WorkLayout (screenshots)', () => {
     localStorage.setItem(IN_PROGRESS_VIEW_KEY, 'inline');
     await page.viewport(1440, 900);
     const { opened, locate, frame, work } = await shown('in-progress');
-    work.flush(await goldenMaster('a project with work in every status', 'listWork'));
+    work.flush(await assignedWorkAnswer('a project with work in every status'));
     await opened.settled();
     const layout = locate().element();
     const row = layout.querySelector<HTMLElement>('[data-work-tabs]')!;
@@ -223,7 +261,7 @@ describe('WorkLayout (screenshots)', () => {
   async function onPhone(tab: string) {
     await page.viewport(390, 844);
     const shownTab = await shown(tab);
-    shownTab.work.flush(await goldenMaster('a project with work in every status', 'listWork'));
+    shownTab.work.flush(await assignedWorkAnswer('a project with work in every status'));
     await shownTab.opened.settled();
     const element = shownTab.locate();
     const burger = element.getByRole('button', { name: 'Work views' });
@@ -272,7 +310,7 @@ describe('WorkLayout (screenshots)', () => {
     expect(links.elements().map((a) => a.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
       'Ideas',
       'Refinement 2',
-      'Schedule 7',
+      'Schedule 6',
       'In Progress 5',
       'Acceptance 2',
       // No count until the Archive has read the closed items (qits-5108).

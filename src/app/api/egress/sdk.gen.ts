@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetAgyCredentialData, GetAgyCredentialErrors, GetAgyCredentialResponses, GetClaudeCredentialData, GetClaudeCredentialErrors, GetClaudeCredentialResponses, GetGrantTableData, GetGrantTableErrors, GetGrantTableResponses, ListEgressSecretsData, ListEgressSecretsErrors, ListEgressSecretsResponses, OpenForwardData, OpenForwardErrors, PutAgyCredentialData, PutAgyCredentialErrors, PutAgyCredentialResponses, PutClaudeCredentialData, PutClaudeCredentialErrors, PutClaudeCredentialResponses, PutGrantTableData, PutGrantTableErrors, PutGrantTableResponses, TestEgressSecretData, TestEgressSecretErrors, TestEgressSecretResponses } from './types.gen';
+import type { GetAgyCredentialData, GetAgyCredentialErrors, GetAgyCredentialResponses, GetClaudeCredentialData, GetClaudeCredentialErrors, GetClaudeCredentialResponses, GetClaudeQuotaData, GetClaudeQuotaErrors, GetClaudeQuotaResponses, GetGrantTableData, GetGrantTableErrors, GetGrantTableResponses, ListEgressSecretsData, ListEgressSecretsErrors, ListEgressSecretsResponses, OpenForwardData, OpenForwardErrors, PutAgyCredentialData, PutAgyCredentialErrors, PutAgyCredentialResponses, PutClaudeCredentialData, PutClaudeCredentialErrors, PutClaudeCredentialResponses, PutGrantTableData, PutGrantTableErrors, PutGrantTableResponses, TestEgressSecretData, TestEgressSecretErrors, TestEgressSecretResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -28,7 +28,7 @@ export const getAgyCredential = <ThrowOnError extends boolean = false>(options?:
 });
 
 /**
- * Hand the Antigravity login over (adopt) or replace it after a sign-in (the runner only)
+ * Hand the Antigravity login over (adopt) or replace it after a sign-in (the credential writer only)
  */
 export const putAgyCredential = <ThrowOnError extends boolean = false>(options: Options<PutAgyCredentialData, ThrowOnError>): RequestResult<PutAgyCredentialResponses, PutAgyCredentialErrors, ThrowOnError> => (options.client ?? client).put<PutAgyCredentialResponses, PutAgyCredentialErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -50,7 +50,7 @@ export const getClaudeCredential = <ThrowOnError extends boolean = false>(option
 });
 
 /**
- * Hand the Claude login over (adopt) or replace it after a sign-in (the runner only)
+ * Hand the Claude login over (adopt) or replace it after a sign-in (the credential writer only)
  */
 export const putClaudeCredential = <ThrowOnError extends boolean = false>(options: Options<PutClaudeCredentialData, ThrowOnError>): RequestResult<PutClaudeCredentialResponses, PutClaudeCredentialErrors, ThrowOnError> => (options.client ?? client).put<PutClaudeCredentialResponses, PutClaudeCredentialErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -60,6 +60,17 @@ export const putClaudeCredential = <ThrowOnError extends boolean = false>(option
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * Latest observed Claude usage limits, optionally refreshed from Anthropic
+ *
+ * Returns the Claude 5-hour and 7-day utilization windows captured passively from proxied Anthropic responses. With refresh=true, polls Anthropic's OAuth usage endpoint using the held login while honoring HTTP 429 backoff.
+ */
+export const getClaudeQuota = <ThrowOnError extends boolean = false>(options?: Options<GetClaudeQuotaData, ThrowOnError>): RequestResult<GetClaudeQuotaResponses, GetClaudeQuotaErrors, ThrowOnError> => (options?.client ?? client).get<GetClaudeQuotaResponses, GetClaudeQuotaErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/egress/api/claude-quota',
+    ...options
 });
 
 /**
@@ -85,7 +96,7 @@ export const putGrantTable = <ThrowOnError extends boolean = false>(options: Opt
 });
 
 /**
- * List declared egress secrets, their health state, open issue, and replacement metadata — never a secret value
+ * List every secret held by qits-egress, its health state, open issue, and replacement metadata — never a secret value
  */
 export const listEgressSecrets = <ThrowOnError extends boolean = false>(options?: Options<ListEgressSecretsData, ThrowOnError>): RequestResult<ListEgressSecretsResponses, ListEgressSecretsErrors, ThrowOnError> => (options?.client ?? client).get<ListEgressSecretsResponses, ListEgressSecretsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
