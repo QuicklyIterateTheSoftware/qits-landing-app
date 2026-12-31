@@ -118,7 +118,13 @@ export default tseslint.config(
       'qits/browser-spec-data-from-golden-masters': [
         'error',
         {
-          allowTokens: ['ANDROID_APP_FETCH', 'EVENT_SOURCE', 'WEB_SOCKET', 'WIREGUARD_KEYS'],
+          allowTokens: [
+            'ANDROID_APP_FETCH',
+            'AUDIO_WEB_SOCKET',
+            'EVENT_SOURCE',
+            'WEB_SOCKET',
+            'WIREGUARD_KEYS',
+          ],
           goldenMaster: `[gG]olden_?[mM]aster|^(${[...RELEASE_REQUEST_ANSWERS, ...CHANGED_SCREENSHOT_ANSWERS, ...DATABASE_FILE_ANSWERS, ...PUBLIC_EDGE_ANSWERS, ...RELEASE_REPORT_ANSWERS, ...TEST_REPORT_ANSWERS, ...USAGE_ANSWERS, ...TWO_PROJECTS_ANSWERS, ...SERVICE_MOVE_ANSWERS, ...ASSIGNED_WORK_ANSWERS].join('|')})$`,
         },
       ],
