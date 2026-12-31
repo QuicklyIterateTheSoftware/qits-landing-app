@@ -1013,6 +1013,15 @@ const CASES: readonly Case[] = [
     interaction: 'list-node-services',
     answers: (nodes: NodeSwarmRole[]) => expect(nodes).toHaveLength(3),
   },
+  {
+    op: NODE_SWARM_ROLES,
+    state: MAINTAINED,
+    interaction: 'list-node-services',
+    answers: (nodes: NodeSwarmRole[]) => {
+      expect(nodes).toHaveLength(3);
+      expect(nodes[0].capabilities.dockerSwarm).toBe('worker');
+    },
+  },
   ...[NO_SERVICES, AWAY_SWARM, UNMANAGED].map((state): Case => ({
     op: SWARM_LIST,
     state,

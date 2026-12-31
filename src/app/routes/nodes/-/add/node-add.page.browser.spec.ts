@@ -41,7 +41,6 @@ describe('NodeAddPage (screenshots)', () => {
   async function render(url: string): Promise<OpenedRoute> {
     await page.viewport(1280, 900);
     const opened = await openRoute(url);
-    reads('/nodes/api/nodes').flush(await goldenMaster(NODES, 'listNodes', PROVIDER));
     await opened.settled();
     return opened;
   }

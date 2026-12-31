@@ -11,6 +11,7 @@ import {
   serviceStateLabel,
   serviceTone,
   swarmBlocks,
+  swarmHasNode,
   swarmTitle,
   taskNodeLabel,
   taskTone,
@@ -133,6 +134,48 @@ describe('swarmBlocks', () => {
     expect(blocks).toEqual([
       { id: SERVICE.swarm, swarm: undefined, services: [SERVICE], orphans: 0 },
     ]);
+  });
+});
+
+describe('swarmHasNode', () => {
+  it('matches the acting manager and worker members, and rejects non-members or null node refs', () => {
+    const swarm: Pick<SwarmEntry, 'actingManager' | 'nodes'> = {
+      actingManager: { target: 'mgr-1' },
+      nodes: [
+        {
+          id: 'm1',
+          hostname: 'mgr-1.local',
+          role: 'manager',
+          state: 'ready',
+          availability: 'active',
+          node: { target: 'mgr-1' },
+        },
+        {
+          id: 'w1',
+          hostname: 'worker-1.local',
+          role: 'worker',
+          state: 'ready',
+          availability: 'active',
+          node: { target: 'worker-1' },
+        },
+        {
+          id: 'ghost',
+          hostname: 'ghost.local',
+          role: 'worker',
+          state: 'down',
+          availability: 'active',
+          node: null,
+        },
+      ],
+    };
+    expect(swarmHasNode(swarm, 'mgr-1')).toBe(true);
+    expect(swarmHasNode(swarm, 'worker-1')).toBe(true);
+    expect(swarmHasNode(swarm, 'other')).toBe(false);
+    expect(swarmHasNode({ actingManager: null, nodes: swarm.nodes.slice(2) }, 'ghost')).toBe(false);
+    // Acting manager match works even if nodes[] omits it.
+    expect(swarmHasNode({ actingManager: { target: 'mgr-only' }, nodes: [] }, 'mgr-only')).toBe(
+      true,
+    );
   });
 });
 

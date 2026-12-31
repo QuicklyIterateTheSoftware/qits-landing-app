@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { QITS_DOMAIN_EVENTS, type QitsDomainEvent } from '@qits/angular';
 import { filter, Subject } from 'rxjs';
 import { client as nodesClient } from '../../../../api/nodes/client.gen';
@@ -71,7 +71,7 @@ describe('NodeServicesPage', () => {
     await redraw();
   }
 
-  async function start() {
+  async function start(url = '/nodes/-/services') {
     events = new Subject();
     TestBed.configureTestingModule({
       providers: [
@@ -89,13 +89,14 @@ describe('NodeServicesPage', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
+    await TestBed.inject(Router).navigateByUrl(url);
     fixture = TestBed.createComponent(NodeServicesPage);
     fixture.detectChanges();
     await redraw();
   }
 
-  async function open(answers: Answers) {
-    await start();
+  async function open(answers: Answers, url = '/nodes/-/services') {
+    await start(url);
     await answer(answers);
   }
 
@@ -241,14 +242,24 @@ describe('NodeServicesPage', () => {
 
   it('reads again when a deployment ended or the nodes changed', async () => {
     await open(recorded(TAKEN_OVER));
-    for (const name of ['DeploymentActive', 'DeploymentFailed', 'NodesChanged']) {
+    const answers = recorded(TAKEN_OVER);
+    for (const name of ['DeploymentActive', 'DeploymentFailed']) {
       vi.useFakeTimers();
       events.next({ name });
       vi.advanceTimersByTime(1_000);
       vi.useRealTimers();
       await redraw();
-      await answer(recorded(TAKEN_OVER));
+      for (const path of ['swarms', 'services', 'orphans'] as const) {
+        http.expectOne(`${API}/${path}`).flush(answers[path] as object);
+      }
+      await redraw();
     }
+    vi.useFakeTimers();
+    events.next({ name: 'NodesChanged' });
+    vi.advanceTimersByTime(1_000);
+    vi.useRealTimers();
+    await redraw();
+    await answer(answers);
   });
 
   it('keeps the last answer when nodes-control does not answer', async () => {
@@ -273,5 +284,78 @@ describe('NodeServicesPage', () => {
     await redraw();
     await answer(recorded(ROLLED_BACK));
     expect(text('[data-service] [data-result]')).toBe('Deployment rolled back');
+  });
+
+  it('filters swarms to the selected node via ?node= and updates the page title (qits-6098)', async () => {
+    const answers = recorded(TAKEN_OVER);
+    const [swarm] = answers.swarms as { id: string; nodes: unknown[] }[];
+    const [service] = answers.services as { id: string }[];
+    const multi = {
+      ...answers,
+      swarms: [
+        swarm,
+        { ...swarm, id: 'other', actingManager: { id: 'n', target: 'nas' }, nodes: [] },
+      ],
+      services: [service, { ...service, id: 'second', swarm: 'other', name: 'dev-second' }],
+    };
+
+    await open(multi, '/nodes/-/services?node=nas');
+    expect(text('h1')).toBe('Services on nas');
+    expect(
+      [...element().querySelectorAll('[data-swarm]')].map((b) =>
+        b.querySelector('h2')?.textContent?.trim(),
+      ),
+    ).toEqual(['Swarm of nas']);
+    expect(text('[data-service] a')).toBe('dev-second');
+
+    // Switching ?node= to a worker member matches its swarm reactively without refetching.
+    await TestBed.inject(Router).navigateByUrl('/nodes/-/services?node=platform');
+    await redraw();
+    expect(text('h1')).toBe('Services on platform');
+    expect(
+      [...element().querySelectorAll('[data-swarm]')].map((b) =>
+        b.querySelector('h2')?.textContent?.trim(),
+      ),
+    ).toEqual(['Swarm of laptop']);
+    expect(text('[data-service] a')).toBe('dev-example');
+  });
+
+  it('shows the swarm empty state for an active swarm node with zero services (qits-6098)', async () => {
+    await open(recorded(NO_SERVICES), '/nodes/-/services?node=laptop');
+    expect(text('h1')).toBe('Services on laptop');
+    expect(text('h2')).toBe('Swarm of laptop');
+    expect(text('[data-no-services]')).toBe('The control service runs no service in this swarm.');
+    expect(element().textContent).not.toContain('No active Docker swarm is known');
+  });
+
+  it('shows only the unreported notice when the selected node is unreported (qits-6098)', async () => {
+    const [first, ...others] = nodesGoldenMaster(NODES, 'listNodes') as {
+      capabilities: object;
+    }[];
+    const nas = {
+      ...first,
+      target: 'nas',
+      capabilities: { ...first.capabilities, dockerSwarm: 'manager' },
+    };
+    await open(
+      { ...recorded(NO_SERVICES), nodes: [first, ...others, nas] },
+      '/nodes/-/services?node=nas',
+    );
+    expect(text('h1')).toBe('Services on nas');
+    expect(element().querySelectorAll('[data-unreported="nas"]')).toHaveLength(1);
+    expect(element().querySelectorAll('[data-swarm]')).toHaveLength(0);
+    expect(element().textContent).not.toContain('No active Docker swarm is known');
+  });
+
+  it('shows an empty state with a See all services link for an unknown or non-swarm node (qits-6098)', async () => {
+    await open(recorded(ROLLED_BACK), '/nodes/-/services?node=spare');
+    expect(text('h1')).toBe('Services on spare');
+    expect(element().querySelectorAll('[data-swarm]')).toHaveLength(0);
+    expect(element().textContent).toContain('No active Docker swarm is known for spare.');
+    const link = [...element().querySelectorAll('a')].find(
+      (a) => a.textContent?.trim() === 'See all services',
+    );
+    expect(link?.getAttribute('href')).toBe('/nodes/-/services');
+    expect(link?.getAttribute('aria-current')).toBeNull();
   });
 });
