@@ -247,6 +247,17 @@ export function isInSwarm(role: string): boolean {
   return role === 'manager' || role === 'worker';
 }
 
+/** Whether `target` is the acting manager or one of the machines of `swarm`. */
+export function swarmHasNode(
+  swarm: Pick<SwarmEntry, 'actingManager' | 'nodes'>,
+  target: string,
+): boolean {
+  return (
+    swarm.actingManager?.target === target ||
+    swarm.nodes.some((machine) => machine.node?.target === target)
+  );
+}
+
 /**
  * The nodes that say they are in a swarm while no swarm has them: their agent is too old to report it,
  * or no manager of that swarm is a node here.

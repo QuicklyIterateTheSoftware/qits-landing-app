@@ -37,8 +37,7 @@ describe('NodesPage (screenshots)', () => {
 
   /** Answers one round of the page's reads. */
   async function answer(opened: OpenedRoute, suggestions = NONE, subnets = NO_SWARM) {
-    http.expectOne(`${API}/nodes`).flush(await goldenMaster(NODES, 'listNodes', PROVIDER));
-    // The resources are the frame's read too (`openRoute`), which answers both.
+    // The node list and resources are the frame's reads too (`openRoute`), which answers both.
     for (const read of http.match(`${API}/subnets`)) {
       read.flush(await goldenMaster(subnets, 'listSubnets', PROVIDER));
     }
@@ -179,8 +178,7 @@ describe('NodesPage (screenshots)', () => {
 
   it('says how to add the first node', async () => {
     await page.viewport(1280, 900);
-    const opened = await openRoute('/nodes');
-    http.expectOne(`${API}/nodes`).flush(await goldenMaster(NONE, 'listNodes', PROVIDER));
+    const opened = await openRoute('/nodes', { nodeList: NONE });
     http.expectOne(`${API}/subnets`).flush(await goldenMaster(NONE, 'listSubnets', PROVIDER));
     http.expectOne(`${API}/mirrors`).flush(await goldenMaster(NONE, 'listMirrors', PROVIDER));
     http
@@ -212,11 +210,14 @@ describe('NodesPage (screenshots)', () => {
 
   it('says who may read the nodes', async () => {
     await page.viewport(1280, 900);
-    const opened = await openRoute('/nodes', { nodes: 'unanswered' });
+    const opened = await openRoute('/nodes', { nodes: 'unanswered', nodeList: 'unanswered' });
     for (const read of http.match(`${API}/resources`)) {
       read.flush(null, { status: 403, statusText: 'Forbidden' });
     }
-    for (const read of ['nodes', 'subnets', 'mirrors', 'direct-connections', 'suggestions']) {
+    for (const read of http.match(`${API}/nodes`)) {
+      read.flush(null, { status: 403, statusText: 'Forbidden' });
+    }
+    for (const read of ['subnets', 'mirrors', 'direct-connections', 'suggestions']) {
       http.expectOne(`${API}/${read}`).flush(null, { status: 403, statusText: 'Forbidden' });
     }
     await opened.settled();

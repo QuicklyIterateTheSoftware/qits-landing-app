@@ -980,6 +980,12 @@
     },
     {
       "provider": "nodes-control-goservice",
+      "state": "nodes, asked by an admin",
+      "operationId": "listNodes",
+      "route": "nodes/-/orphans"
+    },
+    {
+      "provider": "nodes-control-goservice",
       "state": "the resources of nodes, asked by an agent of the platform",
       "operationId": "listNodeResources",
       "route": "nodes/-/orphans"
@@ -1164,6 +1170,12 @@
     },
     {
       "provider": "nodes-control-goservice",
+      "state": "a node in maintenance, asked by an admin",
+      "operationId": "listNodes",
+      "route": "nodes/-/services"
+    },
+    {
+      "provider": "nodes-control-goservice",
       "state": "a node with Docker, asked by an admin",
       "operationId": "listOrphans",
       "route": "nodes/-/services"
@@ -1246,6 +1258,12 @@
       "provider": "nodes-control-goservice",
       "state": "a node with a live glances terminal, asked by an admin",
       "operationId": "getTerminal",
+      "route": "nodes/-/terminals/:terminal"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "nodes, asked by an admin",
+      "operationId": "listNodes",
       "route": "nodes/-/terminals/:terminal"
     },
     {

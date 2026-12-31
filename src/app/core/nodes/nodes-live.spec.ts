@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { QitsDomainEvent } from '@qits/angular';
 import { FakeLiveStreams } from '../../../testing/live-release';
@@ -51,5 +52,22 @@ describe('followNodes (nodes-104)', () => {
   it.each([400, 503])('counts all events after a refusal with %i', (status) => {
     streams.open()[0].fail(status);
     expect(counted(DEVICE_EVENTS)).toEqual([...DEVICE_EVENTS]);
+  });
+});
+
+describe('followNodes gating (qits-6098)', () => {
+  it('opens no live stream while inactive and opens it once active', () => {
+    const streams = new FakeLiveStreams();
+    TestBed.configureTestingModule({ providers: [streams.provider, provideTestPlatformOrigins()] });
+    const active = signal(false);
+    const followed = TestBed.runInInjectionContext(() => followNodes(active));
+    TestBed.tick();
+    expect(followed()).toBeUndefined();
+    expect(streams.opened).toHaveLength(0);
+
+    active.set(true);
+    TestBed.tick();
+    expect(followed()).toBeDefined();
+    expect(streams.opened.map(({ url }) => url)).toEqual(['/nodes/api/live?of=nodes']);
   });
 });
