@@ -3,8 +3,9 @@
  * daemon of the workspace the agent is placed in now, so a caller names the agent and never its
  * slot. Its routes are its own, and the service maps each onto the daemon's path:
  *
- * - `WS terminal`, `WS tui`, `WS chat`: the agent's running harness command's raw terminal,
- *   per-viewer `qits agents open --web` TUI, or chat socket;
+ * - `WS terminal`, `WS tui`, `WS chat`, `WS audio`: the agent's running harness command's raw
+ *   terminal, per-viewer `qits agents open --web` TUI, chat socket, or Antigravity voice audio
+ *   bridge;
  * - `POST images`: uploads a pasted PNG or JPEG into the agent's container and answers its path;
  * - `GET log`: its harness command's log (the last one of a stopped agent too);
  * - `POST prompt-refinements`: the daemon's prompt rewrite, over the harness installed in the
@@ -23,17 +24,25 @@ export function agentBase(origin: string, agentId: string): string {
 }
 
 /**
- * The agent's terminal, TUI or chat socket: `wss://workspaces.<domain>/workspaces/agent/<agent
+ * The agent's terminal, TUI, chat or audio socket: `wss://workspaces.<domain>/workspaces/agent/<agent
  * id>/<channel>` (`ws:` when qits-workspaces' origin is `http:`). The service attaches it to the
  * agent's running harness command (or, for `tui`, spawns a per-viewer `qits agents open --web`
- * TUI); a caller never names the command.
+ * TUI; for `audio`, bridges container `ANTIGRAVITY_MIC` audio); a caller never names the command.
  */
 export function agentSocketUrl(
   origin: string,
   agentId: string,
-  channel: 'terminal' | 'tui' | 'chat',
+  channel: 'terminal' | 'tui' | 'chat' | 'audio',
 ) {
   return `${agentBase(origin, agentId).replace(/^http(s?):/, 'ws$1:')}/${channel}`;
+}
+
+/**
+ * The agent's multiplexed binary audio bridge socket (qits-6044, qits-6046):
+ * `wss://workspaces.<domain>/workspaces/agent/<agent id>/audio`.
+ */
+export function agentAudioSocketUrl(origin: string, agentId: string): string {
+  return agentSocketUrl(origin, agentId, 'audio');
 }
 
 /**
