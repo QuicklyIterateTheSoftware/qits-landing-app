@@ -6,6 +6,7 @@ import { relativeSince } from '$core/workspaces/agent-labels';
 import { waitEnd } from '$core/workspaces/agent-overview';
 import type { AgentWait } from '$core/workspaces/agents.consumes';
 import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
+import { QitsReleaseRequestRef } from '$ui/components/work-refs/release-request-ref';
 
 /**
  * One open wait of an agent, a line: what it waits on (`waitSubject`), linked where that has a page
@@ -20,7 +21,7 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
 @Component({
   selector: 'app-agent-wait',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [QitsEntity, QitsExit, QitsField],
+  imports: [QitsEntity, QitsExit, QitsField, QitsReleaseRequestRef],
   host: { class: 'block' },
   template: `
     <p
@@ -32,16 +33,15 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
       <span>waits on</span>
       @switch (subject().project && subject().id ? subject().kind : null) {
         @case ('RELEASE_REQUEST') {
-          <a
-            class="text-accent"
-            [qitsExit]="opening.releaseRequest"
-            [exitParams]="{ requestId: subject().id! }"
+          <qits-rr-ref
+            [qualifiedId]="subject().id!"
+            [label]="subject().text"
+            [link]="{ exit: opening.releaseRequest, params: { requestId: subject().id! } }"
             [fieldOf]="wait()"
             [qitsField]="{
               derived: ['subjectKind', 'subjectQualifiedId', 'subjectRef', 'label'],
             }"
-            >{{ subject().text }}</a
-          >
+          />
         }
         @case ('WORK_ITEM') {
           <a

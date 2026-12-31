@@ -25,8 +25,9 @@ import type { TerminalSocket } from './terminal-socket';
  * - Token refresh forwarding: pushes `{"type":"token","token":"..."}` whenever `QitsTokens.renewals()`
  *   advances, keeping multi-hour TUI sessions authenticated without reconnecting.
  * - Private `OSC 5113` handling: validates `open;<url>` against the platform's own `https:` domain
- *   before calling `window.open(url, '_blank', 'noopener,noreferrer')`, and tracks `agent;<agentId>`
- *   across `F3`/`F4` switches.
+ *   before calling `window.open(url, '_blank', 'noopener,noreferrer')`, tracks `agent;<agentId>`
+ *   across `F3`/`F4` switches, and opens the `F7` image preview dialog on `images;<agentId>`
+ *   (qits-6094).
  * - Clipboard image paste: converts non-PNG/JPEG blobs to PNG, uploads via
  *   `POST /workspaces/agent/{activeAgentId}/images`, and sends the returned path as a bracketed paste
  *   (`\x1b[200~<path>\x1b[201~`) to the TUI socket.
@@ -35,6 +36,8 @@ import type { TerminalSocket } from './terminal-socket';
 export interface AgentTui {
   /** Active agent id from `OSC 5113;agent;<id>`, falling back to the initial agent id. */
   readonly activeAgentId: Signal<string | null>;
+  /** Agent id whose submitted-image preview dialog is open; null when closed. */
+  readonly imagePreviewAgentId: Signal<string | null>;
   /** Error from the most recent failed clipboard image paste; null when none. */
   readonly pasteError: Signal<string | null>;
   /** True while one or more pasted images are uploading. */
@@ -43,6 +46,10 @@ export interface AgentTui {
   openLink(url: string): boolean;
   /** Handles `OSC 5113;agent;<agentId>`. */
   setActiveAgent(agentId: string): void;
+  /** Opens the submitted-image preview dialog for `agentId`, falling back to `activeAgentId`. */
+  openImagePreview(agentId?: string): void;
+  /** Closes the submitted-image preview dialog. */
+  closeImagePreview(): void;
   /** Uploads pasted images to the active agent and pastes their container paths into the TUI. */
   pasteImages(files: readonly File[]): Promise<void>;
 }
@@ -235,6 +242,7 @@ export function useAgentTui(options: {
   forwardTokenRenewals(options.socket);
 
   const reportedAgentId = signal<string | null>(null);
+  const imagePreviewAgentId = signal<string | null>(null);
   const pasteError = signal<string | null>(null);
   const uploads = signal(0);
 
@@ -243,6 +251,7 @@ export function useAgentTui(options: {
     void options.socket();
     untracked(() => {
       reportedAgentId.set(null);
+      imagePreviewAgentId.set(null);
       pasteError.set(null);
     });
   });
@@ -260,6 +269,15 @@ export function useAgentTui(options: {
   const setActiveAgent = (agentId: string): void => {
     const trimmed = agentId.trim();
     if (trimmed) reportedAgentId.set(trimmed);
+  };
+
+  const openImagePreview = (agentId?: string): void => {
+    const target = (agentId ?? '').trim() || untracked(activeAgentId);
+    if (target) imagePreviewAgentId.set(target);
+  };
+
+  const closeImagePreview = (): void => {
+    imagePreviewAgentId.set(null);
   };
 
   const pasteImages = async (files: readonly File[]): Promise<void> => {
@@ -305,10 +323,13 @@ export function useAgentTui(options: {
 
   return {
     activeAgentId,
+    imagePreviewAgentId: imagePreviewAgentId.asReadonly(),
     pasteError: pasteError.asReadonly(),
     pasting,
     openLink,
     setActiveAgent,
+    openImagePreview,
+    closeImagePreview,
     pasteImages,
   };
 }

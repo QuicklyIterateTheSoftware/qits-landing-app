@@ -72,7 +72,6 @@ describe('NodePage (screenshots)', () => {
           ? await goldenMaster(NODES, 'listNodePaths', PROVIDER)
           : await goldenMaster(NONE, 'listDirectConnections', PROVIDER),
       );
-    http.expectOne(`${API}/nodes`).flush(await goldenMaster(NODES, 'listNodes', PROVIDER));
     http.expectOne(`${API}/subnets`).flush(await goldenMaster(subnets, 'listSubnets', PROVIDER));
     http
       .expectOne(`${API}/direct-connections`)
@@ -140,7 +139,7 @@ describe('NodePage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('in-swarm', { kind: 'DATA' });
-    await follow(opened, 'See the services of the swarms', '/nodes/-/services');
+    await follow(opened, 'See the services of the swarms', '/nodes/-/services?node=laptop');
   });
 
   /** The maintenance windows (qits-5349); `maintenance-form.browser.spec.ts` has the lists of containers. */
@@ -358,7 +357,6 @@ describe('NodePage (screenshots)', () => {
         status: 404,
         statusText: 'Not Found',
       });
-    http.expectOne(`${API}/nodes`).flush(await goldenMaster(NODES, 'listNodes', PROVIDER));
     http.expectOne(`${API}/subnets`).flush(await goldenMaster(NO_SWARM, 'listSubnets', PROVIDER));
     http
       .expectOne(`${API}/direct-connections`)
@@ -391,7 +389,6 @@ describe('NodePage (screenshots)', () => {
     http
       .expectOne(`${API}/nodes/laptop/paths`)
       .flush(await goldenMaster(NODES, 'listNodePaths', PROVIDER));
-    http.expectOne(`${API}/nodes`).flush(await goldenMaster(NODES, 'listNodes', PROVIDER));
     http.expectOne(`${API}/subnets`).flush(await goldenMaster(NO_SWARM, 'listSubnets', PROVIDER));
     http
       .expectOne(`${API}/direct-connections`)

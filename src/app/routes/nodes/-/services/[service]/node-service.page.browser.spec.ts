@@ -112,6 +112,9 @@ describe('NodeServicePage (screenshots)', () => {
     const view = page.elementLocator(opened.page);
     await expect.element(view.getByRole('heading', { name: 'dev-example' })).toBeVisible();
     await expect.element(view.getByText('1 of 1')).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.page.querySelector('[data-networks]')!))
+      .toMatchTextContent('example-net · 10.231.0.7');
     if (picture === 'healthy') {
       await expect
         .element(page.elementLocator(opened.frame))
@@ -134,6 +137,12 @@ describe('NodeServicePage (screenshots)', () => {
   ] as const)('shows a service in the state %s', async (picture, state, text) => {
     const opened = await render(state);
     await expect.element(page.elementLocator(opened.page)).toMatchTextContent(text);
+    const networks = page.elementLocator(opened.page.querySelector('[data-networks]')!);
+    if (state === IMAGE_MISSING || state === TAKING_OVER || state === TAKEOVER_FAILED) {
+      await expect.element(networks).toHaveTextContent('–');
+    } else {
+      await expect.element(networks).toMatchTextContent('example-net · 10.231.0.7');
+    }
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot(picture, { kind: 'DATA' });

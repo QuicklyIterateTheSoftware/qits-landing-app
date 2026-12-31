@@ -70,6 +70,7 @@ import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { QitsReleaseRequestRef } from '$ui/components/work-refs/release-request-ref';
 
 type Decision = 'approve' | 'decline';
 
@@ -168,6 +169,7 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
     QitsEntity,
     QitsExit,
     QitsField,
+    QitsReleaseRequestRef,
     Spinner,
   ],
   host: { class: 'block' },
@@ -255,13 +257,12 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
                       @if (request.releaseRequestQualifiedId) {
                         <span class="text-fg-soft"
                           >release request
-                          <code
+                          <qits-rr-ref
                             class="font-mono text-xs"
+                            [qualifiedId]="request.releaseRequestQualifiedId"
                             [fieldOf]="request"
                             qitsField="releaseRequestQualifiedId"
-                            >{{ request.releaseRequestQualifiedId }}</code
-                          ></span
-                        >
+                        /></span>
                       }
                       <div class="flex max-w-full flex-wrap items-center gap-2">
                         <ui-action-button [action]="approve()" />

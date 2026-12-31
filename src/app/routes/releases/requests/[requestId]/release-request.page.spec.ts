@@ -614,11 +614,25 @@ describe('ReleaseRequestPage', () => {
     expect(text('[data-deploy-hold-byline]')).toMatch(/^switched on by developer \S/);
     expect(text('[data-decision]')).toMatch(/^Approved by developer, .+ — “Fine\.”$/);
     expect(text('[data-requirement]')).toContain('Satisfied by developer (agent)');
-    const links = [...element.querySelectorAll('app-agent-name a')];
-    expect(links).toHaveLength(5);
-    expect(new Set(links.map((link) => link.getAttribute('href')))).toEqual(
-      new Set([`/agents/${agentId}`]),
+    const triggers = [...element.querySelectorAll<HTMLButtonElement>('app-agent-name button')];
+    expect(triggers).toHaveLength(5);
+    expect(new Set(triggers.map((trigger) => trigger.textContent?.trim()))).toEqual(
+      new Set(['developer']),
     );
+    expect(element.querySelectorAll('app-agent-name a')).toHaveLength(0);
+    // Opening one trigger mounts its popover with the link to `/agents/:agentId`.
+    triggers[0].click();
+    await answered();
+    for (const active of http.match('/workspaces/api/agents?state=ACTIVE')) {
+      active.flush({ agents: [] });
+    }
+    await answered();
+    for (const detail of http.match(`/workspaces/api/agents/${agentId}`)) {
+      detail.flush(agent);
+    }
+    await answered();
+    const popoverLink = element.querySelector<HTMLAnchorElement>('app-agent-name a');
+    expect(popoverLink?.getAttribute('href')).toBe(`/agents/${agentId}`);
   });
 
   describe('the soft feature freeze (epic qits-1580)', () => {
@@ -627,8 +641,8 @@ describe('ReleaseRequestPage', () => {
     /** rr-1, frozen at 3 of 3 counted branches with rr-2 queued behind it: the same `{ request }`. */
     const frozen = { request: frozenRequest() };
 
-    const link = (element: HTMLElement, text: string) =>
-      Array.from(element.querySelectorAll('a')).find((a) => a.textContent?.includes(text));
+    const related = (element: HTMLElement, text: string) =>
+      Array.from(element.querySelectorAll('span')).find((span) => span.textContent?.includes(text));
 
     it('says a queued request’s freeze and links the request it waits behind', async () => {
       const ref = queued.request.qualifiedId;
@@ -638,12 +652,20 @@ describe('ReleaseRequestPage', () => {
       expect(element.textContent).toContain(
         'feature freeze: 1 of 3 counted branches · threshold from platform',
       );
-      const behind = link(element, 'queued behind')!;
+      const behind = related(element, 'queued behind')!;
       expect(behind.textContent?.replace(/\s+/g, ' ').trim()).toBe(
         `queued behind ${frozen.request.qualifiedId}`,
       );
-      expect(behind.getAttribute('href')).toBe(`/releases/requests/${frozen.request.qualifiedId}`);
-      expect(link(element, 'next:')).toBeUndefined();
+      const trigger = behind.querySelector<HTMLButtonElement>('qits-rr-ref button.qits-rr-ref')!;
+      expect(trigger.textContent).toBe(frozen.request.qualifiedId);
+      trigger.click();
+      await answered();
+      expect(
+        behind
+          .querySelector<HTMLAnchorElement>('qits-rr-ref a.qits-rr-ref-link')
+          ?.getAttribute('href'),
+      ).toBe(`/releases/requests/${frozen.request.qualifiedId}`);
+      expect(related(element, 'next:')).toBeUndefined();
     });
 
     it('says a frozen request is frozen and links the request queued behind it', async () => {
@@ -654,12 +676,20 @@ describe('ReleaseRequestPage', () => {
       expect(element.textContent).toContain(
         'feature freeze: 3 of 3 counted branches · frozen · threshold from platform',
       );
-      const next = link(element, 'next:')!;
+      const next = related(element, 'next:')!;
       expect(next.textContent?.replace(/\s+/g, ' ').trim()).toBe(
         `next: ${queued.request.qualifiedId}`,
       );
-      expect(next.getAttribute('href')).toBe(`/releases/requests/${queued.request.qualifiedId}`);
-      expect(link(element, 'queued behind')).toBeUndefined();
+      const trigger = next.querySelector<HTMLButtonElement>('qits-rr-ref button.qits-rr-ref')!;
+      expect(trigger.textContent).toBe(queued.request.qualifiedId);
+      trigger.click();
+      await answered();
+      expect(
+        next
+          .querySelector<HTMLAnchorElement>('qits-rr-ref a.qits-rr-ref-link')
+          ?.getAttribute('href'),
+      ).toBe(`/releases/requests/${queued.request.qualifiedId}`);
+      expect(related(element, 'queued behind')).toBeUndefined();
     });
 
     it('says the freeze is off, and which level switched it off', async () => {
@@ -696,7 +726,20 @@ describe('ReleaseRequestPage', () => {
         expect.any(String),
         'It waits for its migration to be reviewed.',
       ]);
-      expect([...line.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+      const refs = [...line.querySelectorAll('qits-rr-ref')];
+      expect(refs.map((ref) => ref.querySelector('button.qits-rr-ref')?.textContent)).toEqual([
+        from.qualifiedId,
+        to.qualifiedId,
+      ]);
+      const hrefs: (string | null | undefined)[] = [];
+      for (const ref of refs) {
+        ref.querySelector<HTMLButtonElement>('button.qits-rr-ref')!.click();
+        await answered();
+        hrefs.push(
+          ref.querySelector<HTMLAnchorElement>('a.qits-rr-ref-link')?.getAttribute('href'),
+        );
+      }
+      expect(hrefs).toEqual([
         `/releases/requests/${from.qualifiedId}`,
         `/releases/requests/${to.qualifiedId}`,
       ]);
@@ -998,7 +1041,7 @@ describe('ReleaseRequestPage', () => {
       /** The check's row of the upstream gate, by the upstream's qualified id. */
       const check = (name: string) =>
         Array.from(page.element.querySelectorAll('li li')).find(
-          (li) => li.querySelector('span')?.textContent?.trim() === name,
+          (li) => li.querySelector('qits-rr-ref button.qits-rr-ref')?.textContent?.trim() === name,
         ) as HTMLElement | undefined;
       return { ...page, request: body.request, overrides, button, check };
     }
@@ -1028,10 +1071,22 @@ describe('ReleaseRequestPage', () => {
     }
 
     it('names each upstream of the PENDING upstream-in-flight gate, and offers Override there only', async () => {
-      const { element, check } = await shownWith(waiting());
+      const { element, check, answered } = await shownWith(waiting());
       expect(element.textContent).toContain(WAITING);
       expect(element.querySelectorAll('app-upstream-override')).toHaveLength(1);
-      expect(check(UPSTREAM)?.querySelector('app-upstream-override')).not.toBeNull();
+      const upstreamRow = check(UPSTREAM);
+      expect(upstreamRow).toBeDefined();
+      expect(upstreamRow!.querySelector('app-upstream-override')).not.toBeNull();
+      const trigger = upstreamRow!.querySelector<HTMLButtonElement>(
+        'qits-rr-ref button.qits-rr-ref',
+      )!;
+      trigger.click();
+      await answered();
+      expect(
+        upstreamRow!
+          .querySelector<HTMLAnchorElement>('qits-rr-ref a.qits-rr-ref-link')
+          ?.getAttribute('href'),
+      ).toBe(`/releases/requests/${UPSTREAM}`);
     });
 
     it('offers no Override once the upstream-in-flight gate PASSED, and says who overrode', async () => {

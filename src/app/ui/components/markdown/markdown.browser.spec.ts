@@ -11,9 +11,11 @@ import { SelectedProject } from '$core/projects/selected-project';
 import { client as githostClient } from '../../../api/githost/client.gen';
 import { provideHeyApiClient } from '../../../api/githost/client/client.gen';
 import { client as nodesClient } from '../../../api/nodes/client.gen';
+import { client as releaseClient } from '../../../api/release/client.gen';
 import { client as togglesClient } from '../../../api/toggles/client.gen';
 import { client as workspacesClient } from '../../../api/workspaces/client.gen';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
+import { releaseRequestAnswer } from '../../../../testing/browser/release-requests';
 import { resourceStub } from '../../../../testing/resource-stub';
 import { Markdown } from './markdown';
 
@@ -143,11 +145,6 @@ const IDEA_ID = '0192f3a4-1b2c-7d3e-8f40-5a6b7c8d9e0f';
  * (`<project>`: the text's own).
  */
 const TEXT_REFS = [
-  {
-    text: 'qits-ci-service-rr-12',
-    outcome: 'releaseRequest',
-    page: '/releases/requests/qits-ci-service-rr-12',
-  },
   { text: `idea:${IDEA_ID}`, outcome: 'idea', page: `/work/ideas/detail/${IDEA_ID}` },
   { text: '@desk', outcome: 'desk', page: '/desk' },
   {
@@ -217,6 +214,7 @@ describe('Markdown with work references (browser)', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(githostClient),
         provideHeyApiClient(nodesClient),
+        provideHeyApiClient(releaseClient),
         provideHeyApiClient(togglesClient),
         provideHeyApiClient(workspacesClient),
         // The briefs as qits-projects recorded them, without the HTTP read `workBriefSource` makes.
@@ -355,6 +353,10 @@ describe('Markdown with work references (browser)', () => {
     expect(refOf('qits-9').element().closest('qits-work-ref')).not.toBeNull();
     const idea = view.getByRole('link', { name: 'qits-i-12', exact: true });
     await expect.element(idea).toHaveAttribute('href', '/work/ideas/detail/qits-i-12');
+    // Release request IDs render as interactive <qits-rr-ref> popover triggers outside code only.
+    const rrButtons = view.getByRole('button', { name: 'qits-ci-service-rr-12', exact: true });
+    await expect.element(rrButtons).toBeVisible();
+    expect(rrButtons.elements()).toHaveLength(1);
     for (const { text } of TEXT_REFS) {
       await expect.element(view.getByRole('link', { name: text, exact: true })).toBeVisible();
     }
@@ -389,6 +391,33 @@ describe('Markdown with work references (browser)', () => {
     await userEvent.click(link);
     await expect.poll(() => outcomeRecords().map((r) => r.outcome)).toEqual(['workspace']);
     expect(TestBed.inject(Router).url).toBe('/workspaces/812');
+  });
+
+  it('opens a release request reference popover and navigates via its link (open-text-ref:releaseRequest)', async () => {
+    const { fixture, view } = await renderEveryKind();
+    const recorded = await releaseRequestAnswer('awaitingApproval');
+    const http = TestBed.inject(HttpTestingController);
+    const trigger = view.getByRole('button', { name: 'qits-ci-service-rr-12', exact: true });
+    await userEvent.click(trigger);
+    await expect.element(view.getByRole('tooltip')).toBeVisible();
+    await expect
+      .poll(() =>
+        http
+          .match('/release/api/release-requests/qits-ci-service-rr-12')
+          .map((call) => call.flush(recorded)),
+      )
+      .toHaveLength(1);
+    fixture.detectChanges();
+    const tooltip = view.getByRole('tooltip');
+    await expect.element(tooltip).toMatchTextContent('awaiting approval');
+    await expect.element(view).toMatchScreenshot('rr-text-ref-open', { kind: 'DATA' });
+
+    const link = tooltip.getByRole('link', { name: 'qits-ci-service-rr-12', exact: true });
+    await expect.element(link).toHaveAttribute('href', '/releases/requests/qits-ci-service-rr-12');
+    await expect.element(link).toHaveAttribute('data-qits-outcome', 'open-text-ref:releaseRequest');
+    await userEvent.click(link);
+    await expect.poll(() => outcomeRecords().map((r) => r.outcome)).toEqual(['releaseRequest']);
+    expect(TestBed.inject(Router).url).toBe('/releases/requests/qits-ci-service-rr-12');
   });
 
   for (const { text, outcome, page: path } of TEXT_REFS) {

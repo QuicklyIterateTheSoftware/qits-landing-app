@@ -11,6 +11,7 @@ import {
   type OpenedRoute,
 } from '../../../../../../../testing/browser/app-route';
 import { leftFor } from '../../../../../../../testing/browser/contracts-bundles';
+import { releaseRequestAnswer } from '../../../../../../../testing/browser/release-requests';
 import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 import { provideTestPlatformOrigins } from '../../../../../../../testing/platform-origins';
 import { trailText } from '../../../../../../../testing/browser/trail';
@@ -169,6 +170,28 @@ describe('DeploymentRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('held', { kind: 'DATA' });
+  });
+
+  it('opens the held request’s release request reference popover', async () => {
+    const { opened, view } = await answered(HELD, true);
+    const trigger = opened.page.querySelector<HTMLButtonElement>('qits-rr-ref button')!;
+    const qualifiedId = trigger.textContent!.trim();
+    const preview = await releaseRequestAnswer('awaitingApproval');
+    await userEvent.click(page.elementLocator(trigger));
+    await expect
+      .poll(() =>
+        http
+          .match(`/release/api/release-requests/${qualifiedId}`)
+          .map((call) => call.flush(preview)),
+      )
+      .toHaveLength(1);
+    await opened.settled();
+    await expect.element(view.getByRole('tooltip')).toMatchTextContent('awaiting approval');
+    await expect.element(page.elementLocator(opened.frame)).toMatchScreenshot('held-rr-ref-open', {
+      kind: 'DATA',
+      viewports: ['DESKTOP'],
+      reason: "the popover's widths are release-request-ref.browser.spec.ts's",
+    });
   });
 
   /** The part of the page about the automatic start. */

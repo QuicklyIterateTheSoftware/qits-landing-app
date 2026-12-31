@@ -774,6 +774,12 @@ export const INTERACTIONS = {
   'open-work-ref':
     'A work reference in a title, description, comment or commit subject opens the item’s page',
   /**
+   * `ui/components/work-refs/release-request-ref.ts` (`<qits-rr-ref>`, qits-6104): the link in a
+   * release request reference's popover opens the request's page when the caller supplies no exit
+   * of its own. Navigates only, and names no pact.
+   */
+  'open-rr-ref': 'A release request reference popover opens the release request’s page',
+  /**
    * `core/refs/ref-kinds.ts` (`RefKinds`, for `<qits-commit-message>` and the `[qitsWorkRefs]`
    * markdown): a release request, an idea, a repository, a workspace (via `<app-workspace-ref>`'s
    * popover link, qits-6106), a machine, a toggle, an ad-hoc agent or `@desk` named in a text
@@ -1520,7 +1526,9 @@ export const INTERACTIONS = {
    */
   'show-acting-agent': 'An agent that acted on a release request shows by its readable name',
   /**
-   * `agent-name.ts`: that name opens the agent's page. Navigates only, and names no pact (qits-5274).
+   * `agent-name.ts`: hovering or clicking that name opens an Agent InfoCard popover whose link
+   * opens the agent's page (`agents/:agentId`). Navigates only, and names no pact (qits-5274,
+   * qits-6102).
    */
   'open-acting-agent': 'The name of an agent that acted on a release request opens its page',
   /**
@@ -2447,6 +2455,13 @@ export const INTERACTIONS = {
    * Navigates only, and names no pact.
    */
   'leave-node-service': 'A service’s page leads back to the services and to its tasks’ nodes',
+  /**
+   * `node-services.page.ts` (qits-6098): "See all services" on the Services page filtered to an
+   * unknown or non-swarm node clears `?node=` and shows all swarms. Navigates only, and names no
+   * pact.
+   */
+  'clear-node-services-filter':
+    '“See all services” on a filtered Services page clears the node filter',
   /** `service-result.ts` (qits-5769): a failed task's node. Navigates only, and names no pact. */
   'open-failed-task-node': 'The node of a failed task opens its page',
   /**
@@ -2634,7 +2649,8 @@ export const INTERACTIONS = {
    */
   'switch-ui': 'The heading’s menu opens another application',
   /**
-   * `shell.layout.ts` (qits-5015): the Nodes UI's pages in the sidebar, Overview, Orphans (qits-5341)
+   * `shell.layout.ts` (qits-5015, qits-5769, qits-6098): the Nodes UI's pages in the sidebar,
+   * Overview, Services (with per-node active-swarm submenus, `serviceNode`), Orphans (qits-5341)
    * and Add a node. Navigates only, and names no pact.
    */
   'open-sidebar-nodes-page': 'The sidebar opens a page of Nodes',

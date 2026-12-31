@@ -3,10 +3,11 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Component, Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { client as workspacesClient } from '../../../api/workspaces/client.gen';
-import { provideHeyApiClient } from '../../../api/workspaces/client/client.gen';
 import { SelectedProject } from '$core/projects/selected-project';
 import { provideQitsWorkBriefs } from '$core/work/work-briefs';
+import { client as githostClient } from '../../../api/githost/client.gen';
+import { provideHeyApiClient } from '../../../api/githost/client/client.gen';
+import { client as workspacesClient } from '../../../api/workspaces/client.gen';
 import { resourceStub } from '../../../../testing/resource-stub';
 import { testWorkLink } from '../../../../testing/work-link';
 import { qitsLinkWorkIds, QitsWorkRefs } from './work-refs';
@@ -35,6 +36,7 @@ describe('qitsLinkWorkIds', () => {
         provideRouter([{ path: '**', children: [] }]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideHeyApiClient(githostClient),
         provideHeyApiClient(workspacesClient),
         testWorkLink,
         provideQitsWorkBriefs(async () => []),
@@ -114,5 +116,29 @@ describe('qitsLinkWorkIds', () => {
     undo();
     expect(root.innerHTML).toBe(html);
     http.verify();
+  });
+
+  it('draws release requests as <qits-rr-ref> outside code and links, and restores text on undo', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    const html =
+      '<p>Ship qlaka-rr-32, skip <code>qlaka-rr-32</code> and <a href="#x">qlaka-rr-32</a>.</p>';
+    const first = link(html, 'qits');
+    await new Promise((resolve) => setTimeout(resolve));
+    http.expectOne('/githost/api/repository-records').flush({
+      repositories: [
+        { projectSlug: 'qits', name: 'qits-landing-app', shortSlug: 'qlaka', names: [] },
+      ],
+    });
+    await new Promise((resolve) => setTimeout(resolve));
+    first.undo();
+
+    const { root, undo, drawn } = link(html, 'qits');
+    expect(drawn('qits-rr-ref')).toEqual(['qlaka-rr-32']);
+    expect(root.querySelector('code qits-rr-ref')).toBeNull();
+    expect(root.querySelector('a qits-rr-ref')).toBeNull();
+    // Rendering <qits-rr-ref> makes zero eager release-request fetches.
+    http.verify();
+    undo();
+    expect(root.innerHTML).toBe(html);
   });
 });

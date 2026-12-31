@@ -13,6 +13,7 @@ import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
 
 const PROVIDER = 'nodes-control';
 const NODES = 'nodes, asked by an admin';
+const MAINTAINED = 'a node in maintenance, asked by an admin';
 const DOCKER = 'a node with Docker, asked by an admin';
 const NO_SERVICES = 'a swarm without services, asked by an admin';
 const NO_SWARM = 'no such swarm, asked by an admin';
@@ -27,6 +28,8 @@ const API = '/nodes/api';
 
 /** The states whose recordings answer the page's reads. */
 interface States {
+  readonly url?: string;
+  readonly nodeList?: string;
   readonly swarms?: string;
   readonly services?: string;
   readonly orphans?: string;
@@ -52,16 +55,17 @@ describe('NodeServicesPage (screenshots)', () => {
   });
 
   async function render({
+    url = '/nodes/-/services',
+    nodeList = NODES,
     swarms = NO_SERVICES,
     services = NO_SERVICES,
     orphans = DOCKER,
   }: States): Promise<OpenedRoute> {
     await page.viewport(1280, 900);
-    const opened = await openRoute('/nodes/-/services');
+    const opened = await openRoute(url, { nodeList });
     http.expectOne(`${API}/swarms`).flush(await goldenMaster(swarms, 'listSwarms', PROVIDER));
     http.expectOne(`${API}/services`).flush(await goldenMaster(services, 'listServices', PROVIDER));
     http.expectOne(`${API}/orphans`).flush(await goldenMaster(orphans, 'listOrphans', PROVIDER));
-    http.expectOne(`${API}/nodes`).flush(await goldenMaster(NODES, 'listNodes', PROVIDER));
     await opened.settled();
     return opened;
   }
@@ -85,6 +89,10 @@ describe('NodeServicesPage (screenshots)', () => {
       const view = page.elementLocator(opened.page);
       await expect.element(view.getByRole('heading', { name: 'Swarm of laptop' })).toBeVisible();
       await expect.element(view.getByRole('link', { name: 'dev-example' })).toBeVisible();
+      await expect.element(view.getByText('10.231.0.7')).toBeVisible();
+      await expect
+        .element(page.elementLocator(opened.page.querySelector('[data-addresses]')!))
+        .toHaveAttribute('title', 'example-net: 10.231.0.7');
       await expect.element(view.getByText('rolled back')).toBeVisible();
       if (picture === 'rolled-back') {
         await expect
@@ -162,7 +170,7 @@ describe('NodeServicesPage (screenshots)', () => {
 
   it('names the roles a read needs', async () => {
     await page.viewport(1280, 900);
-    const opened = await openRoute('/nodes/-/services');
+    const opened = await openRoute('/nodes/-/services', { nodeList: 'unanswered' });
     for (const path of ['swarms', 'services', 'orphans', 'nodes']) {
       http.expectOne(`${API}/${path}`).flush(null, { status: 403, statusText: 'Forbidden' });
     }
@@ -173,5 +181,68 @@ describe('NodeServicesPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('forbidden', { kind: 'ERROR' });
+  });
+
+  it('filters to an active-swarm node with deployed services via ?node= (qits-6098)', async () => {
+    const opened = await render({
+      url: '/nodes/-/services?node=laptop',
+      nodeList: MAINTAINED,
+      services: ROLLED_BACK,
+    });
+    const view = page.elementLocator(opened.page);
+    const sidebar = page.getByRole('navigation', { name: 'qits' });
+    await expect.element(view.getByRole('heading', { name: 'Services on laptop' })).toBeVisible();
+    await expect.element(view.getByRole('link', { name: 'dev-example' })).toBeVisible();
+    await expect
+      .element(sidebar.getByRole('link', { name: 'laptop', exact: true }))
+      .toHaveAttribute('aria-current', 'page');
+    await expect
+      .element(sidebar.getByRole('link', { name: 'Services', exact: true }))
+      .toHaveAttribute('aria-current', 'true');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('node-filtered', { kind: 'DATA' });
+  });
+
+  it('shows the swarm empty state for an active-swarm node with zero services (qits-6098)', async () => {
+    const opened = await render({
+      url: '/nodes/-/services?node=laptop',
+      nodeList: MAINTAINED,
+      services: NO_SERVICES,
+    });
+    const view = page.elementLocator(opened.page);
+    await expect.element(view.getByRole('heading', { name: 'Services on laptop' })).toBeVisible();
+    await expect
+      .element(view.getByText('The control service runs no service in this swarm.'))
+      .toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('node-filtered-empty', { kind: 'DATA' });
+  });
+
+  it('clear-node-services-filter all: shows an empty state for a non-swarm node and clears the filter (qits-6098)', async () => {
+    const opened = await render({
+      url: '/nodes/-/services?node=spare',
+      nodeList: MAINTAINED,
+      services: ROLLED_BACK,
+    });
+    const view = page.elementLocator(opened.page);
+    await expect.element(view.getByRole('heading', { name: 'Services on spare' })).toBeVisible();
+    await expect
+      .element(view.getByText('No active Docker swarm is known for spare.'))
+      .toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('node-unknown', { kind: 'NO_DATA' });
+
+    await userEvent.click(view.getByRole('link', { name: 'See all services', exact: true }));
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/nodes/-/services'));
+    expect(outcomeRecords().map((each) => `${each.interaction}:${each.outcome}`)).toEqual([
+      'clear-node-services-filter:all',
+    ]);
+    await opened.settled();
+    await expect
+      .element(view.getByRole('heading', { name: 'Services', exact: true }))
+      .toBeVisible();
   });
 });

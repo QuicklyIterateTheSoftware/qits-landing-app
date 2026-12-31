@@ -26,6 +26,7 @@ import {
   TerminalSocket,
   type TerminalLink,
 } from '$core/workspaces/terminal-socket';
+import { AgentImageDialog } from '$patterns/agents/agent-image-dialog/agent-image-dialog';
 import { VoiceLiveButton } from '$patterns/agents/voice-live-button/voice-live-button';
 import { TerminalScreen } from '$ui/components/terminal-screen/terminal-screen';
 
@@ -66,7 +67,7 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
 @Component({
   selector: 'app-agent-terminal-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [QitsExit, TerminalScreen, VoiceLiveButton],
+  imports: [AgentImageDialog, QitsExit, TerminalScreen, VoiceLiveButton],
   host: { class: 'block' },
   template: `
     <section class="flex flex-col gap-2 text-sm" aria-label="Terminal">
@@ -113,6 +114,7 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
               (resized)="socket()?.resize($event.cols, $event.rows)"
               (openLink)="tui.openLink($event)"
               (activeAgentChange)="tui.setActiveAgent($event)"
+              (openImages)="tui.openImagePreview($event)"
               (imagePaste)="tui.pasteImages($event)"
             />
           } @else if (asleep()) {
@@ -143,6 +145,9 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
         }
       }
     </section>
+    @if (tui.imagePreviewAgentId(); as previewAgentId) {
+      <app-agent-image-dialog [agentId]="previewAgentId" (closed)="closeImagePreview()" />
+    }
   `,
 })
 export class AgentTerminalPage {
@@ -234,6 +239,11 @@ export class AgentTerminalPage {
     this.host.nativeElement
       .querySelector<HTMLTextAreaElement>('ui-terminal-screen textarea')
       ?.focus();
+  }
+
+  protected closeImagePreview(): void {
+    this.tui.closeImagePreview();
+    this.focusTerminal();
   }
 
   private attach(agentId: string, key: string | null): void {

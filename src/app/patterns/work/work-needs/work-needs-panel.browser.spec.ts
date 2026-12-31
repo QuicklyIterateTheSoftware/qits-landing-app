@@ -2,12 +2,15 @@ import { Component, computed, inject } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page, userEvent } from 'vitest/browser';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
+import { client as releaseClient } from '../../../api/release/client.gen';
 import { SelectedWork } from '$core/work/selected-work';
 import { openRecordedWork, routedQualifiedId } from '../../../../testing/browser/recorded-work';
+import { releaseRequestAnswer } from '../../../../testing/browser/release-requests';
 import { WorkNeedsPanel } from './work-needs-panel';
 
 /**
@@ -44,10 +47,14 @@ describe('WorkNeedsPanel (screenshots)', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'work/:view/:qualifiedId', component: OneItem }]),
+        provideRouter([
+          { path: 'work/:view/:qualifiedId', component: OneItem },
+          { path: 'releases/requests/:requestId', children: [] },
+        ]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(releaseClient),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -80,8 +87,32 @@ describe('WorkNeedsPanel (screenshots)', () => {
       .element(locator)
       .toMatchTextContent('ticket/contract-9 in contract-00000001/contract-service');
     await expect.element(locator).toMatchTextContent('can no longer be met');
+    expect(locator.element().querySelectorAll('qits-rr-ref button').length).toBeGreaterThan(0);
     await commands.parkPointer();
     await expect.element(locator).toMatchScreenshot('panel-kinds', { kind: 'DATA' });
+  });
+
+  it('opens a release request need popover and navigates via open-rr-ref:opened', async () => {
+    const { locator, harness } = await shown('contract-00000001-1', RELEASE_NEEDS);
+    const trigger = locator.element().querySelector<HTMLButtonElement>('qits-rr-ref button')!;
+    const qualifiedId = trigger.textContent!.trim();
+    const recorded = await releaseRequestAnswer('awaitingApproval');
+    await userEvent.click(page.elementLocator(trigger));
+    await expect
+      .poll(() =>
+        http
+          .match(`/release/api/release-requests/${qualifiedId}`)
+          .map((call) => call.flush(recorded)),
+      )
+      .toHaveLength(1);
+    harness.fixture.detectChanges();
+    const tooltip = locator.getByRole('tooltip');
+    await expect.element(tooltip).toBeVisible();
+    await userEvent.click(tooltip.getByRole('link', { name: qualifiedId, exact: true }));
+    await expect
+      .poll(() => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`))
+      .toEqual(['open-rr-ref:opened']);
+    expect(TestBed.inject(Router).url).toBe(`/releases/requests/${qualifiedId}`);
   });
 
   it('an item that needs nothing', async () => {

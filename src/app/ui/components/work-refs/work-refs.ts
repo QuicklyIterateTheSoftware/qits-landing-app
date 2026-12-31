@@ -17,6 +17,7 @@ import { RefKinds } from '$core/refs/ref-kinds';
 import { QitsWorkBriefs } from '$core/work/work-briefs';
 import { WorkspaceRef } from '$patterns/workspaces/workspace-ref/workspace-ref';
 import { qitsCommitMessageRuns, type QitsCommitMessageRun } from './commit-message';
+import { QitsReleaseRequestRef } from './release-request-ref';
 import { QitsTextRef } from './text-ref';
 import { QitsWorkRef } from './work-ref';
 
@@ -26,6 +27,7 @@ export type QitsWorkIdsDisposer = () => void;
 const NOT_LINKED = new Set([
   'A',
   'QITS-WORK-REF',
+  'QITS-RR-REF',
   'QITS-TEXT-REF',
   'APP-WORKSPACE-REF',
   'SCRIPT',
@@ -99,9 +101,11 @@ function draw(
       const tag =
         run.kind === 'ref'
           ? 'qits-work-ref'
-          : run.kind === 'workspace'
-            ? 'app-workspace-ref'
-            : 'qits-text-ref';
+          : run.kind === 'release-request'
+            ? 'qits-rr-ref'
+            : run.kind === 'workspace'
+              ? 'app-workspace-ref'
+              : 'qits-text-ref';
       const host = doc.createElement(tag);
       pieces.append(host);
       placed.push({ host, run });
@@ -119,6 +123,10 @@ function draw(
       ref = createComponent(QitsWorkRef, options);
       ref.setInput('project', run.project);
       ref.setInput('qualifiedId', run.text);
+    } else if (run.kind === 'release-request') {
+      ref = createComponent(QitsReleaseRequestRef, options);
+      ref.setInput('qualifiedId', run.text);
+      ref.setInput('link', run.link);
     } else if (run.kind === 'workspace') {
       ref = createComponent(WorkspaceRef, options);
       ref.setInput('slotId', run.slotId);

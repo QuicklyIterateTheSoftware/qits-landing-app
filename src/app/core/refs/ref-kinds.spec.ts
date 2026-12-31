@@ -69,16 +69,22 @@ class Text {
   readonly project = input('qits');
 }
 
-/** What the text draws: a link as `text → address`, a work item as `text → work item`, a workspace as `text → workspace`. */
+/**
+ * What the text draws: a link as `text → address`, a work item as `text → work item`, a release
+ * request popover trigger as `text → release request`, and a workspace popover trigger as
+ * `text → workspace`.
+ */
 function refsOf(element: HTMLElement): string[] {
   return [
     ...element.querySelectorAll<HTMLElement>(
-      'qits-work-ref, qits-text-ref a, app-workspace-ref button',
+      'qits-work-ref, qits-rr-ref, app-workspace-ref button, qits-text-ref a',
     ),
   ].map((ref) => {
     const label = ref.textContent?.trim() ?? '';
+    if (ref.tagName === 'QITS-WORK-REF') return `${label} → work item`;
+    if (ref.tagName === 'QITS-RR-REF') return `${label} → release request`;
     if (ref.tagName === 'BUTTON') return `${label} → workspace`;
-    return `${label} → ${ref.getAttribute('href') ?? 'work item'}`;
+    return `${label} → ${ref.getAttribute('href')}`;
   });
 }
 
@@ -197,12 +203,13 @@ describe('RefKinds', () => {
       // By short slug, by an old name, by an archived repository's name, of another project.
       text: 'qlana-rr-1, qits-idp-platform-frontend-rr-2, qits-old-service-rr-3, nagen-rr-4',
       links: [
-        'qlana-rr-1 → /releases/requests/qlana-rr-1',
-        'qits-idp-platform-frontend-rr-2 → /releases/requests/qits-idp-platform-frontend-rr-2',
-        'qits-old-service-rr-3 → /releases/requests/qits-old-service-rr-3',
-        'nagen-rr-4 → /releases/requests/nagen-rr-4',
+        'qlana-rr-1 → release request',
+        'qits-idp-platform-frontend-rr-2 → release request',
+        'qits-old-service-rr-3 → release request',
+        'nagen-rr-4 → release request',
       ],
-      unknown: 'gone-rr-1 or QLANA-rr-1',
+      unknown:
+        'gone-rr-1 or QLANA-rr-1 or https://qits.example/releases/requests/qlana-rr-1 or /releases/requests/qlana-rr-1 or foo/qlana-rr-1/bar',
     },
     'a repository': {
       list: REPOSITORIES,

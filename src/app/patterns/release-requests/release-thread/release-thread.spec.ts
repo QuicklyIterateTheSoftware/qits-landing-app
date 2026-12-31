@@ -142,10 +142,19 @@ describe('ReleaseThreadView', () => {
     http.expectOne(`/workspaces/api/agents/${agentId}`).flush(agent);
     await drawn();
     for (const place of ['[data-author]', '[data-resolution]']) {
-      const link = element.querySelector(`${place} a`)!;
-      expect(link.textContent).toBe('developer');
-      expect(link.getAttribute('href')).toBe(`/agents/${agentId}`);
+      const trigger = element.querySelector<HTMLButtonElement>(`${place} button`)!;
+      expect(trigger.textContent).toBe('developer');
+      expect(element.querySelector(`${place} a`)).toBeNull();
     }
+    element.querySelector<HTMLButtonElement>('[data-author] button')!.click();
+    await drawn();
+    for (const detail of http.match(`/workspaces/api/agents/${agentId}`)) {
+      detail.flush(agent);
+    }
+    await drawn();
+    expect(element.querySelector('[data-author] a')?.getAttribute('href')).toBe(
+      `/agents/${agentId}`,
+    );
     expect(button('Edit')).toBeUndefined();
   });
 

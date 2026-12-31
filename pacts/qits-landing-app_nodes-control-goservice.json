@@ -10647,7 +10647,7 @@
             "app": "qits-landing-app",
             "interaction": "find-text-references",
             "kind": "ui",
-            "route": "nodes, nodes/-/add, nodes/-/services, nodes/-/services/:service, nodes/:node"
+            "route": "nodes, nodes/-/add, nodes/-/orphans, nodes/-/services, nodes/-/services/:service, nodes/-/terminals/:terminal, nodes/:node"
           }
         }
       },
@@ -12528,7 +12528,152 @@
             "app": "qits-landing-app",
             "interaction": "list-node-services",
             "kind": "ui",
-            "route": "nodes, nodes/-/add, nodes/-/services, nodes/-/services/:service, nodes/:node"
+            "route": "nodes/-/services"
+          }
+        }
+      },
+      "description": "list-node-services: listNodes",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a node in maintenance, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "container": "00000000-0000-4000-8000-000000000001",
+            "node": "laptop",
+            "other": "00000000-0000-4000-8000-000000000002",
+            "schedule": "00000000-0000-4000-8000-000000000003"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/nodes/api/nodes"
+      },
+      "response": {
+        "body": {
+          "content": [
+            {
+              "capabilities": {
+                "dockerSwarm": "worker"
+              },
+              "target": "laptop"
+            },
+            {
+              "capabilities": {
+                "dockerSwarm": "worker"
+              },
+              "target": "laptop"
+            },
+            {
+              "capabilities": {
+                "dockerSwarm": "worker"
+              },
+              "target": "laptop"
+            }
+          ],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 3,
+                  "min": 3
+                }
+              ]
+            },
+            "$[*].capabilities.dockerSwarm": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "listNodes"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "list-node-services",
+            "kind": "ui",
+            "route": "nodes, nodes/-/add, nodes/-/orphans, nodes/-/services, nodes/-/services/:service, nodes/-/terminals/:terminal, nodes/:node"
           }
         }
       },
@@ -12727,6 +12872,14 @@
               "id": "00000000-0000-4000-8000-000000000001",
               "image": "registry.example.org/example:1",
               "lastState": "running",
+              "live": {
+                "networks": [
+                  {
+                    "address": "10.231.0.7",
+                    "name": "example-net"
+                  }
+                ]
+              },
               "name": "dev-example",
               "problem": null,
               "replicas": 1,
@@ -12787,6 +12940,32 @@
               ]
             },
             "$[*].lastState": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].live.networks": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$[*].live.networks[*].address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].live.networks[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -12950,6 +13129,14 @@
               "id": "00000000-0000-4000-8000-000000000001",
               "image": "registry.example.org/example:2",
               "lastState": null,
+              "live": {
+                "networks": [
+                  {
+                    "address": "10.231.0.7",
+                    "name": "example-net"
+                  }
+                ]
+              },
               "name": "dev-example",
               "problem": null,
               "replicas": 1,
@@ -13002,6 +13189,32 @@
               ]
             },
             "$[*].image": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].live.networks": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$[*].live.networks[*].address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].live.networks[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -13165,6 +13378,14 @@
               "id": "00000000-0000-4000-8000-000000000001",
               "image": "registry.example.org/example:2",
               "lastState": null,
+              "live": {
+                "networks": [
+                  {
+                    "address": "10.231.0.7",
+                    "name": "example-net"
+                  }
+                ]
+              },
               "name": "dev-example",
               "problem": null,
               "replicas": 1,
@@ -13217,6 +13438,32 @@
               ]
             },
             "$[*].image": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].live.networks": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$[*].live.networks[*].address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].live.networks[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -13380,6 +13627,14 @@
               "id": "00000000-0000-4000-8000-000000000001",
               "image": null,
               "lastState": null,
+              "live": {
+                "networks": [
+                  {
+                    "address": "10.231.0.7",
+                    "name": "example-net"
+                  }
+                ]
+              },
               "name": "dev-example",
               "problem": null,
               "replicas": 1,
@@ -13436,6 +13691,32 @@
                 {
                   "match": "regex",
                   "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$[*].live.networks": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$[*].live.networks[*].address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].live.networks[*].name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -28075,6 +28356,14 @@
               }
             },
             "lastState": "running",
+            "live": {
+              "networks": [
+                {
+                  "address": "10.231.0.7",
+                  "name": "example-net"
+                }
+              ]
+            },
             "memoryMb": 256,
             "name": "dev-example",
             "problem": null,
@@ -28273,6 +28562,32 @@
               ]
             },
             "$.lastState": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.live.networks": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.live.networks[*].address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.live.networks[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -28636,6 +28951,14 @@
               }
             },
             "lastState": null,
+            "live": {
+              "networks": [
+                {
+                  "address": "10.231.0.7",
+                  "name": "example-net"
+                }
+              ]
+            },
             "memoryMb": 256,
             "name": "dev-example",
             "problem": null,
@@ -28826,6 +29149,32 @@
               ]
             },
             "$.inspect.Version.Index": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.live.networks": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.live.networks[*].address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.live.networks[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -29429,6 +29778,14 @@
               }
             },
             "lastState": null,
+            "live": {
+              "networks": [
+                {
+                  "address": "10.231.0.7",
+                  "name": "example-net"
+                }
+              ]
+            },
             "memoryMb": 256,
             "name": "dev-example",
             "problem": null,
@@ -29634,6 +29991,32 @@
               ]
             },
             "$.inspect.Version.Index": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.live.networks": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.live.networks[*].address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.live.networks[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -30016,6 +30399,14 @@
               }
             },
             "lastState": null,
+            "live": {
+              "networks": [
+                {
+                  "address": "10.231.0.7",
+                  "name": "example-net"
+                }
+              ]
+            },
             "memoryMb": 256,
             "name": "dev-example",
             "problem": null,
@@ -30232,6 +30623,32 @@
               ]
             },
             "$.inspect.Version.Index": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.live.networks": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.live.networks[*].address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.live.networks[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -30763,6 +31180,14 @@
               }
             },
             "lastState": null,
+            "live": {
+              "networks": [
+                {
+                  "address": "10.231.0.7",
+                  "name": "example-net"
+                }
+              ]
+            },
             "memoryMb": null,
             "name": "dev-example",
             "problem": null,
@@ -30924,6 +31349,32 @@
               ]
             },
             "$.inspect.Version.Index": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.live.networks": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.live.networks[*].address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.live.networks[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -31886,6 +32337,14 @@
               }
             },
             "lastState": null,
+            "live": {
+              "networks": [
+                {
+                  "address": "10.231.0.7",
+                  "name": "example-net"
+                }
+              ]
+            },
             "memoryMb": 256,
             "name": "dev-example",
             "problem": null,
@@ -32076,6 +32535,32 @@
               ]
             },
             "$.inspect.Version.Index": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.live.networks": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.live.networks[*].address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.live.networks[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -32439,6 +32924,14 @@
               }
             },
             "lastState": null,
+            "live": {
+              "networks": [
+                {
+                  "address": "10.231.0.7",
+                  "name": "example-net"
+                }
+              ]
+            },
             "memoryMb": 256,
             "name": "dev-example",
             "problem": null,
@@ -32629,6 +33122,32 @@
               ]
             },
             "$.inspect.Version.Index": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.live.networks": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.live.networks[*].address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.live.networks[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -32992,6 +33511,14 @@
               }
             },
             "lastState": null,
+            "live": {
+              "networks": [
+                {
+                  "address": "10.231.0.7",
+                  "name": "example-net"
+                }
+              ]
+            },
             "memoryMb": 256,
             "name": "dev-example",
             "problem": null,
@@ -33166,6 +33693,32 @@
               ]
             },
             "$.inspect.Version.Index": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.live.networks": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.live.networks[*].address": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.live.networks[*].name": {
               "combine": "AND",
               "matchers": [
                 {
@@ -42504,7 +43057,7 @@
             "app": "qits-landing-app",
             "interaction": "show-nodes",
             "kind": "ui",
-            "route": "nodes, nodes/-/add, nodes/-/services, nodes/-/services/:service, nodes/:node"
+            "route": "nodes, nodes/-/add, nodes/-/orphans, nodes/-/services, nodes/-/services/:service, nodes/-/terminals/:terminal, nodes/:node"
           }
         }
       },

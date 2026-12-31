@@ -6,7 +6,8 @@
  * - `WS terminal`, `WS tui`, `WS chat`, `WS audio`: the agent's running harness command's raw
  *   terminal, per-viewer `qits agents open --web` TUI, chat socket, or Antigravity voice audio
  *   bridge;
- * - `POST images`: uploads a pasted PNG or JPEG into the agent's container and answers its path;
+ * - `POST images`, `GET images`, `GET images/<image id>`: uploads a pasted PNG or JPEG into the
+ *   agent's container and answers its path, lists submitted images, or fetches one image's bytes;
  * - `GET log`: its harness command's log (the last one of a stopped agent too);
  * - `POST prompt-refinements`: the daemon's prompt rewrite, over the harness installed in the
  *   agent's container;
@@ -51,6 +52,22 @@ export function agentAudioSocketUrl(origin: string, agentId: string): string {
  */
 export function agentImageUploadUrl(origin: string, agentId: string): string {
   return `${agentBase(origin, agentId)}/images`;
+}
+
+/**
+ * The agent's submitted-images listing endpoint on qits-workspaces' agent proxy:
+ * `<origin>/workspaces/agent/<agent id>/images`.
+ */
+export function agentImagesListUrl(origin: string, agentId: string): string {
+  return `${agentBase(origin, agentId)}/images`;
+}
+
+/**
+ * One submitted image's raw bytes endpoint on qits-workspaces' agent proxy:
+ * `<origin>/workspaces/agent/<agent id>/images/<image id>`.
+ */
+export function agentImageContentUrl(origin: string, agentId: string, imageId: string): string {
+  return `${agentBase(origin, agentId)}/images/${encodeURIComponent(imageId)}`;
 }
 
 /** A route of the agent proxy that a daemon operation is reached at. */

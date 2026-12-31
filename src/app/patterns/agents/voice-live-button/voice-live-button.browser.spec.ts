@@ -267,4 +267,75 @@ describe('VoiceLiveButton (Chromium Web Audio pipeline)', () => {
     expect(capturedTrack?.readyState).toBe('ended');
     expect(document.activeElement).toBe(textarea);
   });
+
+  it('runs CLAUDE Voice Live with /voice call, Chromium audio pipeline, and /voice hangup teardown (qits-6089)', async () => {
+    installSynthesizedMic();
+
+    const fixture = TestBed.createComponent(VoiceTerminalHost);
+    fixture.componentInstance.agentId.set('claude-agent-1');
+    fixture.componentInstance.harness.set('CLAUDE');
+    fixture.detectChanges();
+    await fixture.componentInstance.screen().drawn();
+
+    const button = page.getByRole('button', { name: 'Voice Live' });
+    await expect.element(button).toBeVisible();
+    await button.click();
+
+    await expect.poll(() => sockets.length).toBe(1);
+    expect(sockets[0].url).toBe('wss://workspaces.test/workspaces/agent/claude-agent-1/audio');
+
+    sockets[0].open();
+    fixture.detectChanges();
+
+    const activeCtx = TestBed.inject(ActiveAgentContext);
+    expect(activeCtx.liveAgentId()).toBe('claude-agent-1');
+
+    const stopBtn = page.getByRole('button', { name: 'Stop Voice' });
+    await expect.element(stopBtn).toBeVisible();
+    expect(fixture.componentInstance.sent).toEqual(['/voice call\r']);
+
+    // Simulate ALSA ioplug opening stream 1 (mic) and stream 2 (speaker).
+    sockets[0].deliver(encodeOuterFrame(AUDIO_FRAME_OPEN, 1));
+    sockets[0].deliver(encodeOuterFrame(AUDIO_FRAME_OPEN, 2));
+    sockets[0].deliver(
+      encodeOuterFrame(AUDIO_FRAME_DATA, 2, enc.encode('JETSKI-AUDIO/1 speaker rate=24000\n')),
+    );
+
+    await expect
+      .poll(() =>
+        sockets[0].sent.some((frame) => {
+          const decoded = decodeOuterFrame(frame);
+          return (
+            decoded?.kind === AUDIO_FRAME_DATA &&
+            decoded.streamId === 2 &&
+            dec.decode(decoded.payload) === 'JETSKI-AUDIO/1 OK\n'
+          );
+        }),
+      )
+      .toBe(true);
+
+    await expect
+      .poll(
+        () =>
+          sockets[0].sent.some((frame) => {
+            const decoded = decodeOuterFrame(frame);
+            return (
+              decoded?.kind === AUDIO_FRAME_DATA &&
+              decoded.streamId === 1 &&
+              decoded.payload.byteLength === MIC_CHUNK_BYTES
+            );
+          }),
+        { timeout: 5_000 },
+      )
+      .toBe(true);
+
+    // Click Stop Voice -> sends /voice hangup\r, closes socket, stops mic track, clears context.
+    await stopBtn.click();
+    fixture.detectChanges();
+    expect(activeCtx.liveAgentId()).toBeNull();
+    await expect.element(page.getByRole('button', { name: 'Voice Live' })).toBeVisible();
+    expect(fixture.componentInstance.sent).toEqual(['/voice call\r', '/voice hangup\r']);
+    expect(sockets[0].closed).toBe(true);
+    expect(capturedTrack?.readyState).toBe('ended');
+  });
 });
