@@ -5,13 +5,32 @@ import { MIC_WORKLET_NAME, MIC_WORKLET_PROCESSOR_SOURCE } from './pcm-resampler'
 export type AgentAudioErrorKind =
   'unsupported' | 'mic-denied' | 'mic-not-found' | 'mic-failed' | 'playback-failed';
 
+export interface AgentAudioErrorDetails {
+  /** Sanitized browser/DOMException error name (e.g. `NotReadableError`). */
+  readonly errorName?: string;
+  /** Whether `startCapture` retried with plain `{ audio: true }` constraints. */
+  readonly fallbackAttempted?: boolean;
+  /** Voice Live audio stage where the failure occurred. */
+  readonly stage?: string;
+  /** Underlying caught error, if any. */
+  readonly cause?: unknown;
+}
+
 export class AgentAudioError extends Error {
+  readonly errorName?: string;
+  readonly fallbackAttempted?: boolean;
+  readonly stage?: string;
+
   constructor(
     readonly kind: AgentAudioErrorKind,
     message: string,
+    details?: AgentAudioErrorDetails,
   ) {
-    super(message);
+    super(message, details?.cause !== undefined ? { cause: details.cause } : undefined);
     this.name = 'AgentAudioError';
+    this.errorName = details?.errorName;
+    this.fallbackAttempted = details?.fallbackAttempted;
+    this.stage = details?.stage;
   }
 }
 
@@ -43,6 +62,30 @@ export const AGENT_AUDIO_ENGINE_FACTORY = new InjectionToken<AgentAudioEngineFac
   },
 );
 
+/** Preferred `getUserMedia` constraints: mono with hardware AEC/NS/AGC at native sample rate. */
+export const PREFERRED_AUDIO_CONSTRAINTS: MediaStreamConstraints = {
+  audio: {
+    channelCount: 1,
+    echoCancellation: true,
+    noiseSuppression: true,
+    autoGainControl: true,
+  },
+};
+
+/** Plain fallback constraints used once if an OEM audio HAL / WebView rejects processing options. */
+export const FALLBACK_AUDIO_CONSTRAINTS: MediaStreamConstraints = {
+  audio: true,
+};
+
+const FALLBACK_RETRYABLE_ERROR_NAMES = new Set([
+  'NotReadableError',
+  'AbortError',
+  'OverconstrainedError',
+]);
+
+const MAX_ERROR_NAME_LENGTH = 60;
+const MAX_ERROR_MESSAGE_LENGTH = 120;
+
 const JITTER_MIN_HEADROOM_S = 0.01;
 const JITTER_PRIME_CUSHION_S = 0.05;
 const MAX_QUEUED_LOOKAHEAD_S = 2.0;
@@ -57,28 +100,109 @@ function resolveAudioContextCtor(): AudioContextConstructor | null {
   return g.AudioContext ?? g.webkitAudioContext ?? null;
 }
 
-function classifyMediaError(error: unknown): AgentAudioError {
+function replaceControlChars(raw: string): string {
+  let out = '';
+  for (let i = 0; i < raw.length; i++) {
+    const code = raw.charCodeAt(i);
+    out += code <= 0x1f || code === 0x7f ? ' ' : raw[i];
+  }
+  return out;
+}
+
+function normalizeDiagnosticText(raw: string): string {
+  return replaceControlChars(raw).replace(/\s+/g, ' ').trim().replace(/\.+$/, '').trim();
+}
+
+function sanitizeDiagnosticPart(raw: string, maxLength: number): string {
+  const clean = normalizeDiagnosticText(raw);
+  if (clean.length <= maxLength) return clean;
+  return `${clean
+    .slice(0, maxLength - 1)
+    .trimEnd()
+    .replace(/\.+$/, '')}…`;
+}
+
+function readErrorStringField(error: unknown, field: 'name' | 'message'): string {
+  if (typeof error !== 'object' || error === null) return '';
+  try {
+    const value = (error as Record<string, unknown>)[field];
+    return typeof value === 'string' ? value : '';
+  } catch {
+    return '';
+  }
+}
+
+function formatMediaDiagnostic(rawName: string, rawMessage: string): string {
+  const cleanName = sanitizeDiagnosticPart(rawName, MAX_ERROR_NAME_LENGTH);
+  let normalizedMessage = normalizeDiagnosticText(rawMessage);
+  if (cleanName && normalizedMessage) {
+    if (normalizedMessage === cleanName) {
+      normalizedMessage = '';
+    } else if (normalizedMessage.startsWith(`${cleanName}:`)) {
+      normalizedMessage = normalizedMessage.slice(cleanName.length + 1).trim();
+    }
+  }
+  const cleanMessage = sanitizeDiagnosticPart(normalizedMessage, MAX_ERROR_MESSAGE_LENGTH);
+  if (cleanName && cleanMessage) return `${cleanName}: ${cleanMessage}`;
+  return cleanName || cleanMessage;
+}
+
+function isFallbackRetryableError(error: unknown): boolean {
+  const name = normalizeDiagnosticText(readErrorStringField(error, 'name'));
+  return FALLBACK_RETRYABLE_ERROR_NAMES.has(name);
+}
+
+export interface ClassifyMediaErrorOptions {
+  readonly fallbackAttempted?: boolean;
+}
+
+/**
+ * Classifies a `getUserMedia` error into an {@link AgentAudioError}, preserving friendly messages
+ * for permission denials and missing microphones while attaching sanitized `name`/`message`
+ * diagnostics for device open and generic capture failures.
+ */
+export function classifyMediaError(
+  error: unknown,
+  options?: ClassifyMediaErrorOptions,
+): AgentAudioError {
   if (error instanceof AgentAudioError) return error;
-  const name =
-    error instanceof Error || (typeof error === 'object' && error !== null && 'name' in error)
-      ? String((error as { name: unknown }).name)
-      : '';
-  if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+
+  const rawName = readErrorStringField(error, 'name');
+  const rawMessage = readErrorStringField(error, 'message');
+  const cleanName = sanitizeDiagnosticPart(rawName, MAX_ERROR_NAME_LENGTH);
+  const details: AgentAudioErrorDetails = {
+    errorName: cleanName || undefined,
+    fallbackAttempted: options?.fallbackAttempted,
+    stage: 'capture',
+    cause: error,
+  };
+
+  if (
+    cleanName === 'NotAllowedError' ||
+    cleanName === 'PermissionDeniedError' ||
+    cleanName === 'SecurityError'
+  ) {
     return new AgentAudioError(
       'mic-denied',
       'Microphone access was denied. Allow microphone access in your browser and try again.',
+      details,
     );
   }
-  if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-    return new AgentAudioError('mic-not-found', 'No microphone was found on this device.');
+  if (cleanName === 'NotFoundError' || cleanName === 'DevicesNotFoundError') {
+    return new AgentAudioError('mic-not-found', 'No microphone was found on this device.', details);
   }
-  if (name === 'NotReadableError' || name === 'AbortError') {
-    return new AgentAudioError(
-      'mic-failed',
-      'Could not open the microphone because another application is using it.',
-    );
+
+  const diagnostic = formatMediaDiagnostic(rawName, rawMessage);
+  if (FALLBACK_RETRYABLE_ERROR_NAMES.has(cleanName)) {
+    const message = diagnostic
+      ? `Could not open the microphone (${diagnostic}).`
+      : 'Could not open the microphone.';
+    return new AgentAudioError('mic-failed', message, details);
   }
-  return new AgentAudioError('mic-failed', 'Could not start microphone capture.');
+  const message = diagnostic
+    ? `Could not start microphone capture (${diagnostic}).`
+    : 'Could not start microphone capture.';
+  return new AgentAudioError('mic-failed', message, details);
 }
 
 /**
@@ -110,6 +234,7 @@ export class BrowserAgentAudioEngine implements AgentAudioEngine {
         throw new AgentAudioError(
           'unsupported',
           'Voice Live is not supported in this browser (Web Audio API unavailable).',
+          { stage: 'unlock' },
         );
       }
       this.context = new Ctor();
@@ -129,6 +254,7 @@ export class BrowserAgentAudioEngine implements AgentAudioEngine {
       throw new AgentAudioError(
         'unsupported',
         'Microphone capture is unavailable in this browser or non-secure context.',
+        { stage: 'capture' },
       );
     }
     this.unlock();
@@ -137,21 +263,26 @@ export class BrowserAgentAudioEngine implements AgentAudioEngine {
       throw new AgentAudioError(
         'unsupported',
         'Voice Live requires AudioWorklet support in a secure context.',
+        { stage: 'capture' },
       );
     }
 
     let stream: MediaStream;
+    let fallbackAttempted = false;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          channelCount: 1,
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      });
+      stream = await navigator.mediaDevices.getUserMedia(PREFERRED_AUDIO_CONSTRAINTS);
     } catch (error) {
-      throw classifyMediaError(error);
+      if (this.disposed) return;
+      if (!isFallbackRetryableError(error)) {
+        throw classifyMediaError(error, { fallbackAttempted: false });
+      }
+      fallbackAttempted = true;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(FALLBACK_AUDIO_CONSTRAINTS);
+      } catch (fallbackError) {
+        if (this.disposed) return;
+        throw classifyMediaError(fallbackError, { fallbackAttempted: true });
+      }
     }
 
     if (this.disposed) {
@@ -164,8 +295,15 @@ export class BrowserAgentAudioEngine implements AgentAudioEngine {
     const moduleUrl = URL.createObjectURL(blob);
     try {
       await ctx.audioWorklet.addModule(moduleUrl);
-    } catch {
-      throw new AgentAudioError('mic-failed', 'Could not initialize browser audio capture.');
+    } catch (error) {
+      throw new AgentAudioError('mic-failed', 'Could not initialize browser audio capture.', {
+        errorName:
+          sanitizeDiagnosticPart(readErrorStringField(error, 'name'), MAX_ERROR_NAME_LENGTH) ||
+          undefined,
+        fallbackAttempted,
+        stage: 'worklet-init',
+        cause: error,
+      });
     } finally {
       URL.revokeObjectURL(moduleUrl);
     }
@@ -199,8 +337,15 @@ export class BrowserAgentAudioEngine implements AgentAudioEngine {
       this.sourceNode = source;
       this.workletNode = worklet;
       this.silentGain = silent;
-    } catch {
-      throw new AgentAudioError('mic-failed', 'Could not wire microphone audio graph.');
+    } catch (error) {
+      throw new AgentAudioError('mic-failed', 'Could not wire microphone audio graph.', {
+        errorName:
+          sanitizeDiagnosticPart(readErrorStringField(error, 'name'), MAX_ERROR_NAME_LENGTH) ||
+          undefined,
+        fallbackAttempted,
+        stage: 'audio-graph',
+        cause: error,
+      });
     }
   }
 
@@ -217,7 +362,13 @@ export class BrowserAgentAudioEngine implements AgentAudioEngine {
       buffer.copyToChannel(samples as Float32Array<ArrayBuffer>, 0);
     } catch (error) {
       const detail = error instanceof Error ? error.message : 'invalid audio buffer';
-      throw new AgentAudioError('playback-failed', `Speaker buffer error: ${detail}`);
+      throw new AgentAudioError('playback-failed', `Speaker buffer error: ${detail}`, {
+        errorName:
+          sanitizeDiagnosticPart(readErrorStringField(error, 'name'), MAX_ERROR_NAME_LENGTH) ||
+          undefined,
+        stage: 'playback',
+        cause: error,
+      });
     }
 
     const now = ctx.currentTime;

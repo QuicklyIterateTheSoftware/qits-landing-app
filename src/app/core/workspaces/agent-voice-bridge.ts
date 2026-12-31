@@ -1,4 +1,5 @@
 import { computed, signal, type Signal } from '@angular/core';
+import { SpanStatusCode, trace, type Attributes } from '@opentelemetry/api';
 import { WEB_SOCKET_OPEN } from '@qits/angular';
 import { agentAudioSocketUrl } from './agent-proxy';
 import {
@@ -33,6 +34,9 @@ export const NO_OPEN_HINT_DELAY_MS = 5_000;
 export const SUPERSEDED_ERROR = 'Voice audio was taken over by another session.';
 export const NO_OPEN_HINT =
   'Waiting for Antigravity audio… If a menu or compose box is open, close it or run /voice live.';
+
+/** OpenTelemetry tracer name used for caught Voice Live audio / WebSocket error spans. */
+export const VOICE_LIVE_TRACER_NAME = 'voice-live';
 
 interface StreamEntry {
   mode: 'pending' | 'mic' | 'speaker';
@@ -111,8 +115,10 @@ export class AgentVoiceBridge {
       // Unlock/resume AudioContext synchronously within the click gesture.
       engine.unlock();
     } catch (error) {
+      const message = errorMessage(error, 'Voice Live is not supported in this browser.');
+      recordVoiceError({ stage: 'unlock', message, error });
       this.cleanupResources();
-      this.fail(gen, errorMessage(error, 'Voice Live is not supported in this browser.'));
+      this.fail(gen, message);
       return;
     }
 
@@ -124,8 +130,10 @@ export class AgentVoiceBridge {
         engine.dispose();
         return;
       }
+      const message = errorMessage(error, 'Could not start microphone capture.');
+      recordVoiceError({ stage: 'capture', message, error });
       this.cleanupResources();
-      this.fail(gen, errorMessage(error, 'Could not start microphone capture.'));
+      this.fail(gen, message);
       return;
     }
 
@@ -141,8 +149,10 @@ export class AgentVoiceBridge {
       socket = this.openAudioSocket(url);
       socket.binaryType = 'arraybuffer';
     } catch (error) {
+      const message = errorMessage(error, 'Could not open voice audio connection.');
+      recordVoiceError({ stage: 'ws-open', errorKind: 'ws-failed', message, error });
       this.cleanupResources();
-      this.fail(gen, errorMessage(error, 'Could not open voice audio connection.'));
+      this.fail(gen, message);
       return;
     }
 
@@ -205,7 +215,14 @@ export class AgentVoiceBridge {
         return;
       }
       if (previousState === 'connecting') {
-        this._error.set('Could not connect voice audio for this agent.');
+        const message = 'Could not connect voice audio for this agent.';
+        recordVoiceError({
+          stage: 'ws-connect',
+          errorKind: 'ws-failed',
+          wsCloseCode: event.code,
+          message,
+        });
+        this._error.set(message);
         this._state.set('error');
         return;
       }
@@ -214,7 +231,14 @@ export class AgentVoiceBridge {
         this._state.set('idle');
         return;
       }
-      this._error.set('Voice audio connection closed unexpectedly.');
+      const message = 'Voice audio connection closed unexpectedly.';
+      recordVoiceError({
+        stage: 'ws-close',
+        errorKind: 'ws-failed',
+        wsCloseCode: event.code,
+        message,
+      });
+      this._error.set(message);
       this._state.set('error');
     };
   }
@@ -341,6 +365,11 @@ export class AgentVoiceBridge {
     }
 
     // Unexpected non-micwire bytes from `agy`: abort this stream cleanly.
+    recordVoiceError({
+      stage: 'speaker-protocol',
+      errorKind: 'playback-failed',
+      message: 'invalid speaker hello',
+    });
     this.replyErrAndReset(streamId, 'invalid speaker hello');
   }
 
@@ -359,7 +388,14 @@ export class AgentVoiceBridge {
           try {
             this.engine?.playPcm(event.samples, entry.sampleRate);
           } catch (error) {
-            this.replyErrAndReset(streamId, errorMessage(error, 'playback error'));
+            const message = errorMessage(error, 'playback error');
+            recordVoiceError({
+              stage: 'playback',
+              errorKind: 'playback-failed',
+              message,
+              error,
+            });
+            this.replyErrAndReset(streamId, message);
             return;
           }
           break;
@@ -367,6 +403,11 @@ export class AgentVoiceBridge {
           this.engine?.clearPlayback();
           break;
         case 'error':
+          recordVoiceError({
+            stage: 'speaker-protocol',
+            errorKind: 'playback-failed',
+            message: event.reason,
+          });
           this.replyErrAndReset(streamId, event.reason);
           return;
       }
@@ -467,4 +508,73 @@ function errorMessage(error: unknown, fallback: string): string {
   if (error instanceof AgentAudioError && error.message) return error.message;
   if (error instanceof Error && error.message.trim()) return error.message.trim();
   return fallback;
+}
+
+interface VoiceErrorTelemetry {
+  readonly stage: string;
+  readonly message: string;
+  readonly error?: unknown;
+  readonly errorKind?: string;
+  readonly wsCloseCode?: number;
+}
+
+function redactTelemetrySecrets(text: string): string {
+  return text
+    .replace(/\bBearer\s+\S+/gi, 'Bearer [REDACTED]')
+    .replace(/\bqits-bearer\.[A-Za-z0-9._-]+/gi, 'qits-bearer.[REDACTED]')
+    .replace(
+      /((?:[?&]|\b)(?:access_token|token|auth|authorization|bearer|secret)=)[^&\s]+/gi,
+      '$1[REDACTED]',
+    );
+}
+
+function extractTelemetryErrorName(error: unknown): string | undefined {
+  if (error instanceof AgentAudioError && error.errorName) return error.errorName;
+  if (error instanceof Error && error.name) return error.name.slice(0, 60);
+  if (typeof error === 'object' && error !== null && 'name' in error) {
+    const raw = (error as { name: unknown }).name;
+    if (typeof raw === 'string' && raw.trim()) return raw.trim().slice(0, 60);
+  }
+  return undefined;
+}
+
+function recordVoiceError(options: VoiceErrorTelemetry): void {
+  try {
+    const audioErr = options.error instanceof AgentAudioError ? options.error : null;
+    const stage = audioErr?.stage ?? options.stage;
+    const errorKind = audioErr?.kind ?? options.errorKind;
+    const errorName = extractTelemetryErrorName(options.error);
+    const safeMessage = redactTelemetrySecrets(options.message);
+
+    const attributes: Attributes = {
+      'voice.stage': stage,
+    };
+    if (errorKind) attributes['voice.error_kind'] = errorKind;
+    if (errorName) attributes['voice.error_name'] = errorName;
+    if (audioErr?.fallbackAttempted !== undefined) {
+      attributes['voice.fallback_attempted'] = audioErr.fallbackAttempted;
+    }
+    if (options.wsCloseCode !== undefined) {
+      attributes['voice.ws_close_code'] = options.wsCloseCode;
+    }
+
+    const span = trace.getTracer(VOICE_LIVE_TRACER_NAME).startSpan(`voice-live.${stage}`, {
+      attributes,
+    });
+    try {
+      const exception: { name: string; message: string; stack?: string } = {
+        name: errorName ?? 'VoiceLiveError',
+        message: safeMessage,
+      };
+      if (options.error instanceof Error && typeof options.error.stack === 'string') {
+        exception.stack = redactTelemetrySecrets(options.error.stack);
+      }
+      span.recordException(exception);
+      span.setStatus({ code: SpanStatusCode.ERROR, message: safeMessage });
+    } finally {
+      span.end();
+    }
+  } catch {
+    // Telemetry must never interfere with Voice Live error handling.
+  }
 }
