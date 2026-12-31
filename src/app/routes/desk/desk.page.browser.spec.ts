@@ -100,6 +100,14 @@ describe('DeskPage (screenshots)', () => {
       else read.flush(null, { status: 404, statusText: 'Not Found' });
     }
     await opened.settled();
+    if (issue.description) {
+      await expect
+        .poll(() => {
+          const div = opened.page.querySelector('app-issue-description ui-markdown > div');
+          return !!div && !div.classList.contains('hidden');
+        })
+        .toBe(true);
+    }
     return { opened, view: page.elementLocator(opened.page) };
   }
 

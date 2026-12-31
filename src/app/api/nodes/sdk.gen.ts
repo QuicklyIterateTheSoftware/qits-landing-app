@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptSuggestionData, AcceptSuggestionErrors, AcceptSuggestionResponses, AddMaintenanceScheduleData, AddMaintenanceScheduleErrors, AddMaintenanceScheduleResponses, AskAgentUpdateData, AskAgentUpdateErrors, AskAgentUpdateResponses, AskOwnAgentUpdateData, AskOwnAgentUpdateErrors, AskOwnAgentUpdateResponses, CloseTerminalData, CloseTerminalErrors, CloseTerminalResponses, CompareServiceData, CompareServiceErrors, CompareServiceResponses, CreateDeviceData, CreateDeviceErrors, CreateDeviceResponses, CreateJoinTokenData, CreateJoinTokenErrors, CreateJoinTokenResponses, CreateNodeData, CreateNodeErrors, CreateNodeResponses, CreateNodeSwarmData, CreateNodeSwarmErrors, CreateNodeSwarmResponses, DeleteAllotmentData, DeleteAllotmentErrors, DeleteAllotmentResponses, DeleteDeviceEntranceData, DeleteDeviceEntranceErrors, DeleteDeviceEntranceResponses, DeleteDirectConnectionData, DeleteDirectConnectionErrors, DeleteDirectConnectionResponses, DeleteMirrorResetData, DeleteMirrorResetErrors, DeleteMirrorResetResponses, DeleteNodeData, DeleteNodeErrors, DeleteNodeResponses, DeleteShareData, DeleteShareErrors, DeleteShareResponses, DeleteUsableMemoryData, DeleteUsableMemoryErrors, DeleteUsableMemoryResponses, DismissSuggestionData, DismissSuggestionErrors, DismissSuggestionResponses, EndMaintenanceOccurrenceData, EndMaintenanceOccurrenceErrors, EndMaintenanceOccurrenceResponses, EndNodeMaintenanceData, EndNodeMaintenanceErrors, EndNodeMaintenanceResponses, GetAgentContainersData, GetAgentContainersErrors, GetAgentContainersResponses, GetAgentPeersData, GetAgentPeersErrors, GetAgentPeersResponses, GetAgentProgramData, GetAgentProgramErrors, GetAgentProgramResponses, GetAgentRolloutData, GetAgentRolloutErrors, GetAgentRolloutResponses, GetContainerData, GetContainerErrors, GetContainerLogsData, GetContainerLogsErrors, GetContainerLogsResponses, GetContainerResponses, GetDeviceConnectionData, GetDeviceConnectionErrors, GetDeviceConnectionResponses, GetDeviceData, GetDeviceEntranceData, GetDeviceEntranceErrors, GetDeviceEntranceResponses, GetDeviceErrors, GetDeviceResponses, GetJoinScriptData, GetJoinScriptErrors, GetJoinScriptResponses, GetNodeCleanupData, GetNodeCleanupErrors, GetNodeCleanupResponses, GetNodeData, GetNodeErrors, GetNodeMaintenanceData, GetNodeMaintenanceErrors, GetNodeMaintenanceResponses, GetNodeMirrorData, GetNodeMirrorErrors, GetNodeMirrorResponses, GetNodeResponses, GetServiceData, GetServiceErrors, GetServiceLogsData, GetServiceLogsErrors, GetServiceLogsResponses, GetServiceResponses, GetTerminalData, GetTerminalErrors, GetTerminalResponses, GiveUpContainerData, GiveUpContainerErrors, GiveUpContainerResponses, HandBackServiceData, HandBackServiceErrors, HandBackServiceResponses, JoinData, JoinErrors, JoinResponses, ListAgentPinsData, ListAgentPinsErrors, ListAgentPinsResponses, ListAllotmentsData, ListAllotmentsErrors, ListAllotmentsResponses, ListCleanupRunsData, ListCleanupRunsErrors, ListCleanupRunsResponses, ListCleanupsData, ListCleanupsErrors, ListCleanupsResponses, ListContainersData, ListContainersErrors, ListContainersResponses, ListDevicesData, ListDevicesErrors, ListDevicesResponses, ListDirectConnectionsData, ListDirectConnectionsErrors, ListDirectConnectionsResponses, ListImagePinsData, ListImagePinsErrors, ListImagePinsResponses, ListMaintenanceSchedulesData, ListMaintenanceSchedulesErrors, ListMaintenanceSchedulesResponses, ListMirrorsData, ListMirrorsErrors, ListMirrorsResponses, ListNamesData, ListNamesErrors, ListNamesResponses, ListNodeConfigsData, ListNodeConfigsErrors, ListNodeConfigsResponses, ListNodeImagesData, ListNodeImagesErrors, ListNodeImagesResponses, ListNodePathsData, ListNodePathsErrors, ListNodePathsResponses, ListNodeResourcesData, ListNodeResourcesErrors, ListNodeResourcesResponses, ListNodesData, ListNodeSecretsData, ListNodeSecretsErrors, ListNodeSecretsResponses, ListNodesErrors, ListNodesResponses, ListNodeVolumesData, ListNodeVolumesErrors, ListNodeVolumesResponses, ListOrphansData, ListOrphansErrors, ListOrphansResponses, ListServiceResultsData, ListServiceResultsErrors, ListServiceResultsResponses, ListServicesData, ListServicesErrors, ListServicesResponses, ListSharesData, ListSharesErrors, ListSharesResponses, ListSubnetsData, ListSubnetsErrors, ListSubnetsResponses, ListSuggestionsData, ListSuggestionsErrors, ListSuggestionsResponses, ListSwarmsData, ListSwarmsErrors, ListSwarmsResponses, ListSwarmVolumeNodesData, ListSwarmVolumeNodesErrors, ListSwarmVolumeNodesResponses, ListTerminalsData, ListTerminalsErrors, ListTerminalsResponses, OpenAgentTerminalData, OpenAgentTerminalErrors, OpenAgentTerminalResponses, OpenTerminalData, OpenTerminalErrors, OpenTerminalResponses, PutAgentContainerInspectData, PutAgentContainerInspectErrors, PutAgentContainerInspectResponses, PutAgentContainerLogsData, PutAgentContainerLogsErrors, PutAgentContainerLogsResponses, PutAgentContainersData, PutAgentContainersErrors, PutAgentContainersResponses, PutAgentContainerUsageData, PutAgentContainerUsageErrors, PutAgentContainerUsageResponses, PutAgentReportData, PutAgentReportErrors, PutAgentReportResponses, PutAgentResourcesData, PutAgentResourcesErrors, PutAgentResourcesResponses, PutAgentServiceComparisonData, PutAgentServiceComparisonErrors, PutAgentServiceComparisonResponses, PutAgentServiceInspectData, PutAgentServiceInspectErrors, PutAgentServiceInspectResponses, PutAgentServiceLogsData, PutAgentServiceLogsErrors, PutAgentServiceLogsResponses, PutAllotmentData, PutAllotmentErrors, PutAllotmentResponses, PutAllotmentsStateData, PutAllotmentsStateErrors, PutAllotmentsStateResponses, PutAllowedPortsData, PutAllowedPortsErrors, PutAllowedPortsResponses, PutContainerData, PutContainerErrors, PutContainerMemoryData, PutContainerMemoryErrors, PutContainerMemoryResponses, PutContainerResponses, PutDeviceEntranceData, PutDeviceEntranceErrors, PutDeviceEntranceResponses, PutDirectConnectionData, PutDirectConnectionErrors, PutDirectConnectionResponses, PutMemoryLimitData, PutMemoryLimitErrors, PutMemoryLimitResponses, PutNodeMaintenanceData, PutNodeMaintenanceErrors, PutNodeMaintenanceResponses, PutNodeMirrorData, PutNodeMirrorErrors, PutNodeMirrorResponses, PutNodeNameData, PutNodeNameErrors, PutNodeNameResponses, PutProxyData, PutProxyErrors, PutProxyResponses, PutPublicAddressesData, PutPublicAddressesErrors, PutPublicAddressesResponses, PutServiceData, PutServiceErrors, PutServiceReplicasData, PutServiceReplicasErrors, PutServiceReplicasResponses, PutServiceResponses, PutShareData, PutShareErrors, PutShareResponses, PutShareUploadLimitData, PutShareUploadLimitErrors, PutShareUploadLimitResponses, PutShareUseData, PutShareUseErrors, PutShareUseResponses, PutSwarmSubnetData, PutSwarmSubnetErrors, PutSwarmSubnetResponses, PutUsableMemoryData, PutUsableMemoryErrors, PutUsableMemoryResponses, RemoveContainerVolumeData, RemoveContainerVolumeErrors, RemoveContainerVolumeResponses, RemoveDeviceData, RemoveDeviceErrors, RemoveDeviceResponses, RemoveMaintenanceScheduleData, RemoveMaintenanceScheduleErrors, RemoveMaintenanceScheduleResponses, RemoveNodeData, RemoveNodeErrors, RemoveNodeResponses, RemoveOrphanData, RemoveOrphanErrors, RemoveOrphanResponses, RemoveServiceData, RemoveServiceErrors, RemoveServiceResponses, ResetNodeMirrorData, ResetNodeMirrorErrors, ResetNodeMirrorResponses, RestartServiceData, RestartServiceErrors, RestartServiceResponses, RetryAgentRolloutData, RetryAgentRolloutErrors, RetryAgentRolloutResponses, RevokeJoinTokenData, RevokeJoinTokenErrors, RevokeJoinTokenResponses, RollBackServiceData, RollBackServiceErrors, RollBackServiceResponses, RunCleanupData, RunCleanupErrors, RunCleanupResponses, StartContainerData, StartContainerErrors, StartContainerResponses, StopContainerData, StopContainerErrors, StopContainerResponses, StreamLiveData, StreamLiveErrors, StreamLiveResponse, StreamLiveResponses, TakeOverServiceData, TakeOverServiceErrors, TakeOverServiceResponses } from './types.gen';
+import type { AcceptSuggestionData, AcceptSuggestionErrors, AcceptSuggestionResponses, AddMaintenanceScheduleData, AddMaintenanceScheduleErrors, AddMaintenanceScheduleResponses, AskAgentUpdateData, AskAgentUpdateErrors, AskAgentUpdateResponses, AskOwnAgentUpdateData, AskOwnAgentUpdateErrors, AskOwnAgentUpdateResponses, CloseTerminalData, CloseTerminalErrors, CloseTerminalResponses, CompareServiceData, CompareServiceErrors, CompareServiceResponses, CreateDeviceData, CreateDeviceErrors, CreateDeviceResponses, CreateJoinTokenData, CreateJoinTokenErrors, CreateJoinTokenResponses, CreateNodeData, CreateNodeErrors, CreateNodeResponses, CreateNodeSwarmData, CreateNodeSwarmErrors, CreateNodeSwarmResponses, CreatePublicEndpointData, CreatePublicEndpointErrors, CreatePublicEndpointResponses, DeleteAllotmentData, DeleteAllotmentErrors, DeleteAllotmentResponses, DeleteDeviceEntranceData, DeleteDeviceEntranceErrors, DeleteDeviceEntranceResponses, DeleteDirectConnectionData, DeleteDirectConnectionErrors, DeleteDirectConnectionResponses, DeleteMirrorResetData, DeleteMirrorResetErrors, DeleteMirrorResetResponses, DeleteNodeData, DeleteNodeErrors, DeleteNodeResponses, DeleteShareData, DeleteShareErrors, DeleteShareResponses, DeleteUsableMemoryData, DeleteUsableMemoryErrors, DeleteUsableMemoryResponses, DismissSuggestionData, DismissSuggestionErrors, DismissSuggestionResponses, EndMaintenanceOccurrenceData, EndMaintenanceOccurrenceErrors, EndMaintenanceOccurrenceResponses, EndNodeMaintenanceData, EndNodeMaintenanceErrors, EndNodeMaintenanceResponses, GetAgentContainersData, GetAgentContainersErrors, GetAgentContainersResponses, GetAgentPeersData, GetAgentPeersErrors, GetAgentPeersResponses, GetAgentProgramByVersionData, GetAgentProgramByVersionErrors, GetAgentProgramByVersionResponses, GetAgentProgramData, GetAgentProgramErrors, GetAgentProgramResponses, GetAgentRolloutData, GetAgentRolloutErrors, GetAgentRolloutResponses, GetContainerData, GetContainerErrors, GetContainerLogsData, GetContainerLogsErrors, GetContainerLogsResponses, GetContainerResponses, GetContainerUsageData, GetContainerUsageErrors, GetContainerUsageResponses, GetDeviceConnectionData, GetDeviceConnectionErrors, GetDeviceConnectionResponses, GetDeviceData, GetDeviceEntranceData, GetDeviceEntranceErrors, GetDeviceEntranceResponses, GetDeviceErrors, GetDeviceResponses, GetJoinScriptByHashData, GetJoinScriptByHashErrors, GetJoinScriptByHashResponses, GetJoinScriptData, GetJoinScriptErrors, GetJoinScriptResponses, GetNodeCleanupData, GetNodeCleanupErrors, GetNodeCleanupResponses, GetNodeData, GetNodeDiskHistoryData, GetNodeDiskHistoryErrors, GetNodeDiskHistoryResponses, GetNodeErrors, GetNodeMaintenanceData, GetNodeMaintenanceErrors, GetNodeMaintenanceResponses, GetNodeMirrorData, GetNodeMirrorErrors, GetNodeMirrorResponses, GetNodeResponses, GetPublicIngressProgramData, GetPublicIngressProgramErrors, GetPublicIngressProgramResponses, GetServiceData, GetServiceErrors, GetServiceLogsData, GetServiceLogsErrors, GetServiceLogsResponses, GetServiceResponses, GetTerminalData, GetTerminalErrors, GetTerminalResponses, GiveUpContainerData, GiveUpContainerErrors, GiveUpContainerResponses, HandBackServiceData, HandBackServiceErrors, HandBackServiceResponses, JoinData, JoinErrors, JoinResponses, ListAgentPinsData, ListAgentPinsErrors, ListAgentPinsResponses, ListAllotmentsData, ListAllotmentsErrors, ListAllotmentsResponses, ListCleanupRunsData, ListCleanupRunsErrors, ListCleanupRunsResponses, ListCleanupsData, ListCleanupsErrors, ListCleanupsResponses, ListContainersData, ListContainersErrors, ListContainersResponses, ListDevicesData, ListDevicesErrors, ListDevicesResponses, ListDirectConnectionsData, ListDirectConnectionsErrors, ListDirectConnectionsResponses, ListImagePinsData, ListImagePinsErrors, ListImagePinsResponses, ListMaintenanceSchedulesData, ListMaintenanceSchedulesErrors, ListMaintenanceSchedulesResponses, ListMirrorsData, ListMirrorsErrors, ListMirrorsResponses, ListNamesData, ListNamesErrors, ListNamesResponses, ListNodeConfigsData, ListNodeConfigsErrors, ListNodeConfigsResponses, ListNodeImagesData, ListNodeImagesErrors, ListNodeImagesResponses, ListNodePathsData, ListNodePathsErrors, ListNodePathsResponses, ListNodeResourcesData, ListNodeResourcesErrors, ListNodeResourcesResponses, ListNodesData, ListNodeSecretsData, ListNodeSecretsErrors, ListNodeSecretsResponses, ListNodesErrors, ListNodesResponses, ListNodeVolumesData, ListNodeVolumesErrors, ListNodeVolumesResponses, ListOrphansData, ListOrphansErrors, ListOrphansResponses, ListServiceResultsData, ListServiceResultsErrors, ListServiceResultsResponses, ListServicesData, ListServicesErrors, ListServicesResponses, ListSharesData, ListSharesErrors, ListSharesResponses, ListSubnetsData, ListSubnetsErrors, ListSubnetsResponses, ListSuggestionsData, ListSuggestionsErrors, ListSuggestionsResponses, ListSwarmsData, ListSwarmsErrors, ListSwarmsResponses, ListSwarmVolumeNodesData, ListSwarmVolumeNodesErrors, ListSwarmVolumeNodesResponses, ListTerminalsData, ListTerminalsErrors, ListTerminalsResponses, OpenAgentTerminalData, OpenAgentTerminalErrors, OpenAgentTerminalResponses, OpenTerminalData, OpenTerminalErrors, OpenTerminalResponses, PinPublicEndpointData, PinPublicEndpointErrors, PinPublicEndpointResponses, PutAgentContainerInspectData, PutAgentContainerInspectErrors, PutAgentContainerInspectResponses, PutAgentContainerLogsData, PutAgentContainerLogsErrors, PutAgentContainerLogsResponses, PutAgentContainersData, PutAgentContainersErrors, PutAgentContainersResponses, PutAgentContainerUsageData, PutAgentContainerUsageErrors, PutAgentContainerUsageResponses, PutAgentReportData, PutAgentReportErrors, PutAgentReportResponses, PutAgentResourcesData, PutAgentResourcesErrors, PutAgentResourcesResponses, PutAgentServiceComparisonData, PutAgentServiceComparisonErrors, PutAgentServiceComparisonResponses, PutAgentServiceInspectData, PutAgentServiceInspectErrors, PutAgentServiceInspectResponses, PutAgentServiceLogsData, PutAgentServiceLogsErrors, PutAgentServiceLogsResponses, PutAllotmentData, PutAllotmentErrors, PutAllotmentResponses, PutAllotmentsStateData, PutAllotmentsStateErrors, PutAllotmentsStateResponses, PutAllowedPortsData, PutAllowedPortsErrors, PutAllowedPortsResponses, PutContainerData, PutContainerErrors, PutContainerMemoryData, PutContainerMemoryErrors, PutContainerMemoryResponses, PutContainerResponses, PutDeviceEntranceData, PutDeviceEntranceErrors, PutDeviceEntranceResponses, PutDirectConnectionData, PutDirectConnectionErrors, PutDirectConnectionResponses, PutMemoryLimitData, PutMemoryLimitErrors, PutMemoryLimitResponses, PutNodeMaintenanceData, PutNodeMaintenanceErrors, PutNodeMaintenanceResponses, PutNodeMirrorData, PutNodeMirrorErrors, PutNodeMirrorResponses, PutNodeNameData, PutNodeNameErrors, PutNodeNameResponses, PutProxyData, PutProxyErrors, PutProxyResponses, PutPublicAddressesData, PutPublicAddressesErrors, PutPublicAddressesResponses, PutServiceData, PutServiceErrors, PutServiceReplicasData, PutServiceReplicasErrors, PutServiceReplicasResponses, PutServiceResponses, PutShareData, PutShareErrors, PutShareResponses, PutShareUploadLimitData, PutShareUploadLimitErrors, PutShareUploadLimitResponses, PutShareUseData, PutShareUseErrors, PutShareUseResponses, PutSwarmSubnetData, PutSwarmSubnetErrors, PutSwarmSubnetResponses, PutUsableMemoryData, PutUsableMemoryErrors, PutUsableMemoryResponses, RemoveContainerVolumeData, RemoveContainerVolumeErrors, RemoveContainerVolumeResponses, RemoveDeviceData, RemoveDeviceErrors, RemoveDeviceResponses, RemoveMaintenanceScheduleData, RemoveMaintenanceScheduleErrors, RemoveMaintenanceScheduleResponses, RemoveNodeData, RemoveNodeErrors, RemoveNodeResponses, RemoveOrphanData, RemoveOrphanErrors, RemoveOrphanResponses, RemoveServiceData, RemoveServiceErrors, RemoveServiceResponses, ResetNodeMirrorData, ResetNodeMirrorErrors, ResetNodeMirrorResponses, RestartServiceData, RestartServiceErrors, RestartServiceResponses, RetryAgentRolloutData, RetryAgentRolloutErrors, RetryAgentRolloutResponses, RevokeJoinTokenData, RevokeJoinTokenErrors, RevokeJoinTokenResponses, RollBackServiceData, RollBackServiceErrors, RollBackServiceResponses, RunCleanupData, RunCleanupErrors, RunCleanupResponses, StartContainerData, StartContainerErrors, StartContainerResponses, StopContainerData, StopContainerErrors, StopContainerResponses, StreamLiveData, StreamLiveErrors, StreamLiveResponse, StreamLiveResponses, StreamUseData, StreamUseErrors, TakeOverServiceData, TakeOverServiceErrors, TakeOverServiceResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -24,11 +24,28 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 export const getAgentProgram = <ThrowOnError extends boolean = false>(options: Options<GetAgentProgramData, ThrowOnError>): RequestResult<GetAgentProgramResponses, GetAgentProgramErrors, ThrowOnError> => (options.client ?? client).get<GetAgentProgramResponses, GetAgentProgramErrors, ThrowOnError>({ url: '/join/nodes-agent/{platform}', ...options });
 
 /**
+ * A pinned release of the agent, for a machine whose invitation script names that version
+ */
+export const getAgentProgramByVersion = <ThrowOnError extends boolean = false>(options: Options<GetAgentProgramByVersionData, ThrowOnError>): RequestResult<GetAgentProgramByVersionResponses, GetAgentProgramByVersionErrors, ThrowOnError> => (options.client ?? client).get<GetAgentProgramByVersionResponses, GetAgentProgramByVersionErrors, ThrowOnError>({ url: '/join/nodes-agent/{version}/{platform}', ...options });
+
+/**
+ * A pinned public-ingress binary or detached Ed25519 signature, streamed from private qits-artifacts during an open invitation
+ */
+export const getPublicIngressProgram = <ThrowOnError extends boolean = false>(options: Options<GetPublicIngressProgramData, ThrowOnError>): RequestResult<GetPublicIngressProgramResponses, GetPublicIngressProgramErrors, ThrowOnError> => (options.client ?? client).get<GetPublicIngressProgramResponses, GetPublicIngressProgramErrors, ThrowOnError>({ url: '/join/public-ingress/{version}/{file}', ...options });
+
+/**
  * The script that makes a machine a node. The line that runs it is in the answer of createJoinToken
  *
  * It downloads the agent, checks it against its SHA-256, and runs its join.
  */
 export const getJoinScript = <ThrowOnError extends boolean = false>(options?: Options<GetJoinScriptData, ThrowOnError>): RequestResult<GetJoinScriptResponses, GetJoinScriptErrors, ThrowOnError> => (options?.client ?? client).get<GetJoinScriptResponses, GetJoinScriptErrors, ThrowOnError>({ url: '/join/sh', ...options });
+
+/**
+ * The immutable join script stored for an invitation, addressed by its SHA-256
+ *
+ * Serves the rendered join script stored when the invitation was created, so open invitations keep working across nodes-control releases.
+ */
+export const getJoinScriptByHash = <ThrowOnError extends boolean = false>(options: Options<GetJoinScriptByHashData, ThrowOnError>): RequestResult<GetJoinScriptByHashResponses, GetJoinScriptByHashErrors, ThrowOnError> => (options.client ?? client).get<GetJoinScriptByHashResponses, GetJoinScriptByHashErrors, ThrowOnError>({ url: '/join/sh/{sha256}', ...options });
 
 /**
  * Join the network as the target a token was made for
@@ -74,6 +91,36 @@ export const createNode = <ThrowOnError extends boolean = false>(options: Option
 });
 
 /**
+ * Create a public-endpoint node and return its one-time enrollment credentials
+ *
+ * Creates a public-endpoint node (without WireGuard, Docker, swarm, or node agent) and pins the latest signed public-ingress release. When outside is true (default), opens the public /join door and returns a script-hash one-liner embedding the management CA and daemon signing public keys. When outside is false, skips the public door and returns an SSH fallback for day-0/DR installation.
+ */
+export const createPublicEndpoint = <ThrowOnError extends boolean = false>(options: Options<CreatePublicEndpointData, ThrowOnError>): RequestResult<CreatePublicEndpointResponses, CreatePublicEndpointErrors, ThrowOnError> => (options.client ?? client).post<CreatePublicEndpointResponses, CreatePublicEndpointErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/public-endpoints',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Pin the management certificate of a public-endpoint node after HMAC-verified enrollment
+ *
+ * Verifies HMAC-SHA256(SHA-256(enrollToken), certDer) against the unexpired enrollment token hash, derives certFingerprint = hex(SHA-256(certDer)), pins it on the public endpoint, clears enrollment state, and revokes the download key.
+ */
+export const pinPublicEndpoint = <ThrowOnError extends boolean = false>(options: Options<PinPublicEndpointData, ThrowOnError>): RequestResult<PinPublicEndpointResponses, PinPublicEndpointErrors, ThrowOnError> => (options.client ?? client).put<PinPublicEndpointResponses, PinPublicEndpointErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/public-endpoints/{node}/pin',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * What the agent of each node last measured of its machine
  *
  * Memory, processors, load and file systems, as the agents send them every 15 seconds. They do not count as a change: the live stream of the nodes does not tell of them.
@@ -98,7 +145,7 @@ export const listAgentPins = <ThrowOnError extends boolean = false>(options?: Op
 /**
  * The images that the agents run
  *
- * For the clean-up of the registry, which must keep them: the images of the mirrors, containers and services that the agents run or are to run, also while a node is away. The runners of qits-system have others, in GET /system/api/pins.
+ * For the clean-up of the registry, which must keep them: the images of the mirrors, containers and services that the agents run or are to run, also while a node is away, those that a service can go back to, the agent that a node was told to install, and for 24 hours what a machine had whose node was removed. The runners of qits-system have others, in GET /system/api/pins.
  */
 export const listImagePins = <ThrowOnError extends boolean = false>(options?: Options<ListImagePinsData, ThrowOnError>): RequestResult<ListImagePinsResponses, ListImagePinsErrors, ThrowOnError> => (options?.client ?? client).get<ListImagePinsResponses, ListImagePinsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -564,6 +611,17 @@ export const listCleanups = <ThrowOnError extends boolean = false>(options?: Opt
 });
 
 /**
+ * The free disk of a node over the last hours, up to 10 days
+ *
+ * The lowest free bytes in every five minutes on the file system backing /var/lib/docker, oldest first. Five minutes in which the node sent nothing are missing. GET /nodes/api/resources has the disk as it is now.
+ */
+export const getNodeDiskHistory = <ThrowOnError extends boolean = false>(options: Options<GetNodeDiskHistoryData, ThrowOnError>): RequestResult<GetNodeDiskHistoryResponses, GetNodeDiskHistoryErrors, ThrowOnError> => (options.client ?? client).get<GetNodeDiskHistoryResponses, GetNodeDiskHistoryErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/nodes/{node}/disk-history',
+    ...options
+});
+
+/**
  * What is unused on a node, and what its agent has removed
  *
  * found is what the last report has. removals are those of the last 30 days, also of a machine that was the node before.
@@ -716,7 +774,7 @@ export const listNodePaths = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * The platform images on a node
  *
- * The images of the platform on this node, as its agent last reported them. Images that belong to somebody else are not listed.
+ * The images of the platform on this node, as its agent last reported them, and when it looked. Images that belong to somebody else are not listed. After an agent has started, the list is that of before until it has looked again. For 24 hours after a node was removed it is what its machine had.
  */
 export const listNodeImages = <ThrowOnError extends boolean = false>(options: Options<ListNodeImagesData, ThrowOnError>): RequestResult<ListNodeImagesResponses, ListNodeImagesErrors, ThrowOnError> => (options.client ?? client).get<ListNodeImagesResponses, ListNodeImagesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -896,6 +954,21 @@ export const streamLive = <ThrowOnError extends boolean = false>(options?: Optio
 });
 
 /**
+ * A WebSocket with what containers and nodes use, as it is measured
+ *
+ * One connection for all that a view shows (nodes-153). The client sends {"subscribe":[{"kind":"deployment","id":"shop"},{"kind":"workspace","id":"ws-7"},{"kind":"node","id":"laptop"}]}, always the whole list, at most 200, and may send another one at any time. The kinds are those of getContainerUsage of qits-observability (deployment, workspace, release, other, unknown) and node, by its name.
+ *
+ * Each message of the service is one JSON object: {"kind":"deployment","id":"shop","row":{...}}, a LiveUse, or a LiveNodeUse for a node; {"kind":"deployment","id":"shop","gone":true}: none of its containers is heard of any more, or it left the list; {"kind":"refused","id":"workspace/ws-7","row":{"kind":"workspace","id":"ws-7"}}: the caller may not see it, or this service does not know the kind; {"kind":"ready","list":7} after the rows of each new list, with the number that the client gave beside "subscribe", if any: what has no row then uses nothing that is known; {"kind":"ping"} every 25 s.
+ *
+ * While somebody watches, a row comes about every 5 s, otherwise nothing is measured more often. A slow client gets only the newest row of each. There is no replay: connect again and send the list. The stream has what runs now; qits-observability has the last 24 hours. A caller whom getContainerUsage tells of deployments only gets deployments and nodes. It is closed with 1008 when the list cannot be read or does not come within 10 s, 1012 when the service ends, 1013 when too many are open, and 1000 when the caller's token expires.
+ */
+export const streamUse = <ThrowOnError extends boolean = false>(options?: Options<StreamUseData, ThrowOnError>): RequestResult<unknown, StreamUseErrors, ThrowOnError> => (options?.client ?? client).get<unknown, StreamUseErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/use/live',
+    ...options
+});
+
+/**
  * The containers of all nodes
  *
  * Without their inspect documents.
@@ -997,6 +1070,17 @@ export const removeContainerVolume = <ThrowOnError extends boolean = false>(opti
 export const getContainerLogs = <ThrowOnError extends boolean = false>(options: Options<GetContainerLogsData, ThrowOnError>): RequestResult<GetContainerLogsResponses, GetContainerLogsErrors, ThrowOnError> => (options.client ?? client).get<GetContainerLogsResponses, GetContainerLogsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/nodes/api/containers/{container}/logs',
+    ...options
+});
+
+/**
+ * The 5 s usage series of a managed container and its node
+ *
+ * Returns the 5 s course over time of a managed container and its node, thinned to at most 200 points while preserving peak container and node memory and the newest or closing sample. Kept for 24 h after the container ends so consumers can snapshot it after give-up and across restarts.
+ */
+export const getContainerUsage = <ThrowOnError extends boolean = false>(options: Options<GetContainerUsageData, ThrowOnError>): RequestResult<GetContainerUsageResponses, GetContainerUsageErrors, ThrowOnError> => (options.client ?? client).get<GetContainerUsageResponses, GetContainerUsageErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/nodes/api/containers/{container}/usage',
     ...options
 });
 

@@ -155,9 +155,14 @@ export function suggestionOf(suggestion: SuggestionEntry): string {
   return `${caller.target} can call ${callee.target} directly at ${endpoint(address, port)}. A test was answered in ${answer}.`;
 }
 
+/** Whether a node is a standalone public-ingress host without WireGuard, Docker or agent (qits-5995). */
+export function isPublicEndpoint(node: Pick<NodeEntry, 'kind'>): boolean {
+  return node.kind === 'public-endpoint';
+}
+
 /** A node that joined and has a public address passes packets on for others. */
-export function isGateway(node: Pick<NodeEntry, 'joinedAt' | 'publicAddresses'>): boolean {
-  return !!node.joinedAt && node.publicAddresses.length > 0;
+export function isGateway(node: Pick<NodeEntry, 'kind' | 'joinedAt' | 'publicAddresses'>): boolean {
+  return node.kind !== 'public-endpoint' && !!node.joinedAt && node.publicAddresses.length > 0;
 }
 
 /** Whether other nodes can call `node` at one of the addresses it reported. */

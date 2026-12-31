@@ -597,4 +597,37 @@ describe('NodesPage', () => {
     expect(mirrorRow('laptop')).toBe('Mirrornot known');
     expect(row('laptop')).toContain('CPU 12.5% of 4 cores');
   });
+
+  it('shows public-endpoint nodes in their own section with type badge and enrollment status (qits-5995)', async () => {
+    const peInvite = nodesGoldenMaster<{ node: object }>(
+      'a signed public-ingress release, asked by an admin',
+      'createPublicEndpoint',
+    );
+    const allNodes = [...list(NODES, 'listNodes'), peInvite.node];
+    fixture = TestBed.createComponent(NodesPage);
+    fixture.detectChanges();
+    await settle();
+    http.expectOne(`${API}/resources`).flush(resources());
+    http.expectOne(`${API}/subnets`).flush(subnets());
+    http.expectOne(`${API}/mirrors`).flush(mirrors());
+    http.expectOne(`${API}/nodes`).flush(allNodes);
+    http.expectOne(`${API}/direct-connections`).flush(list(NODES, 'listDirectConnections'));
+    http.expectOne(`${API}/suggestions`).flush(list(NONE, 'listSuggestions'));
+    await redraw();
+    http.expectOne(`${API}/nodes/laptop/paths`).flush(list(NODES, 'listNodePaths'));
+    http.expectOne(`${API}/nodes/platform/paths`).flush([]);
+    await redraw();
+
+    const peSection = element().querySelector('[data-public-endpoints]')!;
+    expect(peSection).not.toBeNull();
+    expect(peSection.textContent).toContain('edge-eu');
+    expect(peSection.textContent).toContain('public-endpoint');
+    expect(peSection.textContent).toContain('203.0.113.10');
+    expect(peSection.textContent).toContain('awaiting enrollment');
+    // Not in WireGuard graph or Not joined yet
+    expect(element().querySelector('[data-node="edge-eu"]')).toBeNull();
+    expect(element().querySelector('ul[aria-label="Not joined yet"]')?.textContent).not.toContain(
+      'edge-eu',
+    );
+  });
 });

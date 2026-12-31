@@ -320,4 +320,70 @@ describe('NodeAddPage', () => {
     http.expectOne(`${API}/nodes`).flush(nodesGoldenMaster(NODES, 'listNodes'));
     await redraw();
   });
+
+  it('adds a public-endpoint node and shows the one-line install command cleanly (qits-5995)', async () => {
+    await open();
+    const peRadio = element().querySelector<HTMLInputElement>(
+      'input[name="kind"][value="public-endpoint"]',
+    )!;
+    peRadio.click();
+    await redraw();
+
+    type('pe-name', 'edge-eu');
+    type('pe-addresses', '203.0.113.10');
+    await press('Add public endpoint');
+
+    const post = http.expectOne(`${API}/public-endpoints`);
+    expect(post.request.method).toBe('POST');
+    expect(post.request.body).toEqual({
+      name: 'edge-eu',
+      addresses: ['203.0.113.10'],
+      managementPort: 8443,
+      ttlMinutes: 60,
+      outside: true,
+    });
+    const invitation = nodesGoldenMaster<{ enrollToken: string; line: string }>(
+      'a signed public-ingress release, asked by an admin',
+      'createPublicEndpoint',
+    );
+    post.flush(invitation, { status: 201, statusText: 'Created' });
+    await redraw();
+
+    expect(element().querySelector('[data-made-public-endpoint]')?.textContent).toContain(
+      'edge-eu',
+    );
+    expect(element().querySelector('[data-public-endpoint-line] code')?.textContent).toBe(
+      invitation.line,
+    );
+    // Keeps secret out of URL and storage, and drops it on Done.
+    expect(TestBed.inject(Router).url).not.toContain(invitation.enrollToken);
+    expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain(
+      invitation.enrollToken,
+    );
+    await press('Done');
+    expect(element().textContent).not.toContain(invitation.enrollToken);
+  });
+
+  it('shows refusal beside the outside checkbox when public-endpoint outside is unavailable (qits-5995)', async () => {
+    await open();
+    element()
+      .querySelector<HTMLInputElement>('input[name="kind"][value="public-endpoint"]')!
+      .click();
+    await redraw();
+
+    type('pe-name', 'edge-eu');
+    type('pe-addresses', '203.0.113.10');
+    await press('Add public endpoint');
+
+    const refused = nodesGoldenMaster<{ message: string }>(
+      'a signed public-ingress release without a public address, asked by an admin',
+      'createPublicEndpoint',
+    );
+    http
+      .expectOne(`${API}/public-endpoints`)
+      .flush(refused, { status: 409, statusText: 'Conflict' });
+    await redraw();
+
+    expect(element().querySelector('#pe-outside-refusal')?.textContent).toContain('outside=false');
+  });
 });

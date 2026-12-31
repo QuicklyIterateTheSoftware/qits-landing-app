@@ -1882,6 +1882,573 @@
         "references": {
           "qits-call": {
             "app": "nodes-control-goservice",
+            "operationId": "createPublicEndpoint"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "add-public-endpoint",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "add-public-endpoint: createPublicEndpoint",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a signed public-ingress release without a public address, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "certDer": "MIHmMIGZoAMCAQICAWMwBQYDK2VwMB0xGzAZBgNVBAMTEmNvbnRyYWN0LW1nbXQtaG9zdDAeFw0yNTAxMDEwMDAwMDBaFw0zNTAxMDEwMDAwMDBaMB0xGzAZBgNVBAMTEmNvbnRyYWN0LW1nbXQtaG9zdDAqMAUGAytlcAMhAMaCJjfH0xDsV2J74AuiWdJTdJ9Kr2REcM/75To19zJCMAUGAytlcANBAGGPDuU9IWBkmgVba0k0d5mzdEJVnPhthrj163ENNZdhyHDWPLu7nLzawcxqyoNDlxGtTGgqhGWv0qMwj9JnQgs="
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "addresses": [
+              "203.0.113.10"
+            ],
+            "name": "edge-eu",
+            "outside": true
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/public-endpoints"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "outside-unavailable",
+            "message": "a public-endpoint outside cannot be invited now: this service has no public address. Set outside=false for the SSH fallback"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "createPublicEndpoint"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "add-public-endpoint",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "add-public-endpoint: createPublicEndpoint",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a signed public-ingress release, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin",
+            "certDer": "MIHmMIGZoAMCAQICAWMwBQYDK2VwMB0xGzAZBgNVBAMTEmNvbnRyYWN0LW1nbXQtaG9zdDAeFw0yNTAxMDEwMDAwMDBaFw0zNTAxMDEwMDAwMDBaMB0xGzAZBgNVBAMTEmNvbnRyYWN0LW1nbXQtaG9zdDAqMAUGAytlcAMhAMaCJjfH0xDsV2J74AuiWdJTdJ9Kr2REcM/75To19zJCMAUGAytlcANBAGGPDuU9IWBkmgVba0k0d5mzdEJVnPhthrj163ENNZdhyHDWPLu7nLzawcxqyoNDlxGtTGgqhGWv0qMwj9JnQgs="
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "addresses": [
+              "203.0.113.10"
+            ],
+            "name": "edge-eu",
+            "outside": true
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/public-endpoints"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "enrollExpiresAt": "2026-01-01T00:00:00Z",
+            "line": "(t=$(mktemp); trap 'rm -f \"$t\"' EXIT; curl --proto '=https' -fsSL -H 'Qits-Key: qk1.k5nC4XPuYsk.AwMDAwMDAwMDAwMDAwMDAwAAAABpW32Q.gPgMsbP8t9p2DDBC1-0wLi22vq6wOIfhYsZjEV8pGzHv1fSXB6iERn3iOFwf70H_BmYHtqbu_hiUKE7nK4gyDA' https://nodes.public.example.org:8443/join/sh/b0964c3c384f6710c95bb9e0f4c5c4eec8617351cd1222488aac57c149783367 -o \"$t\" && printf '%s  %s\\n' 'b0964c3c384f6710c95bb9e0f4c5c4eec8617351cd1222488aac57c149783367' \"$t\" | sha256sum -c - && sudo env QITS_PUBLIC_ENDPOINT_TOKEN='qits_pe_AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM' QITS_PUBLIC_ENDPOINT_KEY='qk1.k5nC4XPuYsk.AwMDAwMDAwMDAwMDAwMDAwAAAABpW32Q.gPgMsbP8t9p2DDBC1-0wLi22vq6wOIfhYsZjEV8pGzHv1fSXB6iERn3iOFwf70H_BmYHtqbu_hiUKE7nK4gyDA' QITS_PUBLIC_ENDPOINT_FILES='https://nodes.public.example.org:8443/join' sh \"$t\")",
+            "node": {
+              "kind": "public-endpoint",
+              "target": "edge-eu"
+            },
+            "pinnedVersion": "2026.1230.150000"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.enrollExpiresAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.line": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.node.kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.node.target": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.pinnedVersion": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 201
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "createPublicEndpoint"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "add-public-endpoint",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "add-public-endpoint: createPublicEndpoint",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a signed public-ingress release, asked without role",
+          "params": {
+            "authorization": "Bearer contract-no-role"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "addresses": [
+              "203.0.113.10"
+            ],
+            "name": "edge-eu"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-no-role"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/public-endpoints"
+      },
+      "response": {
+        "status": 403
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "createPublicEndpoint"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "add-public-endpoint",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "add-public-endpoint: createPublicEndpoint",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no signed public-ingress release, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "addresses": [
+              "203.0.113.10"
+            ],
+            "name": "edge-eu",
+            "outside": false
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/public-endpoints"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "unavailable",
+            "message": "no signed public-ingress release is available in qits-artifacts: public-ingress-linux-amd64: nothing is released"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 503
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
+            "operationId": "createPublicEndpoint"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "add-public-endpoint",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "add-public-endpoint: createPublicEndpoint",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "the gateway limit is reached for public endpoints, asked by an admin",
+          "params": {
+            "authorization": "Bearer contract-qits-admin"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "addresses": [
+              "203.0.113.99"
+            ],
+            "name": "edge-extra",
+            "outside": false
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "${authorization}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer contract-qits-admin"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/nodes/api/public-endpoints"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "code": "too-many-gateways",
+            "message": "46 nodes have public addresses already, which is the limit"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.code": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "nodes-control-goservice",
             "operationId": "deleteMirrorReset"
           },
           "qits-trigger": {
@@ -11265,7 +11832,7 @@
         "body": {
           "content": {
             "expiresAt": "2026-01-01T00:00:00Z",
-            "line": "curl --proto '=https' -fsSL https://nodes.example.org/join/sh | sudo env QITS_NODES_TOKEN='qits_node_qk1.k5nC4XPuYsk.AwMDAwMDAwMDAwMDAwMDAwAAAABpW32Q.gPgMsbP8t9p2DDBC1-0wLi22vq6wOIfhYsZjEV8pGzHv1fSXB6iERn3iOFwf70H_BmYHtqbu_hiUKE7nK4gyDA~AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM.MStQhjcN9gZFt19DnzZt_GB601qY-lPiQ6noh8N85mQ' sh",
+            "line": "(t=$(mktemp); trap 'rm -f \"$t\"' EXIT; curl --proto '=https' -fsSL https://nodes.example.org/join/sh/b54b87187a319e68d4f3bf4878e6732f97bee9283b4e01597824e8017f2a3182 -o \"$t\" && printf '%s  %s\\n' 'b54b87187a319e68d4f3bf4878e6732f97bee9283b4e01597824e8017f2a3182' \"$t\" | sha256sum -c - && sudo env QITS_NODES_TOKEN='qits_node_qk1.k5nC4XPuYsk.AwMDAwMDAwMDAwMDAwMDAwAAAABpW32Q.gPgMsbP8t9p2DDBC1-0wLi22vq6wOIfhYsZjEV8pGzHv1fSXB6iERn3iOFwf70H_BmYHtqbu_hiUKE7nK4gyDA~AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM.MStQhjcN9gZFt19DnzZt_GB601qY-lPiQ6noh8N85mQ' sh \"$t\")",
             "node": {
               "target": "spare"
             }
@@ -11408,7 +11975,7 @@
         "body": {
           "content": {
             "expiresAt": "2026-01-01T00:00:00Z",
-            "line": "curl --proto '=https' -fsSL -H 'Qits-Key: qk1.k5nC4XPuYsk.AwMDAwMDAwMDAwMDAwMDAwAAAABpW32Q.gPgMsbP8t9p2DDBC1-0wLi22vq6wOIfhYsZjEV8pGzHv1fSXB6iERn3iOFwf70H_BmYHtqbu_hiUKE7nK4gyDA' https://nodes.public.example.org:8443/join/sh | sudo env QITS_NODES_TOKEN='qits_node_qk1.k5nC4XPuYsk.AwMDAwMDAwMDAwMDAwMDAwAAAABpW32Q.gPgMsbP8t9p2DDBC1-0wLi22vq6wOIfhYsZjEV8pGzHv1fSXB6iERn3iOFwf70H_BmYHtqbu_hiUKE7nK4gyDA~AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM.MStQhjcN9gZFt19DnzZt_GB601qY-lPiQ6noh8N85mQ' QITS_NODES_URL='https://nodes.public.example.org:8443' QITS_NODES_AUDIENCE='nodes-control.example.org' QITS_NODES_FILES='https://nodes.public.example.org:8443/join' sh",
+            "line": "(t=$(mktemp); trap 'rm -f \"$t\"' EXIT; curl --proto '=https' -fsSL -H 'Qits-Key: qk1.k5nC4XPuYsk.AwMDAwMDAwMDAwMDAwMDAwAAAABpW32Q.gPgMsbP8t9p2DDBC1-0wLi22vq6wOIfhYsZjEV8pGzHv1fSXB6iERn3iOFwf70H_BmYHtqbu_hiUKE7nK4gyDA' https://nodes.public.example.org:8443/join/sh/b54b87187a319e68d4f3bf4878e6732f97bee9283b4e01597824e8017f2a3182 -o \"$t\" && printf '%s  %s\\n' 'b54b87187a319e68d4f3bf4878e6732f97bee9283b4e01597824e8017f2a3182' \"$t\" | sha256sum -c - && sudo env QITS_NODES_TOKEN='qits_node_qk1.k5nC4XPuYsk.AwMDAwMDAwMDAwMDAwMDAwAAAABpW32Q.gPgMsbP8t9p2DDBC1-0wLi22vq6wOIfhYsZjEV8pGzHv1fSXB6iERn3iOFwf70H_BmYHtqbu_hiUKE7nK4gyDA~AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM.MStQhjcN9gZFt19DnzZt_GB601qY-lPiQ6noh8N85mQ' QITS_NODES_URL='https://nodes.public.example.org:8443' QITS_NODES_AUDIENCE='nodes-control.example.org' QITS_NODES_FILES='https://nodes.public.example.org:8443/join' sh \"$t\")",
             "node": {
               "target": "spare"
             }
@@ -39167,6 +39734,7 @@
             },
             "joinTokenExpiresAt": null,
             "joinedAt": "2026-01-01T00:00:00Z",
+            "kind": "node",
             "lastContactAt": "2026-01-01T00:00:00Z",
             "maintenance": {
               "reason": "kernel upgrade",
@@ -39298,6 +39866,14 @@
                 {
                   "match": "regex",
                   "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -39520,6 +40096,7 @@
             },
             "joinTokenExpiresAt": null,
             "joinedAt": "2026-01-01T00:00:00Z",
+            "kind": "node",
             "lastContactAt": "2026-01-01T00:00:00Z",
             "memoryLimitMb": 128,
             "nameProblem": null,
@@ -39664,6 +40241,14 @@
                 {
                   "match": "regex",
                   "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -39866,6 +40451,7 @@
             },
             "joinTokenExpiresAt": null,
             "joinedAt": "2026-01-01T00:00:00Z",
+            "kind": "node",
             "lastContactAt": "2026-01-01T00:00:00Z",
             "memoryLimitMb": 128,
             "nameProblem": null,
@@ -39993,6 +40579,14 @@
                 {
                   "match": "regex",
                   "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -40189,6 +40783,7 @@
             },
             "joinTokenExpiresAt": null,
             "joinedAt": null,
+            "kind": "node",
             "lastContactAt": null,
             "memoryLimitMb": 128,
             "nameProblem": null,
@@ -40248,6 +40843,14 @@
               ]
             },
             "$.capabilities.kvm": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.kind": {
               "combine": "AND",
               "matchers": [
                 {
@@ -40497,6 +41100,7 @@
             },
             "joinTokenExpiresAt": null,
             "joinedAt": "2026-01-01T00:00:00Z",
+            "kind": "node",
             "lastContactAt": "2026-01-01T00:00:00Z",
             "memoryLimitMb": 128,
             "nameProblem": null,
@@ -40615,6 +41219,14 @@
                 {
                   "match": "regex",
                   "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.kind": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -41588,6 +42200,7 @@
               "address": "100.97.0.2",
               "joinTokenExpiresAt": null,
               "joinedAt": "2026-01-01T00:00:00Z",
+              "kind": "node",
               "lastContactAt": "2026-01-01T00:00:00Z",
               "nameProblem": null,
               "publicAddresses": [],
@@ -41608,6 +42221,7 @@
               "address": "100.97.0.1",
               "joinTokenExpiresAt": null,
               "joinedAt": "2026-01-01T00:00:00Z",
+              "kind": "node",
               "lastContactAt": "2026-01-01T00:00:00Z",
               "nameProblem": null,
               "publicAddresses": [
@@ -41633,6 +42247,7 @@
               "address": null,
               "joinTokenExpiresAt": null,
               "joinedAt": null,
+              "kind": "node",
               "lastContactAt": null,
               "nameProblem": null,
               "publicAddresses": [],
@@ -41673,6 +42288,14 @@
                             {
                               "match": "regex",
                               "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
                             }
                           ]
                         },
@@ -41762,6 +42385,14 @@
                             {
                               "match": "regex",
                               "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                            }
+                          ]
+                        },
+                        "$.kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
                             }
                           ]
                         },
@@ -41863,6 +42494,14 @@
                     {
                       "index": 2,
                       "rules": {
+                        "$.kind": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.target": {
                           "combine": "AND",
                           "matchers": [

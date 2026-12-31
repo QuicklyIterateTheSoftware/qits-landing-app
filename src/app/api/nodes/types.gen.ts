@@ -51,7 +51,7 @@ export type AgentContainerReport = {
      */
     directories?: boolean;
     /**
-     * What the agent can do with containers beyond its first versions: tmpfs, swap, process-sandbox, keep-on-pull-failure (docs/contract.md, section 14.12), and cleanup-run (section 20.5). Others are kept and mean nothing here. Left out by an agent from before nodes-70, which gets no container that needs one.
+     * What the agent can do with containers beyond its first versions: tmpfs, swap, process-sandbox, keep-on-pull-failure (docs/contract.md, section 14.12), cleanup-run (section 20.5), and managed-directories. Others are kept and mean nothing here. Left out by an agent from before nodes-70, which gets no container that needs one.
      */
     abilities?: Array<string>;
     /**
@@ -353,7 +353,7 @@ export type ImagePin = {
      */
     image: string;
     /**
-     * The tag, or the digest of an image that was named by it. Without either it is latest.
+     * The tag, or the digest of an image that was named by it. One that was named by both has an entry for each. Without either it is latest.
      */
     version: string;
     /**
@@ -371,9 +371,9 @@ export type ImagePinTarget = {
 };
 
 /**
- * PINNED: the node is to run it. RUNNING: its agent last said that it does.
+ * PINNED: the node is to run it, also when it has not pulled it yet. RUNNING: its agent last said that it does. ROLLBACK: a service can go back to it, also after a rollback that fails. REMOVED: the machine had it when its node was removed, deleted or joined again, less than 24 hours ago.
  */
-export type ImagePinReason = 'PINNED' | 'RUNNING';
+export type ImagePinReason = 'PINNED' | 'RUNNING' | 'ROLLBACK' | 'REMOVED';
 
 /**
  * What an agent says of its machine, whole each time.
@@ -419,6 +419,100 @@ export type AgentReport = {
 };
 
 /**
+ * The figures of a container, or a sum, named as in getContainerUsage of qits-observability. A null amount is not known, never 0.
+ */
+export type LiveUseFigures = {
+    running: number;
+    /**
+     * memory.current, with the files that Linux only keeps.
+     */
+    usageBytes: number | null;
+    /**
+     * What a limit is judged by.
+     */
+    workingSetBytes: number | null;
+    inUseBytes: number | null;
+    /**
+     * Null without a limit; of a sum also when one of the containers has none.
+     */
+    limitBytes: number | null;
+    /**
+     * memory.peak since the start; of a sum the highest of one container.
+     */
+    peakBytes: number | null;
+    /**
+     * The highest of the readings of about the last minute, so that nothing is missed between two rows. The highest of a day is qits-observability's.
+     */
+    workingSetPeakBytes: number | null;
+    inUsePeakBytes: number | null;
+    /**
+     * Of the containers of this row, since each was made.
+     */
+    oomKills: number;
+    limitHits: number;
+    oomEvents: number;
+    /**
+     * Processors used, on average between the last two readings. Null after the first one.
+     */
+    cpuCores: number | null;
+    cpuSeconds: number | null;
+    /**
+     * Since the start. Null on ZFS.
+     */
+    diskReadBytes: number | null;
+    diskWriteBytes: number | null;
+};
+
+export type LiveUseVersion = {
+    version: string | null;
+    use: LiveUseFigures;
+};
+
+export type LiveUseContainer = {
+    /**
+     * Docker's.
+     */
+    id: string;
+    name: string;
+    node: string;
+    version: string | null;
+    /**
+     * When it was read.
+     */
+    seenAt: string;
+    use: LiveUseFigures;
+};
+
+/**
+ * The row of a deployment, a workspace, a release or something else: its containers that run, with their sums.
+ */
+export type LiveUse = {
+    kind: string;
+    id: string;
+    use: LiveUseFigures;
+    /**
+     * The sums of each version of a deployment. Empty for other kinds.
+     */
+    versions: Array<LiveUseVersion>;
+    containers: Array<LiveUseContainer>;
+};
+
+/**
+ * The row of a node: the whole machine.
+ */
+export type LiveNodeUse = {
+    name: string;
+    seenAt: string;
+    cores: number | null;
+    cpuCores: number | null;
+    cpuSeconds: number | null;
+    memoryBytes: number | null;
+    usedBytes: number | null;
+    diskReadBytes: number | null;
+    diskWriteBytes: number | null;
+};
+
+/**
  * What the containers of a node use, whoever made them (nodes-146). Amounts only. A total only grows while a container runs, and null is not known, never 0.
  */
 export type AgentContainersUsage = {
@@ -427,6 +521,14 @@ export type AgentContainersUsage = {
      */
     node: AgentMachineUsage | null;
     containers: Array<AgentContainerUsage>;
+    /**
+     * Buffered 5 s samples of managed containers (with qits.nodes.id) and their node, batched periodically and flushed on exit (qits-5973).
+     */
+    series?: Array<AgentContainerSeries>;
+    /**
+     * A report in between, since the wanted list says watchUntil. It is for the open streams only, and nothing of it is passed on. Left out: false.
+     */
+    live?: boolean;
 };
 
 export type AgentMachineUsage = {
@@ -443,6 +545,18 @@ export type AgentMachineUsage = {
      */
     readBytes: number | null;
     writeBytes: number | null;
+    /**
+     * Linux PSI /proc/pressure/cpu some total in ms.
+     */
+    waitCpuMs?: number | null;
+    /**
+     * Linux PSI /proc/pressure/io some total in ms.
+     */
+    waitDiskMs?: number | null;
+    /**
+     * Linux PSI /proc/pressure/memory some total in ms.
+     */
+    waitMemoryMs?: number | null;
 };
 
 /**
@@ -490,6 +604,94 @@ export type AgentContainerUsage = {
      * Null where the kernel does not count it for a container, as on ZFS.
      */
     disk: AgentDiskUse | null;
+    /**
+     * Linux PSI cpu.pressure some total in ms.
+     */
+    waitCpuMs?: number | null;
+    /**
+     * Linux PSI io.pressure some total in ms.
+     */
+    waitDiskMs?: number | null;
+    /**
+     * Linux PSI memory.pressure some total in ms.
+     */
+    waitMemoryMs?: number | null;
+};
+
+/**
+ * Buffered 5 s samples of one managed container and its node.
+ */
+export type AgentContainerSeries = {
+    /**
+     * The container id at this service (qits.nodes.id).
+     */
+    container: string;
+    consumer?: string | null;
+    startedAt: string;
+    /**
+     * Non-null on the closing flush after the container exited.
+     */
+    endedAt?: string | null;
+    cores?: number | null;
+    /**
+     * Total RAM of the node, in bytes.
+     */
+    nodeMemoryBytes?: number | null;
+    /**
+     * Whether the kernel counts per-container disk I/O on this node (false on ZFS).
+     */
+    diskMeasured: boolean;
+    points: Array<ContainerUsagePoint>;
+};
+
+/**
+ * The 5 s course over time of a managed container and its node, kept for 24 h after the container ends (qits-5973).
+ */
+export type ContainerUsageSeries = {
+    containerId: string;
+    node: string;
+    cores: number | null;
+    /**
+     * Total RAM of the node, in bytes.
+     */
+    nodeMemoryBytes: number | null;
+    /**
+     * Whether the kernel counts per-container disk I/O on this node (false on ZFS).
+     */
+    diskMeasured: boolean;
+    /**
+     * When the container ended, or null while it is still running.
+     */
+    endedAt: string | null;
+    /**
+     * Nominal spacing of points in seconds (starts at 5 and doubles when thinned to stay within 200 points).
+     */
+    everySeconds: number;
+    points: Array<ContainerUsagePoint>;
+};
+
+export type ContainerUsagePoint = {
+    at: string;
+    cpuMs: number | null;
+    /**
+     * Container in-use memory (memory.current less active_file and inactive_file).
+     */
+    memoryBytes: number | null;
+    readBytes: number | null;
+    writeBytes: number | null;
+    waitCpuMs: number | null;
+    waitDiskMs: number | null;
+    waitMemoryMs: number | null;
+    nodeCpuMs: number | null;
+    /**
+     * Node used memory (MemTotal less MemAvailable).
+     */
+    nodeMemoryBytes: number | null;
+    nodeReadBytes: number | null;
+    nodeWriteBytes: number | null;
+    nodeWaitCpuMs: number | null;
+    nodeWaitDiskMs: number | null;
+    nodeWaitMemoryMs: number | null;
 };
 
 export type AgentDiskUse = {
@@ -1011,18 +1213,26 @@ export type ContainerLogs = {
 
 export type ContainerDirectory = {
     /**
-     * The directory of the node: absolute and in its shortest form. It is /srv/<project>, with the project of the calling service, or below it.
+     * Single safe path segment under /srv/<project>/<component>/: starts with a letter or digit, followed by letters, digits, ., _, or - (never . or .., no /). Mutually exclusive with source; requires component on the request. Created safely on the node with O_NOFOLLOW and initial ownership.
      */
-    source: string;
+    name?: string;
+    /**
+     * The directory of the node: absolute and in its shortest form. It is /srv/<project>, with the project of the calling service, or below it. Mutually exclusive with name.
+     */
+    source?: string;
     /**
      * Where it is in the container: absolute, not /, and each path once, over volumes and sharedVolumes too.
      */
     path: string;
     readOnly?: boolean;
     /**
-     * Docker makes the source when it is missing, owned by root with mode 0755. Without it a missing source fails the container.
+     * Docker makes the source when it is missing, owned by root with mode 0755. Without it a missing source fails the container. Managed directories (with name) are always created safely by the agent.
      */
     create?: boolean;
+    /**
+     * Mark this directory as a cache by writing a CACHEDIR.TAG file inside it so backups (restic --exclude-caches) skip it.
+     */
+    cache?: boolean;
 };
 
 export type ContainerMemory = {
@@ -1074,6 +1284,14 @@ export type ContainerRequest = {
      * Who requests it, for example qits-workspaces. Printable characters.
      */
     consumer: string;
+    /**
+     * The project slug that owns managed directories below /srv/<project>/<component>/<name>. Ordinary project callers may only name their own project (or leave it out to default to their token's service_project); cross-project callers (such as qits-deployments or admins) must name it when requesting managed directories.
+     */
+    project?: string;
+    /**
+     * The catalog component slug for managed directories below /srv/<project>/<component>/<name>. Required when any entry in directories uses name.
+     */
+    component?: string;
     /**
      * What it is for the consumer, for people. Printable characters.
      */
@@ -1259,6 +1477,24 @@ export type DefinedBind = {
      */
     path: string;
     readOnly: boolean;
+};
+
+/**
+ * A managed host directory under /srv/<project>/<component>/<name>.
+ */
+export type DefinedDirectory = {
+    name: string;
+    /**
+     * Resolved host path /srv/<project>/<component>/<name>.
+     */
+    source: string;
+    path: string;
+    readOnly: boolean;
+    shared: boolean;
+    /**
+     * Whether this directory is marked as a cache (CACHEDIR.TAG). Omitted when false.
+     */
+    cache?: boolean;
 };
 
 export type DefinedDns = {
@@ -1496,7 +1732,31 @@ export type DeviceEntrance = {
      * Why no config can be made now, although it is on: what it needs is gone since. While it is off: why the service switched it off itself, as its node was removed or has new keys. Null: nothing.
      */
     problem: string | null;
+    /**
+     * Why the service switched the entrance off itself. Null while it is on, never opened, or closed by an admin.
+     */
+    lost: DeviceEntranceLost | null;
 };
+
+/**
+ * Why the service switched the device entrance off itself.
+ */
+export type DeviceEntranceLost = {
+    /**
+     * The target name of the node that was the entrance.
+     */
+    node: string;
+    reason: DeviceEntranceLostReason;
+    /**
+     * When the service switched it off.
+     */
+    at: string;
+};
+
+/**
+ * removed: the node was removed from the network. new-keys: the node joined again with new keys. deleted: the node was deleted.
+ */
+export type DeviceEntranceLostReason = 'removed' | 'new-keys' | 'deleted';
 
 export type DeviceEntranceRequest = {
     /**
@@ -2183,6 +2443,92 @@ export type NewSwarm = {
 export type NewSwarmState = 'running' | 'done' | 'failed';
 
 /**
+ * node: ordinary WireGuard/Docker/agent node. public-endpoint: standalone public-ingress host without WireGuard, Docker, or node agent (nodes-156 / qits-5995).
+ */
+export type NodeKind = 'node' | 'public-endpoint';
+
+/**
+ * Management and enrollment state of a public-endpoint node (nodes-156 / qits-5995).
+ */
+export type PublicEndpointStatus = {
+    managementPort: number;
+    /**
+     * 64 lowercase hex SHA-256 of the endpoint's pinned mgmt-host.crt. Null until pinned.
+     */
+    certFingerprint: string | null;
+    pinnedAt: string | null;
+    /**
+     * Until when an active enrollment token works. Null once pinned or expired.
+     */
+    enrollExpiresAt: string | null;
+    /**
+     * The public-ingress release version pinned for an active invitation. Null once pinned.
+     */
+    pinnedVersion: string | null;
+};
+
+export type CreatePublicEndpointRequest = {
+    /**
+     * DNS label for the public endpoint (not a UUID).
+     */
+    name: string;
+    /**
+     * 1 to 8 public IPv4 addresses.
+     */
+    addresses: Array<string>;
+    /**
+     * Port for public-ingress-mgmt/1 mTLS management. Defaults to 8443.
+     */
+    managementPort?: number;
+    /**
+     * Lifetime of the enrollment token in minutes. Defaults to 60.
+     */
+    ttlMinutes?: number;
+    /**
+     * Whether to open the public /join door for one-liner bootstrap (default true). Set false for day-0/DR SSH fallback.
+     */
+    outside?: boolean;
+};
+
+/**
+ * Created public-endpoint node and its one-time enrollment credentials (returned once; never stored in plaintext).
+ */
+export type PublicEndpointInvitation = {
+    node: Node;
+    /**
+     * One-time enrollment secret (qits_pe_<base64url(32B)>).
+     */
+    enrollToken: string;
+    enrollExpiresAt: string;
+    /**
+     * The pinned public-ingress release version.
+     */
+    pinnedVersion: string;
+    /**
+     * One-line root shell command when outside is true.
+     */
+    line?: string;
+    /**
+     * Workstation scp + ssh bootstrap commands when outside is false.
+     */
+    sshFallback?: string;
+};
+
+/**
+ * Certificate DER and HMAC-SHA256(SHA-256(enrollToken), certDer) returned by public-ingress POST /mgmt/enroll (nodes-156 / public-154).
+ */
+export type PinPublicEndpointRequest = {
+    /**
+     * Standard base64 of the raw DER-encoded mgmt-host.crt leaf certificate.
+     */
+    certDer: string;
+    /**
+     * 64 lowercase hex characters of HMAC-SHA256(SHA-256(enrollToken), certDer).
+     */
+    hmac: string;
+};
+
+/**
  * A node of the network, joined or not.
  */
 export type Node = {
@@ -2190,6 +2536,8 @@ export type Node = {
      * It never changes. A node that came with a target of qits-system has the target's id.
      */
     id: string;
+    kind: NodeKind;
+    publicEndpoint?: PublicEndpointStatus;
     /**
      * The name of the node. The field is called so because it was always that of a target in qits-system.
      */
@@ -2626,6 +2974,39 @@ export type NodeReport = {
 };
 
 /**
+ * The free disk of a node over the requested hours, on the file system backing /var/lib/docker.
+ */
+export type NodeDiskHistory = {
+    /**
+     * The id of the node.
+     */
+    nodeId: string;
+    /**
+     * The node's target name.
+     */
+    name: string;
+    /**
+     * One for every five minutes in which the node sent its figures, oldest first.
+     */
+    points: Array<NodeDiskPoint>;
+};
+
+export type NodeDiskPoint = {
+    /**
+     * When the five minutes start.
+     */
+    at: string;
+    /**
+     * The fewest bytes free in them on the disk backing /var/lib/docker. The newest point may still say up to 1 GiB too much.
+     */
+    lowestFreeBytes: number;
+    /**
+     * Bytes that disk has in all.
+     */
+    totalBytes: number;
+};
+
+/**
  * What the agent of a node last measured of its machine.
  */
 export type NodeResources = {
@@ -2929,17 +3310,17 @@ export type ProxySwitch = {
 export type ProxyState = 'on' | 'off';
 
 /**
- * Where a node can be dialled from the internet, with UDP.
+ * Where a node can be dialled from the internet (with UDP for ordinary nodes, or without a port for public endpoints).
  */
 export type PublicAddress = {
     /**
-     * A public IPv4 or IPv6 address.
+     * A public IPv4 or IPv6 address (IPv4 only for public-endpoint).
      */
     address: string;
     /**
-     * The port its agent listens on.
+     * The UDP port an ordinary node's agent listens on. Omitted for public-endpoint.
      */
-    port: number;
+    port?: number;
 };
 
 export type PublicAddresses = {
@@ -3598,10 +3979,14 @@ export type Service = {
      * What Swarm has now, whichever generation that is. Null: not known, as the agent is from before nodes-74, or has it not or as too much. While the swarm is away it is what it was last: see liveAt of Swarm.
      */
     live: ServiceLive | null;
+    /**
+     * The managed host directories of the last definition, resolved to /srv/<project>/<component>/<name>. Omitted when none.
+     */
+    directories?: Array<DefinedDirectory>;
 };
 
 /**
- * A file or directory of the machine that the service runs on. It keeps the service there.
+ * A file or directory of the machine that the service runs on. It keeps the service there. Paths equal to /srv or with fewer than three segments below /srv are refused.
  */
 export type ServiceBind = {
     /**
@@ -3613,6 +3998,29 @@ export type ServiceBind = {
      */
     path: string;
     readOnly?: boolean;
+};
+
+/**
+ * A managed host directory under /srv/<project>/<component>/<name>. It keeps the service on one node.
+ */
+export type ServiceDirectory = {
+    /**
+     * Single safe path segment under /srv/<project>/<component>/: starts with a letter or digit, followed by letters, digits, ., _, or - (never . or .., no /).
+     */
+    name: string;
+    /**
+     * Where it is in the container: absolute, not /, and each path once.
+     */
+    path: string;
+    readOnly?: boolean;
+    /**
+     * Allow other active services in this swarm that also set shared: true to mount the same directory.
+     */
+    shared?: boolean;
+    /**
+     * Mark this directory as a cache by writing a CACHEDIR.TAG file inside it so backups (restic --exclude-caches) skip it.
+     */
+    cache?: boolean;
 };
 
 /**
@@ -3699,6 +4107,15 @@ export type ServiceDefinition = {
     ports: Array<DefinedPort>;
     volumes: Array<DefinedVolume>;
     binds: Array<DefinedBind>;
+    /**
+     * Project slug for managed directories under /srv/<project>/<component>/<name>.
+     */
+    project?: string;
+    /**
+     * Component slug for managed directories under /srv/<project>/<component>/<name>.
+     */
+    component?: string;
+    directories?: Array<DefinedDirectory>;
     secretFiles: Array<DefinedSecretFile>;
     /**
      * Null: that of the image.
@@ -3934,7 +4351,7 @@ export type ServiceNetworkCreate = {
 export type ServiceOperation = 'deploy' | 'restart' | 'scale' | 'takeover';
 
 /**
- * A service as Swarm has it now, at most 16 KiB of JSON. It says nothing of its environment, its command, its mounts and its other labels.
+ * A service as Swarm has it now, at most 16 KiB of JSON. It says nothing of its environment, its command and its other labels.
  */
 export type ServiceLive = {
     /**
@@ -3955,9 +4372,20 @@ export type ServiceLive = {
      */
     dns: Array<string>;
     /**
+     * The volume and bind mounts of its containers. Omitted by agents from before nodes-158.
+     */
+    mounts?: Array<ServiceLiveMount>;
+    /**
      * When Docker last changed the service, by its own clock.
      */
     updatedAt: string | null;
+};
+
+export type ServiceLiveMount = {
+    type: 'volume' | 'bind';
+    source: string;
+    target: string;
+    readOnly: boolean;
 };
 
 export type ServiceLiveNetwork = {
@@ -4123,6 +4551,15 @@ export type ServiceRequest = {
     ports?: Array<ServicePort>;
     volumes?: Array<ServiceVolume>;
     binds?: Array<ServiceBind>;
+    /**
+     * Project slug for managed directories under /srv/<project>/<component>/<name>. Cross-project deployers and human admins may set any valid slug; ordinary service callers are locked to their token's service_project.
+     */
+    project?: string;
+    /**
+     * Component slug for managed directories under /srv/<project>/<component>/<name>. Required whenever directories is non-empty.
+     */
+    component?: string;
+    directories?: Array<ServiceDirectory>;
     secretFiles?: Array<ServiceSecretFile>;
     health?: ServiceHealth;
     update?: ServiceUpdate;
@@ -4477,9 +4914,13 @@ export type Share = {
     network: string;
     subnet: string;
     /**
-     * TCP.
+     * Open-to-all TCP ports.
      */
     ports: Array<number>;
+    /**
+     * TCP ports that only named nodes may reach, by port. Left out when none.
+     */
+    restrictedPorts?: Array<RestrictedPort>;
     dns: string | null;
     setAt: string;
     setBy: string;
@@ -4525,13 +4966,36 @@ export type ShareRequest = {
      */
     subnet: string;
     /**
-     * The TCP ports of the services that can be reached. Left out: 443.
+     * The TCP ports of the services that every user may reach. Left out: 443.
      */
     ports?: Array<number>;
+    /**
+     * TCP ports of the services that only named nodes may reach. Port 443 is refused.
+     */
+    restrictedPorts?: Array<RestrictedPortRequest>;
     /**
      * The service in the network that answers DNS, with its port, such as dns:53. It answers at port 53 of the first address of the subnet.
      */
     dns?: string | null;
+};
+
+export type RestrictedPortRequest = {
+    /**
+     * The TCP port. Port 443 is refused because devices reach it through the entrance.
+     */
+    port: number;
+    /**
+     * The nodes that may reach this port, by target or id.
+     */
+    nodes: Array<string>;
+};
+
+export type RestrictedPort = {
+    port: number;
+    /**
+     * The nodes that may reach this port, by target.
+     */
+    nodes: Array<NodeRef>;
 };
 
 /**
@@ -4700,7 +5164,7 @@ export type Swarm = {
      */
     upstreamDns: Array<string>;
     /**
-     * What the agent of the acting manager can do with services beyond its first version, by name: compare (compareService), existing-secret (a secret file without content), healthy-since and image-here (the fields of the result; and a version is made from an image that the node has when the registry does not give it), live (live of a service, and changedAt of a node), service-logs (getServiceLogs). Agents are updated one after the other, so an entry can be missing for a while. Then healthySince and imageLocal say nothing.
+     * What the agent of the acting manager can do with services beyond its first version, by name: compare (compareService), existing-secret (a secret file without content), healthy-since and image-here (the fields of the result; and a version is made from an image that the node has when the registry does not give it), live (live of a service, and changedAt of a node), service-directories (managed /srv/<project>/<component>/<name> directories on services), service-logs (getServiceLogs). Agents are updated one after the other, so an entry can be missing for a while. Then healthySince and imageLocal say nothing.
      */
     abilities: Array<string>;
     /**
@@ -4841,6 +5305,14 @@ export type ManagedImage = {
     repository: string;
     tag: string;
     digest: string | null;
+    /**
+     * Every tag of the image, as a full name: registry.example.org/qits/example:1. repository and tag are one of them. Left out when it has none, and by an agent from before nodes-154 in its report.
+     */
+    tags?: Array<string>;
+    /**
+     * Every digest of the image, as a full name: registry.example.org/qits/example@sha256:... digest is that of one of them. Left out when it has none, and by an agent from before nodes-154 in its report.
+     */
+    digests?: Array<string>;
     sizeBytes: number;
     createdAt: string | null;
     /**
@@ -4876,6 +5348,14 @@ export type NodeConfigList = {
 };
 
 export type NodeImageList = {
+    /**
+     * When the agent last looked at its Docker with success, by the clock of the machine: the images are those of then. For an agent that does not say it, the older of its last report with the list and the last look of its clean-up. Null: there is no list yet, so nobody knows what the node has. With a time and no images it has none.
+     */
+    lookedAt: string | null;
+    /**
+     * Not null: the node was removed then, and these are the images that its machine had. They are told for 24 hours.
+     */
+    removedAt: string | null;
     images: Array<ManagedImage>;
 };
 
@@ -4891,6 +5371,10 @@ export type NodeVolumeList = {
  * The platform's images, volumes, configs and secrets on a node, as its agent last saw them. Nothing of somebody else is in it, and a secret has only its name.
  */
 export type ReportedManaged = {
+    /**
+     * When the agent began the look that found this, by the clock of the machine. Without it the agent is from before nodes-154.
+     */
+    lookedAt?: string | null;
     images: Array<ManagedImage>;
     volumes: Array<ManagedVolume>;
     configs: Array<ManagedConfig>;
@@ -5041,6 +5525,10 @@ export type WantedList = {
      * Terminals that a person opened and whose agent stream is waiting to connect. Only for an agent that has the ability terminal. Left out: none.
      */
     terminals?: Array<WantedTerminal>;
+    /**
+     * Somebody looks at what containers use (nodes-153): until then the agent reports it every 5 s too, with live. Left out: nobody does.
+     */
+    watchUntil?: string;
 };
 
 export type WantedCleanup = {
@@ -5094,6 +5582,14 @@ export type WantedDirectory = {
      * Docker makes the source when it is missing. Without it a missing source fails the container.
      */
     create: boolean;
+    /**
+     * True when the directory was requested by name under /srv/<project>/<component>/<name> and the agent creates it with O_NOFOLLOW and initial ownership.
+     */
+    managed?: boolean;
+    /**
+     * True when the agent writes CACHEDIR.TAG inside the directory.
+     */
+    cache?: boolean;
 };
 
 /**
@@ -5216,19 +5712,35 @@ export type WantedShare = {
     network: string;
     subnet: string;
     /**
-     * TCP.
+     * Open-to-all TCP ports.
      */
     ports: Array<number>;
+    /**
+     * TCP ports that only named nodes may reach. Left out when none.
+     */
+    restrictedPorts?: Array<number>;
     dns: string | null;
+};
+
+export type OwnRestrictedPort = {
+    port: number;
+    /**
+     * The VPN addresses of the joined named nodes that may reach this port.
+     */
+    nodes: Array<string>;
 };
 
 export type OwnShare = {
     network: string;
     subnet: string;
     /**
-     * TCP.
+     * Open-to-all TCP ports.
      */
     ports: Array<number>;
+    /**
+     * TCP ports that only named nodes may reach, with the VPN addresses of joined named nodes. Left out when none.
+     */
+    restrictedPorts?: Array<OwnRestrictedPort>;
     dns: string | null;
     /**
      * The addresses of the nodes that are to use it. The agent lets no other node in.
@@ -5332,6 +5844,78 @@ export type GetAgentProgramResponses = {
 
 export type GetAgentProgramResponse = GetAgentProgramResponses[keyof GetAgentProgramResponses];
 
+export type GetAgentProgramByVersionData = {
+    body?: never;
+    path: {
+        version: string;
+        platform: 'linux-amd64' | 'linux-arm64';
+    };
+    query?: never;
+    url: '/join/nodes-agent/{version}/{platform}';
+};
+
+export type GetAgentProgramByVersionErrors = {
+    /**
+     * Unknown platform, invalid version, unreferenced version, or version pruned from qits-artifacts
+     */
+    404: unknown;
+    /**
+     * rate-limited: too many downloads, try again after Retry-After
+     */
+    429: Problem;
+    /**
+     * unavailable: qits-artifacts or the database cannot be reached
+     */
+    503: Problem;
+};
+
+export type GetAgentProgramByVersionError = GetAgentProgramByVersionErrors[keyof GetAgentProgramByVersionErrors];
+
+export type GetAgentProgramByVersionResponses = {
+    /**
+     * The program. Served from memory when it matches the running release, else streamed from qits-artifacts if referenced by a stored join script.
+     */
+    200: Blob | File;
+};
+
+export type GetAgentProgramByVersionResponse = GetAgentProgramByVersionResponses[keyof GetAgentProgramByVersionResponses];
+
+export type GetPublicIngressProgramData = {
+    body?: never;
+    path: {
+        version: string;
+        file: 'linux-amd64' | 'linux-arm64' | 'linux-amd64.sig' | 'linux-arm64.sig';
+    };
+    query?: never;
+    url: '/join/public-ingress/{version}/{file}';
+};
+
+export type GetPublicIngressProgramErrors = {
+    /**
+     * Unknown file, invalid version, version not pinned by an active invitation, or absent in qits-artifacts
+     */
+    404: unknown;
+    /**
+     * rate-limited: too many downloads, try again after Retry-After
+     */
+    429: Problem;
+    /**
+     * unavailable: qits-artifacts or the database cannot be reached
+     */
+    503: Problem;
+};
+
+export type GetPublicIngressProgramError = GetPublicIngressProgramErrors[keyof GetPublicIngressProgramErrors];
+
+export type GetPublicIngressProgramResponses = {
+    /**
+     * The binary or detached Ed25519 signature streamed from qits-artifacts.
+     */
+    200: Blob | File;
+};
+
+export type GetPublicIngressProgramResponse = GetPublicIngressProgramResponses[keyof GetPublicIngressProgramResponses];
+
 export type GetJoinScriptData = {
     body?: never;
     path?: never;
@@ -5351,6 +5935,35 @@ export type GetJoinScriptError = GetJoinScriptErrors[keyof GetJoinScriptErrors];
 export type GetJoinScriptResponses = {
     /**
      * The script
+     */
+    200: unknown;
+};
+
+export type GetJoinScriptByHashData = {
+    body?: never;
+    path: {
+        sha256: string;
+    };
+    query?: never;
+    url: '/join/sh/{sha256}';
+};
+
+export type GetJoinScriptByHashErrors = {
+    /**
+     * Malformed or unknown script SHA-256
+     */
+    404: unknown;
+    /**
+     * unavailable: the database cannot be reached
+     */
+    503: Problem;
+};
+
+export type GetJoinScriptByHashError = GetJoinScriptByHashErrors[keyof GetJoinScriptByHashErrors];
+
+export type GetJoinScriptByHashResponses = {
+    /**
+     * The stored script
      */
     200: unknown;
 };
@@ -5498,6 +6111,90 @@ export type CreateNodeResponses = {
 
 export type CreateNodeResponse = CreateNodeResponses[keyof CreateNodeResponses];
 
+export type CreatePublicEndpointData = {
+    body: CreatePublicEndpointRequest;
+    path?: never;
+    query?: never;
+    url: '/nodes/api/public-endpoints';
+};
+
+export type CreatePublicEndpointErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * name-taken, too-many-gateways, or outside-unavailable
+     */
+    409: Problem;
+    /**
+     * unavailable: no signed release, management CA, or daemon signing keys are available
+     */
+    503: Problem;
+};
+
+export type CreatePublicEndpointError = CreatePublicEndpointErrors[keyof CreatePublicEndpointErrors];
+
+export type CreatePublicEndpointResponses = {
+    /**
+     * The created public-endpoint node and one-time enrollment credentials
+     */
+    201: PublicEndpointInvitation;
+};
+
+export type CreatePublicEndpointResponse = CreatePublicEndpointResponses[keyof CreatePublicEndpointResponses];
+
+export type PinPublicEndpointData = {
+    body: PinPublicEndpointRequest;
+    path: {
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/public-endpoints/{node}/pin';
+};
+
+export type PinPublicEndpointErrors = {
+    /**
+     * invalid-request: malformed certDer or hmac
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles, or hmac-mismatch
+     */
+    403: Problem;
+    /**
+     * unknown-node
+     */
+    404: Problem;
+    /**
+     * not-a-public-endpoint or enrollment-not-open
+     */
+    409: Problem;
+};
+
+export type PinPublicEndpointError = PinPublicEndpointErrors[keyof PinPublicEndpointErrors];
+
+export type PinPublicEndpointResponses = {
+    /**
+     * The pinned public-endpoint node
+     */
+    200: Node;
+};
+
+export type PinPublicEndpointResponse = PinPublicEndpointResponses[keyof PinPublicEndpointResponses];
+
 export type ListNodeResourcesData = {
     body?: never;
     path?: never;
@@ -5604,6 +6301,10 @@ export type RemoveNodeErrors = {
      * unknown-node: no target of that name or id is known
      */
     404: Problem;
+    /**
+     * public-endpoint-unsupported: not supported on this node kind
+     */
+    409: Problem;
 };
 
 export type RemoveNodeError = RemoveNodeErrors[keyof RemoveNodeErrors];
@@ -5777,6 +6478,10 @@ export type RevokeJoinTokenErrors = {
      * unknown-node: no target of that name or id is known
      */
     404: Problem;
+    /**
+     * public-endpoint-unsupported: not supported on this node kind
+     */
+    409: Problem;
 };
 
 export type RevokeJoinTokenError = RevokeJoinTokenErrors[keyof RevokeJoinTokenErrors];
@@ -5865,6 +6570,10 @@ export type PutAllowedPortsErrors = {
      * unknown-node: no target of that name or id is known
      */
     404: Problem;
+    /**
+     * public-endpoint-unsupported: not supported on this node kind
+     */
+    409: Problem;
 };
 
 export type PutAllowedPortsError = PutAllowedPortsErrors[keyof PutAllowedPortsErrors];
@@ -6017,6 +6726,10 @@ export type PutMemoryLimitErrors = {
      * unknown-node: no target of that name or id is known
      */
     404: Problem;
+    /**
+     * public-endpoint-unsupported: not supported on this node kind
+     */
+    409: Problem;
 };
 
 export type PutMemoryLimitError = PutMemoryLimitErrors[keyof PutMemoryLimitErrors];
@@ -6055,6 +6768,10 @@ export type DeleteUsableMemoryErrors = {
      * unknown-node: no target of that name or id is known
      */
     404: Problem;
+    /**
+     * public-endpoint-unsupported: not supported on this node kind
+     */
+    409: Problem;
 };
 
 export type DeleteUsableMemoryError = DeleteUsableMemoryErrors[keyof DeleteUsableMemoryErrors];
@@ -6097,6 +6814,10 @@ export type PutUsableMemoryErrors = {
      * unknown-node: no target of that name or id is known
      */
     404: Problem;
+    /**
+     * public-endpoint-unsupported: not supported on this node kind
+     */
+    409: Problem;
 };
 
 export type PutUsableMemoryError = PutUsableMemoryErrors[keyof PutUsableMemoryErrors];
@@ -6181,6 +6902,10 @@ export type PutAllotmentsStateErrors = {
      * unknown-node: no target of that name or id is known
      */
     404: Problem;
+    /**
+     * public-endpoint-unsupported: not supported on this node kind
+     */
+    409: Problem;
 };
 
 export type PutAllotmentsStateError = PutAllotmentsStateErrors[keyof PutAllotmentsStateErrors];
@@ -6223,6 +6948,10 @@ export type DeleteAllotmentErrors = {
      * unknown-node: no target of that name or id is known
      */
     404: Problem;
+    /**
+     * public-endpoint-unsupported: not supported on this node kind
+     */
+    409: Problem;
 };
 
 export type DeleteAllotmentError = DeleteAllotmentErrors[keyof DeleteAllotmentErrors];
@@ -6269,6 +6998,10 @@ export type PutAllotmentErrors = {
      * unknown-node: no target of that name or id is known
      */
     404: Problem;
+    /**
+     * public-endpoint-unsupported: not supported on this node kind
+     */
+    409: Problem;
 };
 
 export type PutAllotmentError = PutAllotmentErrors[keyof PutAllotmentErrors];
@@ -6307,6 +7040,10 @@ export type EndNodeMaintenanceErrors = {
      * unknown-node: no target of that name or id is known
      */
     404: Problem;
+    /**
+     * public-endpoint-unsupported: not supported on this node kind
+     */
+    409: Problem;
 };
 
 export type EndNodeMaintenanceError = EndNodeMaintenanceErrors[keyof EndNodeMaintenanceErrors];
@@ -6387,6 +7124,10 @@ export type PutNodeMaintenanceErrors = {
      * unknown-node: no target of that name or id is known
      */
     404: Problem;
+    /**
+     * public-endpoint-unsupported: not supported on this node kind
+     */
+    409: Problem;
 };
 
 export type PutNodeMaintenanceError = PutNodeMaintenanceErrors[keyof PutNodeMaintenanceErrors];
@@ -6467,6 +7208,10 @@ export type AddMaintenanceScheduleErrors = {
      * unknown-node: no target of that name or id is known
      */
     404: Problem;
+    /**
+     * public-endpoint-unsupported: not supported on this node kind
+     */
+    409: Problem;
 };
 
 export type AddMaintenanceScheduleError = AddMaintenanceScheduleErrors[keyof AddMaintenanceScheduleErrors];
@@ -6509,6 +7254,10 @@ export type RemoveMaintenanceScheduleErrors = {
      * unknown-node: no target of that name or id is known; unknown-schedule: the node has no such recurring window
      */
     404: Problem;
+    /**
+     * public-endpoint-unsupported: not supported on this node kind
+     */
+    409: Problem;
 };
 
 export type RemoveMaintenanceScheduleError = RemoveMaintenanceScheduleErrors[keyof RemoveMaintenanceScheduleErrors];
@@ -6606,6 +7355,10 @@ export type PutProxyErrors = {
      * unknown-node: no target of that name or id is known
      */
     404: Problem;
+    /**
+     * public-endpoint-unsupported: not supported on this node kind
+     */
+    409: Problem;
 };
 
 export type PutProxyError = PutProxyErrors[keyof PutProxyErrors];
@@ -6790,6 +7543,10 @@ export type PutShareUploadLimitErrors = {
      * unknown-node: no target of that name or id is known; no-share: the node shares no network
      */
     404: Problem;
+    /**
+     * public-endpoint-unsupported: not supported on this node kind
+     */
+    409: Problem;
 };
 
 export type PutShareUploadLimitError = PutShareUploadLimitErrors[keyof PutShareUploadLimitErrors];
@@ -7179,6 +7936,53 @@ export type ListCleanupsResponses = {
 };
 
 export type ListCleanupsResponse = ListCleanupsResponses[keyof ListCleanupsResponses];
+
+export type GetNodeDiskHistoryData = {
+    body?: never;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: {
+        /**
+         * How many hours back, 1 to 240. Default 24.
+         */
+        hours?: number;
+    };
+    url: '/nodes/api/nodes/{node}/disk-history';
+};
+
+export type GetNodeDiskHistoryErrors = {
+    /**
+     * invalid-request: hours is no whole number from 1 to 240
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no such target
+     */
+    404: Problem;
+};
+
+export type GetNodeDiskHistoryError = GetNodeDiskHistoryErrors[keyof GetNodeDiskHistoryErrors];
+
+export type GetNodeDiskHistoryResponses = {
+    /**
+     * The node's points, oldest first; none when it sent nothing in that time
+     */
+    200: NodeDiskHistory;
+};
+
+export type GetNodeDiskHistoryResponse = GetNodeDiskHistoryResponses[keyof GetNodeDiskHistoryResponses];
 
 export type GetNodeCleanupData = {
     body?: never;
@@ -7634,7 +8438,7 @@ export type CreateJoinTokenErrors = {
      */
     409: Problem;
     /**
-     * system-unavailable: the node is not known here, and qits-system cannot be asked whether it has a new target of this name. With create it is not needed
+     * system-unavailable: the node is not known here, and qits-system cannot be asked whether it has a new target of this name (with create it is not needed); unavailable: no release of the agent has been read yet (Retry-After: 60)
      */
     503: Problem;
 };
@@ -8284,6 +9088,34 @@ export type StreamLiveResponses = {
 
 export type StreamLiveResponse = StreamLiveResponses[keyof StreamLiveResponses];
 
+export type StreamUseData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/nodes/api/use/live';
+};
+
+export type StreamUseErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles (no body), or the page is of another origin (one line of plain text)
+     */
+    403: unknown;
+    /**
+     * invalid-request: this is only a WebSocket
+     */
+    426: Problem;
+    /**
+     * unavailable: 256 connections are open, or 16 of the caller. Try again
+     */
+    503: Problem;
+};
+
+export type StreamUseError = StreamUseErrors[keyof StreamUseErrors];
+
 export type ListContainersData = {
     body?: never;
     path?: never;
@@ -8695,6 +9527,57 @@ export type GetContainerLogsResponses = {
 
 export type GetContainerLogsResponse = GetContainerLogsResponses[keyof GetContainerLogsResponses];
 
+export type GetContainerUsageData = {
+    body?: never;
+    path: {
+        /**
+         * Its id, a UUID.
+         */
+        container: string;
+    };
+    query?: {
+        /**
+         * Include only points at or after this RFC3339 timestamp.
+         */
+        from?: string;
+        /**
+         * Include only points at or before this RFC3339 timestamp.
+         */
+        to?: string;
+    };
+    url: '/nodes/api/containers/{container}/usage';
+};
+
+export type GetContainerUsageErrors = {
+    /**
+     * invalid-request: invalid container UUID or time range
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles, or other-container: another service requested this container
+     */
+    403: Problem;
+    /**
+     * unknown-container: none has this id, or its usage series expired
+     */
+    404: Problem;
+};
+
+export type GetContainerUsageError = GetContainerUsageErrors[keyof GetContainerUsageErrors];
+
+export type GetContainerUsageResponses = {
+    /**
+     * The container's usage series, oldest point first
+     */
+    200: ContainerUsageSeries;
+};
+
+export type GetContainerUsageResponse = GetContainerUsageResponses[keyof GetContainerUsageResponses];
+
 export type ListOrphansData = {
     body?: never;
     path?: never;
@@ -8836,15 +9719,15 @@ export type CompareServiceErrors = {
      */
     401: unknown;
     /**
-     * The caller has none of the roles
+     * directory-refused: the request names a project or /srv bind that the caller may not mount, or a /srv bind with fewer than three segments below /srv. A caller with none of the roles gets a 403 too, from the check of its token, with another body
      */
-    403: unknown;
+    403: Problem;
     /**
      * unknown-swarm, or unknown-node: the request names one that is not known
      */
     404: Problem;
     /**
-     * agent-too-old: the agent of the acting manager cannot compare yet: it is updated by itself; too-large: the definitions in this swarm are together larger than its agent reads beside another one; swarm-away: the request has secrets, and the acting manager has never reported a key for them
+     * agent-too-old: the agent of the acting manager cannot compare yet or does not support service directories yet: it is updated by itself; too-large: the definitions in this swarm are together larger than its agent reads beside another one; swarm-away: the request has secrets, and the acting manager has never reported a key for them
      */
     409: Problem;
     /**
@@ -8974,15 +9857,15 @@ export type PutServiceErrors = {
      */
     401: unknown;
     /**
-     * The caller has none of the roles
+     * directory-refused: the request names a project or /srv bind that the caller may not mount, or a /srv bind with fewer than three segments below /srv. A caller with none of the roles gets a 403 too, from the check of its token, with another body
      */
-    403: unknown;
+    403: Problem;
     /**
      * unknown-swarm, or unknown-node: the request names one that is not known
      */
     404: Problem;
     /**
-     * update-running: the generation before has begun and has no result yet, or it is a takeover that is not done; name-taken: another service here has the name in this swarm; name-fixed: the name or the swarm of a service cannot change; swarm-away: the request has secrets, and no manager of the swarm has ever reported a key for them; too-large: the definitions in this swarm are together larger than its agent reads; no-space: the allotment of the service that requests it has not so much memory left on the node, for more than this service had before; no-memory-limit: it needs memoryMb on a node whose allotments apply; ended: it is removed or handed back
+     * update-running: the generation before has begun and has no result yet, or it is a takeover that is not done; name-taken: another service here has the name in this swarm; name-fixed: the name or the swarm of a service cannot change; swarm-away: the request has secrets, and no manager of the swarm has ever reported a key for them; too-large: the definitions in this swarm are together larger than its agent reads; no-space: the allotment of the service that requests it has not so much memory left on the node, for more than this service had before; no-memory-limit: it needs memoryMb on a node whose allotments apply; ended: it is removed or handed back; directory-in-use: another active service in this swarm mounts the same /srv/<project>/<component>/<name> directory without both setting shared: true; agent-too-old: the acting manager does not support service directories yet
      */
     409: Problem;
 };

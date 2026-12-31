@@ -89,7 +89,8 @@ describe('OpenIssues', () => {
       title,
       description,
     });
-    await settle();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await fixture.whenStable();
     fixture.detectChanges();
     return { fixture, http, element: fixture.nativeElement as HTMLElement };
   }
@@ -97,11 +98,27 @@ describe('OpenIssues', () => {
   it("draws the project's work ids in the description as references (qits-1898)", async () => {
     const { element } = await render('Retry once qits-5 is released.');
     await settle();
-    const ref = element.querySelector('li p qits-work-ref');
+    const ref = element.querySelector('li app-issue-description qits-work-ref');
     expect(ref?.textContent?.trim()).toBe('qits-5');
-    expect(element.querySelector('li p')?.textContent?.trim()).toBe(
-      'Retry once qits-5 is released.',
+    expect(
+      element.querySelector('li app-issue-description ui-markdown > div')?.textContent?.trim(),
+    ).toBe('Retry once qits-5 is released.');
+    expect(element.querySelector('li > p')).toBeNull();
+    expect(asked).toEqual([['qits', ['qits-5']]]);
+  });
+
+  it('renders Markdown links, inline code, and logical references in the description (qits-6042)', async () => {
+    const { element } = await render(
+      'Open [Agent configuration](/agent-configuration) or run `qits workspaces sign-in --harness claude --renew` after qits-5 for @desk.',
     );
+    const desc = element.querySelector('li app-issue-description')!;
+    const link = desc.querySelector<HTMLAnchorElement>('a[href="/agent-configuration"]');
+    expect(link?.textContent).toBe('Agent configuration');
+    expect(desc.querySelector('code')?.textContent).toBe(
+      'qits workspaces sign-in --harness claude --renew',
+    );
+    expect(desc.querySelector('qits-work-ref')?.textContent?.trim()).toBe('qits-5');
+    expect(desc.querySelector('qits-text-ref a')?.getAttribute('href')).toBe('/desk');
     expect(asked).toEqual([['qits', ['qits-5']]]);
   });
 

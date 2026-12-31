@@ -253,13 +253,13 @@ export type ReleaseRequestPlacesDto = {
 };
 
 /**
- * Where a release request or a step stands in the order the platform runs work (qits-3953). group: RUNNING (a step of it runs now), NEXT (a step waits at qits-system for a target or release memory, or for its turn on the target), WAITING (it waits for something else: its pipeline's earlier step, the object store, a request ahead of it, approval), STOPPED (it does not move by itself: a request that is REJECTED, CONFLICTED, SOURCE_MISSING or FAILED and not tried again, qits-4976; or a step, qits-3973, that has not started, whose request does not move by itself — REJECTED, CONFLICTED, SOURCE_MISSING, FAILED or ended — and before which nothing of its pipeline runs or asks for its lease; reason names the request's state and detail. A push folds the request again and makes new steps; a QA rerun or an approval moves it on), FINISHED (ended). The list reads answer in this order: RUNNING, then NEXT in the scheduler's order (qits-system grants release leases by the request's priority, then the run that started first, then the oldest ask: qits-3950, qits-3961), then WAITING, then STOPPED, then FINISHED newest first. position counts from 1 in NEXT across the whole answer, else null. predictedStartAt and predictedFinishAt come from the median duration of the last five good runs of the same step of the same repository; null when there is no such run.
+ * Where a release request or a step stands in the order the platform runs work (qits-3953). group: RUNNING (a step of it runs now), NEXT (a step waits for a node or its memory, or for its turn on the node), WAITING (it waits for something else: its pipeline's earlier step, the object store, a request ahead of it, approval), STOPPED (it does not move by itself: a request that is REJECTED, CONFLICTED, SOURCE_MISSING or FAILED and not tried again, qits-4976; or a step, qits-3973, that has not started, whose request does not move by itself — REJECTED, CONFLICTED, SOURCE_MISSING, FAILED or ended — and before which nothing of its pipeline runs or asks for its memory; reason names the request's state and detail. A push folds the request again and makes new steps; a QA rerun or an approval moves it on), FINISHED (ended). The list reads answer in this order: RUNNING, then NEXT in the scheduler's order (memory is given by the request's priority, then the run that started first, then the oldest ask: qits-3950, qits-3961), then WAITING, then STOPPED, then FINISHED newest first. position counts from 1 in NEXT across the whole answer, else null. predictedStartAt and predictedFinishAt come from the median duration of the last five good runs of the same step of the same repository; null when there is no such run.
  */
 export type ReleaseQueueDto = {
     group: 'RUNNING' | 'NEXT' | 'WAITING' | 'STOPPED' | 'FINISHED';
     position: number | null;
     /**
-     * Why it is not running: the lease's wait (for example 'target workstation has 4000 of 10000 MB free'), the step it waits for, or the request's gate. Null while it runs and once it ended.
+     * Why it is not running: what it waits for on its node (its memory, for example), the step it waits for, or the request's gate. Null while it runs and once it ended.
      */
     reason: string | null;
     predictedStartAt: string | null;
@@ -267,11 +267,11 @@ export type ReleaseQueueDto = {
 };
 
 /**
- * Where an open release request runs and what it does there (qits-3961). Flat: every field a value or null; every field is null once the request ended. The node is the qits-system target that holds its work volume, else the one its running step or container runs on. While a step runs, wait is null and phase, step and since name it; while the request waits, wait is the kind of what it waits for and detail says it, and phase and step name the step that waits, if one does. While a release image builds, step names that build and stepRunId the publish artifacts step that waits for it, whose log read answers the build's log (qits-5234). wait: MEMORY (release memory on waitNode, or on any node when it is null), NODE (a node to hold its volume, place its container or start its command), BUILDER (an image builder), PREPARER (its node's preparer), TURN (its turn in the scheduler's queue), STEP (the step before it), REQUEST (a request it is queued behind), FOLD, SOURCES (a source conflicts or is missing), BUILD (its build has not started), GATE (a gate pending or failed), UPSTREAM (an upstream request in flight), APPROVAL (a person), RELEASE, DEPLOY, PUSH (a push or rerun after a failure), RETRY (a failed release tried again).
+ * Where an open release request runs and what it does there (qits-3961). Flat: every field a value or null; every field is null once the request ended. The node is the one that holds its work volume, else the one its running step or container runs on. While a step runs, wait is null and phase, step and since name it; while the request waits, wait is the kind of what it waits for and detail says it, and phase and step name the step that waits, if one does. While a release image builds, step names that build and stepRunId the publish artifacts step that waits for it, whose log read answers the build's log (qits-5234). wait: MEMORY (release memory on waitNode, or on any node when it is null), NODE (a node to hold its volume, place its container or start its command), BUILDER (an image builder), PREPARER (its node's preparer), TURN (its turn in the scheduler's queue), STEP (the step before it), REQUEST (a request it is queued behind), FOLD, SOURCES (a source conflicts or is missing), BUILD (its build has not started), GATE (a gate pending or failed), UPSTREAM (an upstream request in flight), APPROVAL (a person), RELEASE, DEPLOY, PUSH (a push or rerun after a failure), RETRY (a failed release tried again).
  */
 export type ReleasePlacementDto = {
     /**
-     * The target's name at qits-system; null when not placed or not known.
+     * The node's name; null when not placed or not known.
      */
     node: string | null;
     /**
@@ -279,11 +279,11 @@ export type ReleasePlacementDto = {
      */
     volume: ReleaseVolumeState | null;
     /**
-     * Its live container's lease at qits-system.
+     * Its live container's id at nodes-control.
      */
     containerId: string | null;
     /**
-     * That lease's state (QUEUED, GRANTED, RUNNING, ENDING, …); null when it has none or qits-system did not answer.
+     * That container's state (QUEUED, GRANTED, RUNNING, ENDING, …); null when it has none or its state is not known.
      */
     containerState: string | null;
     /**
@@ -375,7 +375,7 @@ export type CancelReleaseStep = {
 };
 
 /**
- * One step run with its request, repository and place in the queue (qits-3953). memoryMb is what its lease asks for, memoryHeldMb what it holds now (memoryMb while it runs, else 0). durationSeconds is finished minus started, or now minus started while it runs. expectedSeconds is the median of the last five good runs of the same step of the same repository.
+ * One step run with its request, repository and place in the queue (qits-3953). memoryMb is what it asks for, memoryHeldMb what it holds now (memoryMb while it runs, else 0). durationSeconds is finished minus started, or now minus started while it runs. expectedSeconds is the median of the last five good runs of the same step of the same repository.
  */
 export type ReleaseProjectStepRunDto = {
     id: number;
@@ -416,7 +416,7 @@ export type ReleaseProjectStepRunDto = {
     attempt: number;
     queue: ReleaseQueueDto;
     /**
-     * The target's name as qits-system names it; null when not placed or not known.
+     * The node's name; null when not placed or not known.
      */
     targetName: string | null;
     memoryMb: number | null;
@@ -467,7 +467,7 @@ export type ReleaseNodeDto = {
      */
     node: string;
     /**
-     * Who gives a new release request its containers there: qits-system as leases, or nodes-control.
+     * Who gives a release request its containers there: always NODES_CONTROL. QITS_SYSTEM is of older answers (qits-6002).
      */
     home: 'QITS_SYSTEM' | 'NODES_CONTROL';
     /**
@@ -475,7 +475,7 @@ export type ReleaseNodeDto = {
      */
     takesRequests: boolean;
     /**
-     * Why it takes none; null while it takes one. AWAY: it is not there, or takes no container now. NOT_OFFERED: it has no memory for releases. FULL: its requests, or its memory, leave no room. BUSY: its CPUs or its disk are overloaded, or, at qits-system, its memory or its CPUs take no more. UNKNOWN: a figure that decides it is not known or too old, which never counts as room.
+     * Why it takes none; null while it takes one. AWAY: it is not there, or takes no container now. NOT_OFFERED: it is not on the list of nodes for releases, or has no memory for them. FULL: its requests, or its memory, leave no room. BUSY: its CPUs or its disk are overloaded or its work waits for them, while release requests are at work there, or its load does not show yet those that began just now. UNKNOWN: a figure that decides it is not known or too old, which never counts as room.
      */
     reason: 'AWAY' | 'QUARANTINED' | 'MAINTENANCE' | 'NOT_OFFERED' | 'FULL' | 'BUSY' | 'UNKNOWN' | null;
     /**
@@ -483,7 +483,7 @@ export type ReleaseNodeDto = {
      */
     detail: string | null;
     /**
-     * The release requests that have a place there now, of both homes, those that wait there for memory included.
+     * The release requests that have a place there now, those that wait there for memory included.
      */
     running: number;
     /**
@@ -491,13 +491,98 @@ export type ReleaseNodeDto = {
      */
     waiting: number;
     /**
-     * About how many it has room for at once, those that run included; 0 while it takes none however few run (AWAY, QUARANTINED, MAINTENANCE, NOT_OFFERED, UNKNOWN). At qits-system a fixed number; at nodes-control those that run and those that its free memory still fits.
+     * About how many it has room for at once, those that run included; 0 while it takes none however few run (AWAY, QUARANTINED, MAINTENANCE, NOT_OFFERED, UNKNOWN). Those that run and those that its free memory still fits.
      */
     atMost: number;
     /**
-     * About how many more it takes now. At qits-system what its placement would admit; at nodes-control the free memory that this service may use there, less what the requests there are still expected to take, by the memory of a typical request.
+     * About how many more it takes now. The free memory that this service may use there, less what the requests there are still expected to take, by the memory of a typical request.
      */
     fits: number;
+};
+
+export type ImageBuildersDto = {
+    builders: Array<ImageBuilderDto>;
+};
+
+/**
+ * The shared image builder of one node (qits-5760): a BuildKit in which the image builds of all release requests there run, and share what they have in common.
+ */
+export type ImageBuilderDto = {
+    /**
+     * The node's name.
+     */
+    node: string;
+    /**
+     * Whether the node is switched on. A builder that is switched off stays until its last build ended, and then goes from the list.
+     */
+    on: boolean;
+    /**
+     * Whether new image builds of the node start in it now. Else they go where they went before the node was switched on.
+     */
+    usable: boolean;
+    /**
+     * The container's state at nodes-control: waiting, pulling, starting, running, stopped, exited, failed, node-away, …; empty before it was requested.
+     */
+    state: string;
+    /**
+     * What is wrong with it, or why it is not there yet; empty when nothing is.
+     */
+    detail: string;
+    /**
+     * Its memory in MiB, which all builds in it share. It counts for this service on the node for as long as the builder is there.
+     */
+    memoryMb: number;
+    /**
+     * The image builds that run in it now.
+     */
+    builds: number;
+    /**
+     * When its store was last cleaned.
+     */
+    cleanedAt: string | null;
+    /**
+     * What the last clean-up did, or why it did nothing.
+     */
+    cleaned: string;
+    /**
+     * When the setting was last changed.
+     */
+    changedAt: string;
+    changedBy: string;
+};
+
+export type ImageBuilderRequest = {
+    /**
+     * The builder's memory in MiB. Left out: as it is, and 6144 for a node that is switched on for the first time.
+     */
+    memoryMb?: number | null;
+};
+
+export type PlacementNodesDto = {
+    nodes: Array<PlacementNodeDto>;
+};
+
+/**
+ * A node whose new release requests get their containers from nodes-control (qits-5342).
+ */
+export type PlacementNodeDto = {
+    /**
+     * Its place in the list, from 1.
+     */
+    position: number;
+    /**
+     * The node's name.
+     */
+    name: string;
+    addedAt: string;
+    addedBy: string;
+};
+
+export type PlacementNodesRequest = {
+    /**
+     * The nodes, by their names at nodes-control. Empty or left out: no node takes a release, and every request that has no place yet waits.
+     */
+    nodes?: Array<string>;
 };
 
 export type ReleasePreparersDto = {
@@ -509,16 +594,16 @@ export type ReleasePreparersDto = {
  */
 export type ReleasePreparerDto = {
     /**
-     * The target's name as qits-system names it; null when the target is gone or not known.
+     * The node's name; null when the target is gone or not known.
      */
     targetName: string | null;
     leaseId: string;
     /**
-     * The lease's state at qits-system: QUEUED, GRANTED, RUNNING, ENDING, …
+     * The container's state: QUEUED, GRANTED, RUNNING, ENDING, …
      */
     state: string;
     /**
-     * Why it is in that state, as qits-system says it.
+     * Why it is in that state.
      */
     detail: string | null;
     /**
@@ -585,7 +670,7 @@ export type ReleasePreparerCommandDto = {
 export type ReleaseStepLogPageDto = {
     stepRunId: number;
     /**
-     * Whole lines, bearers redacted. A lease's own log (an image build) leads each with docker's RFC 3339 timestamp; a command's log carries none.
+     * Whole lines, bearers redacted. A command's log carries no timestamps.
      */
     text: string;
     /**
@@ -708,7 +793,7 @@ export type ReleaseStepTestsDto = {
 };
 
 /**
- * One step run. memoryMb is the release memory its lease asks for (0 for a checkout or dependency step) and targetName the name of the target qits-system placed the lease on; both are null until the step asks for its lease, or is placed, and the name also when it is not known.
+ * One step run. memoryMb is the memory it asks for (0 for a checkout or dependency step) and targetName the name of its node; both are null until the step asks for its memory, or is placed, and the name also when it is not known.
  */
 export type ReleaseStepRunDto = {
     id: number;
@@ -891,7 +976,7 @@ export type ReleaseRequestCheckoutDto = ReleaseCheckoutDto & {
 export type ApiError = {
     message: string;
     /**
-     * The refusal's name, where callers tell it from others: NO_SUCH_RELEASE_REQUEST, NO_SUCH_STEP_RUN, NO_SUCH_TEST, TEST_REPORT_REPLACED, TEST_REPORT_PRUNED, GITHOST_UNAVAILABLE, or the signing key's sealing-key-missing, no-signing-key, signing-key-exists, signing-key-differs, confirm-mismatch, invalid-keystore.
+     * The refusal's name, where callers tell it from others: NO_SUCH_RELEASE_REQUEST, NO_SUCH_STEP_RUN, NO_SUCH_TEST, TEST_REPORT_REPLACED, TEST_REPORT_PRUNED, GITHOST_UNAVAILABLE, UNKNOWN_NODE, INVALID_MEMORY, NODES_UNAVAILABLE, or the signing key's sealing-key-missing, no-signing-key, active-signing-key, signing-key-exists, signing-key-differs, confirm-mismatch, invalid-keystore.
      */
     code?: string;
     /**
@@ -2215,6 +2300,36 @@ export type SigningKeyExportDto = {
     certificateSha256: string;
 };
 
+/**
+ * One Ed25519 daemon release-signing public key (qits-6018); never the private seed.
+ */
+export type DaemonSigningKeyDto = {
+    /**
+     * 64 lowercase hex characters of SHA-256 of the 32-byte raw Ed25519 public key.
+     */
+    fingerprint: string;
+    /**
+     * 44-character standard base64 of the 32-byte raw Ed25519 public key.
+     */
+    publicKey: string;
+    /**
+     * True for the single key currently used to sign new daemon releases.
+     */
+    active: boolean;
+    createdAt: string;
+    /**
+     * The principal name that generated the key ("system" when auto-bootstrapped).
+     */
+    createdBy: string;
+};
+
+/**
+ * Non-retired Ed25519 daemon release-signing public keys, active key first (qits-6018).
+ */
+export type DaemonSigningKeysDto = {
+    keys: Array<DaemonSigningKeyDto>;
+};
+
 export type SubmoduleChangesDto = {
     path: string;
     /**
@@ -2425,7 +2540,7 @@ export type ListReleaseNodesErrors = {
      */
     403: unknown;
     /**
-     * NODES_UNAVAILABLE: qits-system could not be read
+     * NODES_UNAVAILABLE: the nodes could not be read
      */
     503: ApiError;
 };
@@ -2458,7 +2573,7 @@ export type GetReleasePreparersErrors = {
      */
     403: unknown;
     /**
-     * PREPARERS_UNAVAILABLE: qits-system could not be read
+     * PREPARERS_UNAVAILABLE: the preparers could not be read
      */
     503: ApiError;
 };
@@ -2473,6 +2588,185 @@ export type GetReleasePreparersResponses = {
 };
 
 export type GetReleasePreparersResponse = GetReleasePreparersResponses[keyof GetReleasePreparersResponses];
+
+export type ListImageBuildersData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/release/api/image-builders';
+};
+
+export type ListImageBuildersErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListImageBuildersResponses = {
+    /**
+     * Every image builder as it is now.
+     */
+    200: ImageBuildersDto;
+};
+
+export type ListImageBuildersResponse = ListImageBuildersResponses[keyof ListImageBuildersResponses];
+
+export type DeleteImageBuilderData = {
+    body?: never;
+    path: {
+        /**
+         * The node's name, or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/release/api/image-builders/{node}';
+};
+
+export type DeleteImageBuilderErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed; also for the delivery desk of another project than the platform's
+     */
+    403: ApiError;
+};
+
+export type DeleteImageBuilderError = DeleteImageBuilderErrors[keyof DeleteImageBuilderErrors];
+
+export type DeleteImageBuilderResponses = {
+    /**
+     * Every image builder as it is now.
+     */
+    200: ImageBuildersDto;
+};
+
+export type DeleteImageBuilderResponse = DeleteImageBuilderResponses[keyof DeleteImageBuilderResponses];
+
+export type PutImageBuilderData = {
+    body: ImageBuilderRequest;
+    path: {
+        /**
+         * The node's name, or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/release/api/image-builders/{node}';
+};
+
+export type PutImageBuilderErrors = {
+    /**
+     * INVALID_MEMORY: memoryMb is not between 1024 and 1048576. Nothing changed.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed; also for the delivery desk of another project than the platform's
+     */
+    403: ApiError;
+    /**
+     * UNKNOWN_NODE: there is no node with that name. Nothing changed.
+     */
+    404: ApiError;
+    /**
+     * The body is too large
+     */
+    413: ApiError;
+    /**
+     * NODES_UNAVAILABLE: the nodes could not be read. Nothing changed.
+     */
+    503: ApiError;
+};
+
+export type PutImageBuilderError = PutImageBuilderErrors[keyof PutImageBuilderErrors];
+
+export type PutImageBuilderResponses = {
+    /**
+     * Every image builder as it is now.
+     */
+    200: ImageBuildersDto;
+};
+
+export type PutImageBuilderResponse = PutImageBuilderResponses[keyof PutImageBuilderResponses];
+
+export type ListPlacementNodesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/release/api/placement-nodes';
+};
+
+export type ListPlacementNodesErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type ListPlacementNodesResponses = {
+    /**
+     * The list as it is now.
+     */
+    200: PlacementNodesDto;
+};
+
+export type ListPlacementNodesResponse = ListPlacementNodesResponses[keyof ListPlacementNodesResponses];
+
+export type PutPlacementNodesData = {
+    body: PlacementNodesRequest;
+    path?: never;
+    query?: never;
+    url: '/release/api/placement-nodes';
+};
+
+export type PutPlacementNodesErrors = {
+    /**
+     * INVALID_PLACEMENT_NODES: a node that is named twice, that nodes-control does not have, or that has not joined; or this version cannot use nodes-control yet. Nothing changed.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed; also for the delivery desk of another project than the platform's
+     */
+    403: ApiError;
+    /**
+     * The body is too large
+     */
+    413: ApiError;
+    /**
+     * NODES_UNAVAILABLE: nodes-control could not be read. Nothing changed.
+     */
+    503: ApiError;
+};
+
+export type PutPlacementNodesError = PutPlacementNodesErrors[keyof PutPlacementNodesErrors];
+
+export type PutPlacementNodesResponses = {
+    /**
+     * The list as it is now.
+     */
+    200: PlacementNodesDto;
+};
+
+export type PutPlacementNodesResponse = PutPlacementNodesResponses[keyof PutPlacementNodesResponses];
 
 export type ListProjectReleaseStepsData = {
     body?: never;
@@ -2605,9 +2899,13 @@ export type ListProjectReleaseRequestsData = {
          */
         repository?: string;
         /**
-         * Only the requests this agent takes part in: it opened or joined them, or added a branch. The agent's id at qits-workspaces, or the name of a long-running agent, of any project. An agent that takes part in none, or that nobody knows, has an empty list. Not with last.
+         * Only the requests this agent takes part in: it opened or joined them, or added a branch. The agent's id at qits-workspaces, or the name of a long-running agent, of any project. An agent that takes part in none, or that nobody knows, has an empty list. Not with last or participant.
          */
         agent?: string;
+        /**
+         * Only the requests this participant takes part in: by stored principal (such as a user's qits-idp subject UUID). A participant that takes part in none has an empty list. Not with last or agent.
+         */
+        participant?: string;
         /**
          * true lists each repository's last release request instead: its open one, else its newest released one. Not with state.
          */
@@ -2671,9 +2969,13 @@ export type ListReleaseRequestsData = {
          */
         project?: Array<string>;
         /**
-         * Only the requests this agent takes part in: it opened or joined them, or added a branch. The agent's id at qits-workspaces, or the name of a long-running agent, of any project. An agent that takes part in none, or that nobody knows, has an empty list. Left out: every request.
+         * Only the requests this agent takes part in: it opened or joined them, or added a branch. The agent's id at qits-workspaces, or the name of a long-running agent, of any project. An agent that takes part in none, or that nobody knows, has an empty list. Left out: every request. Not with participant.
          */
         agent?: string;
+        /**
+         * Only the requests this participant takes part in: by stored principal (such as a user's qits-idp subject UUID). A participant that takes part in none has an empty list. Left out: every request. Not with agent.
+         */
+        participant?: string;
         /**
          * At most this many requests, the first of the list's order. Left out: every open one and the 200 newest ended ones.
          */
@@ -6248,6 +6550,108 @@ export type ExportSigningKeyResponses = {
 };
 
 export type ExportSigningKeyResponse = ExportSigningKeyResponses[keyof ExportSigningKeyResponses];
+
+export type GetDaemonSigningKeysData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/release/api/signing-keys/daemon';
+};
+
+export type GetDaemonSigningKeysErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+};
+
+export type GetDaemonSigningKeysResponses = {
+    /**
+     * OK
+     */
+    200: DaemonSigningKeysDto;
+};
+
+export type GetDaemonSigningKeysResponse = GetDaemonSigningKeysResponses[keyof GetDaemonSigningKeysResponses];
+
+export type RotateDaemonSigningKeyData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/release/api/signing-keys/daemon';
+};
+
+export type RotateDaemonSigningKeyErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * sealing-key-missing
+     */
+    503: ApiError;
+};
+
+export type RotateDaemonSigningKeyError = RotateDaemonSigningKeyErrors[keyof RotateDaemonSigningKeyErrors];
+
+export type RotateDaemonSigningKeyResponses = {
+    /**
+     * Created
+     */
+    201: DaemonSigningKeyDto;
+};
+
+export type RotateDaemonSigningKeyResponse = RotateDaemonSigningKeyResponses[keyof RotateDaemonSigningKeyResponses];
+
+export type RetireDaemonSigningKeyData = {
+    body?: never;
+    path: {
+        /**
+         * The key's 64-character lowercase hex SHA-256 fingerprint.
+         */
+        fingerprint: string;
+    };
+    query?: never;
+    url: '/release/api/signing-keys/daemon/{fingerprint}';
+};
+
+export type RetireDaemonSigningKeyErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * no-signing-key: unknown or already retired
+     */
+    404: ApiError;
+    /**
+     * active-signing-key: the active key cannot be retired; rotate first
+     */
+    409: ApiError;
+};
+
+export type RetireDaemonSigningKeyError = RetireDaemonSigningKeyErrors[keyof RetireDaemonSigningKeyErrors];
+
+export type RetireDaemonSigningKeyResponses = {
+    /**
+     * Retired
+     */
+    204: void;
+};
+
+export type RetireDaemonSigningKeyResponse = RetireDaemonSigningKeyResponses[keyof RetireDaemonSigningKeyResponses];
 
 export type PutStepReportData = {
     body: StepReport;

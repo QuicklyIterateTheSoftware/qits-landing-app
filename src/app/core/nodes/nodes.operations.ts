@@ -6,6 +6,7 @@ import {
   createDevice,
   createJoinToken,
   createNodeSwarm,
+  createPublicEndpoint,
   deleteAllotment,
   deleteDirectConnection,
   deleteMirrorReset,
@@ -66,6 +67,7 @@ import {
 import {
   ACTED_CONTAINER,
   CREATE_JOIN_TOKEN,
+  CREATE_PUBLIC_ENDPOINT,
   CREATED_DEVICE,
   DECIDED_SUGGESTION,
   DEFINED_DIRECT,
@@ -379,6 +381,21 @@ export const JOIN_TOKEN_CREATE = qitsOperation({
   method: 'POST',
   call: createJoinToken,
   consumes: CREATE_JOIN_TOKEN,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * Creates a public-endpoint node (201, qits-5995) without WireGuard, Docker or node agent, and
+ * returns its one-time install command (or SSH fallback when `outside` is false). Refusals: 400
+ * `invalid-request`, 403, 409 `name-taken` / `too-many-gateways` / `outside-unavailable`, 503
+ * `unavailable`.
+ */
+export const PUBLIC_ENDPOINT_CREATE = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'createPublicEndpoint',
+  method: 'POST',
+  call: createPublicEndpoint,
+  consumes: CREATE_PUBLIC_ENDPOINT,
   errorConsumes: NODES_REFUSAL,
 });
 

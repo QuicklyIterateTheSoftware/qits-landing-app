@@ -197,6 +197,26 @@ async function byAgents(): Promise<ReleaseRequestDto> {
   });
 }
 
+/**
+ * READY, asked for by a person stored by their qits-idp user UUID (resolved via `listUserSubjects`
+ * to their username and linked to `/people/:userId`).
+ */
+async function byPerson(): Promise<ReleaseRequestDto> {
+  const [request, people] = await Promise.all([
+    ready(),
+    goldenMaster<{ subject: string; username: string }[]>(
+      'an admin signed in to the CLI',
+      'listUserSubjects',
+      'qits-idp',
+    ),
+  ]);
+  const subject = people[0].subject;
+  return over(request, {
+    participants: [subject],
+    participantDetails: [{ name: subject, agentId: null }],
+  });
+}
+
 /** {@link deployHeld} let go by the same person. */
 const deployLetGo = async () =>
   over(await deployHeld(), { deployHold: false, deployHoldReason: null });
@@ -443,6 +463,8 @@ const LISTS = {
   'released base': async () => [over(await finalized(), { version: RELEASED_BASE })],
   /** {@link byAgents}. */
   'by agents': async () => [await byAgents()],
+  /** {@link byPerson}. */
+  'by person': async () => [await byPerson()],
   /** csa-rr-3 WITHDRAWN, csa-rr-2 RELEASED, csa-rr-1 FINALIZED. */
   ended: async () =>
     (await Promise.all([withdrawn(), released('2026.1210.90000'), finalized()])).map((request, i) =>

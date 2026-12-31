@@ -13981,6 +13981,195 @@
         "references": {
           "qits-call": {
             "app": "qits-projects-goservice",
+            "operationId": "listWork"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-person-assigned-work",
+            "kind": "ui",
+            "route": "agents/:agentId"
+          }
+        }
+      },
+      "description": "show-person-assigned-work: listWork",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "work of two projects that one agent holds",
+          "params": {
+            "agentId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "query": {
+            "assigneeId": {
+              "expression": "${agentId}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "assigneeId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^00000000-0000-4000-8000-000000000001$"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/work",
+        "query": {
+          "assigneeId": [
+            "00000000-0000-4000-8000-000000000001"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "entities": [
+              {
+                "blocked": false,
+                "projectSlug": "contract-00000001",
+                "qualifiedId": "contract-00000001-2",
+                "status": "DONE",
+                "title": "Search forgets the last filter"
+              },
+              {
+                "blocked": false,
+                "projectSlug": "contract-00000001",
+                "qualifiedId": "contract-00000001-2",
+                "status": "DONE",
+                "title": "Search forgets the last filter"
+              },
+              {
+                "blocked": false,
+                "projectSlug": "contract-00000001",
+                "qualifiedId": "contract-00000001-2",
+                "status": "DONE",
+                "title": "Search forgets the last filter"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.entities": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 3,
+                  "min": 3
+                }
+              ]
+            },
+            "$.entities[*].blocked": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].qualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].title": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
             "operationId": "listDeskTriggerMessages"
           },
           "qits-trigger": {

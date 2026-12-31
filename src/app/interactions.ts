@@ -1514,6 +1514,25 @@ export const INTERACTIONS = {
    */
   'open-acting-agent': 'The name of an agent that acted on a release request opens its page',
   /**
+   * `agent-name.ts`: a person's name opens their page (`people/:userId`). Navigates only, and
+   * names no pact.
+   */
+  'open-acting-person': 'The name of a person who acted on a release request opens their page',
+  /**
+   * `person.page.ts` via `PERSON_WORK`: a person's page lists the work assigned to them, in every
+   * project.
+   */
+  'show-person-assigned-work': 'A person’s page lists the work assigned to them in every project',
+  /**
+   * `person.page.ts` via `PERSON_RELEASE_REQUESTS`: a person's page lists the release requests they
+   * take part in, in every project.
+   */
+  'show-person-release-requests': 'A person’s page lists the release requests they take part in',
+  /** `person.page.ts`: an assigned item opens its page. Navigates only. */
+  'open-person-assigned-item': 'An item on a person’s page opens the item',
+  /** `person.page.ts`: a release request opens its page. Navigates only. */
+  'open-person-release-request': 'A release request on a person’s page opens the request',
+  /**
    * `agent-overview.page.ts` via `AGENT_WORK` (qits-5254): the Overview tab lists the items assigned
    * to the agent, in every project (qits-5428).
    */
@@ -2245,6 +2264,11 @@ export const INTERACTIONS = {
    * machine it makes the node too (nodes-143).
    */
   'invite-node': 'Making a join token for a new node',
+  /**
+   * `node-add.page.ts` via `PUBLIC_ENDPOINT_CREATE` (qits-5995): creates a public-endpoint node
+   * without WireGuard, Docker or node agent, and returns its one-time install command.
+   */
+  'add-public-endpoint': 'Adding a public-endpoint node for the public ingress',
   /**
    * `take-back-invite.ts` via `JOIN_TOKEN_REVOKE` (qits-5015), on the Add page and a node’s.
    */

@@ -176,4 +176,44 @@ describe('NodeAddPage (screenshots)', () => {
     await expect.element(view.getByText('spare is removed from the list.')).toBeVisible();
     await expect.element(view.getByRole('combobox', { name: 'Machine' })).toHaveValue('');
   });
+
+  it('adds a public-endpoint node and shows its redacted install line (qits-5995)', async () => {
+    const opened = await render('/nodes/-/add?kind=public-endpoint');
+    const view = page.elementLocator(opened.page);
+    await userEvent.fill(
+      view.getByRole('textbox', { name: 'Name of the public endpoint' }),
+      'edge-eu',
+    );
+    await userEvent.fill(
+      view.getByRole('textbox', { name: 'Public IPv4 addresses' }),
+      '203.0.113.10',
+    );
+    await userEvent.click(view.getByRole('button', { name: 'Add public endpoint' }));
+    await opened.settled();
+    const invited = (await goldenMaster(
+      'a signed public-ingress release, asked by an admin',
+      'createPublicEndpoint',
+      PROVIDER,
+    )) as { enrollToken: string; line: string };
+    reads('/nodes/api/public-endpoints').flush(invited, { status: 201, statusText: 'Created' });
+    await opened.settled();
+    await expect.element(view.getByRole('button', { name: 'Copy' })).toBeVisible();
+    const code = opened.page.querySelector('[data-public-endpoint-line] code');
+    expect(code).not.toBeNull();
+    for (const frozen of [
+      freezeDocument(document, { maxBytes: Infinity }),
+      freezeDocument(document, { picked: code! }),
+      freezeElement(code!),
+    ]) {
+      expect(frozen?.html).toBeDefined();
+      expect(frozen!.html).not.toContain(invited.enrollToken);
+      expect(frozen!.html).not.toContain(invited.line);
+      expect(frozen!.html).toContain('[redacted]');
+    }
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('public-endpoint-invited', { kind: 'DATA' });
+    await userEvent.click(view.getByRole('button', { name: 'Done' }));
+    await leftForOverview(opened);
+  });
 });

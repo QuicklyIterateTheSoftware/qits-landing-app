@@ -24,6 +24,7 @@ import { FlakyTestsPage } from './routes/releases/flaky-tests/flaky-tests.page';
 import { BuildStepPage } from './routes/releases/builds/[stepRunId]/build-step.page';
 import { WorkAgentLayout } from './routes/work/detail/[id]/agent/work-agent.layout';
 import { WorkspaceSlotPage } from './routes/workspaces/[slotId]/workspace-slot.page';
+import { PersonPage } from './routes/people/[userId]/person.page';
 import { ProjectPickerPage } from './routes/projects/project-picker.page';
 import { ProjectNotFoundPage } from './routes/projects/[slug]/project-not-found.page';
 import { WorkCreatePage } from './routes/projects/[slug]/work/create/work-create.page';
@@ -91,6 +92,10 @@ describe('work routes', () => {
       ],
     }),
   );
+
+  it('opens a person page at people/:userId', async () => {
+    expect(await opened('/people/00000000-0000-4000-8000-0000000000aa')).toEqual([PersonPage]);
+  });
 
   it('opens In Progress at work', async () => {
     expect(await opened('/work')).toEqual([WorkLayout, WorkInProgressPage]);

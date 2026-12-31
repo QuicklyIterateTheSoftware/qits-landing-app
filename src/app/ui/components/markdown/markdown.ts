@@ -12,8 +12,12 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { isPlatformUrl, QITS_SIGN_IN, QitsBearerFetch } from '@qits/angular';
 import { QitsWorkRefs } from '$ui/components/work-refs/work-refs';
+
+/** Same-origin paths handled by backend services or static doc bundles, not the Angular router. */
+const EXCLUDED_INTERNAL_PATH = /^\/(?:[^/]+\/api|artifacts\/docs)(?:\/|$)/;
 
 /** Turns Markdown into HTML; `resolveUrl` rewrites each image's address first. */
 type Render = (text: string, resolveUrl: (url: string) => string) => string;
@@ -65,6 +69,11 @@ const loaded = signal<Render | undefined>(undefined);
  *   reference (qits-5272). A link's text stays as it is. Unset, the HTML is left exactly as
  *   rendered. The raw text shown before the parser is in stays plain.
  *
+ * - Internal links (`/...` and same-origin `http(s):` links outside `/<service>/api` and
+ *   `/artifacts/docs`) navigate via Angular's `Router` on unmodified primary clicks, preserving
+ *   query parameters and fragments; external links and modifier clicks keep browser defaults, and
+ *   `<qits-work-ref>` / `<qits-text-ref>` / `[qitsExit]` links handle their own navigation.
+ *
  * Styling is Tailwind on the container (`[&_h2]:…`); the parts follow the app's text sizes.
  */
 @Component({
@@ -85,6 +94,7 @@ const loaded = signal<Render | undefined>(undefined);
       [innerHTML]="html()"
       [qitsWorkRefs]="workProject()"
       [qitsWorkRefsHtml]="html()"
+      (click)="onMarkdownClick($event)"
     ></div>
   `,
 })
@@ -98,6 +108,7 @@ export class Markdown {
 
   private readonly bearer = inject(QitsBearerFetch, { optional: true });
   private readonly signIn = inject(QITS_SIGN_IN, { optional: true });
+  private readonly router = inject(Router, { optional: true });
   private readonly page = inject(DOCUMENT).location;
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
@@ -139,6 +150,66 @@ export class Markdown {
       this.destroyed = true;
       for (const objectUrl of this.objectUrls().values()) URL.revokeObjectURL(objectUrl);
     });
+  }
+
+  /** Navigates internal Markdown links via the Angular router without hijacking reference exits. */
+  protected onMarkdownClick(event: MouseEvent): void {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const anchor = target.closest<HTMLAnchorElement>('a[href]');
+    if (
+      !anchor ||
+      anchor.hasAttribute('data-qits-outcome') ||
+      anchor.closest('qits-work-ref, qits-text-ref')
+    ) {
+      return;
+    }
+    if (event.defaultPrevented) return;
+    event.stopPropagation();
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+    const linkTarget = anchor.getAttribute('target');
+    if (linkTarget && linkTarget !== '_self') return;
+    const internalUrl = this.internalRouteUrl(anchor.getAttribute('href'));
+    if (!internalUrl || !this.router) return;
+    event.preventDefault();
+    // eslint-disable-next-line qits/navigation-through-outcomes -- Markdown links target arbitrary internal routes authored in content, not a static exit
+    void this.router.navigateByUrl(internalUrl);
+  }
+
+  private internalRouteUrl(rawHref: string | null): string | null {
+    const href = rawHref?.trim() ?? '';
+    if (!href || href.startsWith('#') || href.startsWith('unsafe:')) return null;
+    let url: URL;
+    if (href.startsWith('/') && !href.startsWith('//')) {
+      try {
+        url = new URL(href, 'http://localhost');
+      } catch {
+        return null;
+      }
+    } else {
+      try {
+        url = new URL(href);
+      } catch {
+        return null;
+      }
+      if (
+        (url.protocol !== 'http:' && url.protocol !== 'https:') ||
+        url.origin !== this.page.origin
+      ) {
+        return null;
+      }
+    }
+    if (EXCLUDED_INTERNAL_PATH.test(url.pathname)) return null;
+    return `${url.pathname}${url.search}${url.hash}`;
   }
 
   /** True for an image to fetch with the bearer: on a platform host, in the browser. */

@@ -89,6 +89,7 @@ import {
   ORPHAN_LIST,
   ORPHAN_REMOVE,
   PUBLIC_ADDRESSES_PUT,
+  PUBLIC_ENDPOINT_CREATE,
   SERVICE_LIST,
   SERVICE_LOGS,
   SERVICE_NAMES,
@@ -242,6 +243,12 @@ const TERMINAL_UNAVAILABLE = 'a node whose agent does not answer a terminal, ask
 const NO_TERMINAL = 'no such terminal, asked by an admin';
 const TERMINAL_INVALID = 'a node ready for a terminal, asked with an invalid request';
 
+const PE_SIGNED = 'a signed public-ingress release, asked by an admin';
+const PE_NO_ROLE = 'a signed public-ingress release, asked without role';
+const PE_NO_OUTSIDE = 'a signed public-ingress release without a public address, asked by an admin';
+const PE_UNAVAILABLE = 'no signed public-ingress release, asked by an admin';
+const PE_GATEWAYS = 'the gateway limit is reached for public endpoints, asked by an admin';
+
 /** Whose answers lack what a node or a person does not have; those fields are bound in another state. */
 const PARTLY_RECORDED = new Set(
   [
@@ -260,6 +267,7 @@ const PARTLY_RECORDED = new Set(
     MIRROR_LIST,
     NODE_MIRROR_READ,
     NODE_TERMINAL,
+    PUBLIC_ENDPOINT_CREATE,
   ].map(({ operationId }) => operationId),
 );
 
@@ -304,7 +312,9 @@ function paramsOf(op: AnyOperation, state: string) {
   }
   if (op === DEVICE_LIST) return recorded.query['removed'] ? { query: { removed: true } } : {};
   if (op === DEVICE_ENTRANCE) return {};
-  if (op === DEVICE_CREATE) return { body: exampleBody(recorded) };
+  if (op === DEVICE_CREATE || op === PUBLIC_ENDPOINT_CREATE) {
+    return { body: exampleBody(recorded) };
+  }
   if (op === DEVICE_REMOVE || op === DEVICE_CONNECTION) return { path: { device } };
   if (op === MIRROR_LIST) return {};
   if (op === NODE_DELETE) return { path: { node } };
@@ -681,6 +691,44 @@ const CASES: readonly Case[] = [
     refused: [503, 'system-unavailable'],
   },
   { op: JOIN_TOKEN_CREATE, state: AGENT, interaction: 'invite-node', refused: [403, null] },
+  {
+    op: PUBLIC_ENDPOINT_CREATE,
+    state: PE_SIGNED,
+    interaction: 'add-public-endpoint',
+    answers: (made: {
+      line?: string;
+      pinnedVersion: string;
+      node: { target: string; kind: string };
+    }) => {
+      expect(made.line).toBeTruthy();
+      expect(made.pinnedVersion).toBe('2026.1230.150000');
+      expect(made.node).toEqual({ target: 'edge-eu', kind: 'public-endpoint' });
+    },
+  },
+  {
+    op: PUBLIC_ENDPOINT_CREATE,
+    state: PE_NO_OUTSIDE,
+    interaction: 'add-public-endpoint',
+    refused: [409, 'outside-unavailable'],
+  },
+  {
+    op: PUBLIC_ENDPOINT_CREATE,
+    state: PE_GATEWAYS,
+    interaction: 'add-public-endpoint',
+    refused: [409, 'too-many-gateways'],
+  },
+  {
+    op: PUBLIC_ENDPOINT_CREATE,
+    state: PE_UNAVAILABLE,
+    interaction: 'add-public-endpoint',
+    refused: [503, 'unavailable'],
+  },
+  {
+    op: PUBLIC_ENDPOINT_CREATE,
+    state: PE_NO_ROLE,
+    interaction: 'add-public-endpoint',
+    refused: [403, null],
+  },
   {
     op: CONTAINER_LIST,
     state: NO_NODE,

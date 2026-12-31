@@ -218,6 +218,27 @@ function titleOf(link: NodeLink): string {
                 />
               </section>
             }
+
+            @if (network.publicEndpoints().length > 0) {
+              <section
+                class="mt-8"
+                aria-labelledby="public-endpoints-heading"
+                data-public-endpoints
+              >
+                <h2 id="public-endpoints-heading" class="m-0 mb-1 text-base font-semibold">
+                  Public endpoints
+                </h2>
+                <p class="mt-0 mb-2 text-sm text-fg-soft">
+                  Standalone hosts running the public ingress without WireGuard, Docker or a node
+                  agent.
+                </p>
+                <app-node-list
+                  label="Public endpoints"
+                  columns="sm:grid-cols-2 lg:grid-cols-4"
+                  [nodes]="network.publicEndpoints()"
+                />
+              </section>
+            }
           </ui-spinner>
         }
       </app-page-layout>
