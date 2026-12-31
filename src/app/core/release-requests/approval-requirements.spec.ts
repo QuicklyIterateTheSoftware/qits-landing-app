@@ -1,6 +1,14 @@
 import { answerWithGaps, manualReview, releaseRequest } from '../../../testing/release-request';
 import type { ApprovalRequirement, ReleaseRequest } from './release-request.consumes';
-import { approvalLines, approvalOffer, roleName } from './approval-requirements';
+import {
+  activeApprovalKind,
+  approvalActionsState,
+  approvalLines,
+  approvalOffer,
+  NO_FOLD_NOTE,
+  roleName,
+  THREADS_NOTE,
+} from './approval-requirements';
 
 // Pure rules, on qits-release's recorded request with the requirements a case needs.
 
@@ -41,8 +49,8 @@ function request(approvalRequirements?: ApprovalRequirement[] | null): ReleaseRe
     : answerWithGaps(waiting, { approvalRequirements });
 }
 
-const loaded = (eligibleRequirementIds: string[]) =>
-  ({ status: 'loaded', value: { eligibleRequirementIds } }) as const;
+const loaded = (eligibleRequirementIds: string[], heldRoles: string[] = ['person']) =>
+  ({ status: 'loaded', value: { eligibleRequirementIds, heldRoles } }) as const;
 
 describe('approval requirements', () => {
   describe('roleName', () => {
@@ -267,6 +275,109 @@ describe('approval requirements', () => {
         expect(approvalOffer(request([OPEN, RESOLVED]), ALL)).toEqual(BOTH);
         expect(approvalOffer(request([SATISFIED, RESOLVED]), ALL).decline).toBe(false);
       });
+    });
+  });
+
+  describe('activeApprovalKind', () => {
+    it('reads approvedKind directly when present', () => {
+      expect(activeApprovalKind(releaseRequest({ approvedKind: 'SHA' }))).toBe('SHA');
+      expect(activeApprovalKind(releaseRequest({ approvedKind: 'REQUEST' }))).toBe('REQUEST');
+      expect(activeApprovalKind(releaseRequest({ approvedKind: null }))).toBeNull();
+    });
+
+    it('falls back to approvalState and satisfiedBy.kind on an older answer missing approvedKind', () => {
+      const olderSha = answerWithGaps(
+        releaseRequest({ approvalState: 'APPROVED', approvalRequirements: [SATISFIED] }),
+        { approvedKind: undefined },
+      );
+      expect(activeApprovalKind(olderSha)).toBe('SHA');
+
+      const olderRequest = answerWithGaps(
+        releaseRequest({
+          approvalState: 'APPROVED',
+          approvalRequirements: [{ ...SATISFIED, satisfiedBy: { ...APPROVED, kind: 'REQUEST' } }],
+        }),
+        { approvedKind: undefined },
+      );
+      expect(activeApprovalKind(olderRequest)).toBe('REQUEST');
+    });
+  });
+
+  describe('approvalActionsState', () => {
+    const THREADS = manualReview({
+      id: 'threads-resolved',
+      reason: '1 unresolved review thread',
+      admits: ['person', 'desk'],
+      detail: ['thread 1: Why?'],
+      satisfied: false,
+    });
+
+    it('hides controls on closed, released, or tagged requests', () => {
+      for (const state of ['RELEASED', 'FINALIZED', 'WITHDRAWN', 'OBSOLETE'] as const) {
+        expect(
+          approvalActionsState(releaseRequest({ state }), loaded(['manual-review'])).visible,
+        ).toBe(false);
+      }
+      expect(
+        approvalActionsState(
+          releaseRequest({ state: 'FAILED', version: '2026.1231.100000' }),
+          loaded([]),
+        ).visible,
+      ).toBe(false);
+    });
+
+    it('hides controls while eligibility is unread or loading', () => {
+      expect(approvalActionsState(request([OPEN]), undefined).visible).toBe(false);
+      expect(approvalActionsState(request([OPEN]), { status: 'loading' }).visible).toBe(false);
+    });
+
+    it('shows both buttons on open requests without requirements when viewer holds an approval role', () => {
+      const folded = releaseRequest({
+        state: 'FOLDED',
+        approvedKind: null,
+        approvalRequirements: [],
+      });
+      expect(approvalActionsState(folded, loaded([], ['person']))).toEqual({
+        visible: true,
+        activeKind: null,
+        showFold: true,
+        approveDisabledReason: null,
+      });
+      expect(approvalActionsState(folded, loaded([], [])).visible).toBe(false);
+    });
+
+    it('checks eligibleRequirementIds when non-thread requirements exist, and falls back on error', () => {
+      expect(approvalActionsState(request([OPEN]), loaded(['manual-review'])).visible).toBe(true);
+      expect(approvalActionsState(request([OPEN]), loaded([], ['agent'])).visible).toBe(false);
+      expect(approvalActionsState(request([OPEN]), { status: 'error' }).visible).toBe(true);
+    });
+
+    it('hides Approve fold when approvedKind is REQUEST', () => {
+      expect(
+        approvalActionsState(
+          { ...request([SATISFIED]), approvedKind: 'REQUEST' },
+          loaded(['automation:screenshot-baselines']),
+        ),
+      ).toEqual({
+        visible: true,
+        activeKind: 'REQUEST',
+        showFold: false,
+        approveDisabledReason: null,
+      });
+    });
+
+    it('reports disabled reason when fold SHA is absent or threads are unresolved', () => {
+      expect(
+        approvalActionsState(
+          releaseRequest({ state: 'QUEUED', mergedSha: null, approvalRequirements: [] }),
+          loaded([], ['person']),
+        ).approveDisabledReason,
+      ).toBe(NO_FOLD_NOTE);
+
+      expect(
+        approvalActionsState(request([OPEN, THREADS]), loaded(['manual-review']))
+          .approveDisabledReason,
+      ).toBe(THREADS_NOTE);
     });
   });
 });

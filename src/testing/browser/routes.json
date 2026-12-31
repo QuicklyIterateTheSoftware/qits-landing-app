@@ -5083,6 +5083,18 @@
     {
       "provider": "qits-release-service",
       "state": "a folded release request with two branches",
+      "operationId": "approveReleaseRequest",
+      "route": "releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a folded release request with two branches",
+      "operationId": "getReleaseRequestApprovalEligibility",
+      "route": "releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a folded release request with two branches",
       "operationId": "getReleaseRequestByRef",
       "route": "releases/requests/:requestId"
     },
@@ -5138,6 +5150,12 @@
       "provider": "qits-release-service",
       "state": "a project with a finalized release request",
       "operationId": "listReleaseRequests",
+      "route": "releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request approved by a person",
+      "operationId": "revokeReleaseRequestApproval",
       "route": "releases/requests/:requestId"
     },
     {

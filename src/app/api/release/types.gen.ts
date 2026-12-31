@@ -1908,6 +1908,18 @@ export type ReleaseRequestApprovalDto = {
     decidedAt: Instant;
     roles: Array<string>;
     kind: ApprovalKind;
+    /**
+     * When this approval was revoked; null while active or for declines.
+     */
+    revokedAt: Instant | null;
+    /**
+     * Who revoked this approval; null while active or for declines.
+     */
+    revokedBy: string | null;
+    /**
+     * The id of the agent revokedBy names; null when active, not an agent, or its id is not known.
+     */
+    revokedByAgentId: string | null;
 };
 
 export type ReleaseRequestChangesDto = {
@@ -2015,6 +2027,10 @@ export type ReleaseRequestDto = {
     approvedByAgentId: string | null;
     approvedAt: Instant | null;
     approvalNote: string | null;
+    /**
+     * Scope of the active approval covering the current fold: SHA for this fold only, REQUEST for the whole release request, or null when unapproved, waiting, or declined.
+     */
+    approvedKind: ApprovalKind | null;
     approvalRequirements: Array<ApprovalRequirementDto>;
     version: string | null;
     releasedSha: string | null;
@@ -3938,6 +3954,65 @@ export type ListReleaseRequestApprovalsResponses = {
 };
 
 export type ListReleaseRequestApprovalsResponse = ListReleaseRequestApprovalsResponses[keyof ListReleaseRequestApprovalsResponses];
+
+export type RevokeReleaseRequestApprovalData = {
+    body?: never;
+    path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
+        repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
+        requestId: string;
+    };
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/approve';
+};
+
+export type RevokeReleaseRequestApprovalErrors = {
+    /**
+     * Bad Request
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed; also a caller that is not a verified approver, or a non-admin approver attempting to revoke approvals given by others
+     */
+    403: ApiError;
+    /**
+     * It is not there
+     */
+    404: ApiError;
+    /**
+     * It cannot be done now (concluded, already tagged, or no active approval), or the name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
+};
+
+export type RevokeReleaseRequestApprovalError = RevokeReleaseRequestApprovalErrors[keyof RevokeReleaseRequestApprovalErrors];
+
+export type RevokeReleaseRequestApprovalResponses = {
+    /**
+     * OK
+     */
+    200: Response22;
+};
+
+export type RevokeReleaseRequestApprovalResponse = RevokeReleaseRequestApprovalResponses[keyof RevokeReleaseRequestApprovalResponses];
 
 export type ApproveReleaseRequestData = {
     body: ApproveReleaseRequest;

@@ -30,6 +30,7 @@ import { goldenMaster } from './golden-master';
 
 const FOLDED = 'a folded release request with two branches';
 const APPROVAL = 'a release request waiting for approval by a person';
+const APPROVED = 'a release request approved by a person';
 const FINALIZED = 'a project with a finalized release request';
 const BUILD_FAILED = 'a mirrored release request whose build failed';
 const BUMP = 'a release request carrying a dependency bump';
@@ -86,8 +87,17 @@ const waiting = (
 /** Recorded: FOLDED at a fold of `ticket/qits-12` and `ticket/qits-13`. */
 const folded = () => requestIn(FOLDED, 'getReleaseRequestByRef');
 
-/** Recorded: READY, its build passed, approved by a person. */
+/** Recorded: READY, its build passed, approved by a person for this fold (`SHA`). */
 const ready = () => requestIn(APPROVAL, 'approveReleaseRequest');
+
+/** Recorded: READY, upgraded to whole-request approval (`REQUEST`). */
+const requestApproved = () => requestIn(APPROVED, 'approveReleaseRequest');
+
+/** Recorded: FOLDED, pre-approved by a person for this fold (`SHA`) without requirements. */
+const preApproved = () => requestIn(FOLDED, 'approveReleaseRequest');
+
+/** Recorded: FOLDED, approval revoked (`WAITING`, `approvedKind: null`). */
+const approvalRevoked = () => requestIn(APPROVED, 'revokeReleaseRequestApproval');
 
 /** Recorded: REJECTED, its build red at step 104. */
 const rejected = () => requestIn(BUILD_FAILED, 'rerunReleasePipelinePhase');
@@ -115,6 +125,7 @@ async function awaitingApproval(): Promise<ReleaseRequestDto> {
     mergedSha: fold.mergedSha,
     featureFreeze: fold.featureFreeze,
     approvalState: 'WAITING',
+    approvedKind: null,
     approvedBy: null,
     approvedAt: null,
     approvalNote: null,
@@ -377,6 +388,23 @@ async function automationFailed(): Promise<ReleaseRequestDto> {
   });
 }
 
+/** {@link awaitingApproval}, with an unresolved review thread holding approval back. */
+async function unresolvedThread(): Promise<ReleaseRequestDto> {
+  const request = await awaitingApproval();
+  const threadReq = {
+    id: 'threads-resolved',
+    reason: '1 unresolved review thread',
+    admits: ['person', 'desk'],
+    excludesAuthors: false,
+    detail: ['thread 00000000-0000-4000-8000-000000000031 at src/app.go:3-4: Why?'],
+    satisfied: false,
+    satisfiedBy: null,
+  };
+  return over(request, {
+    approvalRequirements: [...request.approvalRequirements, threadReq],
+  });
+}
+
 const REQUESTS = {
   /** FOLDED at a fold of two branches, as recorded. */
   folded,
@@ -384,6 +412,16 @@ const REQUESTS = {
   rejected,
   /** A person must approve it: one open requirement, `manual-review`. */
   awaitingApproval,
+  /** Fold-approved (`SHA`) by a person, READY. */
+  foldApproved: ready,
+  /** Whole-request-approved (`REQUEST`) by a person, READY. */
+  requestApproved,
+  /** Pre-approved (`SHA`) on a folded request without open requirements. */
+  preApproved,
+  /** Revoked back to FOLDED / WAITING. */
+  approvalRevoked,
+  /** Open approval with an unresolved review thread. */
+  unresolvedThread,
   /** {@link awaitingApproval}, its deploy held. */
   deployHeld,
   /** {@link awaitingApproval}, its deploy no longer held. */
@@ -426,14 +464,19 @@ const recordedProjectSlug = async (): Promise<string> =>
  */
 export async function releaseRequestAnswer(
   name: ReleaseRequestCase,
-  operationId: 'getReleaseRequestByRef' | 'setReleaseRequestDeployHold' = 'getReleaseRequestByRef',
+  operationId:
+    | 'getReleaseRequestByRef'
+    | 'setReleaseRequestDeployHold'
+    | 'approveReleaseRequest'
+    | 'revokeReleaseRequestApproval' = 'getReleaseRequestByRef',
 ): Promise<ProjectReleaseRequest> {
   const [request, { checkout }, projectSlug] = await Promise.all([
     REQUESTS[name](),
     read<ProjectReleaseRequest>(FOLDED, 'getReleaseRequestByRef'),
     recordedProjectSlug(),
   ]);
-  return register(FOLDED, operationId, { request: over(request, { projectSlug }), checkout });
+  const state = operationId === 'revokeReleaseRequestApproval' ? APPROVED : FOLDED;
+  return register(state, operationId, { request: over(request, { projectSlug }), checkout });
 }
 
 /** `request` under a number of its own, for a list. */

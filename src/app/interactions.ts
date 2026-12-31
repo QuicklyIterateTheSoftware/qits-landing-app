@@ -556,8 +556,16 @@ export const INTERACTIONS = {
   'show-commit-changes': 'Opening a commit on a release request shows the files it changed',
   /** `release-lane-header.ts` via `SET_SOURCE_PRIORITY`: a branch's priority select. */
   'set-release-source-priority': 'Choosing a branch’s priority on a release request sets it',
-  /** `release-approval.ts` via `APPROVE_RELEASE`: Approve on a request awaiting a person. */
-  'approve-release-request': 'Approve on a release request signs its fold off',
+  /**
+   * `release-approval-actions.ts` via `APPROVE_RELEASE`: Approve fold or Approve whole request in
+   * the release request header, including pre-approval and SHA → REQUEST upgrade (qits-6100).
+   */
+  'approve-release-request': 'Approve on a release request signs its fold or whole request off',
+  /**
+   * `release-approval-actions.ts` via `REVOKE_RELEASE_APPROVAL`: clicking an active approval
+   * button in the release request header revokes the standing approval (qits-6100).
+   */
+  'revoke-release-approval': 'Revoking an active approval on a release request takes it back',
   /** `release-approval.ts` via `DECLINE_RELEASE`: Decline on a request awaiting a person. */
   'decline-release-request': 'Decline on a release request refuses its fold',
   /** `release-lifecycle.ts` via `RERUN_PHASE`: run a failed or stuck phase again. */

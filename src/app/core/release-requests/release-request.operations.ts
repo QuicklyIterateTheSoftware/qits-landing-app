@@ -13,6 +13,7 @@ import {
   relocateReleaseRequest,
   rerunReleasePipelinePhase,
   rerunReleaseRequestAutomation,
+  revokeReleaseRequestApproval,
   setReleaseRequestDeployHold,
   setReleaseSourcePriority,
   waiveReleaseRequestAutomations,
@@ -109,6 +110,15 @@ export const APPROVE_RELEASE = qitsOperation({
   operationId: 'approveReleaseRequest',
   method: 'POST',
   call: approveReleaseRequest,
+  consumes: CHANGED_RELEASE_REQUEST,
+});
+
+/** Revoke standing approval(s) on the request (`revokeReleaseRequestApproval`, qits-6100). */
+export const REVOKE_RELEASE_APPROVAL = qitsOperation({
+  provider: 'qits-release-service',
+  operationId: 'revokeReleaseRequestApproval',
+  method: 'DELETE',
+  call: revokeReleaseRequestApproval,
   consumes: CHANGED_RELEASE_REQUEST,
 });
 

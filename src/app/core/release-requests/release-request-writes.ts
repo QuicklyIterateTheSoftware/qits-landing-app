@@ -35,9 +35,9 @@ export const decisionParams = (address: ReleaseAddress, mergedSha: string, note?
 });
 
 /**
- * Approve, with what the approval holds for (qits-4032): `kind` is sent only for a whole-request
- * approval (REQUEST); SHA is the service's default when it is absent. A decline is always SHA, so
- * it is {@link decisionParams} alone.
+ * Approve, with what the approval holds for (qits-4032, qits-6100): `kind` is sent whenever named
+ * (`SHA` for this fold only, `REQUEST` for every later fold too); leaving it out defaults to `SHA`
+ * on the service. A decline is always SHA, so it is {@link decisionParams} alone.
  */
 export const approveParams = (
   address: ReleaseAddress,
@@ -46,8 +46,11 @@ export const approveParams = (
   kind?: ApprovalKind,
 ) => {
   const params = decisionParams(address, mergedSha, note);
-  return kind === 'REQUEST' ? { ...params, body: { ...params.body, kind } } : params;
+  return kind ? { ...params, body: { ...params.body, kind } } : params;
 };
+
+/** Revoke standing approval(s) on the request (qits-6100): addressed only, no body. */
+export const revokeApprovalParams = (address: ReleaseAddress): ReleaseAddress => address;
 
 /** Withdraw: a blank reason leaves the service to name the caller. */
 export const withdrawParams = (address: ReleaseAddress, reason?: string) => {
