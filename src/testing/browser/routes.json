@@ -329,6 +329,12 @@
       "route": "agents"
     },
     {
+      "provider": "qits-release-service",
+      "state": "a folded release request with two branches",
+      "operationId": "getReleaseRequestByRef",
+      "route": "agents"
+    },
+    {
       "provider": "qits-workspaces-goservice",
       "state": "a project with agents needing attention",
       "operationId": "listAgents",
@@ -3632,6 +3638,12 @@
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
+      "route": "projects/:slug/deployments/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a folded release request with two branches",
+      "operationId": "getReleaseRequestByRef",
       "route": "projects/:slug/deployments/requests/:requestId"
     },
     {

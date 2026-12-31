@@ -118,7 +118,8 @@ describe('ReleaseRequestsPage (screenshots)', () => {
   it('links the request a queued one waits behind', async () => {
     const opened = await render('frozen');
     const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('link', { name: 'queued behind csa-rr-1' })).toBeVisible();
+    await expect.element(view).toMatchTextContent('queued behind csa-rr-1');
+    await expect.element(view.getByRole('button', { name: 'csa-rr-1', exact: true })).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('frozen', { kind: 'DATA' });
@@ -127,7 +128,17 @@ describe('ReleaseRequestsPage (screenshots)', () => {
   it('open-listed-release-request queuedBehind: “queued behind” opens the request ahead', async () => {
     const opened = await render('frozen');
     const view = page.elementLocator(opened.page);
-    await view.getByRole('link', { name: 'queued behind csa-rr-1' }).click();
+    await view.getByRole('button', { name: 'csa-rr-1', exact: true }).click();
+    const tooltip = view.getByRole('tooltip');
+    await expect.element(tooltip).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('queued-behind-open', {
+        kind: 'DATA',
+        viewports: ['DESKTOP'],
+        reason: "the popover's widths are release-request-ref.browser.spec.ts's",
+      });
+    await tooltip.getByRole('link', { name: 'csa-rr-1', exact: true }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-listed-release-request:queuedBehind']);
     expect(TestBed.inject(Router).url).toBe(`/releases/requests/csa-rr-1`);

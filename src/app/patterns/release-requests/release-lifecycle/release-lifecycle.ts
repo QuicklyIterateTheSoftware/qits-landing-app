@@ -57,6 +57,7 @@ import {
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
+import { QitsReleaseRequestRef } from '$ui/components/work-refs/release-request-ref';
 import { ReleaseApproval } from '$patterns/release-requests/release-approval/release-approval';
 import { ReleaseAutomations } from '$patterns/release-requests/release-automations/release-automations';
 import { ReleaseConflictPanel } from '$patterns/release-requests/release-conflict/release-conflict';
@@ -119,6 +120,7 @@ const RAIL: Readonly<Record<StepState, string>> = {
     QitsEntity,
     QitsExit,
     QitsField,
+    QitsReleaseRequestRef,
     RouterLink,
     ActionButton,
     AgentName,
@@ -267,7 +269,11 @@ const RAIL: Readonly<Record<StepState, string>> = {
                     <ul class="m-0 mt-1 flex list-none flex-col gap-0.5 p-0 pl-3">
                       @for (check of step.checks; track check.name) {
                         <li class="flex flex-wrap items-center gap-2">
-                          <span>{{ check.name }}</span>
+                          @if (isUpstreamStep(step) && check.name) {
+                            <qits-rr-ref class="font-mono" [qualifiedId]="check.name" />
+                          } @else {
+                            <span>{{ check.name }}</span>
+                          }
                           <ui-chip [label]="check.word" [tone]="tone(check.state)" />
                           @if (check.detail) {
                             <span class="text-fg-soft">{{ plain(check.detail) }}</span>
@@ -388,6 +394,7 @@ export class ReleaseLifecycle {
         .find(isUpstreamInFlightStep)?.key,
   );
 
+  protected readonly isUpstreamStep = isUpstreamInFlightStep;
   protected readonly oneOfMany = overridesOneOfMany;
   protected readonly overrideReach = OVERRIDE_REACH;
   protected readonly shield = shieldOf;
