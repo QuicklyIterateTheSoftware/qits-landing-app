@@ -4,6 +4,7 @@ import type {
   CreateJoinTokenResponses,
   CreateNodeSwarmResponses,
   CreatePublicEndpointResponses,
+  GetBackupResponses,
   GetContainerResponses,
   GetDeviceEntranceResponses,
   GetNodeCleanupResponses,
@@ -117,6 +118,9 @@ export const READ_NODE = [
   'capabilities.dockerReportedAt',
   'capabilities.kvm',
   'capabilities.architecture',
+  // Backup store host and off-host restore-test roles (qits-6063).
+  'backup.store',
+  'backup.restoreTest',
 ] as const;
 
 /** One node, cut to what its page reads. */
@@ -917,3 +921,26 @@ export const READ_NODE_TERMINAL = [
 
 /** One live node terminal, cut to what its page reads. */
 export type NodeTerminal = Consumed<GetTerminalResponses[200], typeof READ_NODE_TERMINAL>;
+
+/**
+ * `BACKUP_READ` (qits-6063): active `:443` mTLS backup store host (with canonical URL, host storage
+ * path, certificate expiry, live agent state and any problem) and ordinary Docker nodes eligible
+ * for off-host restore tests.
+ */
+export const READ_BACKUP = [
+  'backupHost.nodeId',
+  'backupHost.target',
+  'backupHost.url',
+  'backupHost.path',
+  'backupHost.state',
+  'backupHost.certNotAfter',
+  'backupHost.problem',
+  'backupHost.reportedAt',
+  'restoreTestNodes[].nodeId',
+  'restoreTestNodes[].target',
+  'restoreTestNodes[].online',
+  'restoreTestNodes[].dockerReady',
+] as const;
+
+/** Platform backup store host and restore-test eligible nodes. */
+export type BackupConfigAnswer = Consumed<GetBackupResponses[200], typeof READ_BACKUP>;

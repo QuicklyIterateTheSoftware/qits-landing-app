@@ -35,6 +35,8 @@ const TWO_SWARMS = 'two swarms whose subnets conflict, asked by an admin';
 const MIRROR_AGENT = 'a node whose mirror its agent has, asked by an admin';
 const MANAGED = 'a node with managed platform objects, asked by an admin';
 const TERMINAL_GLANCES = 'a node with a live glances terminal, asked by an admin';
+const BACKUP_CONFIGURED =
+  'a Docker node configured as backup host and restore-test node, asked by an admin';
 const API = '/nodes/api';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -93,12 +95,20 @@ describe('NodePage', () => {
       .flush(used, used ? undefined : { status: 503, statusText: 'Service Unavailable' });
     await redraw();
     allotments();
+    backup();
     mirror();
     containers();
     managed();
     cleanup();
     maintenance();
     await redraw();
+  }
+
+  /** Answers the open read of the backup configuration, if there is one. */
+  function backup(body: object = nodesGoldenMaster(BACKUP_CONFIGURED, 'getBackup')) {
+    for (const read of http.match(`${API}/backup`)) {
+      read.flush(body);
+    }
   }
 
   /** Answers the open reads of the node's managed platform objects, if any. */
@@ -677,6 +687,7 @@ describe('NodePage', () => {
     expect(element().querySelector('app-node-subnets')).toBeNull();
     expect(element().querySelector('app-node-containers')).toBeNull();
     expect(element().querySelector('app-node-mirror')).toBeNull();
+    expect(element().querySelector('app-node-backup')).toBeNull();
     expect(element().querySelector('app-node-cleanup')).toBeNull();
     expect(content).not.toContain('Paths to the other nodes');
     expect(content).not.toContain('Allowed ports');
@@ -695,5 +706,16 @@ describe('NodePage', () => {
     del.flush(null, { status: 204, statusText: 'No Content' });
     await redraw();
     expect(go).toHaveBeenCalledOnce();
+  });
+
+  it('shows the backup section on ordinary nodes with backup store and restore-test controls (qits-6063)', async () => {
+    await open('laptop');
+    await answer(nodesGoldenMaster<object>(DOCKER, 'getNode'));
+
+    const section = element().querySelector('app-node-backup');
+    expect(section).not.toBeNull();
+    expect(section?.textContent).toContain('Backup store (:443)');
+    expect(section?.textContent).toContain('https://laptop.nodes.example.org/');
+    expect(section?.textContent).toContain('Restore test');
   });
 });

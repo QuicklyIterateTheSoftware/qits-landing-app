@@ -90,6 +90,10 @@ export type AgentContainerReport = {
      * What this node's agent manages of the platform in Docker: images, volumes, configs and secrets. Null or left out until the agent has looked, and by one from before nodes-20.
      */
     managed?: ReportedManaged | null;
+    /**
+     * Live state of the managed backup store container on this node. Null or left out when this node is not configured as the backup host.
+     */
+    backupStore?: ReportedBackupStore | null;
 };
 
 export type AgentContainerReportAnswer = {
@@ -1386,11 +1390,11 @@ export type ContainerRequest = {
      */
     keepOnPullFailure?: boolean;
     /**
-     * Its own volumes. They stay for every later generation, and are orphans once the container is given up. The same name may be mounted several times.
+     * Deprecated and refused on new requests (400 invalid-request): containers must use managed directories under /srv/<project>/<component>/<name>. Kept in the schema for wire compatibility.
      */
     volumes?: Array<ContainerMount>;
     /**
-     * Volumes of the node by their Docker name, which others may use too. One that is there is used as it is, another one is made. They are never orphans and never deleted. Names that begin with nodes- are refused.
+     * Deprecated and refused on new requests (400 invalid-request): containers must use managed directories under /srv/<project>/<component>/<name>. Kept in the schema for wire compatibility.
      */
     sharedVolumes?: Array<ContainerMount>;
     /**
@@ -2595,6 +2599,82 @@ export type Node = {
      */
     report: NodeReport | null;
     capabilities: NodeCapabilities;
+    backup: NodeBackup;
+};
+
+/**
+ * Backup store and restore-test roles of this node.
+ */
+export type NodeBackup = {
+    /**
+     * True when this node is the configured backup store host.
+     */
+    store: boolean;
+    /**
+     * True when this node is eligible to run off-host restore tests.
+     */
+    restoreTest: boolean;
+};
+
+/**
+ * Active backup store host and restore-test eligible Docker nodes.
+ */
+export type BackupConfig = {
+    /**
+     * The configured backup store host, or null if none is configured.
+     */
+    backupHost: BackupHost | null;
+    /**
+     * Ordinary nodes eligible for off-host restore tests.
+     */
+    restoreTestNodes: Array<RestoreTestNode>;
+};
+
+export type BackupHost = {
+    nodeId: string;
+    target: string;
+    /**
+     * Canonical backup store URL, https://<target>.nodes.<domain>/.
+     */
+    url: string;
+    /**
+     * Host storage directory on the backup host (/srv/qits/orchestrator/backup).
+     */
+    path: string;
+    state: BackupStoreState;
+    /**
+     * Expiry of the current leaf certificate, or null until issued.
+     */
+    certNotAfter: string | null;
+    /**
+     * Last problem reported by the backup host agent, or null.
+     */
+    problem: string | null;
+    /**
+     * When the backup host agent last reported backup store state.
+     */
+    reportedAt: string | null;
+};
+
+export type BackupStoreState = 'pending' | 'running' | 'stopped' | 'error';
+
+export type BackupRoleSetting = {
+    enabled: boolean;
+};
+
+export type RestoreTestNode = {
+    nodeId: string;
+    target: string;
+    online: boolean;
+    dockerReady: boolean;
+};
+
+/**
+ * Live state of the managed backup store container as reported by the node agent.
+ */
+export type ReportedBackupStore = {
+    state: BackupStoreState;
+    problem?: string | null;
 };
 
 /**
@@ -4545,6 +4625,9 @@ export type ServiceRequest = {
      * What is published on the machines.
      */
     ports?: Array<ServicePort>;
+    /**
+     * Deprecated and refused on new requests (400 invalid-request): services must use managed directories under /srv/<project>/<component>/<name>. Kept in the schema for wire compatibility.
+     */
     volumes?: Array<ServiceVolume>;
     binds?: Array<ServiceBind>;
     /**
@@ -5518,6 +5601,10 @@ export type WantedList = {
      */
     mirror?: WantedMirror;
     /**
+     * Present when this node is the configured backup store host. Left out otherwise.
+     */
+    backupStore?: WantedBackupStore;
+    /**
      * Terminals that a person opened and whose agent stream is waiting to connect. Only for an agent that has the ability terminal. Left out: none.
      */
     terminals?: Array<WantedTerminal>;
@@ -5610,6 +5697,36 @@ export type WantedMirror = {
      */
     sealedFor: string | null;
     resets: MirrorResets;
+};
+
+/**
+ * Configuration of the node-managed :443 mTLS backup store container.
+ */
+export type WantedBackupStore = {
+    /**
+     * The node's WireGuard IPv4 address to bind exclusively on port 443.
+     */
+    bindAddress: string;
+    /**
+     * Host storage directory on the backup host (/srv/qits/orchestrator/backup).
+     */
+    path: string;
+    /**
+     * Leaf certificate chain PEM; null until issued by qits-certificates.
+     */
+    certificatePem: string | null;
+    /**
+     * Platform CA trust anchors PEM for mTLS client verification.
+     */
+    trustAnchorsPem: string;
+    /**
+     * NaCl anonymous box carrying the leaf private key PEM, sealed for sealedFor.
+     */
+    sealed: string | null;
+    /**
+     * The node's X25519 sealingKey that sealed was encrypted for.
+     */
+    sealedFor: string | null;
 };
 
 export type WantedMount = {
@@ -8105,6 +8222,125 @@ export type RunCleanupResponses = {
 };
 
 export type RunCleanupResponse = RunCleanupResponses[keyof RunCleanupResponses];
+
+export type GetBackupData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/nodes/api/backup';
+};
+
+export type GetBackupErrors = {
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+};
+
+export type GetBackupResponses = {
+    /**
+     * Backup store host and restore-test eligible nodes
+     */
+    200: BackupConfig;
+};
+
+export type GetBackupResponse = GetBackupResponses[keyof GetBackupResponses];
+
+export type PutNodeBackupStoreData = {
+    body: BackupRoleSetting;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/backup-store';
+};
+
+export type PutNodeBackupStoreErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+    /**
+     * no-docker, public-endpoint-unsupported, backup-host-conflict, or port-443-in-use
+     */
+    409: Problem;
+};
+
+export type PutNodeBackupStoreError = PutNodeBackupStoreErrors[keyof PutNodeBackupStoreErrors];
+
+export type PutNodeBackupStoreResponses = {
+    /**
+     * The node with its updated backup store role
+     */
+    200: Node;
+};
+
+export type PutNodeBackupStoreResponse = PutNodeBackupStoreResponses[keyof PutNodeBackupStoreResponses];
+
+export type PutNodeRestoreTestData = {
+    body: BackupRoleSetting;
+    path: {
+        /**
+         * The node's target, by its name in qits-system or its id.
+         */
+        node: string;
+    };
+    query?: never;
+    url: '/nodes/api/nodes/{node}/restore-test';
+};
+
+export type PutNodeRestoreTestErrors = {
+    /**
+     * invalid-request: the message says what is wrong
+     */
+    400: Problem;
+    /**
+     * Not signed in
+     */
+    401: unknown;
+    /**
+     * The caller has none of the roles
+     */
+    403: unknown;
+    /**
+     * unknown-node: no target of that name or id is known
+     */
+    404: Problem;
+    /**
+     * no-docker or public-endpoint-unsupported
+     */
+    409: Problem;
+};
+
+export type PutNodeRestoreTestError = PutNodeRestoreTestErrors[keyof PutNodeRestoreTestErrors];
+
+export type PutNodeRestoreTestResponses = {
+    /**
+     * The node with its updated restore-test eligibility
+     */
+    200: Node;
+};
+
+export type PutNodeRestoreTestResponse = PutNodeRestoreTestResponses[keyof PutNodeRestoreTestResponses];
 
 export type ListMirrorsData = {
     body?: never;

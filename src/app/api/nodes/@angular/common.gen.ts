@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AcceptSuggestionData, AcceptSuggestionResponse, AddMaintenanceScheduleData, AddMaintenanceScheduleResponse, AskAgentUpdateData, AskAgentUpdateResponse, AskOwnAgentUpdateData, AskOwnAgentUpdateResponse, CloseTerminalData, CloseTerminalResponse, CompareServiceData, CompareServiceResponse, CreateDeviceData, CreateDeviceResponse, CreateJoinTokenData, CreateJoinTokenResponse, CreateNodeData, CreateNodeResponse, CreateNodeSwarmData, CreateNodeSwarmResponse, CreatePublicEndpointData, CreatePublicEndpointResponse, DeleteAllotmentData, DeleteAllotmentResponse, DeleteDeviceEntranceData, DeleteDeviceEntranceResponse, DeleteDirectConnectionData, DeleteDirectConnectionResponse, DeleteMirrorResetData, DeleteMirrorResetResponse, DeleteNodeData, DeleteNodeResponse, DeleteShareData, DeleteShareResponse, DeleteUsableMemoryData, DeleteUsableMemoryResponse, DismissSuggestionData, DismissSuggestionResponse, EndMaintenanceOccurrenceData, EndMaintenanceOccurrenceResponse, EndNodeMaintenanceData, EndNodeMaintenanceResponse, GetAgentContainersData, GetAgentContainersResponse, GetAgentPeersData, GetAgentPeersResponse, GetAgentProgramByVersionData, GetAgentProgramByVersionResponse, GetAgentProgramData, GetAgentProgramResponse, GetAgentRolloutData, GetAgentRolloutResponse, GetContainerData, GetContainerLogsData, GetContainerLogsResponse, GetContainerResponse, GetContainerUsageData, GetContainerUsageResponse, GetDeviceConnectionData, GetDeviceConnectionResponse, GetDeviceData, GetDeviceEntranceData, GetDeviceEntranceResponse, GetDeviceResponse, GetJoinScriptByHashData, GetJoinScriptData, GetNodeCleanupData, GetNodeCleanupResponse, GetNodeData, GetNodeDiskHistoryData, GetNodeDiskHistoryResponse, GetNodeMaintenanceData, GetNodeMaintenanceResponse, GetNodeMirrorData, GetNodeMirrorResponse, GetNodeResponse, GetPublicIngressProgramData, GetPublicIngressProgramResponse, GetServiceData, GetServiceLogsData, GetServiceLogsResponse, GetServiceResponse, GetTerminalData, GetTerminalResponse, GiveUpContainerData, GiveUpContainerResponse, HandBackServiceData, HandBackServiceResponse, JoinData, JoinResponse, ListAgentPinsData, ListAgentPinsResponse, ListAllotmentsData, ListAllotmentsResponse, ListCleanupRunsData, ListCleanupRunsResponse, ListCleanupsData, ListCleanupsResponse, ListContainersData, ListContainersResponse, ListDevicesData, ListDevicesResponse, ListDirectConnectionsData, ListDirectConnectionsResponse, ListImagePinsData, ListImagePinsResponse, ListMaintenanceSchedulesData, ListMaintenanceSchedulesResponse, ListMirrorsData, ListMirrorsResponse, ListNamesData, ListNamesResponse, ListNodeConfigsData, ListNodeConfigsResponse, ListNodeImagesData, ListNodeImagesResponse, ListNodePathsData, ListNodePathsResponse, ListNodeResourcesData, ListNodeResourcesResponse, ListNodesData, ListNodeSecretsData, ListNodeSecretsResponse, ListNodesResponse, ListNodeVolumesData, ListNodeVolumesResponse, ListOrphansData, ListOrphansResponse, ListServiceResultsData, ListServiceResultsResponse, ListServicesData, ListServicesResponse, ListSharesData, ListSharesResponse, ListSubnetsData, ListSubnetsResponse, ListSuggestionsData, ListSuggestionsResponse, ListSwarmsData, ListSwarmsResponse, ListSwarmVolumeNodesData, ListSwarmVolumeNodesResponse, ListTerminalsData, ListTerminalsResponse, OpenAgentTerminalData, OpenAgentTerminalResponse, OpenTerminalData, OpenTerminalResponse, PinPublicEndpointData, PinPublicEndpointResponse, PutAgentContainerInspectData, PutAgentContainerInspectResponse, PutAgentContainerLogsData, PutAgentContainerLogsResponse, PutAgentContainersData, PutAgentContainersResponse, PutAgentContainerUsageData, PutAgentContainerUsageResponse, PutAgentReportData, PutAgentReportResponse, PutAgentResourcesData, PutAgentResourcesResponse, PutAgentServiceComparisonData, PutAgentServiceComparisonResponse, PutAgentServiceInspectData, PutAgentServiceInspectResponse, PutAgentServiceLogsData, PutAgentServiceLogsResponse, PutAllotmentData, PutAllotmentResponse, PutAllotmentsStateData, PutAllotmentsStateResponse, PutAllowedPortsData, PutAllowedPortsResponse, PutContainerData, PutContainerMemoryData, PutContainerMemoryResponse, PutContainerResponse, PutDeviceEntranceData, PutDeviceEntranceResponse, PutDirectConnectionData, PutDirectConnectionResponse, PutMemoryLimitData, PutMemoryLimitResponse, PutNodeMaintenanceData, PutNodeMaintenanceResponse, PutNodeMirrorData, PutNodeMirrorResponse, PutNodeNameData, PutNodeNameResponse, PutProxyData, PutProxyResponse, PutPublicAddressesData, PutPublicAddressesResponse, PutServiceData, PutServiceReplicasData, PutServiceReplicasResponse, PutServiceResponse, PutShareData, PutShareResponse, PutShareUploadLimitData, PutShareUploadLimitResponse, PutShareUseData, PutShareUseResponse, PutSwarmSubnetData, PutSwarmSubnetResponse, PutUsableMemoryData, PutUsableMemoryResponse, RemoveContainerVolumeData, RemoveContainerVolumeResponse, RemoveDeviceData, RemoveDeviceResponse, RemoveMaintenanceScheduleData, RemoveMaintenanceScheduleResponse, RemoveNodeData, RemoveNodeResponse, RemoveOrphanData, RemoveOrphanResponse, RemoveServiceData, RemoveServiceResponse, ResetNodeMirrorData, ResetNodeMirrorResponse, RestartServiceData, RestartServiceResponse, RetryAgentRolloutData, RetryAgentRolloutResponse, RevokeJoinTokenData, RevokeJoinTokenResponse, RollBackServiceData, RollBackServiceResponse, RunCleanupData, RunCleanupResponse, StartContainerData, StartContainerResponse, StopContainerData, StopContainerResponse, StreamLiveData, StreamLiveResponse, StreamUseData, TakeOverServiceData, TakeOverServiceResponse } from '../types.gen';
+import type { AcceptSuggestionData, AcceptSuggestionResponse, AddMaintenanceScheduleData, AddMaintenanceScheduleResponse, AskAgentUpdateData, AskAgentUpdateResponse, AskOwnAgentUpdateData, AskOwnAgentUpdateResponse, CloseTerminalData, CloseTerminalResponse, CompareServiceData, CompareServiceResponse, CreateDeviceData, CreateDeviceResponse, CreateJoinTokenData, CreateJoinTokenResponse, CreateNodeData, CreateNodeResponse, CreateNodeSwarmData, CreateNodeSwarmResponse, CreatePublicEndpointData, CreatePublicEndpointResponse, DeleteAllotmentData, DeleteAllotmentResponse, DeleteDeviceEntranceData, DeleteDeviceEntranceResponse, DeleteDirectConnectionData, DeleteDirectConnectionResponse, DeleteMirrorResetData, DeleteMirrorResetResponse, DeleteNodeData, DeleteNodeResponse, DeleteShareData, DeleteShareResponse, DeleteUsableMemoryData, DeleteUsableMemoryResponse, DismissSuggestionData, DismissSuggestionResponse, EndMaintenanceOccurrenceData, EndMaintenanceOccurrenceResponse, EndNodeMaintenanceData, EndNodeMaintenanceResponse, GetAgentContainersData, GetAgentContainersResponse, GetAgentPeersData, GetAgentPeersResponse, GetAgentProgramByVersionData, GetAgentProgramByVersionResponse, GetAgentProgramData, GetAgentProgramResponse, GetAgentRolloutData, GetAgentRolloutResponse, GetBackupData, GetBackupResponse, GetContainerData, GetContainerLogsData, GetContainerLogsResponse, GetContainerResponse, GetContainerUsageData, GetContainerUsageResponse, GetDeviceConnectionData, GetDeviceConnectionResponse, GetDeviceData, GetDeviceEntranceData, GetDeviceEntranceResponse, GetDeviceResponse, GetJoinScriptByHashData, GetJoinScriptData, GetNodeCleanupData, GetNodeCleanupResponse, GetNodeData, GetNodeDiskHistoryData, GetNodeDiskHistoryResponse, GetNodeMaintenanceData, GetNodeMaintenanceResponse, GetNodeMirrorData, GetNodeMirrorResponse, GetNodeResponse, GetPublicIngressProgramData, GetPublicIngressProgramResponse, GetServiceData, GetServiceLogsData, GetServiceLogsResponse, GetServiceResponse, GetTerminalData, GetTerminalResponse, GiveUpContainerData, GiveUpContainerResponse, HandBackServiceData, HandBackServiceResponse, JoinData, JoinResponse, ListAgentPinsData, ListAgentPinsResponse, ListAllotmentsData, ListAllotmentsResponse, ListCleanupRunsData, ListCleanupRunsResponse, ListCleanupsData, ListCleanupsResponse, ListContainersData, ListContainersResponse, ListDevicesData, ListDevicesResponse, ListDirectConnectionsData, ListDirectConnectionsResponse, ListImagePinsData, ListImagePinsResponse, ListMaintenanceSchedulesData, ListMaintenanceSchedulesResponse, ListMirrorsData, ListMirrorsResponse, ListNamesData, ListNamesResponse, ListNodeConfigsData, ListNodeConfigsResponse, ListNodeImagesData, ListNodeImagesResponse, ListNodePathsData, ListNodePathsResponse, ListNodeResourcesData, ListNodeResourcesResponse, ListNodesData, ListNodeSecretsData, ListNodeSecretsResponse, ListNodesResponse, ListNodeVolumesData, ListNodeVolumesResponse, ListOrphansData, ListOrphansResponse, ListServiceResultsData, ListServiceResultsResponse, ListServicesData, ListServicesResponse, ListSharesData, ListSharesResponse, ListSubnetsData, ListSubnetsResponse, ListSuggestionsData, ListSuggestionsResponse, ListSwarmsData, ListSwarmsResponse, ListSwarmVolumeNodesData, ListSwarmVolumeNodesResponse, ListTerminalsData, ListTerminalsResponse, OpenAgentTerminalData, OpenAgentTerminalResponse, OpenTerminalData, OpenTerminalResponse, PinPublicEndpointData, PinPublicEndpointResponse, PutAgentContainerInspectData, PutAgentContainerInspectResponse, PutAgentContainerLogsData, PutAgentContainerLogsResponse, PutAgentContainersData, PutAgentContainersResponse, PutAgentContainerUsageData, PutAgentContainerUsageResponse, PutAgentReportData, PutAgentReportResponse, PutAgentResourcesData, PutAgentResourcesResponse, PutAgentServiceComparisonData, PutAgentServiceComparisonResponse, PutAgentServiceInspectData, PutAgentServiceInspectResponse, PutAgentServiceLogsData, PutAgentServiceLogsResponse, PutAllotmentData, PutAllotmentResponse, PutAllotmentsStateData, PutAllotmentsStateResponse, PutAllowedPortsData, PutAllowedPortsResponse, PutContainerData, PutContainerMemoryData, PutContainerMemoryResponse, PutContainerResponse, PutDeviceEntranceData, PutDeviceEntranceResponse, PutDirectConnectionData, PutDirectConnectionResponse, PutMemoryLimitData, PutMemoryLimitResponse, PutNodeBackupStoreData, PutNodeBackupStoreResponse, PutNodeMaintenanceData, PutNodeMaintenanceResponse, PutNodeMirrorData, PutNodeMirrorResponse, PutNodeNameData, PutNodeNameResponse, PutNodeRestoreTestData, PutNodeRestoreTestResponse, PutProxyData, PutProxyResponse, PutPublicAddressesData, PutPublicAddressesResponse, PutServiceData, PutServiceReplicasData, PutServiceReplicasResponse, PutServiceResponse, PutShareData, PutShareResponse, PutShareUploadLimitData, PutShareUploadLimitResponse, PutShareUseData, PutShareUseResponse, PutSwarmSubnetData, PutSwarmSubnetResponse, PutUsableMemoryData, PutUsableMemoryResponse, RemoveContainerVolumeData, RemoveContainerVolumeResponse, RemoveDeviceData, RemoveDeviceResponse, RemoveMaintenanceScheduleData, RemoveMaintenanceScheduleResponse, RemoveNodeData, RemoveNodeResponse, RemoveOrphanData, RemoveOrphanResponse, RemoveServiceData, RemoveServiceResponse, ResetNodeMirrorData, ResetNodeMirrorResponse, RestartServiceData, RestartServiceResponse, RetryAgentRolloutData, RetryAgentRolloutResponse, RevokeJoinTokenData, RevokeJoinTokenResponse, RollBackServiceData, RollBackServiceResponse, RunCleanupData, RunCleanupResponse, StartContainerData, StartContainerResponse, StopContainerData, StopContainerResponse, StreamLiveData, StreamLiveResponse, StreamUseData, TakeOverServiceData, TakeOverServiceResponse } from '../types.gen';
 
 /**
  * The agent that was built with this service, for a machine that joins
@@ -659,6 +659,42 @@ export const runCleanupRequest = <ThrowOnError extends boolean = false>(options:
     responseStyle: 'data',
     method: 'POST',
     url: '/nodes/api/nodes/{node}/cleanup/runs',
+    ...options
+});
+
+/**
+ * Backup store host and restore-test eligible nodes
+ *
+ * Returns the configured backup store host (with canonical HTTPS URL, host path, certificate expiry, and live agent state) and all ordinary nodes enabled for off-host restore tests.
+ */
+export const getBackupRequest = <ThrowOnError extends boolean = false>(options?: Options<GetBackupData, ThrowOnError>): HttpRequest<GetBackupResponse> => (options?.client ?? client).requestOptions<GetBackupResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/nodes/api/backup',
+    ...options
+});
+
+/**
+ * Enable or disable this node as the backup store host
+ *
+ * Configures at most one ordinary Docker node as the managed :443 mTLS backup store host. Refuses 409 if another node is already the backup host, if the node lacks Docker, if it is a public-endpoint, or if port 443 is already in use on the node.
+ */
+export const putNodeBackupStoreRequest = <ThrowOnError extends boolean = false>(options: Options<PutNodeBackupStoreData, ThrowOnError>): HttpRequest<PutNodeBackupStoreResponse> => (options?.client ?? client).requestOptions<PutNodeBackupStoreResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/nodes/api/nodes/{node}/backup-store',
+    ...options
+});
+
+/**
+ * Enable or disable this node for off-host restore tests
+ *
+ * Toggles restore-test eligibility on an ordinary node with Docker (Swarm is not required). Refuses 409 on public-endpoint nodes or when enabling on a node without Docker.
+ */
+export const putNodeRestoreTestRequest = <ThrowOnError extends boolean = false>(options: Options<PutNodeRestoreTestData, ThrowOnError>): HttpRequest<PutNodeRestoreTestResponse> => (options?.client ?? client).requestOptions<PutNodeRestoreTestResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/nodes/api/nodes/{node}/restore-test',
     ...options
 });
 
@@ -1967,6 +2003,36 @@ export const listCleanupRunsResource = <ThrowOnError extends boolean = false>(op
 export const runCleanupResource = <ThrowOnError extends boolean = false>(options: () => Options<RunCleanupData, ThrowOnError> | undefined) => httpResource<RunCleanupResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? runCleanupRequest(opts) : undefined;
+});
+
+/**
+ * Backup store host and restore-test eligible nodes
+ *
+ * Returns the configured backup store host (with canonical HTTPS URL, host path, certificate expiry, and live agent state) and all ordinary nodes enabled for off-host restore tests.
+ */
+export const getBackupResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetBackupData, ThrowOnError> | undefined) => httpResource<GetBackupResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getBackupRequest(opts) : undefined;
+});
+
+/**
+ * Enable or disable this node as the backup store host
+ *
+ * Configures at most one ordinary Docker node as the managed :443 mTLS backup store host. Refuses 409 if another node is already the backup host, if the node lacks Docker, if it is a public-endpoint, or if port 443 is already in use on the node.
+ */
+export const putNodeBackupStoreResource = <ThrowOnError extends boolean = false>(options: () => Options<PutNodeBackupStoreData, ThrowOnError> | undefined) => httpResource<PutNodeBackupStoreResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putNodeBackupStoreRequest(opts) : undefined;
+});
+
+/**
+ * Enable or disable this node for off-host restore tests
+ *
+ * Toggles restore-test eligibility on an ordinary node with Docker (Swarm is not required). Refuses 409 on public-endpoint nodes or when enabling on a node without Docker.
+ */
+export const putNodeRestoreTestResource = <ThrowOnError extends boolean = false>(options: () => Options<PutNodeRestoreTestData, ThrowOnError> | undefined) => httpResource<PutNodeRestoreTestResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putNodeRestoreTestRequest(opts) : undefined;
 });
 
 /**

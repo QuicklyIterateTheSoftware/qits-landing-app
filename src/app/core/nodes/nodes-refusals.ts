@@ -80,6 +80,18 @@ export function nodesRefusal(error: unknown, forbidden: string = EDIT_FORBIDDEN)
       return message
         ? capitalized(message)
         : 'The terminal could not be started right now; try again.';
+    case 'backup-host-conflict':
+      return message
+        ? capitalized(message)
+        : 'Another node is already the backup store host: disable it first.';
+    case 'port-443-in-use':
+      return message ? capitalized(message) : 'Port 443 is already in use on this node.';
+    case 'no-docker':
+      return message ? capitalized(message) : 'This node has no Docker that answers.';
+    case 'public-endpoint-unsupported':
+      return message
+        ? capitalized(message)
+        : 'This operation does not apply to a public-endpoint node.';
   }
   return message || `The control service of the nodes refused it (${error.status}).`;
 }

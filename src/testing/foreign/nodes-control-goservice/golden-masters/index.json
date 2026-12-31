@@ -4247,8 +4247,7 @@
             "ids": [
               "$.id",
               "$.node.id",
-              "$.requestedBy",
-              "$.volumes[*].id"
+              "$.requestedBy"
             ],
             "instants": [
               "$.requestedAt",
@@ -8658,6 +8657,672 @@
             "outside": false
           },
           "file": "the-gateway-limit-is-reached-for-public-endpoints-asked-by-an-admin/createPublicEndpoint.json"
+        }
+      ]
+    },
+    {
+      "name": "an unpinned public-endpoint, asked by an admin",
+      "slug": "an-unpinned-public-endpoint-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "certDer": "MIHmMIGZoAMCAQICAWMwBQYDK2VwMB0xGzAZBgNVBAMTEmNvbnRyYWN0LW1nbXQtaG9zdDAeFw0yNTAxMDEwMDAwMDBaFw0zNTAxMDEwMDAwMDBaMB0xGzAZBgNVBAMTEmNvbnRyYWN0LW1nbXQtaG9zdDAqMAUGAytlcAMhAMaCJjfH0xDsV2J74AuiWdJTdJ9Kr2REcM/75To19zJCMAUGAytlcANBAGGPDuU9IWBkmgVba0k0d5mzdEJVnPhthrj163ENNZdhyHDWPLu7nLzawcxqyoNDlxGtTGgqhGWv0qMwj9JnQgs=",
+        "hmac": "31f6ef00d6f5492daa223eb33d92f4244e0a8786145626be12a6bafa99ae3dc5",
+        "node": "edge-eu",
+        "version": "2026.1230.150000"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "createPublicEndpoint",
+          "method": "POST",
+          "path": "/nodes/api/public-endpoints",
+          "status": 409,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "name": "edge-eu",
+            "addresses": [
+              "203.0.113.10"
+            ],
+            "outside": false
+          },
+          "file": "an-unpinned-public-endpoint-asked-by-an-admin/createPublicEndpoint.json"
+        },
+        {
+          "operationId": "removeNode",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}",
+          "status": 409,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "file": "an-unpinned-public-endpoint-asked-by-an-admin/removeNode.json"
+        },
+        {
+          "operationId": "revokeJoinToken",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/join-token",
+          "status": 409,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "file": "an-unpinned-public-endpoint-asked-by-an-admin/revokeJoinToken.json"
+        },
+        {
+          "operationId": "putAllowedPorts",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/allowed-ports",
+          "status": 409,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "ports": []
+          },
+          "file": "an-unpinned-public-endpoint-asked-by-an-admin/putAllowedPorts.json"
+        },
+        {
+          "operationId": "putMemoryLimit",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/memory-limit",
+          "status": 409,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "memoryLimitMb": 256
+          },
+          "file": "an-unpinned-public-endpoint-asked-by-an-admin/putMemoryLimit.json"
+        },
+        {
+          "operationId": "putUsableMemory",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/usable-memory",
+          "status": 409,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "usableMemoryMb": 1024
+          },
+          "file": "an-unpinned-public-endpoint-asked-by-an-admin/putUsableMemory.json"
+        },
+        {
+          "operationId": "deleteUsableMemory",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/usable-memory",
+          "status": 409,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "file": "an-unpinned-public-endpoint-asked-by-an-admin/deleteUsableMemory.json"
+        },
+        {
+          "operationId": "putAllotment",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/allotments/svc",
+          "status": 409,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "percent": 50
+          },
+          "file": "an-unpinned-public-endpoint-asked-by-an-admin/putAllotment.json"
+        },
+        {
+          "operationId": "deleteAllotment",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/allotments/svc",
+          "status": 409,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "file": "an-unpinned-public-endpoint-asked-by-an-admin/deleteAllotment.json"
+        },
+        {
+          "operationId": "putAllotmentsState",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/allotments",
+          "status": 409,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "state": "on"
+          },
+          "file": "an-unpinned-public-endpoint-asked-by-an-admin/putAllotmentsState.json"
+        },
+        {
+          "operationId": "putNodeMaintenance",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/maintenance",
+          "status": 409,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "reason": "test"
+          },
+          "file": "an-unpinned-public-endpoint-asked-by-an-admin/putNodeMaintenance.json"
+        },
+        {
+          "operationId": "endNodeMaintenance",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/maintenance",
+          "status": 409,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "file": "an-unpinned-public-endpoint-asked-by-an-admin/endNodeMaintenance.json"
+        },
+        {
+          "operationId": "addMaintenanceSchedule",
+          "method": "POST",
+          "path": "/nodes/api/nodes/{node}/maintenance/schedules",
+          "status": 409,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "days": [
+              "monday"
+            ],
+            "start": "03:00",
+            "end": "04:00",
+            "zone": "UTC",
+            "reason": "test"
+          },
+          "file": "an-unpinned-public-endpoint-asked-by-an-admin/addMaintenanceSchedule.json"
+        },
+        {
+          "operationId": "removeMaintenanceSchedule",
+          "method": "DELETE",
+          "path": "/nodes/api/nodes/{node}/maintenance/schedules/00000000-0000-0000-0000-000000000001",
+          "status": 409,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          },
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "file": "an-unpinned-public-endpoint-asked-by-an-admin/removeMaintenanceSchedule.json"
+        },
+        {
+          "operationId": "putNodeBackupStore",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/backup-store",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "enabled": true
+          },
+          "status": 409,
+          "file": "an-unpinned-public-endpoint-asked-by-an-admin/putNodeBackupStore.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putNodeRestoreTest",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/restore-test",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "enabled": true
+          },
+          "status": 409,
+          "file": "an-unpinned-public-endpoint-asked-by-an-admin/putNodeRestoreTest.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a Docker node ready for backup roles, asked by an admin",
+      "slug": "a-docker-node-ready-for-backup-roles-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "putNodeBackupStore",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/backup-store",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "enabled": true
+          },
+          "status": 200,
+          "file": "a-docker-node-ready-for-backup-roles-asked-by-an-admin/putNodeBackupStore.json",
+          "frozen": {
+            "ids": [
+              "$.id"
+            ],
+            "instants": [
+              "$.capabilities.dockerReportedAt",
+              "$.joinedAt",
+              "$.lastContactAt",
+              "$.report.reportedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putNodeRestoreTest",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/restore-test",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "enabled": true
+          },
+          "status": 200,
+          "file": "a-docker-node-ready-for-backup-roles-asked-by-an-admin/putNodeRestoreTest.json",
+          "frozen": {
+            "ids": [
+              "$.id"
+            ],
+            "instants": [
+              "$.capabilities.dockerReportedAt",
+              "$.joinedAt",
+              "$.lastContactAt",
+              "$.report.reportedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a Docker node ready for backup roles, asked with an invalid body",
+      "slug": "a-docker-node-ready-for-backup-roles-asked-with-an-invalid-body",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "putNodeBackupStore",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/backup-store",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "enabled": "not-a-boolean"
+          },
+          "status": 400,
+          "file": "a-docker-node-ready-for-backup-roles-asked-with-an-invalid-body/putNodeBackupStore.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putNodeRestoreTest",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/restore-test",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "enabled": "not-a-boolean"
+          },
+          "status": 400,
+          "file": "a-docker-node-ready-for-backup-roles-asked-with-an-invalid-body/putNodeRestoreTest.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a Docker node ready for backup roles, asked without role",
+      "slug": "a-docker-node-ready-for-backup-roles-asked-without-role",
+      "params": {
+        "authorization": "Bearer contract-no-role",
+        "node": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getBackup",
+          "method": "GET",
+          "path": "/nodes/api/backup",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putNodeBackupStore",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/backup-store",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "enabled": true
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putNodeRestoreTest",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/restore-test",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "enabled": true
+          },
+          "status": 403,
+          "file": null,
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a Docker node configured as backup host and restore-test node, asked by an admin",
+      "slug": "a-docker-node-configured-as-backup-host-and-restore-test-node-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "platform"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "getBackup",
+          "method": "GET",
+          "path": "/nodes/api/backup",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "status": 200,
+          "file": "a-docker-node-configured-as-backup-host-and-restore-test-node-asked-by-an-admin/getBackup.json",
+          "frozen": {
+            "ids": [
+              "$.backupHost.nodeId",
+              "$.restoreTestNodes[*].nodeId"
+            ],
+            "instants": [
+              "$.backupHost.reportedAt"
+            ],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putNodeBackupStore",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/backup-store",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "enabled": true
+          },
+          "status": 409,
+          "file": "a-docker-node-configured-as-backup-host-and-restore-test-node-asked-by-an-admin/putNodeBackupStore.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a node without Docker for backup roles, asked by an admin",
+      "slug": "a-node-without-docker-for-backup-roles-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "platform"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "putNodeBackupStore",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/backup-store",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "enabled": true
+          },
+          "status": 409,
+          "file": "a-node-without-docker-for-backup-roles-asked-by-an-admin/putNodeBackupStore.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putNodeRestoreTest",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/restore-test",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "enabled": true
+          },
+          "status": 409,
+          "file": "a-node-without-docker-for-backup-roles-asked-by-an-admin/putNodeRestoreTest.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a Docker node with port 443 in use for backup roles, asked by an admin",
+      "slug": "a-docker-node-with-port-443-in-use-for-backup-roles-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "laptop"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "putNodeBackupStore",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/backup-store",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "enabled": true
+          },
+          "status": 409,
+          "file": "a-docker-node-with-port-443-in-use-for-backup-roles-asked-by-an-admin/putNodeBackupStore.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "no such target for backup roles, asked by an admin",
+      "slug": "no-such-target-for-backup-roles-asked-by-an-admin",
+      "params": {
+        "authorization": "Bearer contract-qits-admin",
+        "node": "nowhere"
+      },
+      "dependsOn": [],
+      "operations": [
+        {
+          "operationId": "putNodeBackupStore",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/backup-store",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "enabled": true
+          },
+          "status": 404,
+          "file": "no-such-target-for-backup-roles-asked-by-an-admin/putNodeBackupStore.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
+        },
+        {
+          "operationId": "putNodeRestoreTest",
+          "method": "PUT",
+          "path": "/nodes/api/nodes/{node}/restore-test",
+          "headers": {
+            "Authorization": "{authorization}"
+          },
+          "body": {
+            "enabled": true
+          },
+          "status": 404,
+          "file": "no-such-target-for-backup-roles-asked-by-an-admin/putNodeRestoreTest.json",
+          "frozen": {
+            "ids": [],
+            "instants": [],
+            "strings": [],
+            "listFilteredTo": null
+          }
         }
       ]
     }

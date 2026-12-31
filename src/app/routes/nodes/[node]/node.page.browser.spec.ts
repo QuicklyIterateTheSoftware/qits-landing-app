@@ -30,6 +30,8 @@ const MIRROR_AGENT = 'a node whose mirror its agent has, asked by an admin';
 const MIRROR_RUNNER = 'a node whose mirror the runner of qits-system has, asked by an admin';
 const MANAGED = 'a node with managed platform objects, asked by an admin';
 const TERMINAL_GLANCES = 'a node with a live glances terminal, asked by an admin';
+const BACKUP_CONFIGURED =
+  'a Docker node configured as backup host and restore-test node, asked by an admin';
 const API = '/nodes/api';
 
 /**
@@ -83,6 +85,10 @@ describe('NodePage (screenshots)', () => {
       http
         .expectOne(`${API}/nodes/${name}/maintenance`)
         .flush(await goldenMaster(MAINTAINED, maintenance, PROVIDER));
+    }
+    await opened.idle();
+    for (const read of http.match(`${API}/backup`)) {
+      read.flush(await goldenMaster(BACKUP_CONFIGURED, 'getBackup', PROVIDER));
     }
     await opened.settled();
     return opened;
@@ -324,6 +330,9 @@ describe('NodePage (screenshots)', () => {
     http
       .expectOne(`${API}/suggestions`)
       .flush(await goldenMaster(NONE, 'listSuggestions', PROVIDER));
+    for (const read of http.match(`${API}/backup`)) {
+      read.flush(await goldenMaster(BACKUP_CONFIGURED, 'getBackup', PROVIDER));
+    }
     await opened.settled();
     await expect.element(view.getByText('The invite is taken back.')).toBeVisible();
     await userEvent.click(view.getByRole('button', { name: 'Remove spare from the list' }));
@@ -418,6 +427,9 @@ describe('NodePage (screenshots)', () => {
     http
       .expectOne(`${API}/nodes/laptop/cleanup`)
       .flush(await goldenMaster(CLEANED, 'getNodeCleanup', PROVIDER));
+    for (const read of http.match(`${API}/backup`)) {
+      read.flush(await goldenMaster(BACKUP_CONFIGURED, 'getBackup', PROVIDER));
+    }
     await opened.settled();
     return opened;
   }

@@ -2364,6 +2364,12 @@ export const INTERACTIONS = {
   'reset-node-mirror': 'Emptying a part of a node’s mirror so it fills again from the platform',
   /** `node-mirror.ts` via `DELETE_MIRROR_RESET` (qits-5792): cancelling a waiting or failed reset. */
   'cancel-node-mirror-reset': 'Taking back an open reset of a part of a node’s mirror',
+  /** `node-backup.ts` via `BACKUP_READ` (qits-6063): active backup store host and restore-test nodes. */
+  'show-node-backup': 'A node’s page shows its backup store host state and restore-test role',
+  /** `node-backup.ts` via `BACKUP_STORE_PUT` (qits-6063): enabling or disabling the :443 backup store host. */
+  'toggle-node-backup-store': 'Enabling or disabling a node as the platform backup store host',
+  /** `node-backup.ts` via `RESTORE_TEST_PUT` (qits-6063): enabling or disabling off-host restore tests. */
+  'toggle-node-restore-test': 'Enabling or disabling a node for off-host restore tests',
   /** `node-managed.ts` via `NODE_IMAGES` (qits-5352): platform-only images on a node. */
   'show-node-images': 'A node’s page lists the platform images its agent manages',
   /** `node-managed.ts` via `NODE_VOLUMES` (qits-5352): platform-only volumes on a node. */

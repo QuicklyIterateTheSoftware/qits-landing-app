@@ -65,6 +65,7 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { ConnectDialog, type ConnectRequest } from '$patterns/nodes/connect-dialog/connect-dialog';
 import { EditLine } from '$patterns/nodes/edit-line/edit-line';
 import { NodeAllotments } from '$patterns/nodes/node-allotments/node-allotments';
+import { NodeBackup } from '$patterns/nodes/node-backup/node-backup';
 import { NodeCleanup } from '$patterns/nodes/node-cleanup/node-cleanup';
 import { NodeContainers } from '$patterns/nodes/node-containers/node-containers';
 import { NodeHealth } from '$patterns/nodes/node-health/node-health';
@@ -136,6 +137,7 @@ const KINDS: Readonly<Record<string, string>> = {
     EmptyText,
     LoadFailure,
     NodeAllotments,
+    NodeBackup,
     NodeCleanup,
     NodeContainers,
     NodeHealth,
@@ -604,6 +606,18 @@ const KINDS: Readonly<Record<string, string>> = {
                     </dl>
                   </section>
 
+                  <app-node-backup
+                    [node]="name()"
+                    [backupStore]="shown.backup.store"
+                    [restoreTest]="shown.backup.restoreTest"
+                    [dockerReady]="shown.capabilities.docker"
+                    [fieldOf]="shown"
+                    [qitsField]="{
+                      derived: ['backup.store', 'backup.restoreTest', 'capabilities.docker'],
+                    }"
+                    (changed)="read.reload()"
+                  />
+
                   <section aria-labelledby="settings-heading">
                     <h2 id="settings-heading" class="m-0 mb-1 text-base font-semibold">Settings</h2>
                     <p class="mt-0 mb-3 text-sm text-fg-soft">
@@ -792,6 +806,7 @@ export class NodePage {
   }
 
   private readonly allotments = viewChild(NodeAllotments);
+  private readonly backup = viewChild(NodeBackup);
   private readonly mirror = viewChild(NodeMirror);
   private readonly containers = viewChild(NodeContainers);
   private readonly managed = viewChild(NodeManaged);
@@ -895,6 +910,7 @@ export class NodePage {
     this.resources.reload();
     this.subnets.reload();
     this.allotments()?.reload();
+    this.backup()?.reload();
     this.mirror()?.reload();
     this.containers()?.reload();
     this.managed()?.reload();

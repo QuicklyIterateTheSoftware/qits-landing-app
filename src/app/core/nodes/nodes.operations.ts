@@ -15,6 +15,7 @@ import {
   dismissSuggestion,
   endMaintenanceOccurrence,
   endNodeMaintenance,
+  getBackup,
   getContainer,
   getDeviceConnection,
   getDeviceEntrance,
@@ -50,8 +51,10 @@ import {
   putAllowedPorts,
   putDirectConnection,
   putMemoryLimit,
+  putNodeBackupStore,
   putNodeMaintenance,
   putNodeMirror,
+  putNodeRestoreTest,
   putPublicAddresses,
   putSwarmSubnet,
   putUsableMemory,
@@ -101,6 +104,7 @@ import {
   NODES_REFUSAL,
   OPENED_NODE_TERMINAL,
   PUT_NODE_MIRROR,
+  READ_BACKUP,
   READ_CONTAINER,
   READ_DEVICE_CONNECTION,
   READ_DEVICE_ENTRANCE,
@@ -951,5 +955,47 @@ export const CLOSE_NODE_TERMINAL = qitsOperation({
   method: 'DELETE',
   call: closeTerminal,
   consumes: STATUS_ONLY,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * The configured backup store host (:443 mTLS) and all ordinary Docker nodes eligible for off-host
+ * restore tests (`GET /nodes/api/backup`, qits-6063).
+ */
+export const BACKUP_READ = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'getBackup',
+  method: 'GET',
+  call: getBackup,
+  consumes: READ_BACKUP,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * Enables or disables an ordinary Docker node as the platform backup store host
+ * (`PUT /nodes/api/nodes/{node}/backup-store`, qits-6063). Refusals: 400 `invalid-request`, 403,
+ * 404 `unknown-node`, 409 `backup-host-conflict` / `port-443-in-use` / `no-docker` /
+ * `public-endpoint-unsupported`.
+ */
+export const BACKUP_STORE_PUT = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'putNodeBackupStore',
+  method: 'PUT',
+  call: putNodeBackupStore,
+  consumes: EDITED_NODE,
+  errorConsumes: NODES_REFUSAL,
+});
+
+/**
+ * Enables or disables an ordinary Docker node for off-host restore tests
+ * (`PUT /nodes/api/nodes/{node}/restore-test`, qits-6063). Refusals: 400 `invalid-request`, 403,
+ * 404 `unknown-node`, 409 `no-docker` / `public-endpoint-unsupported`.
+ */
+export const RESTORE_TEST_PUT = qitsOperation({
+  provider: 'nodes-control-goservice',
+  operationId: 'putNodeRestoreTest',
+  method: 'PUT',
+  call: putNodeRestoreTest,
+  consumes: EDITED_NODE,
   errorConsumes: NODES_REFUSAL,
 });

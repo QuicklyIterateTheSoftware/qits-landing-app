@@ -13,6 +13,7 @@ import type { InteractionSlug } from '../../interactions';
 import { heldBy, nodesGoldenMasters as masters } from '../../../testing/golden-masters';
 import { signInAs, stateBearer } from '../../../testing/state-bearer';
 import type {
+  BackupConfigAnswer,
   ContainerInspect,
   NodeCleanupAnswer,
   NodeDetails,
@@ -42,6 +43,8 @@ import {
   ALLOTMENT_PUT,
   ALLOTMENTS_SWITCH,
   ALLOWED_PORTS_PUT,
+  BACKUP_READ,
+  BACKUP_STORE_PUT,
   CLOSE_NODE_TERMINAL,
   CONTAINER_GIVE_UP,
   CONTAINER_LIST,
@@ -90,6 +93,7 @@ import {
   ORPHAN_REMOVE,
   PUBLIC_ADDRESSES_PUT,
   PUBLIC_ENDPOINT_CREATE,
+  RESTORE_TEST_PUT,
   SERVICE_LIST,
   SERVICE_LOGS,
   SERVICE_NAMES,
@@ -249,9 +253,20 @@ const PE_NO_OUTSIDE = 'a signed public-ingress release without a public address,
 const PE_UNAVAILABLE = 'no signed public-ingress release, asked by an admin';
 const PE_GATEWAYS = 'the gateway limit is reached for public endpoints, asked by an admin';
 
+const BACKUP_CONFIGURED =
+  'a Docker node configured as backup host and restore-test node, asked by an admin';
+const BACKUP_READY = 'a Docker node ready for backup roles, asked by an admin';
+const BACKUP_INVALID = 'a Docker node ready for backup roles, asked with an invalid body';
+const BACKUP_NO_ROLE = 'a Docker node ready for backup roles, asked without role';
+const BACKUP_NO_DOCKER = 'a node without Docker for backup roles, asked by an admin';
+const BACKUP_PORT_443 = 'a Docker node with port 443 in use for backup roles, asked by an admin';
+const BACKUP_UNKNOWN = 'no such target for backup roles, asked by an admin';
+const PE_UNPINNED = 'an unpinned public-endpoint, asked by an admin';
+
 /** Whose answers lack what a node or a person does not have; those fields are bound in another state. */
 const PARTLY_RECORDED = new Set(
   [
+    BACKUP_READ,
     NODE_LIST,
     NODE_READ,
     NODE_MAINTENANCE,
@@ -316,7 +331,7 @@ function paramsOf(op: AnyOperation, state: string) {
     return { body: exampleBody(recorded) };
   }
   if (op === DEVICE_REMOVE || op === DEVICE_CONNECTION) return { path: { device } };
-  if (op === MIRROR_LIST) return {};
+  if (op === MIRROR_LIST || op === BACKUP_READ) return {};
   if (op === NODE_DELETE) return { path: { node } };
   if (op === DELETE_MIRROR_RESET) {
     const part = recorded.path.split('/').pop();
@@ -1639,6 +1654,64 @@ const CASES: readonly Case[] = [
     interaction: 'terminate-node-terminal',
     refused: [404, 'unknown-terminal'],
   },
+  {
+    op: BACKUP_READ,
+    state: BACKUP_CONFIGURED,
+    interaction: 'show-node-backup',
+    answers: (config: BackupConfigAnswer) => {
+      expect(config.backupHost?.target).toBe('laptop');
+      expect(config.backupHost?.url).toBe('https://laptop.nodes.example.org/');
+      expect(config.restoreTestNodes).toHaveLength(1);
+    },
+  },
+  {
+    op: BACKUP_READ,
+    state: BACKUP_NO_ROLE,
+    interaction: 'show-node-backup',
+    refused: [403, null],
+  },
+  {
+    op: BACKUP_STORE_PUT,
+    state: BACKUP_READY,
+    interaction: 'toggle-node-backup-store',
+    answers: ({ target }: { target: string }) => expect(target).toBe('laptop'),
+  },
+  ...(
+    [
+      [BACKUP_INVALID, 400, 'invalid-request'],
+      [BACKUP_NO_ROLE, 403, null],
+      [BACKUP_UNKNOWN, 404, 'unknown-node'],
+      [BACKUP_CONFIGURED, 409, 'backup-host-conflict'],
+      [BACKUP_PORT_443, 409, 'port-443-in-use'],
+      [BACKUP_NO_DOCKER, 409, 'no-docker'],
+      [PE_UNPINNED, 409, 'public-endpoint-unsupported'],
+    ] as const
+  ).map(([state, status, code]): Case => ({
+    op: BACKUP_STORE_PUT,
+    state,
+    interaction: 'toggle-node-backup-store',
+    refused: [status, code],
+  })),
+  {
+    op: RESTORE_TEST_PUT,
+    state: BACKUP_READY,
+    interaction: 'toggle-node-restore-test',
+    answers: ({ target }: { target: string }) => expect(target).toBe('laptop'),
+  },
+  ...(
+    [
+      [BACKUP_INVALID, 400, 'invalid-request'],
+      [BACKUP_NO_ROLE, 403, null],
+      [BACKUP_UNKNOWN, 404, 'unknown-node'],
+      [BACKUP_NO_DOCKER, 409, 'no-docker'],
+      [PE_UNPINNED, 409, 'public-endpoint-unsupported'],
+    ] as const
+  ).map(([state, status, code]): Case => ({
+    op: RESTORE_TEST_PUT,
+    state,
+    interaction: 'toggle-node-restore-test',
+    refused: [status, code],
+  })),
 ];
 
 describe('qits-landing-app → nodes-control-goservice pact: the Nodes pages’ operations', () => {
