@@ -1462,7 +1462,6 @@
                   "pins.deployments",
                   "pins.deployments",
                   "pins.deployments",
-                  "pins.deployments",
                   "pins.deployments"
                 ],
                 "error": null,
@@ -1487,7 +1486,6 @@
                   "artifacts.plan",
                   "artifacts.plan",
                   "artifacts.plan",
-                  "artifacts.plan",
                   "artifacts.plan"
                 ],
                 "error": "dry run",
@@ -1501,29 +1499,6 @@
                 "status": "SKIPPED",
                 "summary": null,
                 "target": "artifacts"
-              },
-              {
-                "dependsOn": [
-                  "repos.catalogue",
-                  "repos.catalogue",
-                  "repos.catalogue",
-                  "repos.catalogue",
-                  "repos.catalogue"
-                ],
-                "error": null,
-                "finishedAt": "2026-01-01T00:00:00Z",
-                "httpStatus": 200,
-                "id": "branches.sweep",
-                "name": "Sweep merged branches",
-                "request": {
-                  "method": "POST",
-                  "url": "http://dev-qits-workspaces-goservice:8080/workspaces/api/gc/branches"
-                },
-                "responseBytes": 40,
-                "startedAt": "2026-01-01T00:00:00Z",
-                "status": "SUCCEEDED",
-                "summary": "removed 0 of 0 branches",
-                "target": "workspaces"
               },
               {
                 "dependsOn": [
@@ -2024,118 +1999,6 @@
                     },
                     {
                       "index": 4,
-                      "rules": {
-                        "$.dependsOn": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "min": 0
-                            }
-                          ]
-                        },
-                        "$.dependsOn[*]": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.finishedAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.httpStatus": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.id": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.name": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.request.method": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.request.url": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.responseBytes": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.startedAt": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "regex",
-                              "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
-                            }
-                          ]
-                        },
-                        "$.status": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.summary": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.target": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
-                    },
-                    {
-                      "index": 5,
                       "rules": {
                         "$.dependsOn": {
                           "combine": "AND",
@@ -3095,7 +2958,6 @@
                   "pins.deployments",
                   "pins.deployments",
                   "pins.deployments",
-                  "pins.deployments",
                   "pins.deployments"
                 ],
                 "error": null,
@@ -3117,7 +2979,6 @@
                   "artifacts.plan",
                   "artifacts.plan",
                   "artifacts.plan",
-                  "artifacts.plan",
                   "artifacts.plan"
                 ],
                 "error": null,
@@ -3131,26 +2992,6 @@
                 "status": "PENDING",
                 "summary": null,
                 "target": "artifacts"
-              },
-              {
-                "dependsOn": [
-                  "repos.catalogue",
-                  "repos.catalogue",
-                  "repos.catalogue",
-                  "repos.catalogue",
-                  "repos.catalogue"
-                ],
-                "error": null,
-                "finishedAt": null,
-                "httpStatus": null,
-                "id": "branches.sweep",
-                "name": "Sweep merged branches",
-                "request": null,
-                "responseBytes": null,
-                "startedAt": null,
-                "status": "PENDING",
-                "summary": null,
-                "target": "workspaces"
               },
               {
                 "dependsOn": [
@@ -3665,60 +3506,6 @@
                           ]
                         }
                       }
-                    },
-                    {
-                      "index": 7,
-                      "rules": {
-                        "$.dependsOn": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type",
-                              "min": 0
-                            }
-                          ]
-                        },
-                        "$.dependsOn[*]": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.id": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.name": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.status": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        },
-                        "$.target": {
-                          "combine": "AND",
-                          "matchers": [
-                            {
-                              "match": "type"
-                            }
-                          ]
-                        }
-                      }
                     }
                   ]
                 }
@@ -3806,7 +3593,7 @@
               "id": "00000000-0000-4000-8000-000000000001",
               "startedAt": "2026-01-01T00:00:00Z",
               "status": "SUCCEEDED",
-              "summary": "usage.before SUCCEEDED (laptop: / 138.0 GB of 250.0 GB free); artifacts.usage.before SUCCEEDED (store 10 B: oci 8 B, docs 1 B, sbom 1 B); pins.deployments SUCCEEDED (1 deployment pin across 1 application); pins.dependencies SUCCEEDED (0 manifest pins across 1 repository); pins.workspaces SUCCEEDED (0 workspace launch pins); pins.projects SUCCEEDED (0 project launch pins); pins.agent-images SUCCEEDED (0 images of the agents of 0 nodes); pins.node-images SUCCEEDED (1 images by tag and 1 by digest on 1 node); pins.baselines SUCCEEDED (2 test baselines pinned by 7 refs (branches and kept tags)); pins.mirror-images SUCCEEDED (1 image pin — what qits-mirror keeps its mirrored tags by); artifacts.plan SUCCEEDED (plan executable); artifacts.sweep SKIPPED (dry run); repos.catalogue SUCCEEDED (0 repositories); branches.sweep SUCCEEDED (removed 0 of 0 branches); branches.stale SUCCEEDED (would remove 22 of 30 branches across 3 repositories; would remove: qits/qits-ci ticket/qits-7 (qits-7, commit 0000000000000000000000000000000000000001), qits/qits-ci epic/qits-12 (qits-12, commit 0000000000000000000000000000000000000002), qits/qits-ci ticket/qits-3658-verify (qits-3658, commit 0000000000000000000000000000000000000003), qits/qits-ci ticket/qits-241 (qits-241, commit 0000000000000000000000000000000000000004), qits/qits-ci ticket/qits-1086-retry (qits-1086, commit 0000000000000000000000000000000000000005), qits/qits-ci ticket/qits-1532 (qits-1532, commit 0000000000000000000000000000000000000006), qits/qits-ci epic/qits-1900 (qits-1900, commit 0000000000000000000000000000000000000007), qits/qits-ci ticket/qits-2077 (qits-2077, commit 0000000000000000000000000000000000000008), qits/qits-projects-service ticket/qits-7 (qits-7, commit 0000000000000000000000000000000000000009), qits/qits-projects-service epic/qits-12 (qits-12, commit 000000000000000000000000000000000000000a), qits/qits-projects-service ticket/qits-418 (qits-418, commit 000000000000000000000000000000000000000b), qits/qits-projects-service ticket/qits-902-follow-up (qits-902, commit 000000000000000000000000000000000000000c), qits/qits-projects-service ticket/qits-1311 (qits-1311, commit 000000000000000000000000000000000000000d), qits/qits-projects-service ticket/qits-2645 (qits-2645, commit 000000000000000000000000000000000000000e), qits/qits-projects-service epic/qits-2800 (qits-2800, commit 000000000000000000000000000000000000000f), qits/qits-projects-service ticket/qits-3014 (qits-3014, commit 0000000000000000000000000000000000000010), qits/archived_qits-ci-service ticket/qits-95 (qits-95, commit 0000000000000000000000000000000000000011), qits/archived_qits-ci-service ticket/qits-377 (qits-377, commit 0000000000000000000000000000000000000012), qits/archived_qits-ci-service epic/qits-640 (qits-640, commit 0000000000000000000000000000000000000013), qits/archived_qits-ci-service ticket/qits-1203 (qits-1203, commit 0000000000000000000000000000000000000014), and 2 more in the answer; kept 8: 8 with a commit of the last 14 days); tags.sweep SUCCEEDED (0 tags decommissioned); claims.idp-clients SUCCEEDED (0 service-client claims); idp.service-clients SUCCEEDED (removed 0 service clients); mirror.sweep SUCCEEDED (would delete 0 cached entries); artifacts.usage.after SUCCEEDED (store 10 B: oci 8 B, docs 1 B, sbom 1 B); usage.after SUCCEEDED (laptop: / 138.0 GB of 250.0 GB free); toggles.retirement SUCCEEDED (would file 1 removal ticket (toggles-smoke); kept 0; would drop 0; 0 toggles used by a deployed pact; 0 failed)",
+              "summary": "usage.before SUCCEEDED (laptop: / 138.0 GB of 250.0 GB free); artifacts.usage.before SUCCEEDED (store 10 B: oci 8 B, docs 1 B, sbom 1 B); pins.deployments SUCCEEDED (1 deployment pin across 1 application); pins.dependencies SUCCEEDED (0 manifest pins across 1 repository); pins.workspaces SUCCEEDED (0 workspace launch pins); pins.projects SUCCEEDED (0 project launch pins); pins.agent-images SUCCEEDED (0 images of the agents of 0 nodes); pins.baselines SUCCEEDED (2 test baselines pinned by 7 refs (branches and kept tags)); pins.mirror-images SUCCEEDED (1 image pin — what qits-mirror keeps its mirrored tags by); artifacts.plan SUCCEEDED (plan executable); artifacts.sweep SKIPPED (dry run); repos.catalogue SUCCEEDED (0 repositories); branches.sweep SUCCEEDED (removed 0 of 0 branches); branches.stale SUCCEEDED (would remove 22 of 30 branches across 3 repositories; would remove: qits/qits-ci ticket/qits-7 (qits-7, commit 0000000000000000000000000000000000000001), qits/qits-ci epic/qits-12 (qits-12, commit 0000000000000000000000000000000000000002), qits/qits-ci ticket/qits-3658-verify (qits-3658, commit 0000000000000000000000000000000000000003), qits/qits-ci ticket/qits-241 (qits-241, commit 0000000000000000000000000000000000000004), qits/qits-ci ticket/qits-1086-retry (qits-1086, commit 0000000000000000000000000000000000000005), qits/qits-ci ticket/qits-1532 (qits-1532, commit 0000000000000000000000000000000000000006), qits/qits-ci epic/qits-1900 (qits-1900, commit 0000000000000000000000000000000000000007), qits/qits-ci ticket/qits-2077 (qits-2077, commit 0000000000000000000000000000000000000008), qits/qits-projects-service ticket/qits-7 (qits-7, commit 0000000000000000000000000000000000000009), qits/qits-projects-service epic/qits-12 (qits-12, commit 000000000000000000000000000000000000000a), qits/qits-projects-service ticket/qits-418 (qits-418, commit 000000000000000000000000000000000000000b), qits/qits-projects-service ticket/qits-902-follow-up (qits-902, commit 000000000000000000000000000000000000000c), qits/qits-projects-service ticket/qits-1311 (qits-1311, commit 000000000000000000000000000000000000000d), qits/qits-projects-service ticket/qits-2645 (qits-2645, commit 000000000000000000000000000000000000000e), qits/qits-projects-service epic/qits-2800 (qits-2800, commit 000000000000000000000000000000000000000f), qits/qits-projects-service ticket/qits-3014 (qits-3014, commit 0000000000000000000000000000000000000010), qits/archived_qits-ci-service ticket/qits-95 (qits-95, commit 0000000000000000000000000000000000000011), qits/archived_qits-ci-service ticket/qits-377 (qits-377, commit 0000000000000000000000000000000000000012), qits/archived_qits-ci-service epic/qits-640 (qits-640, commit 0000000000000000000000000000000000000013), qits/archived_qits-ci-service ticket/qits-1203 (qits-1203, commit 0000000000000000000000000000000000000014), and 2 more in the answer; kept 8: 8 with a commit of the last 14 days); tags.sweep SUCCEEDED (0 tags decommissioned); claims.idp-clients SUCCEEDED (0 service-client claims); idp.service-clients SUCCEEDED (removed 0 service clients); mirror.sweep SUCCEEDED (would delete 0 cached entries); artifacts.usage.after SUCCEEDED (store 10 B: oci 8 B, docs 1 B, sbom 1 B); usage.after SUCCEEDED (laptop: / 138.0 GB of 250.0 GB free); toggles.retirement SUCCEEDED (would file 1 removal ticket (toggles-smoke); kept 0; would drop 0; 0 toggles used by a deployed pact; 0 failed)",
               "trigger": "manual"
             }
           ],
