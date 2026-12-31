@@ -20642,7 +20642,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-node-backup",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "nodes/:node"
           }
         }
       },
