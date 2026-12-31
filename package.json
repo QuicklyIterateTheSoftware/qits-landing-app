@@ -63,7 +63,7 @@
     "@qits/egress-golden-masters": "2026.1231.164612",
     "@qits/events-golden-masters": "2026.1228.192007",
     "@qits/githost-golden-masters": "2026.1230.190134",
-    "@qits/idp-golden-masters": "2026.1228.175516",
+    "@qits/idp-golden-masters": "2026.1231.174832",
     "@qits/maintenance-golden-masters": "2026.1231.165450",
     "@qits/observability-golden-masters": "2026.1230.114627",
     "@qits/orchestrator-golden-masters": "2026.1231.120602",
