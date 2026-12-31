@@ -369,4 +369,38 @@ describe('RoomSession', () => {
     expect(audioSockets[0].closed).toBe(true);
     expect(disposed).toEqual([true]);
   });
+
+  it('mounts the image preview dialog for a running refinement session and unmounts on close (qits-6094)', async () => {
+    fixture.componentInstance.room.set({
+      ...recorded('getRefinement'),
+      runtimeStatus: 'RUNNING',
+      commandId: 'desk-command-1',
+      agentId: 'agent-1',
+    });
+    fixture.detectChanges();
+    sockets[0].open();
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('app-agent-image-dialog')).toBeNull();
+
+    const sessionCmp = fixture.debugElement.children[0].componentInstance as unknown as {
+      tui: { openImagePreview(id: string): void };
+    };
+    sessionCmp.tui.openImagePreview('agent-1');
+    fixture.detectChanges();
+    await settle();
+    fixture.detectChanges();
+
+    expect(element.querySelector('app-agent-image-dialog')).not.toBeNull();
+    http
+      .expectOne('https://workspaces.qits.example/workspaces/agent/agent-1/images')
+      .flush({ images: [] });
+    await settle();
+    fixture.detectChanges();
+
+    element.querySelector<HTMLButtonElement>('app-agent-image-dialog button.close-images')!.click();
+    fixture.detectChanges();
+    expect(element.querySelector('app-agent-image-dialog')).toBeNull();
+  });
 });

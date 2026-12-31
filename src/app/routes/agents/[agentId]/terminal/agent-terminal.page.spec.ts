@@ -471,4 +471,30 @@ describe('AgentTerminalPage', () => {
     expect(audioSockets.at(-1)!.closed).toBe(true);
     expect(disposed).toEqual([true, true]);
   });
+
+  it('mounts the image preview dialog on OSC 5113 openImages and unmounts it on close (qits-6094)', async () => {
+    await open();
+    sockets[0].open();
+    harness.detectChanges();
+
+    const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('app-agent-image-dialog')).toBeNull();
+
+    const pageInstance = harness.routeDebugElement!.componentInstance as unknown as {
+      tui: { openImagePreview(id: string): void };
+    };
+    pageInstance.tui.openImagePreview(agentId);
+    harness.detectChanges();
+    await settle();
+    harness.detectChanges();
+
+    expect(root.querySelector('app-agent-image-dialog')).not.toBeNull();
+    http.expectOne(`${ORIGIN}/workspaces/agent/${agentId}/images`).flush({ images: [] });
+    await settle();
+    harness.detectChanges();
+
+    root.querySelector<HTMLButtonElement>('app-agent-image-dialog button.close-images')!.click();
+    harness.detectChanges();
+    expect(root.querySelector('app-agent-image-dialog')).toBeNull();
+  });
 });

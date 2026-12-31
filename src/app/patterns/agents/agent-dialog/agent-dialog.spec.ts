@@ -717,4 +717,36 @@ describe('AgentDialog', () => {
       expect(element.querySelector('button.voice-live')).toBeNull();
     });
   });
+
+  it('mounts the image preview dialog beside the agent dialog and closes only the preview (qits-6094)', async () => {
+    const { fixture, host, element } = await render();
+    sockets[0].open();
+    await settle(fixture);
+    expect(element.querySelector('app-agent-image-dialog')).toBeNull();
+
+    const dialogCmp = fixture.debugElement.children[0].componentInstance as unknown as {
+      tui: { openImagePreview(id: string): void };
+    };
+    const agentId = entry('ui-builder').agentId!;
+    dialogCmp.tui.openImagePreview(agentId);
+    await settle(fixture);
+
+    expect(element.querySelector('app-agent-image-dialog')).not.toBeNull();
+    http
+      .expectOne(`https://workspaces.qits.example/workspaces/agent/${agentId}/images`)
+      .flush({ images: [] });
+    await settle(fixture);
+
+    element
+      .querySelector<HTMLDialogElement>('app-agent-image-dialog dialog')!
+      .dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+      );
+    await settle(fixture);
+
+    // Only the image preview dialog closed; the agent dialog stays open and attached.
+    expect(element.querySelector('app-agent-image-dialog')).toBeNull();
+    expect(host.closed).toBe(0);
+    expect(sockets[0].closed).toBe(false);
+  });
 });

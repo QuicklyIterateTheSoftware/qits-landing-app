@@ -322,4 +322,41 @@ describe('useAgentTui', () => {
 
     terminal.close();
   });
+
+  it('tracks imagePreviewAgentId, defaults to activeAgentId, and resets on socket change (qits-6094)', () => {
+    const { fixture, host, terminal, makeSocket } = mount();
+    expect(host.tui.imagePreviewAgentId()).toBeNull();
+
+    // Opens for explicit OSC 5113 agent id.
+    host.tui.openImagePreview('agent-99');
+    expect(host.tui.imagePreviewAgentId()).toBe('agent-99');
+
+    // Closes back to null.
+    host.tui.closeImagePreview();
+    expect(host.tui.imagePreviewAgentId()).toBeNull();
+
+    // Blank / omitted argument falls back to activeAgentId (including OSC-switched active agent).
+    host.tui.setActiveAgent('agent-2');
+    host.tui.openImagePreview('   ');
+    expect(host.tui.imagePreviewAgentId()).toBe('agent-2');
+
+    host.tui.closeImagePreview();
+    host.tui.openImagePreview();
+    expect(host.tui.imagePreviewAgentId()).toBe('agent-2');
+
+    // Attaching a new socket or detaching clears imagePreviewAgentId.
+    const next = makeSocket();
+    host.socket.set(next);
+    fixture.detectChanges();
+    expect(host.tui.imagePreviewAgentId()).toBeNull();
+
+    host.tui.openImagePreview('agent-1');
+    expect(host.tui.imagePreviewAgentId()).toBe('agent-1');
+    host.socket.set(null);
+    fixture.detectChanges();
+    expect(host.tui.imagePreviewAgentId()).toBeNull();
+
+    terminal.close();
+    next.close();
+  });
 });
