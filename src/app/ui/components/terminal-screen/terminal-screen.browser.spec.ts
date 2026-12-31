@@ -82,7 +82,7 @@ describe('TerminalScreen (screenshots)', () => {
     expect(dark).not.toBe(light);
   });
 
-  it('cancels and forwards F1-F6, F12 and Escape under screenReaderMode (qits-6045)', async () => {
+  it('cancels and forwards F1-F12, Shift+F1-F12 and Escape under screenReaderMode without blocking Alt/Meta/Ctrl+Shift shortcuts (qits-6045, qits-6108)', async () => {
     const fixture = TestBed.createComponent(Screen);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
@@ -94,17 +94,22 @@ describe('TerminalScreen (screenshots)', () => {
     const onParentKey = (event: KeyboardEvent) => bubbled.push(event.key);
     element.addEventListener('keydown', onParentKey);
     try {
-      const expected: readonly (readonly [string, number, string])[] = [
+      const bareExpected: readonly (readonly [string, number, string])[] = [
         ['F1', 112, '\x1bOP'],
         ['F2', 113, '\x1bOQ'],
         ['F3', 114, '\x1bOR'],
         ['F4', 115, '\x1bOS'],
         ['F5', 116, '\x1b[15~'],
         ['F6', 117, '\x1b[17~'],
+        ['F7', 118, '\x1b[18~'],
+        ['F8', 119, '\x1b[19~'],
+        ['F9', 120, '\x1b[20~'],
+        ['F10', 121, '\x1b[21~'],
+        ['F11', 122, '\x1b[23~'],
         ['F12', 123, '\x1b[24~'],
         ['Escape', 27, '\x1b'],
       ];
-      for (const [key, keyCode, seq] of expected) {
+      for (const [key, keyCode, seq] of bareExpected) {
         const before = fixture.componentInstance.typed.length;
         const event = new KeyboardEvent('keydown', {
           key,
@@ -117,7 +122,78 @@ describe('TerminalScreen (screenshots)', () => {
         expect(event.defaultPrevented, `${key} should be prevented`).toBe(true);
         expect(fixture.componentInstance.typed.slice(before)).toEqual([seq]);
       }
+
+      const shiftedExpected: readonly (readonly [string, number, string])[] = [
+        ['F1', 112, '\x1b[1;2P'],
+        ['F2', 113, '\x1b[1;2Q'],
+        ['F3', 114, '\x1b[1;2R'],
+        ['F4', 115, '\x1b[1;2S'],
+        ['F5', 116, '\x1b[15;2~'],
+        ['F6', 117, '\x1b[17;2~'],
+        ['F7', 118, '\x1b[18;2~'],
+        ['F8', 119, '\x1b[19;2~'],
+        ['F9', 120, '\x1b[20;2~'],
+        ['F10', 121, '\x1b[21;2~'],
+        ['F11', 122, '\x1b[23;2~'],
+        ['F12', 123, '\x1b[24;2~'],
+      ];
+      for (const [key, keyCode, seq] of shiftedExpected) {
+        const before = fixture.componentInstance.typed.length;
+        const event = new KeyboardEvent('keydown', {
+          key,
+          keyCode,
+          which: keyCode,
+          shiftKey: true,
+          bubbles: true,
+          cancelable: true,
+        });
+        textarea.dispatchEvent(event);
+        expect(event.defaultPrevented, `Shift+${key} should be prevented`).toBe(true);
+        expect(fixture.componentInstance.typed.slice(before)).toEqual([seq]);
+      }
+      const ctrlExpected: readonly (readonly [string, number, string])[] = [
+        ['F1', 112, '\x1b[1;5P'],
+        ['F2', 113, '\x1b[1;5Q'],
+        ['F5', 116, '\x1b[15;5~'],
+      ];
+      for (const [key, keyCode, seq] of ctrlExpected) {
+        const before = fixture.componentInstance.typed.length;
+        const event = new KeyboardEvent('keydown', {
+          key,
+          keyCode,
+          which: keyCode,
+          ctrlKey: true,
+          bubbles: true,
+          cancelable: true,
+        });
+        textarea.dispatchEvent(event);
+        expect(event.defaultPrevented, `Ctrl+${key} should be prevented`).toBe(true);
+        expect(fixture.componentInstance.typed.slice(before)).toEqual([seq]);
+      }
       expect(bubbled).toEqual([]);
+
+      const passthrough: readonly (readonly [string, number, KeyboardEventInit])[] = [
+        ['F4', 115, { altKey: true }],
+        ['F12', 123, { metaKey: true }],
+        ['F12', 123, { ctrlKey: true, shiftKey: true }],
+      ];
+      for (const [key, keyCode, mods] of passthrough) {
+        const before = fixture.componentInstance.typed.length;
+        const event = new KeyboardEvent('keydown', {
+          key,
+          keyCode,
+          which: keyCode,
+          ...mods,
+          bubbles: true,
+          cancelable: true,
+        });
+        textarea.dispatchEvent(event);
+        expect(
+          event.defaultPrevented,
+          `${key} with ${JSON.stringify(mods)} should not be prevented`,
+        ).toBe(false);
+        expect(fixture.componentInstance.typed.slice(before)).toEqual([]);
+      }
     } finally {
       element.removeEventListener('keydown', onParentKey);
     }
