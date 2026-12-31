@@ -1,6 +1,8 @@
 import { recorded } from '@qits/angular/testing/browser';
 import type { ListReleaseRequestsResponses } from '../../app/api/release';
+import type { WorkEntry } from '$core/work/work.consumes';
 import { goldenMaster } from './golden-master';
+import { assignDevEpics } from './recorded-work';
 import { projectReleaseRequests } from './release-requests';
 
 /**
@@ -29,15 +31,21 @@ function renamed<T>(answer: T, names: Readonly<Record<string, string>>): T {
 }
 
 /** The merged work list of `projects` (all for none), from the recorded `state` of one project. */
-export async function mergedWorkAnswer(projects: readonly string[], state: string) {
-  const { entities } = await goldenMaster<{ entities: { projectSlug: string }[] }>(
+export async function mergedWorkAnswer(
+  projects: readonly string[],
+  state: string,
+  mapEntity: (entity: WorkEntry) => WorkEntry = assignDevEpics,
+) {
+  const { entities } = await goldenMaster<{ entities: (WorkEntry & { projectSlug: string })[] }>(
     state,
     'listWork',
   );
   const from = entities[0].projectSlug;
   return recorded(
     {
-      entities: shown(projects).flatMap((slug) => renamed(entities, { [from]: slug })),
+      entities: shown(projects).flatMap((slug) =>
+        renamed(entities, { [from]: slug }).map(mapEntity),
+      ),
     },
     { provider: 'qits-projects-goservice', state, operationId: 'listWork' },
   );

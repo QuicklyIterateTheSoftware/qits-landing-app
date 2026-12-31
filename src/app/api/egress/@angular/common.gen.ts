@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { GetAgyCredentialData, GetAgyCredentialResponse, GetClaudeCredentialData, GetClaudeCredentialResponse, GetGrantTableData, GetGrantTableResponse, ListEgressSecretsData, ListEgressSecretsResponse, OpenForwardData, PutAgyCredentialData, PutAgyCredentialResponse, PutClaudeCredentialData, PutClaudeCredentialResponse, PutGrantTableData, PutGrantTableResponse, TestEgressSecretData, TestEgressSecretResponse2 } from '../types.gen';
+import type { GetAgyCredentialData, GetAgyCredentialResponse, GetClaudeCredentialData, GetClaudeCredentialResponse, GetClaudeQuotaData, GetClaudeQuotaResponse, GetGrantTableData, GetGrantTableResponse, ListEgressSecretsData, ListEgressSecretsResponse, OpenForwardData, PutAgyCredentialData, PutAgyCredentialResponse, PutClaudeCredentialData, PutClaudeCredentialResponse, PutGrantTableData, PutGrantTableResponse, TestEgressSecretData, TestEgressSecretResponse2 } from '../types.gen';
 
 /**
  * Whether an Antigravity login is held, and its state — never a token
@@ -17,7 +17,7 @@ export const getAgyCredentialRequest = <ThrowOnError extends boolean = false>(op
 });
 
 /**
- * Hand the Antigravity login over (adopt) or replace it after a sign-in (the runner only)
+ * Hand the Antigravity login over (adopt) or replace it after a sign-in (the credential writer only)
  */
 export const putAgyCredentialRequest = <ThrowOnError extends boolean = false>(options: Options<PutAgyCredentialData, ThrowOnError>): HttpRequest<PutAgyCredentialResponse> => (options?.client ?? client).requestOptions<PutAgyCredentialResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -37,12 +37,24 @@ export const getClaudeCredentialRequest = <ThrowOnError extends boolean = false>
 });
 
 /**
- * Hand the Claude login over (adopt) or replace it after a sign-in (the runner only)
+ * Hand the Claude login over (adopt) or replace it after a sign-in (the credential writer only)
  */
 export const putClaudeCredentialRequest = <ThrowOnError extends boolean = false>(options: Options<PutClaudeCredentialData, ThrowOnError>): HttpRequest<PutClaudeCredentialResponse> => (options?.client ?? client).requestOptions<PutClaudeCredentialResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'PUT',
     url: '/egress/api/claude-credential',
+    ...options
+});
+
+/**
+ * Latest observed Claude usage limits, optionally refreshed from Anthropic
+ *
+ * Returns the Claude 5-hour and 7-day utilization windows captured passively from proxied Anthropic responses. With refresh=true, polls Anthropic's OAuth usage endpoint using the held login while honoring HTTP 429 backoff.
+ */
+export const getClaudeQuotaRequest = <ThrowOnError extends boolean = false>(options?: Options<GetClaudeQuotaData, ThrowOnError>): HttpRequest<GetClaudeQuotaResponse> => (options?.client ?? client).requestOptions<GetClaudeQuotaResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/egress/api/claude-quota',
     ...options
 });
 
@@ -67,7 +79,7 @@ export const putGrantTableRequest = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
- * List declared egress secrets, their health state, open issue, and replacement metadata — never a secret value
+ * List every secret held by qits-egress, its health state, open issue, and replacement metadata — never a secret value
  */
 export const listEgressSecretsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListEgressSecretsData, ThrowOnError>): HttpRequest<ListEgressSecretsResponse> => (options?.client ?? client).requestOptions<ListEgressSecretsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -105,7 +117,7 @@ export const getAgyCredentialResource = <ThrowOnError extends boolean = false>(o
 });
 
 /**
- * Hand the Antigravity login over (adopt) or replace it after a sign-in (the runner only)
+ * Hand the Antigravity login over (adopt) or replace it after a sign-in (the credential writer only)
  */
 export const putAgyCredentialResource = <ThrowOnError extends boolean = false>(options: () => Options<PutAgyCredentialData, ThrowOnError> | undefined) => httpResource<PutAgyCredentialResponse>(() => {
     const opts = options ? options() : undefined;
@@ -121,11 +133,21 @@ export const getClaudeCredentialResource = <ThrowOnError extends boolean = false
 });
 
 /**
- * Hand the Claude login over (adopt) or replace it after a sign-in (the runner only)
+ * Hand the Claude login over (adopt) or replace it after a sign-in (the credential writer only)
  */
 export const putClaudeCredentialResource = <ThrowOnError extends boolean = false>(options: () => Options<PutClaudeCredentialData, ThrowOnError> | undefined) => httpResource<PutClaudeCredentialResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? putClaudeCredentialRequest(opts) : undefined;
+});
+
+/**
+ * Latest observed Claude usage limits, optionally refreshed from Anthropic
+ *
+ * Returns the Claude 5-hour and 7-day utilization windows captured passively from proxied Anthropic responses. With refresh=true, polls Anthropic's OAuth usage endpoint using the held login while honoring HTTP 429 backoff.
+ */
+export const getClaudeQuotaResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetClaudeQuotaData, ThrowOnError> | undefined) => httpResource<GetClaudeQuotaResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getClaudeQuotaRequest(opts) : undefined;
 });
 
 /**
@@ -145,7 +167,7 @@ export const putGrantTableResource = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
- * List declared egress secrets, their health state, open issue, and replacement metadata — never a secret value
+ * List every secret held by qits-egress, its health state, open issue, and replacement metadata — never a secret value
  */
 export const listEgressSecretsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListEgressSecretsData, ThrowOnError> | undefined) => httpResource<ListEgressSecretsResponse>(() => {
     const opts = options ? options() : undefined;

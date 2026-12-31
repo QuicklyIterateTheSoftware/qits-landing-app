@@ -113,6 +113,22 @@ export function holdersOf(
 }
 
 /**
+ * Every filter option among `entries` (qits-6079): {@link NOBODY} first if any non-issue entry
+ * has no holder, followed by {@link holdersOf}.
+ */
+export function optionsOf(
+  entries: readonly WorkEntry[],
+  orphaned: ReadonlySet<string>,
+  keyOf = holderKeys(entries),
+): readonly WorkHolder[] {
+  const holders = holdersOf(entries, orphaned, keyOf);
+  const hasUnassigned = entries.some(
+    (entry) => entry.archetype !== 'ISSUE' && holderKey(entry) === UNASSIGNED,
+  );
+  return hasUnassigned ? [NOBODY, ...holders] : holders;
+}
+
+/**
  * The work pages' filter by holder (qits-5498): any number of holders, and the work nobody holds
  * (qits-5519); nothing chosen keeps everything. One selection for all tabs, kept while a person moves
  * between them and chooses other projects (qits-5892). The pages draw {@link graph}, the
@@ -133,6 +149,8 @@ export class AssigneeFilter {
   private readonly refreshOn = injectRefreshOn();
   /** Whether an open page offers the filter: who is gone is read only then. */
   private readonly offered = signal<() => boolean>(() => false);
+  /** Whether the active tab currently applies the chosen filter (hidden when <= 1 option). */
+  private readonly active = signal<() => boolean>(() => true);
 
   private readonly orphans = qitsResource(ORPHANED_WORK, () => {
     const projects = this.offered()() ? this.work.projects() : undefined;
@@ -176,9 +194,9 @@ export class AssigneeFilter {
     return this.current().map((holder) => listed.get(holder.key) ?? { ...holder, orphaned: false });
   });
 
-  /** The work read that the choices keep. */
+  /** The work read that the choices keep, when the filter is active on the open tab. */
   readonly graph = computed(() =>
-    this.choices().size
+    this.active()() && this.choices().size
       ? new WorkGraph(assignedTo(this.work.entries(), this.choices(), this.keyOf()))
       : this.work.graph(),
   );
@@ -186,6 +204,11 @@ export class AssigneeFilter {
   /** The holders of `entries`, some of the work read. */
   holdersAmong(entries: readonly WorkEntry[]): readonly WorkHolder[] {
     return holdersOf(entries, this.orphaned(), this.keyOf());
+  }
+
+  /** Every filter option among `entries`: {@link NOBODY} when any is unassigned, then holders. */
+  optionsAmong(entries: readonly WorkEntry[]): readonly WorkHolder[] {
+    return optionsOf(entries, this.orphaned(), this.keyOf());
   }
 
   /** Chooses `holder` (or {@link NOBODY}) too, or no longer. */
@@ -203,11 +226,16 @@ export class AssigneeFilter {
     this.chosen.set([]);
   }
 
-  /** Reads who is gone, and keeps it current, while `destroy` lives and `offered` holds. */
-  follow(destroy: DestroyRef, offered: () => boolean): void {
+  /**
+   * Reads who is gone, and keeps it current, while `destroy` lives and `offered` holds; applies
+   * the chosen filter to {@link graph} only while `active` holds (qits-6079).
+   */
+  follow(destroy: DestroyRef, offered: () => boolean, active: () => boolean = () => true): void {
     this.offered.set(offered);
+    this.active.set(active);
     destroy.onDestroy(() => {
       if (this.offered() === offered) this.offered.set(() => false);
+      if (this.active() === active) this.active.set(() => true);
     });
     this.refreshOn(
       {

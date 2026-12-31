@@ -5,7 +5,11 @@ import { IN_PROGRESS_VIEW_KEY } from '$core/work/in-progress-view';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute } from '../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../testing/browser/shell-menus';
-import { answerWrapperClosings, WRAPPER_CLOSINGS } from '../../../../testing/browser/recorded-work';
+import {
+  answerWrapperClosings,
+  assignedWorkAnswer,
+  WRAPPER_CLOSINGS,
+} from '../../../../testing/browser/recorded-work';
 import { workListReads } from '../../../../testing/browser/work-reads';
 
 /**
@@ -165,7 +169,7 @@ describe('WorkAcceptancePage (screenshots)', () => {
 
   it('leaves out the verified feature of an epic still on its board, with epic boards', async () => {
     const { element, frame, work, answered } = await shown();
-    work.flush(await goldenMaster(MIXED, 'listWork'));
+    work.flush(await assignedWorkAnswer(MIXED));
     await answered();
     await expect.element(element).toMatchTextContent('Nothing here');
     await expect.element(element).not.toMatchTextContent('Verified feature');
@@ -176,7 +180,7 @@ describe('WorkAcceptancePage (screenshots)', () => {
   it('lists the verified feature under its epic, inline', async () => {
     localStorage.setItem(IN_PROGRESS_VIEW_KEY, 'inline');
     const { element, frame, work, answered } = await shown();
-    work.flush(await goldenMaster(MIXED, 'listWork'));
+    work.flush(await assignedWorkAnswer(MIXED));
     await answered();
     await expect.element(element).toMatchTextContent('Verified feature');
     await expect.element(element).toMatchTextContent('Verified task');

@@ -49,6 +49,10 @@ describe('WorkRefinementPage (screenshots)', () => {
     await expect.element(element).toMatchTextContent('Reported ticket');
     await expect.element(element).not.toMatchTextContent('Refined ticket');
     await expect.element(element).not.toMatchTextContent('Done ticket');
+    // Only one assignee option (Unassigned), so Assigned to is hidden (qits-6079).
+    await expect
+      .element(page.elementLocator(opened.frame.querySelector<HTMLElement>('[data-assigned-to]')!))
+      .not.toBeVisible();
     if (picture === 'backlog') {
       await expect
         .element(page.elementLocator(opened.frame))

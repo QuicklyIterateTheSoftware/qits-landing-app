@@ -18,7 +18,13 @@ import {
  */
 let made = 0;
 const ids = new Map<string, string>();
-const entry = (title: string, archetype: string, status?: string, parent?: string): WorkEntry => {
+const entry = (
+  title: string,
+  archetype: string,
+  status?: string,
+  parent?: string,
+  more: Partial<WorkEntry> = {},
+): WorkEntry => {
   const qualifiedId = `qits-${++made}`;
   ids.set(title, qualifiedId);
   return {
@@ -27,10 +33,14 @@ const entry = (title: string, archetype: string, status?: string, parent?: strin
     archetype: archetype as WorkEntry['archetype'],
     status: status as WorkEntry['status'],
     parentQualifiedId: parent && (ids.get(parent) ?? parent),
-    // A ticket nobody holds is not on the board (qits-5519).
-    ...(archetype === 'TICKET' ? { assignee: 'dana' } : {}),
+    // Board tests construct held roots by default; pass `{ assignee: null }` (or use `unassigned`)
+    // for unassigned work (qits-6079).
+    ...(archetype === 'EPIC' || archetype === 'TICKET' ? { assignee: 'dana' } : {}),
+    ...more,
   } as WorkEntry;
 };
+const unassigned = (title: string, archetype: string, status?: string, parent?: string) =>
+  entry(title, archetype, status, parent, { assignee: null });
 
 /** `node` and its descendants as `title@column` (on the board) or `title`, context marked `~`. */
 function shape(node: WorkNode): string {
@@ -106,75 +116,182 @@ describe('WorkGraph', () => {
     ]);
   });
 
-  it('keeps a ticket nobody holds off the board, in the schedule (qits-5519)', () => {
-    const free = (title: string, status: string) => ({
-      ...entry(title, 'TICKET', status),
-      assignee: null,
-    });
-    const graph = new WorkGraph([
-      free('ready', 'READY_FOR_DEV'),
-      free('started', 'IMPLEMENTING'),
-      free('verifying', 'VERIFYING'),
-      free('verified', 'VERIFIED'),
-      free('reported', 'REPORTED'),
-      entry('held', 'TICKET', 'IMPLEMENTED'),
-      entry('epic of nobody', 'EPIC', 'IMPLEMENTING'),
-    ]);
-    const titles = (list: readonly WorkEntry[]) => list.map((e) => e.title);
-    expect(graph.tree('board').map(shape)).toEqual(['held@2', 'epic of nobody@1']);
-    expect(graph.count('board')).toBe(2);
-    const { toSchedule, scheduled, unheld } = graph.scheduling();
-    expect(toSchedule).toEqual([]);
-    expect(titles(scheduled)).toEqual(['ready']);
-    expect(titles(unheld)).toEqual(['started', 'verifying']);
-    expect(graph.count('acceptance')).toBe(1);
-    expect(graph.count('backlog')).toBe(1);
+  it('partitions every status by root assignment for both epics and tickets (qits-6079)', () => {
+    const cases: readonly [
+      status: string,
+      unassignedPhase: string,
+      assignedPhase: string,
+      assignedCol: number | undefined,
+    ][] = [
+      ['REPORTED', 'backlog', 'board', undefined],
+      ['REFINED', 'schedule', 'board', undefined],
+      ['READY_FOR_DEV', 'schedule', 'board', 0],
+      ['IMPLEMENTING', 'schedule', 'board', 1],
+      ['IMPLEMENTED', 'schedule', 'board', 2],
+      ['VERIFYING', 'schedule', 'board', 3],
+      ['VERIFIED', 'acceptance', 'acceptance', undefined],
+      ['DONE', 'archive', 'archive', undefined],
+      ['DROPPED', 'archive', 'archive', undefined],
+      ['SOME_FUTURE_STATUS', 'backlog', 'board', undefined],
+    ];
+    for (const archetype of ['EPIC', 'TICKET'] as const) {
+      for (const [status, freePhase, heldPhase, heldCol] of cases) {
+        const freeItem = unassigned(`${archetype}-${status}-free`, archetype, status);
+        const heldItem = entry(`${archetype}-${status}-held`, archetype, status);
+        const idOnly = entry(`${archetype}-${status}-id`, archetype, status, undefined, {
+          assignee: null,
+          assigneeType: 'AGENT',
+          assigneeId: 'a-1',
+        });
+        const graph = new WorkGraph([freeItem, heldItem, idOnly]);
+        expect(graph.phaseOf(freeItem), `${archetype} ${status} unassigned`).toBe(freePhase);
+        expect(graph.columnOf(freeItem), `${archetype} ${status} unassigned col`).toBeUndefined();
+        expect(graph.phaseOf(heldItem), `${archetype} ${status} assigned`).toBe(heldPhase);
+        expect(graph.columnOf(heldItem), `${archetype} ${status} assigned col`).toBe(heldCol);
+        expect(graph.phaseOf(idOnly), `${archetype} ${status} type+id`).toBe(heldPhase);
+      }
+    }
   });
 
-  it('lands a READY_FOR_DEV epic and ticket on the board, in the Ready for Dev column', () => {
+  it('keeps unassigned dev-status epics and tickets off the board, in Schedule, with no double counting (qits-5519, qits-6079)', () => {
+    const graph = new WorkGraph([
+      unassigned('ready-ticket', 'TICKET', 'READY_FOR_DEV'),
+      unassigned('ready-epic', 'EPIC', 'READY_FOR_DEV'),
+      unassigned('started-ticket', 'TICKET', 'IMPLEMENTING'),
+      unassigned('started-epic', 'EPIC', 'IMPLEMENTING'),
+      unassigned('verifying-ticket', 'TICKET', 'VERIFYING'),
+      unassigned('verifying-epic', 'EPIC', 'VERIFYING'),
+      unassigned('refined-epic', 'EPIC', 'REFINED'),
+      unassigned('verified', 'TICKET', 'VERIFIED'),
+      unassigned('reported', 'TICKET', 'REPORTED'),
+      entry('held-ticket', 'TICKET', 'IMPLEMENTED'),
+      entry('held-epic', 'EPIC', 'IMPLEMENTING'),
+      entry('held-refined', 'TICKET', 'REFINED'),
+      entry('held-reported', 'EPIC', 'REPORTED'),
+    ]);
+    const titles = (list: readonly WorkEntry[]) => list.map((e) => e.title);
+    expect(graph.tree('board').map(shape)).toEqual(['held-ticket@2', 'held-epic@1']);
+    expect(graph.preDev().map(shape)).toEqual(['held-refined', 'held-reported']);
+    expect(graph.epicBoards().map(shape)).toEqual(['held-epic']);
+    expect(graph.count('board')).toBe(4);
+    const { toSchedule, scheduled, unheld } = graph.scheduling();
+    expect(titles(toSchedule)).toEqual(['refined-epic']);
+    expect(titles(scheduled)).toEqual(['ready-ticket', 'ready-epic']);
+    expect(titles(unheld)).toEqual([
+      'started-ticket',
+      'started-epic',
+      'verifying-ticket',
+      'verifying-epic',
+    ]);
+    expect(toSchedule.length + scheduled.length + unheld.length).toBe(graph.count('schedule'));
+    expect(graph.count('schedule')).toBe(7);
+    expect(graph.count('acceptance')).toBe(1);
+    expect(graph.count('backlog')).toBe(1);
+    // Zero gaps, zero overlaps across all five phases.
+    expect(
+      graph.count('backlog') +
+        graph.count('schedule') +
+        graph.count('board') +
+        graph.count('acceptance') +
+        graph.count('archive'),
+    ).toBe(13);
+  });
+
+  it('lands an assigned READY_FOR_DEV epic and ticket on the board, in the Ready for Dev column', () => {
     const entries = [entry('e', 'EPIC', 'READY_FOR_DEV'), entry('t', 'TICKET', 'READY_FOR_DEV')];
     const graph = new WorkGraph(entries);
     expect(entries.map((e) => graph.phaseOf(e))).toEqual(['board', 'board']);
     expect(graph.tree('board').map(shape)).toEqual(['e@0', 't@0']);
+    expect(graph.scheduling()).toEqual({ toSchedule: [], scheduled: [], unheld: [] });
   });
 
-  it('puts REFINED work in the schedule, off the board, its pieces with it', () => {
+  it('puts unassigned REFINED work in the schedule, off the board, its pieces with it', () => {
     const entries = [
-      entry('e', 'EPIC', 'REFINED'),
+      unassigned('e', 'EPIC', 'REFINED'),
       entry('f', 'FEATURE', 'REFINED', 'e'),
-      entry('t', 'TICKET', 'REFINED'),
+      unassigned('t', 'TICKET', 'REFINED'),
     ];
     const graph = new WorkGraph(entries);
     expect(entries.map((e) => graph.phaseOf(e))).toEqual(['schedule', 'schedule', 'schedule']);
     expect(entries.map((e) => graph.columnOf(e))).toEqual([undefined, undefined, undefined]);
     expect(graph.tree('board')).toEqual([]);
+    expect(graph.preDev()).toEqual([]);
     expect(graph.tree('schedule').map(shape)).toEqual(['e(f)', 't']);
     expect(graph.count('schedule')).toBe(2);
   });
 
-  it('lists REFINED and READY_FOR_DEV epics and tickets for the Schedule tab, in number order', () => {
+  it('puts assigned REPORTED and REFINED work (with descendants) in preDev, never backlog or schedule, and deduplicates with active agents', () => {
     const entries = [
-      entry('scheduled-ticket', 'TICKET', 'READY_FOR_DEV'),
-      entry('refined-epic', 'EPIC', 'REFINED'),
-      entry('refined-feature', 'FEATURE', 'REFINED', 'refined-epic'),
-      entry('refined-task', 'TASK', 'REFINED', 'refined-feature'),
-      entry('scheduled-epic', 'EPIC', 'READY_FOR_DEV'),
-      entry('scheduled-feature', 'FEATURE', 'READY_FOR_DEV', 'scheduled-epic'),
-      entry('refined-ticket', 'TICKET', 'REFINED'),
-      entry('started', 'TICKET', 'IMPLEMENTING'),
-      entry('reported', 'EPIC', 'REPORTED'),
+      entry('held-reported-epic', 'EPIC', 'REPORTED'),
+      entry('held-reported-feature', 'FEATURE', 'REPORTED', 'held-reported-epic'),
+      entry('held-refined-ticket', 'TICKET', 'REFINED'),
+      entry('held-unknown', 'TICKET', 'SOME_FUTURE_STATUS'),
+      entry('held-impl-epic', 'EPIC', 'IMPLEMENTING'),
+      entry('refined-child-of-board-epic', 'FEATURE', 'REFINED', 'held-impl-epic'),
+      unassigned('free-reported', 'TICKET', 'REPORTED'),
+      unassigned('free-refined', 'TICKET', 'REFINED'),
+      unassigned('free-started', 'TICKET', 'IMPLEMENTING'),
+      entry('held-impl-ticket', 'TICKET', 'IMPLEMENTING'),
     ];
-    const { toSchedule, scheduled } = new WorkGraph(entries).scheduling();
-    expect(toSchedule.map((e) => e.title)).toEqual(['refined-epic', 'refined-ticket']);
-    expect(scheduled.map((e) => e.title)).toEqual(['scheduled-ticket', 'scheduled-epic']);
+    const graph = new WorkGraph(entries);
+    // Without active agents: only assigned pre-dev roots (and their descendants); never children of
+    // an epic already on an epic board.
+    expect(graph.preDev().map(shape)).toEqual([
+      'held-reported-epic(held-reported-feature)',
+      'held-refined-ticket',
+      'held-unknown',
+    ]);
+    expect(graph.tree('backlog').map(shape)).toEqual(['free-reported']);
+    expect(graph.tree('schedule').map(shape)).toEqual(['free-refined', 'free-started']);
+    expect(graph.tree('board').map(shape)).toEqual(['held-impl-epic@1', 'held-impl-ticket@1']);
+
+    // With active agents on both an assigned pre-dev item and unassigned earlier items: deduplicated.
+    const active = new Set([
+      entries[2].qualifiedId!, // held-refined-ticket (already in preDev)
+      entries[6].qualifiedId!, // free-reported (unassigned backlog)
+      entries[8].qualifiedId!, // free-started (unassigned schedule)
+      entries[9].qualifiedId!, // held-impl-ticket (already on board)
+    ]);
+    expect(graph.preDev(active).map(shape)).toEqual([
+      'held-reported-epic(held-reported-feature)',
+      'held-refined-ticket',
+      'held-unknown',
+      'free-reported',
+      'free-started',
+    ]);
   });
 
-  it('falls a status this map does not know back to the backlog, rather than drawing it nowhere', () => {
-    const entries = [entry('e', 'EPIC', 'SOME_FUTURE_STATUS')];
+  it('lists unassigned REFINED and READY_FOR_DEV epics and tickets for the Schedule tab, in number order', () => {
+    const entries = [
+      unassigned('scheduled-ticket', 'TICKET', 'READY_FOR_DEV'),
+      unassigned('refined-epic', 'EPIC', 'REFINED'),
+      entry('refined-feature', 'FEATURE', 'REFINED', 'refined-epic'),
+      entry('refined-task', 'TASK', 'REFINED', 'refined-feature'),
+      unassigned('scheduled-epic', 'EPIC', 'READY_FOR_DEV'),
+      entry('scheduled-feature', 'FEATURE', 'READY_FOR_DEV', 'scheduled-epic'),
+      unassigned('refined-ticket', 'TICKET', 'REFINED'),
+      entry('held-refined', 'TICKET', 'REFINED'),
+      entry('held-ready', 'EPIC', 'READY_FOR_DEV'),
+      entry('started', 'TICKET', 'IMPLEMENTING'),
+      unassigned('reported', 'EPIC', 'REPORTED'),
+    ];
+    const { toSchedule, scheduled, unheld } = new WorkGraph(entries).scheduling();
+    expect(toSchedule.map((e) => e.title)).toEqual(['refined-epic', 'refined-ticket']);
+    expect(scheduled.map((e) => e.title)).toEqual(['scheduled-ticket', 'scheduled-epic']);
+    expect(unheld).toEqual([]);
+  });
+
+  it('falls a status this map does not know back to backlog when unassigned, or board preDev when assigned', () => {
+    const entries = [
+      unassigned('free-unknown', 'EPIC', 'SOME_FUTURE_STATUS'),
+      entry('held-unknown', 'EPIC', 'SOME_FUTURE_STATUS'),
+    ];
     const graph = new WorkGraph(entries);
     expect(graph.phaseOf(entries[0])).toBe('backlog');
-    expect(graph.tree('backlog').map(shape)).toEqual(['e']);
+    expect(graph.phaseOf(entries[1])).toBe('board');
+    expect(graph.tree('backlog').map(shape)).toEqual(['free-unknown']);
     expect(graph.tree('board')).toEqual([]);
+    expect(graph.preDev().map(shape)).toEqual(['held-unknown']);
   });
 
   it('nests features and tasks under their epic, each in its own column', () => {
@@ -221,9 +338,9 @@ describe('WorkGraph', () => {
     expect(shape(epics.nodeOf(epic[2]))).toBe('t1');
   });
 
-  it('keeps a reported epic with its feature in the backlog', () => {
+  it('keeps an unassigned reported epic with its feature in the backlog', () => {
     const reportedEpic = [
-      entry('epic', 'EPIC', 'REPORTED'),
+      unassigned('epic', 'EPIC', 'REPORTED'),
       entry('f', 'FEATURE', undefined, 'epic'),
     ];
     expect(new WorkGraph(reportedEpic).tree('backlog').map(shape)).toEqual(['epic(f)']);
@@ -232,19 +349,22 @@ describe('WorkGraph', () => {
   it('shows an ancestor from another phase as context', () => {
     // A child whose phase differs from its parent's: a feature carrying a status of its own
     // stands in for that case, which the tree must handle whatever the lifecycle allows today.
-    const mixed = [entry('epic', 'EPIC', 'REFINED'), entry('odd', 'FEATURE', 'REPORTED', 'epic')];
+    const mixed = [
+      unassigned('epic', 'EPIC', 'REFINED'),
+      entry('odd', 'FEATURE', 'REPORTED', 'epic'),
+    ];
     expect(new WorkGraph(mixed).tree('backlog').map(shape)).toEqual(['~epic(odd)']);
   });
 
   it('gives the work with these qualified ids in these phases, with ancestors as context', () => {
     const work = [
-      entry('reported', 'TICKET', 'REPORTED'),
-      entry('refined', 'EPIC', 'REFINED'),
+      unassigned('reported', 'TICKET', 'REPORTED'),
+      unassigned('refined', 'EPIC', 'REFINED'),
       entry('f', 'FEATURE', 'REPORTED', 'refined'),
       entry('busy', 'TICKET', 'IMPLEMENTING'),
       entry('verified', 'TICKET', 'VERIFIED'),
       entry('done', 'EPIC', 'DONE'),
-      entry('idle', 'TICKET', 'REPORTED'),
+      unassigned('idle', 'TICKET', 'REPORTED'),
     ];
     const graph = new WorkGraph(work);
     const named = ['reported', 'f', 'busy', 'verified', 'done'];
@@ -294,18 +414,19 @@ describe('WorkGraph', () => {
 
   it('counts the epics and tickets in a phase, not their features or tasks', () => {
     const graph = new WorkGraph([
-      entry('r', 'TICKET', 'REPORTED'),
-      entry('s', 'TICKET', 'REFINED'),
+      unassigned('r', 'TICKET', 'REPORTED'),
+      unassigned('s', 'TICKET', 'REFINED'),
       entry('e', 'EPIC', 'IMPLEMENTING'),
       entry('f', 'FEATURE', 'IMPLEMENTING', 'e'),
       entry('k', 'TASK', 'REPORTED', 'f'),
       entry('t', 'TICKET', 'VERIFYING'),
+      entry('held-pre', 'TICKET', 'REFINED'),
       entry('d', 'TICKET', 'DONE'),
       entry('x', 'EPIC', 'DROPPED'),
     ]);
     expect(graph.count('backlog')).toBe(1);
     expect(graph.count('schedule')).toBe(1);
-    expect(graph.count('board')).toBe(2);
+    expect(graph.count('board')).toBe(3);
     expect(graph.count('acceptance')).toBe(0);
     expect(graph.count('archive')).toBe(2);
   });
@@ -351,7 +472,7 @@ describe('WorkGraph', () => {
       t2: 'REPORTED',
       open: 'REPORTED',
       t3: 'REPORTED',
-    });
+    }).map((e) => (e.title === 'epic' ? { ...e, assignee: null } : e));
     const [backlog] = new WorkGraph(reported).tree('backlog');
     expect(taskDistribution(backlog)).toEqual({ columns: [0, 0, 0, 0], verified: 0, total: 3 });
   });
@@ -367,18 +488,37 @@ describe('WorkGraph', () => {
       entry('late-task', 'TASK', 'VERIFIED', 'late'),
     ];
 
-    it('gives each root epic on the board with its whole subtree, in the trees’ order', () => {
+    it('gives each assigned root epic on the board with its whole subtree, excluding unassigned ones', () => {
       const entries = [
         ...work(),
         entry('ready', 'EPIC', 'READY_FOR_DEV'),
         entry('verifying', 'EPIC', 'VERIFYING'),
         entry('refined', 'EPIC', 'REFINED'),
+        unassigned('unheld-impl', 'EPIC', 'IMPLEMENTING'),
       ];
       const graph = new WorkGraph(entries);
       expect(graph.epicBoards().map(shape)).toEqual([
         'epic(shipped(t1 t2) open(t3))',
         'ready',
         'verifying',
+      ]);
+    });
+
+    it('leaves an assigned board epic’s verified features and tasks out of Acceptance, but keeps an unassigned implementing epic’s verified children visible', () => {
+      const base = work();
+      const unheld = [
+        unassigned('free-epic', 'EPIC', 'IMPLEMENTING'),
+        entry('free-verified', 'FEATURE', 'VERIFIED', 'free-epic'),
+      ];
+      const graph = new WorkGraph([...base, ...unheld]);
+      expect(graph.tree('acceptance').map(shape)).toEqual([
+        '~epic(shipped(t1))',
+        'closed(~late(late-task))',
+        '~free-epic(free-verified)',
+      ]);
+      expect(graph.tree('acceptance', { withoutEpicBoards: true }).map(shape)).toEqual([
+        'closed(~late(late-task))',
+        '~free-epic(free-verified)',
       ]);
     });
 
