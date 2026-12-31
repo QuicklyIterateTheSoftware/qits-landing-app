@@ -130,7 +130,7 @@ describe('AgentTerminalPage (screenshots)', () => {
     async (picture) => {
       const { opened, element, agentId } = await render();
       expect(sockets.map((s) => s.url)).toEqual([
-        `wss://workspaces.test/workspaces/agent/${agentId}/terminal`,
+        `wss://workspaces.test/workspaces/agent/${agentId}/tui`,
       ]);
       sockets[0].open();
       sockets[0].deliver(

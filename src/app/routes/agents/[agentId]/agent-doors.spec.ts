@@ -210,7 +210,7 @@ describe('the agent page’s doors', () => {
 
     it('opens its sockets on the agent proxy', () => {
       expect(agentTerminalSocketUrl(ORIGIN, agentId)).toBe(
-        `wss://workspaces.qits.example/workspaces/agent/${agentId}/terminal`,
+        `wss://workspaces.qits.example/workspaces/agent/${agentId}/tui`,
       );
       expect(agentChatSocketUrl(ORIGIN, agentId)).toBe(
         `wss://workspaces.qits.example/workspaces/agent/${agentId}/chat`,

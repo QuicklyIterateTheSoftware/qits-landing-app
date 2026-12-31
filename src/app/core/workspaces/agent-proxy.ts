@@ -3,7 +3,9 @@
  * daemon of the workspace the agent is placed in now, so a caller names the agent and never its
  * slot. Its routes are its own, and the service maps each onto the daemon's path:
  *
- * - `WS terminal`, `WS chat`: the agent's running harness command's terminal or chat socket;
+ * - `WS terminal`, `WS tui`, `WS chat`: the agent's running harness command's raw terminal,
+ *   per-viewer `qits agents open --web` TUI, or chat socket;
+ * - `POST images`: uploads a pasted PNG or JPEG into the agent's container and answers its path;
  * - `GET log`: its harness command's log (the last one of a stopped agent too);
  * - `POST prompt-refinements`: the daemon's prompt rewrite, over the harness installed in the
  *   agent's container;
@@ -21,12 +23,25 @@ export function agentBase(origin: string, agentId: string): string {
 }
 
 /**
- * The agent's terminal or chat socket: `wss://workspaces.<domain>/workspaces/agent/<agent
+ * The agent's terminal, TUI or chat socket: `wss://workspaces.<domain>/workspaces/agent/<agent
  * id>/<channel>` (`ws:` when qits-workspaces' origin is `http:`). The service attaches it to the
- * agent's running harness command; a caller never names the command.
+ * agent's running harness command (or, for `tui`, spawns a per-viewer `qits agents open --web`
+ * TUI); a caller never names the command.
  */
-export function agentSocketUrl(origin: string, agentId: string, channel: 'terminal' | 'chat') {
+export function agentSocketUrl(
+  origin: string,
+  agentId: string,
+  channel: 'terminal' | 'tui' | 'chat',
+) {
   return `${agentBase(origin, agentId).replace(/^http(s?):/, 'ws$1:')}/${channel}`;
+}
+
+/**
+ * The agent's pasted-image upload endpoint on qits-workspaces' agent proxy:
+ * `<origin>/workspaces/agent/<agent id>/images`.
+ */
+export function agentImageUploadUrl(origin: string, agentId: string): string {
+  return `${agentBase(origin, agentId)}/images`;
 }
 
 /** A route of the agent proxy that a daemon operation is reached at. */

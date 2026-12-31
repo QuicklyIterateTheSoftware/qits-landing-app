@@ -177,15 +177,26 @@ describe('TerminalSocket', () => {
     terminal.resize(90.7, 20.2);
     expect(sockets[0].sent.at(-1)).toBe(JSON.stringify({ type: 'resize', cols: 90, rows: 20 }));
   });
+
+  it('sends refreshed bearer tokens as token frames while open, and drops them while detached', () => {
+    const terminal = attach();
+    terminal.sendToken('jwt-early');
+    expect(sockets[0].sent).toEqual([]);
+    sockets[0].connect();
+    terminal.sendToken('');
+    terminal.sendToken('jwt-fresh');
+    expect(sockets[0].sent).toContain(JSON.stringify({ type: 'token', token: 'jwt-fresh' }));
+    expect(sockets[0].sent.filter((frame) => JSON.parse(frame).type === 'token')).toHaveLength(1);
+  });
 });
 
 describe('agentTerminalSocketUrl', () => {
-  it('is the agent’s harness terminal behind qits-workspaces’ agent proxy, as ws(s)', () => {
+  it('is the agent’s web TUI behind qits-workspaces’ agent proxy, as ws(s)', () => {
     expect(agentTerminalSocketUrl('https://workspaces.qits.example', 'a 1')).toBe(
-      'wss://workspaces.qits.example/workspaces/agent/a%201/terminal',
+      'wss://workspaces.qits.example/workspaces/agent/a%201/tui',
     );
     expect(agentTerminalSocketUrl('http://localhost:8080', 'a1')).toBe(
-      'ws://localhost:8080/workspaces/agent/a1/terminal',
+      'ws://localhost:8080/workspaces/agent/a1/tui',
     );
   });
 });

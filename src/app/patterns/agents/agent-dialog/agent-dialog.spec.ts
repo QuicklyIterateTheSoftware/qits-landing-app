@@ -11,6 +11,7 @@ import { WEB_SOCKET, WEB_SOCKET_OPEN, type WebSocketLike } from '$core/platform/
 import { openedContext, type OpenedContextFields } from '$core/ui-builder/opened-context';
 import { goldenMaster } from '../../../../testing/golden-masters';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
+import { pngFile } from '../../../../testing/image-paste';
 import { FakeLiveStreams } from '../../../../testing/live-release';
 import { AgentDialog } from './agent-dialog';
 
@@ -35,7 +36,7 @@ type Agents = {
 const entry = (name: string) =>
   goldenMaster<Agents>(STATE, 'listAgents').agents.find((agent) => agent.name === name)!;
 const TERMINAL = (name: string) =>
-  `wss://workspaces.qits.example/workspaces/agent/${entry(name).agentId}/terminal`;
+  `wss://workspaces.qits.example/workspaces/agent/${entry(name).agentId}/tui`;
 
 /** The recorded list, no agent naming its agent of qits-workspaces (no recording holds it). */
 function withoutAgent(): Agents {
@@ -548,5 +549,50 @@ describe('AgentDialog', () => {
   it('says when no such agent is listed', async () => {
     const { text } = await render({ agents: [] }, undefined, entry('desk'));
     expect(text('.no-terminal')).toBe('There is no ui-builder agent.');
+  });
+
+  it('keeps the dialog open on Escape inside an attached terminal, and closes on Escape outside (qits-6045)', async () => {
+    const { fixture, host, dialog, element } = await render();
+    sockets[0].open();
+    await settle(fixture);
+    const screen = element.querySelector('ui-terminal-screen [role="group"]')!;
+    screen.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await settle(fixture);
+    expect(host.closed).toBe(0);
+    expect(sockets[0].closed).toBe(false);
+
+    dialog()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await settle(fixture);
+    expect(host.closed).toBe(1);
+    expect(sockets[0].closed).toBe(true);
+  });
+
+  it('uploads a pasted clipboard image to the agent and sends its path as bracketed paste (qits-6045)', async () => {
+    const { fixture, element } = await render();
+    sockets[0].open();
+    await settle(fixture);
+    const group = element.querySelector('ui-terminal-screen [role="group"]')!;
+    const paste = new Event('paste', { cancelable: true, bubbles: true }) as ClipboardEvent;
+    Object.defineProperty(paste, 'clipboardData', { value: { files: [pngFile()], items: [] } });
+    group.dispatchEvent(paste);
+    expect(paste.defaultPrevented).toBe(true);
+    await settle(fixture);
+
+    const upload = http.expectOne(
+      `https://workspaces.qits.example/workspaces/agent/${entry('ui-builder').agentId}/images`,
+    );
+    expect(upload.request.method).toBe('POST');
+    expect(upload.request.headers.get('Content-Type')).toBe('image/png');
+    upload.flush(
+      { path: '/var/tmp/qits-agent-images/ui/shot.png' },
+      { status: 201, statusText: 'Created' },
+    );
+    await settle(fixture);
+    expect(sockets[0].sent).toContain(
+      JSON.stringify({
+        type: 'data',
+        data: '\x1b[200~/var/tmp/qits-agent-images/ui/shot.png\x1b[201~',
+      }),
+    );
   });
 });

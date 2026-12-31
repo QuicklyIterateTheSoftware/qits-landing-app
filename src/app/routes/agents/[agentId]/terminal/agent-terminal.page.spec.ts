@@ -13,6 +13,7 @@ import { WORKSPACE_REFRESH_DEBOUNCE_MS } from '$core/workspaces/workspace-events
 import { TERMINAL_BACKOFF_MS } from '$core/workspaces/terminal-socket';
 import { workspacesGoldenMaster } from '../../../../../testing/golden-masters';
 import { adhocAgent, stopped, waiting } from '../../../../../testing/adhoc';
+import { pngFile } from '../../../../../testing/image-paste';
 import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
 import { AgentTerminalPage } from './agent-terminal.page';
 
@@ -52,7 +53,7 @@ const ORIGIN = 'https://workspaces.qits.example';
 const AGENT = workspacesGoldenMaster('an agent whose workspace is starting', 'listAgents')
   .agents[0];
 const agentId: string = AGENT.agentId;
-const SOCKET = `wss://workspaces.qits.example/workspaces/agent/${agentId}/terminal`;
+const SOCKET = `wss://workspaces.qits.example/workspaces/agent/${agentId}/tui`;
 
 describe('AgentTerminalPage', () => {
   let http: HttpTestingController;
@@ -261,4 +262,46 @@ describe('AgentTerminalPage', () => {
       expect(text()).toContain('qits agents adhoc restore fox');
     },
   );
+
+  it('uploads clipboard image pastes to the agent and surfaces failures in the status line (qits-6045)', async () => {
+    await open();
+    sockets[0].open();
+    harness.detectChanges();
+    const group = (harness.routeNativeElement as HTMLElement).querySelector(
+      'ui-terminal-screen [role="group"]',
+    )!;
+    const paste = new Event('paste', { cancelable: true, bubbles: true }) as ClipboardEvent;
+    Object.defineProperty(paste, 'clipboardData', { value: { files: [pngFile()], items: [] } });
+    group.dispatchEvent(paste);
+    expect(paste.defaultPrevented).toBe(true);
+    await settle();
+
+    const upload = http.expectOne(`${ORIGIN}/workspaces/agent/${agentId}/images`);
+    expect(upload.request.method).toBe('POST');
+    upload.flush(
+      { path: '/var/tmp/qits-agent-images/a/pasted.png' },
+      { status: 201, statusText: 'Created' },
+    );
+    await settle();
+    expect(sockets[0].sent).toContain(
+      JSON.stringify({
+        type: 'data',
+        data: '\x1b[200~/var/tmp/qits-agent-images/a/pasted.png\x1b[201~',
+      }),
+    );
+
+    const bad = new Event('paste', { cancelable: true, bubbles: true }) as ClipboardEvent;
+    Object.defineProperty(bad, 'clipboardData', { value: { files: [pngFile()], items: [] } });
+    group.dispatchEvent(bad);
+    await settle();
+    http
+      .expectOne(`${ORIGIN}/workspaces/agent/${agentId}/images`)
+      .flush(
+        { message: 'The image is larger than 20 MB' },
+        { status: 413, statusText: 'Too Large' },
+      );
+    await settle();
+    harness.detectChanges();
+    expect(text()).toContain('Could not paste image: The image is larger than 20 MB.');
+  });
 });

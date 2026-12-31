@@ -15,6 +15,7 @@ import { refreshOn } from '$core/events/refresh-on';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { WEB_SOCKET } from '$core/platform/web-socket';
 import { adhocAsleep, restoreCommand } from '$core/workspaces/adhoc';
+import { useAgentTui } from '$core/workspaces/agent-tui';
 import { OPEN_AGENT } from '$core/workspaces/open-agent';
 import { concerns, WORKSPACE_REFRESH_DEBOUNCE_MS } from '$core/workspaces/workspace-events';
 import {
@@ -41,9 +42,10 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
  *
  * Everything is asked of the agent (epic qits-1667), never of its slot. Whether there is a harness
  * to attach to is the agent's own run state (`OPEN_AGENT`, the layout's `getAgent`, qits-2146):
- * while it is RUNNING, the screen attaches to the agent's terminal on qits-workspaces' agent proxy
- * (`agentTerminalSocketUrl`, `/workspaces/agent/<agent id>/terminal`, through `WEB_SOCKET`), which
- * the service joins to the agent's running harness command wherever the agent is placed, signed in
+ * while it is RUNNING, the screen attaches to the agent's web TUI on qits-workspaces' agent proxy
+ * (`agentTerminalSocketUrl`, `/workspaces/agent/<agent id>/tui`, through `WEB_SOCKET`), which
+ * runs `qits agents open --web` attached to the agent's running harness command wherever the agent
+ * is placed, signed in
  * with the bearer as a subprotocol (`@qits/angular`'s `BearerWebSocket`). A socket that closes says
  * so on the status line and attaches again (`TerminalSocket`); once the attempts are spent, a
  * button tries again. A harness started again (`AgentStarted`, a restart) is a new socket. Leaving
@@ -86,13 +88,20 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
                   Try to attach again
                 </button>
               }
+              @if (tui.pasteError(); as failure) {
+                <span class="paste-failure text-danger">{{ failure }}</span>
+              }
             </p>
             <ui-terminal-screen
               [frames]="frames()"
               [attached]="link() === 'open'"
+              [acceptImagePaste]="true"
               label="Agent terminal"
               (data)="socket()?.send($event)"
               (resized)="socket()?.resize($event.cols, $event.rows)"
+              (openLink)="tui.openLink($event)"
+              (activeAgentChange)="tui.setActiveAgent($event)"
+              (imagePaste)="tui.pasteImages($event)"
             />
           } @else if (asleep()) {
             <p class="m-0 text-fg-soft">
@@ -161,6 +170,10 @@ export class AgentTerminalPage {
   private readonly started = signal(0);
 
   protected readonly socket = signal<TerminalSocket | null>(null);
+  protected readonly tui = useAgentTui({
+    socket: () => this.socket(),
+    initialAgentId: () => this.agentId() || null,
+  });
   protected readonly frames = computed(() => this.socket()?.frames() ?? EMPTY_TERMINAL_FRAMES);
   protected readonly link = computed<TerminalLink>(() => this.socket()?.status() ?? 'connecting');
   protected readonly linkLabel = computed(() => LINK_LABELS[this.link()]);

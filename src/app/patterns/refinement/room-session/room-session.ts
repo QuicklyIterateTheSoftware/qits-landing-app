@@ -30,6 +30,7 @@ import {
   wantsSession,
 } from '$core/refinement/refinement-room';
 import { workWriteRunRefusal } from '$core/work/work-writes';
+import { useAgentTui } from '$core/workspaces/agent-tui';
 import {
   EMPTY_TERMINAL_FRAMES,
   TerminalSocket,
@@ -142,15 +143,22 @@ type SessionWrite = 'start' | 'stop' | 'discard';
               </button>
             }
           }
+          @if (tui.pasteError(); as failure) {
+            <span class="paste-failure text-sm text-danger" role="status">{{ failure }}</span>
+          }
         </div>
         <div class="h-[min(28rem,50dvh)] min-h-48 overflow-y-auto">
           @if (socket()) {
             <ui-terminal-screen
               [frames]="frames()"
               [attached]="link() === 'open'"
+              [acceptImagePaste]="true"
               label="Refinement session terminal"
               (data)="socket()?.send($event)"
               (resized)="socket()?.resize($event.cols, $event.rows)"
+              (openLink)="tui.openLink($event)"
+              (activeAgentChange)="tui.setActiveAgent($event)"
+              (imagePaste)="tui.pasteImages($event)"
             />
           } @else {
             <p
@@ -250,6 +258,10 @@ export class RoomSession {
 
   protected readonly lacksAgent = computed(() => lacksAgent(this.room()));
   protected readonly socket = signal<TerminalSocket | null>(null);
+  protected readonly tui = useAgentTui({
+    socket: () => this.socket(),
+    initialAgentId: () => this.room().agentId ?? null,
+  });
   protected readonly frames = computed(() => this.socket()?.frames() ?? EMPTY_TERMINAL_FRAMES);
   protected readonly link = computed<TerminalLink>(() => this.socket()?.status() ?? 'connecting');
   protected readonly linkLabel = computed(() => LINK_LABELS[this.link()]);

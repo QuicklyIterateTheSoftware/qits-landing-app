@@ -7,6 +7,7 @@ import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { WEB_SOCKET, WEB_SOCKET_OPEN, type WebSocketLike } from '$core/platform/web-socket';
 import type { RefinementRoom } from '$core/refinement/refinement.consumes';
 import { goldenMaster } from '../../../../testing/golden-masters';
+import { pngFile } from '../../../../testing/image-paste';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 import { RoomSession } from './room-session';
 
@@ -29,8 +30,11 @@ class FakeSocket implements WebSocketLike {
   onerror: ((event: Event) => void) | null = null;
   readyState = 0;
   closed = false;
+  readonly sent: string[] = [];
   constructor(readonly url: string) {}
-  send() {}
+  send(data: string) {
+    this.sent.push(data);
+  }
   close() {
     this.closed = true;
   }
@@ -164,7 +168,7 @@ describe('RoomSession', () => {
     });
     fixture.detectChanges();
     expect(sockets.map((s) => s.url)).toEqual([
-      'wss://workspaces.qits.example/workspaces/agent/agent-1/terminal',
+      'wss://workspaces.qits.example/workspaces/agent/agent-1/tui',
     ]);
     sockets[0].open();
     fixture.detectChanges();
@@ -194,7 +198,45 @@ describe('RoomSession', () => {
     fixture.componentInstance.room.set(refinement);
     fixture.detectChanges();
     expect(sockets.map((s) => s.url)).toEqual([
-      `wss://workspaces.qits.example/workspaces/agent/${refinement.agentId}/terminal`,
+      `wss://workspaces.qits.example/workspaces/agent/${refinement.agentId}/tui`,
     ]);
+  });
+
+  it('uploads pasted images to the running refinement room’s agent (qits-6045)', async () => {
+    fixture.componentInstance.room.set({
+      ...recorded('getRefinement'),
+      runtimeStatus: 'RUNNING',
+      commandId: 'desk-command-1',
+      agentId: 'agent-1',
+    });
+    fixture.detectChanges();
+    sockets[0].open();
+    fixture.detectChanges();
+    await settle();
+
+    const group = (fixture.nativeElement as HTMLElement).querySelector(
+      'ui-terminal-screen [role="group"]',
+    )!;
+    const paste = new Event('paste', { cancelable: true, bubbles: true }) as ClipboardEvent;
+    Object.defineProperty(paste, 'clipboardData', { value: { files: [pngFile()], items: [] } });
+    group.dispatchEvent(paste);
+    expect(paste.defaultPrevented).toBe(true);
+    await settle();
+
+    const upload = http.expectOne(
+      'https://workspaces.qits.example/workspaces/agent/agent-1/images',
+    );
+    expect(upload.request.method).toBe('POST');
+    upload.flush(
+      { path: '/var/tmp/qits-agent-images/agent-1/room.png' },
+      { status: 201, statusText: 'Created' },
+    );
+    await settle();
+    expect(sockets[0].sent).toContain(
+      JSON.stringify({
+        type: 'data',
+        data: '\x1b[200~/var/tmp/qits-agent-images/agent-1/room.png\x1b[201~',
+      }),
+    );
   });
 });

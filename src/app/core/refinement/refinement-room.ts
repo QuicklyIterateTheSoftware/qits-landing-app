@@ -94,8 +94,8 @@ export interface RoomSocket {
 
 /**
  * The socket of the room's running session at qits-workspaces, which runs it as any agent
- * (`agentSocketUrl`, qits-4855). Null while no session runs, and for one that names no agent
- * (`lacksAgent`).
+ * (`agentSocketUrl`, qits-4855; `tui` for web terminals since qits-6045). Null while no session
+ * runs, and for one that names no agent (`lacksAgent`).
  */
 export function roomSocket(
   workspaces: string,
@@ -109,7 +109,7 @@ export function roomSocket(
   const command = liveCommand(room);
   if (!command || !room.agentId) return null;
   return {
-    url: agentSocketUrl(workspaces, room.agentId, kind),
+    url: agentSocketUrl(workspaces, room.agentId, kind === 'terminal' ? 'tui' : 'chat'),
     key: `${room.agentId}/${command}`,
   };
 }

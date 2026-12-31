@@ -34,8 +34,11 @@ class FakeSocket implements WebSocketLike {
   onclose: ((event: CloseEvent) => void) | null = null;
   onerror: ((event: Event) => void) | null = null;
   readyState = 0;
+  readonly sent: string[] = [];
   constructor(readonly url: string) {}
-  send() {}
+  send(data: string) {
+    this.sent.push(data);
+  }
   close() {
     this.readyState = 3;
   }
@@ -169,7 +172,7 @@ describe('AgentDialog (screenshots)', () => {
     const { agents } = await goldenMaster(STATE, 'listAgents');
     const { agentId } = agents.find((entry: { name: string }) => entry.name === agent);
     expect(sockets.map((socket) => socket.url)).toEqual([
-      `wss://workspaces.test/workspaces/agent/${agentId}/terminal`,
+      `wss://workspaces.test/workspaces/agent/${agentId}/tui`,
     ]);
     sockets[0].open();
     sockets[0].deliver(
@@ -241,5 +244,40 @@ describe('AgentDialog (screenshots)', () => {
     expect(dialog.getByRole('button', { name: 'Insert page context' }).query()).toBeNull();
     await commands.parkPointer();
     await expect.element(dialog).toMatchScreenshot('agent-desk', { kind: 'DATA' });
+  });
+
+  it('forwards Escape inside the focused terminal without closing the dialog, while Escape outside closes it (qits-6045)', async () => {
+    const { fixture, element, run } = await shown();
+    await attach(run);
+    await expect
+      .poll(() => element.querySelector<HTMLTextAreaElement>('textarea.xterm-helper-textarea'))
+      .not.toBeNull();
+    let closed = 0;
+    fixture.componentInstance.closed.subscribe(() => closed++);
+
+    const textarea = element.querySelector<HTMLTextAreaElement>('textarea.xterm-helper-textarea')!;
+    textarea.focus();
+    const esc = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      keyCode: 27,
+      which: 27,
+      bubbles: true,
+      cancelable: true,
+    });
+    textarea.dispatchEvent(esc);
+    await run();
+    expect(esc.defaultPrevented).toBe(true);
+    expect(closed).toBe(0);
+    expect(sockets[0].sent).toContain(JSON.stringify({ type: 'data', data: '\x1b' }));
+
+    // Focus moved outside the terminal: Escape closes the dialog.
+    element.querySelector<HTMLButtonElement>('button.close')!.focus();
+    element
+      .querySelector('dialog')!
+      .dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+      );
+    await run();
+    expect(closed).toBe(1);
   });
 });

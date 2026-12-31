@@ -14,7 +14,27 @@ import {
 } from '@angular/core';
 import type { FitAddon } from '@xterm/addon-fit';
 import type { IDisposable, Terminal } from '@xterm/xterm';
+import { pastedImages } from '$core/images/image-paste';
 import { scrollPane } from '$ui/dom/scroll-pane';
+
+/** Private OSC code emitted by `qits agents open --web` (qits-6045): `open;<url>` and `agent;<id>`. */
+const QITS_WEB_OSC = 5113;
+
+/**
+ * Keys that xterm.js 6.0 skips cancelling when `screenReaderMode: true` and neither `Ctrl` nor
+ * `Alt` is held, letting browser defaults (F5 reload, F12 DevTools, F1/F3/F6) or native `<dialog>`
+ * `Escape` close hijack them instead of reaching the TUI (qits-6045).
+ */
+const CAPTURED_KEYS: ReadonlySet<string> = new Set([
+  'F1',
+  'F2',
+  'F3',
+  'F4',
+  'F5',
+  'F6',
+  'F12',
+  'Escape',
+]);
 
 /** Raw terminal frames: a new generation clears the screen, then its chunks are written in order. */
 export interface ScreenFrames {
@@ -70,8 +90,16 @@ export class TerminalScreen {
   readonly frames = input.required<ScreenFrames>();
   readonly label = input('Terminal');
   readonly attached = input(false);
+  /** When true, intercepts image clipboard pastes on the terminal and emits them via `imagePaste`. */
+  readonly acceptImagePaste = input(false);
   readonly data = output<string>();
   readonly resized = output<ScreenSize>();
+  /** Emitted on private `OSC 5113;open;<url>` from `qits agents open --web`. */
+  readonly openLink = output<string>();
+  /** Emitted on private `OSC 5113;agent;<agentId>` from `qits agents open --web`. */
+  readonly activeAgentChange = output<string>();
+  /** Emitted on a DOM `paste` carrying image files while `attached` and `acceptImagePaste` are true. */
+  readonly imagePaste = output<readonly File[]>();
 
   private readonly screen = viewChild.required<ElementRef<HTMLElement>>('screen');
   private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -108,6 +136,19 @@ export class TerminalScreen {
 
   private async mount(): Promise<void> {
     const host = this.screen().nativeElement;
+    // Capture-phase listener runs before xterm's bubbling `handlePasteEvent` (which calls
+    // `stopPropagation()`), and also works in DOM-only test renderers where xterm does not mount.
+    const onPaste = (event: ClipboardEvent) => {
+      if (!this.attached() || !this.acceptImagePaste()) return;
+      const images = pastedImages(event.clipboardData);
+      if (!images.length) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.imagePaste.emit(images);
+    };
+    host.addEventListener('paste', onPaste, true);
+    this.disposables.push({ dispose: () => host.removeEventListener('paste', onPaste, true) });
+
     if (!host.ownerDocument.defaultView?.matchMedia) return;
     const [{ Terminal }, { FitAddon }] = await Promise.all([
       import('@xterm/xterm'),
@@ -134,12 +175,36 @@ export class TerminalScreen {
     terminal.loadAddon(fitAddon);
     terminal.open(host);
     terminal.textarea?.setAttribute('aria-label', `${this.label()} input`);
-    this.disposables = [
+    // In xterm.js 6.0 with `screenReaderMode: true`, bare F-keys and Escape skip `this.cancel(e, true)`
+    // in `_keyDown`; cancel them here while returning `true` so xterm still sends them to the PTY.
+    terminal.attachCustomKeyEventHandler((event) => {
+      if (
+        event.type === 'keydown' &&
+        this.attached() &&
+        !event.metaKey &&
+        CAPTURED_KEYS.has(event.key)
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      return true;
+    });
+    this.disposables.push(
       terminal.onData((value) => {
         if (this.attached()) this.data.emit(value);
       }),
       terminal.onResize(({ cols, rows }) => this.resized.emit({ cols, rows })),
-    ];
+      terminal.parser.registerOscHandler(QITS_WEB_OSC, (payload) => {
+        const sep = payload.indexOf(';');
+        if (sep > 0) {
+          const verb = payload.slice(0, sep);
+          const value = payload.slice(sep + 1);
+          if (verb === 'open' && value) this.openLink.emit(value);
+          else if (verb === 'agent' && value) this.activeAgentChange.emit(value);
+        }
+        return true;
+      }),
+    );
     this.terminal = terminal;
     this.fitAddon = fitAddon;
 

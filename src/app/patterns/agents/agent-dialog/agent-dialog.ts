@@ -45,6 +45,7 @@ import { NAMED_AGENTS, START_NAMED_AGENT } from '$core/named-agents/named-agents
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { WEB_SOCKET } from '$core/platform/web-socket';
 import { openedContext, type OpenedContextFields } from '$core/ui-builder/opened-context';
+import { useAgentTui } from '$core/workspaces/agent-tui';
 import {
   agentTerminalSocketUrl,
   EMPTY_TERMINAL_FRAMES,
@@ -171,6 +172,9 @@ interface ShownAgent {
           @if (startFailure(); as failure) {
             <span class="start-failure text-sm text-danger" role="status">{{ failure }}</span>
           }
+          @if (tui.pasteError(); as failure) {
+            <span class="paste-failure text-sm text-danger" role="status">{{ failure }}</span>
+          }
           <button
             type="button"
             class="close ml-auto cursor-pointer rounded-md border border-line bg-surface px-2 py-1 text-sm text-fg hover:bg-surface-subtle"
@@ -188,9 +192,13 @@ interface ShownAgent {
             <ui-terminal-screen
               [frames]="frames()"
               [attached]="link() === 'open'"
+              [acceptImagePaste]="true"
               [label]="title() + ' terminal'"
               (data)="socket()?.send($event)"
               (resized)="socket()?.resize($event.cols, $event.rows)"
+              (openLink)="tui.openLink($event)"
+              (activeAgentChange)="tui.setActiveAgent($event)"
+              (imagePaste)="tui.pasteImages($event)"
             />
           } @else if (listed(); as entry) {
             <p class="no-terminal {{ placeClass }}" [qitsEntity]="entry" entityKey="name">
@@ -353,6 +361,10 @@ export class AgentDialog {
   );
 
   protected readonly socket = signal<TerminalSocket | null>(null);
+  protected readonly tui = useAgentTui({
+    socket: () => this.socket(),
+    initialAgentId: () => this.shown()?.agentId ?? null,
+  });
   protected readonly frames = computed(() => this.socket()?.frames() ?? EMPTY_TERMINAL_FRAMES);
   protected readonly link = computed<TerminalLink>(() => this.socket()?.status() ?? 'connecting');
   protected readonly linkLabel = computed(() => LINK_LABELS[this.link()]);
@@ -433,16 +445,33 @@ export class AgentDialog {
     this.closed.emit();
   }
 
-  /** Escape closes, wherever the focus is in the dialog (the native `cancel` is not everywhere). */
+  /**
+   * Escape closes the dialog when focus is outside the attached terminal; while focused inside an
+   * attached terminal, Escape goes to the TUI instead (qits-6045).
+   */
   protected dialogKey(event: KeyboardEvent): void {
-    if (event.key !== 'Escape') return;
+    if (event.key !== 'Escape' || event.defaultPrevented || this.inAttachedTerminal(event.target)) {
+      return;
+    }
     event.preventDefault();
     this.finish();
   }
 
   protected cancelled(event: Event): void {
     event.preventDefault();
+    if (this.inAttachedTerminal(this.document.activeElement)) return;
     this.finish();
+  }
+
+  private inAttachedTerminal(target: EventTarget | null): boolean {
+    if (this.link() !== 'open') return false;
+    const screen = this.pane().nativeElement.querySelector('ui-terminal-screen');
+    if (!screen) return false;
+    const active = this.document.activeElement;
+    return (
+      (target instanceof Node && screen.contains(target)) ||
+      (active instanceof Node && screen.contains(active))
+    );
   }
 
   /** A click on the backdrop: the dialog element itself, outside its content. */

@@ -1,4 +1,4 @@
-import { Component, viewChild } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { page } from 'vitest/browser';
 import { TerminalScreen, type ScreenFrames, type ScreenSize } from './terminal-screen';
@@ -8,16 +8,27 @@ import { TerminalScreen, type ScreenFrames, type ScreenSize } from './terminal-s
   imports: [TerminalScreen],
   host: { class: 'block w-[36rem] h-[20rem] overflow-auto p-4' },
   template: `<ui-terminal-screen
-    [frames]="frames"
-    [attached]="true"
+    [frames]="frames()"
+    [attached]="attached()"
+    [acceptImagePaste]="acceptImagePaste()"
     label="Agent terminal"
+    (data)="typed.push($event)"
     (resized)="sizes.push($event)"
+    (openLink)="links.push($event)"
+    (activeAgentChange)="agents.push($event)"
+    (imagePaste)="pasted.push($event)"
   />`,
 })
 class Screen {
   readonly screen = viewChild.required(TerminalScreen);
+  readonly attached = signal(true);
+  readonly acceptImagePaste = signal(false);
   readonly sizes: ScreenSize[] = [];
-  readonly frames: ScreenFrames = {
+  readonly typed: string[] = [];
+  readonly links: string[] = [];
+  readonly agents: string[] = [];
+  readonly pasted: (readonly File[])[] = [];
+  readonly frames = signal<ScreenFrames>({
     generation: 1,
     chunks: [
       '\x1b[1;32magent@workspace\x1b[0m:\x1b[1;34m~/wrapper\x1b[0m$ git status\r\n',
@@ -25,7 +36,7 @@ class Screen {
       'nothing to commit, working tree clean\r\n',
       '\x1b[1;32magent@workspace\x1b[0m:\x1b[1;34m~/wrapper\x1b[0m$ ',
     ],
-  };
+  });
 }
 
 // Each test waits for `drawn()`, xterm.js's own steps, not for a poll's one second: on a busy
@@ -69,5 +80,90 @@ describe('TerminalScreen (screenshots)', () => {
     document.documentElement.setAttribute('data-theme', 'light');
     await expect.poll(text).toBe(light);
     expect(dark).not.toBe(light);
+  });
+
+  it('cancels and forwards F1-F6, F12 and Escape under screenReaderMode (qits-6045)', async () => {
+    const fixture = TestBed.createComponent(Screen);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    await fixture.componentInstance.screen().drawn();
+    const textarea = element.querySelector<HTMLTextAreaElement>('textarea.xterm-helper-textarea')!;
+    textarea.focus();
+
+    const bubbled: string[] = [];
+    const onParentKey = (event: KeyboardEvent) => bubbled.push(event.key);
+    element.addEventListener('keydown', onParentKey);
+    try {
+      const expected: readonly (readonly [string, number, string])[] = [
+        ['F1', 112, '\x1bOP'],
+        ['F2', 113, '\x1bOQ'],
+        ['F3', 114, '\x1bOR'],
+        ['F4', 115, '\x1bOS'],
+        ['F5', 116, '\x1b[15~'],
+        ['F6', 117, '\x1b[17~'],
+        ['F12', 123, '\x1b[24~'],
+        ['Escape', 27, '\x1b'],
+      ];
+      for (const [key, keyCode, seq] of expected) {
+        const before = fixture.componentInstance.typed.length;
+        const event = new KeyboardEvent('keydown', {
+          key,
+          keyCode,
+          which: keyCode,
+          bubbles: true,
+          cancelable: true,
+        });
+        textarea.dispatchEvent(event);
+        expect(event.defaultPrevented, `${key} should be prevented`).toBe(true);
+        expect(fixture.componentInstance.typed.slice(before)).toEqual([seq]);
+      }
+      expect(bubbled).toEqual([]);
+    } finally {
+      element.removeEventListener('keydown', onParentKey);
+    }
+  });
+
+  it('emits openLink and activeAgentChange from private OSC 5113 frames (qits-6045)', async () => {
+    const fixture = TestBed.createComponent(Screen);
+    fixture.detectChanges();
+    await fixture.componentInstance.screen().drawn();
+
+    fixture.componentInstance.frames.set({
+      generation: 1,
+      chunks: [
+        ...fixture.componentInstance.frames().chunks,
+        '\x1b]5113;agent;agent-42\x1b\\',
+        '\x1b]5113;open;https://qits.example/work/detail/qits-6045\x1b\\',
+      ],
+    });
+    fixture.detectChanges();
+    await fixture.componentInstance.screen().drawn();
+
+    expect(fixture.componentInstance.agents).toEqual(['agent-42']);
+    expect(fixture.componentInstance.links).toEqual(['https://qits.example/work/detail/qits-6045']);
+  });
+
+  it('captures image pastes on xterm’s textarea before xterm stops propagation (qits-6045)', async () => {
+    const fixture = TestBed.createComponent(Screen);
+    fixture.componentInstance.acceptImagePaste.set(true);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    await fixture.componentInstance.screen().drawn();
+    const textarea = element.querySelector<HTMLTextAreaElement>('textarea.xterm-helper-textarea')!;
+    textarea.focus();
+
+    const image = new File([new Uint8Array([137, 80, 78, 71])], 'clip.png', { type: 'image/png' });
+    const dt = new DataTransfer();
+    dt.items.add(image);
+    const paste = new ClipboardEvent('paste', {
+      clipboardData: dt,
+      bubbles: true,
+      cancelable: true,
+    });
+    textarea.dispatchEvent(paste);
+    expect(paste.defaultPrevented).toBe(true);
+    expect(fixture.componentInstance.pasted).toHaveLength(1);
+    expect(fixture.componentInstance.pasted[0][0].name).toBe('clip.png');
+    expect(fixture.componentInstance.typed).toEqual([]);
   });
 });

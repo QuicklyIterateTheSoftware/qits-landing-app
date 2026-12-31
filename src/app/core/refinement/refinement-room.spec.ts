@@ -50,7 +50,11 @@ describe('refinement room helpers', () => {
     const workspaces = 'https://workspaces.qits.example';
     const room = { runtimeStatus: 'RUNNING', commandId: 'c1', agentId: 'a1' };
     expect(roomSocket(workspaces, room, 'terminal')).toEqual({
-      url: 'wss://workspaces.qits.example/workspaces/agent/a1/terminal',
+      url: 'wss://workspaces.qits.example/workspaces/agent/a1/tui',
+      key: 'a1/c1',
+    });
+    expect(roomSocket(workspaces, room, 'chat')).toEqual({
+      url: 'wss://workspaces.qits.example/workspaces/agent/a1/chat',
       key: 'a1/c1',
     });
     expect(roomSocket(workspaces, { ...room, runtimeStatus: 'STOPPED' }, 'chat')).toBeNull();

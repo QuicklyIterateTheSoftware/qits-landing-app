@@ -197,9 +197,7 @@ describe('DeskPage', () => {
     expect(dialog?.querySelector('button.insert-context')).toBeNull();
     expect(dialog?.querySelector('textarea')).toBeNull();
     expect(sockets).toHaveLength(1);
-    expect(sockets[0]).toMatch(
-      /\/workspaces\/agent\/00000000-0000-4000-8000-000000000004\/terminal$/,
-    );
+    expect(sockets[0]).toMatch(/\/workspaces\/agent\/00000000-0000-4000-8000-000000000004\/tui$/);
   });
 
   it('lists a message, its badge, times, and each line’s source, linked item, label and cause', async () => {

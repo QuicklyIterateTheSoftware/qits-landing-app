@@ -22,13 +22,13 @@ export const TERMINAL_BACKOFF_MS = RECONNECT_BACKOFF_MS;
 export type TerminalLink = SocketLink;
 
 /**
- * An agent's harness terminal, through qits-workspaces' agent proxy (epic qits-1667):
- * `wss://workspaces.<domain>/workspaces/agent/<agent id>/terminal` (`ws:` when qits-workspaces'
- * origin is `http:`). The service attaches it to the agent's running harness command, wherever the
- * agent is placed.
+ * An agent's web TUI terminal, through qits-workspaces' agent proxy (epic qits-1667, qits-6045):
+ * `wss://workspaces.<domain>/workspaces/agent/<agent id>/tui` (`ws:` when qits-workspaces' origin
+ * is `http:`). The service runs `qits agents open --web <agent id>` in a per-viewer PTY attached to
+ * the agent's running harness command, wherever the agent is placed.
  */
 export function agentTerminalSocketUrl(origin: string, agentId: string): string {
-  return agentSocketUrl(origin, agentId, 'terminal');
+  return agentSocketUrl(origin, agentId, 'tui');
 }
 
 /**
@@ -78,6 +78,15 @@ export class TerminalSocket {
   /** Keystrokes, written to the PTY. Dropped while detached. */
   send(data: string): void {
     this.socket.send(JSON.stringify({ type: 'data', data }));
+  }
+
+  /**
+   * Pushes a refreshed viewer bearer token to `WS /workspaces/agent/{agentId}/tui` (qits-6045) so
+   * long-lived web TUI sessions stay authenticated across JWT expiry. Dropped while detached.
+   */
+  sendToken(token: string): void {
+    if (!token) return;
+    this.socket.send(JSON.stringify({ type: 'token', token }));
   }
 
   /** Tell the PTY how big it is; remembered for the next attachment. */
