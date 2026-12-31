@@ -614,11 +614,25 @@ describe('ReleaseRequestPage', () => {
     expect(text('[data-deploy-hold-byline]')).toMatch(/^switched on by developer \S/);
     expect(text('[data-decision]')).toMatch(/^Approved by developer, .+ — “Fine\.”$/);
     expect(text('[data-requirement]')).toContain('Satisfied by developer (agent)');
-    const links = [...element.querySelectorAll('app-agent-name a')];
-    expect(links).toHaveLength(5);
-    expect(new Set(links.map((link) => link.getAttribute('href')))).toEqual(
-      new Set([`/agents/${agentId}`]),
+    const triggers = [...element.querySelectorAll<HTMLButtonElement>('app-agent-name button')];
+    expect(triggers).toHaveLength(5);
+    expect(new Set(triggers.map((trigger) => trigger.textContent?.trim()))).toEqual(
+      new Set(['developer']),
     );
+    expect(element.querySelectorAll('app-agent-name a')).toHaveLength(0);
+    // Opening one trigger mounts its popover with the link to `/agents/:agentId`.
+    triggers[0].click();
+    await answered();
+    for (const active of http.match('/workspaces/api/agents?state=ACTIVE')) {
+      active.flush({ agents: [] });
+    }
+    await answered();
+    for (const detail of http.match(`/workspaces/api/agents/${agentId}`)) {
+      detail.flush(agent);
+    }
+    await answered();
+    const popoverLink = element.querySelector<HTMLAnchorElement>('app-agent-name a');
+    expect(popoverLink?.getAttribute('href')).toBe(`/agents/${agentId}`);
   });
 
   describe('the soft feature freeze (epic qits-1580)', () => {

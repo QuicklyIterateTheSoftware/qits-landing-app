@@ -3,6 +3,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
+import { onTestFinished, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
 import { answerActingAgents } from '../../../../../testing/browser/acting-agents';
@@ -866,16 +867,32 @@ describe('ReleaseRequestPage (screenshots)', () => {
     const { opened, view } = await shown('byAgents');
     await answerActingAgents(http);
     await opened.settled();
-    const links = view.getByRole('link', { name: 'developer', exact: true });
+    const triggers = view.getByRole('button', { name: 'developer', exact: true });
     // Asked, approved, satisfied the requirement, holds the deploy.
-    expect(links.elements()).toHaveLength(4);
+    expect(triggers.elements()).toHaveLength(4);
     expect(
-      view.getByRole('link', { name: "contract-00000001-9's agent", exact: true }).elements(),
+      view.getByRole('button', { name: "contract-00000001-9's agent", exact: true }).elements(),
     ).toHaveLength(2);
     await expect.element(view).not.toMatchTextContent('tok-');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('by-agents', { kind: 'DATA' });
+  });
+
+  it('opens an Agent InfoCard popover for an acting agent', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-01-01T00:05:00Z') });
+    onTestFinished(() => void vi.useRealTimers());
+    const { opened, view } = await shown('byAgents');
+    await answerActingAgents(http);
+    await opened.settled();
+    await view.getByRole('button', { name: 'developer', exact: true }).first().click();
+    await opened.settled();
+    await answerActingAgents(http, ['standing']);
+    await opened.settled();
+    await expect.element(view.getByRole('group', { name: 'developer', exact: true })).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('agent-popover', { kind: 'DATA' });
   });
 
   it('counts the commits its fold brought in on the Commits tab', async () => {
@@ -1114,7 +1131,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await opened.settled();
     await expect.element(view).toMatchTextContent('Resolved by developer');
     await expect
-      .element(view.getByRole('link', { name: "contract-00000001-9's agent", exact: true }))
+      .element(view.getByRole('button', { name: "contract-00000001-9's agent", exact: true }))
       .toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
