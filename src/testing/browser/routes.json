@@ -591,6 +591,12 @@
       "route": "idp/clients"
     },
     {
+      "provider": "qits-idp-service",
+      "state": "a database service client, read by an admin signed in to the CLI",
+      "operationId": "listServiceClients",
+      "route": "idp/clients"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
@@ -611,6 +617,24 @@
       "route": "idp/devices"
     },
     {
+      "provider": "qits-idp-service",
+      "state": "a person signed in to the CLI and to git, read with a bearer",
+      "operationId": "listDevices",
+      "route": "idp/devices"
+    },
+    {
+      "provider": "qits-idp-service",
+      "state": "a registered passkey, read with a bearer",
+      "operationId": "listPasskeys",
+      "route": "idp/devices"
+    },
+    {
+      "provider": "qits-idp-service",
+      "state": "a remembered device, read with a bearer",
+      "operationId": "listRememberedDevices",
+      "route": "idp/devices"
+    },
+    {
       "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
@@ -628,6 +652,24 @@
       "provider": "nodes-control-goservice",
       "state": "the resources of nodes, asked by an agent of the platform",
       "operationId": "listNodeResources",
+      "route": "idp/users"
+    },
+    {
+      "provider": "qits-idp-service",
+      "state": "an admin signed in to the CLI",
+      "operationId": "listUsers",
+      "route": "idp/users"
+    },
+    {
+      "provider": "qits-idp-service",
+      "state": "an admin signed in to the CLI making an invitation that connects a device",
+      "operationId": "mintRegisterToken",
+      "route": "idp/users"
+    },
+    {
+      "provider": "qits-idp-service",
+      "state": "an open invitation, read by an admin signed in to the CLI",
+      "operationId": "listRegisterTokens",
       "route": "idp/users"
     },
     {

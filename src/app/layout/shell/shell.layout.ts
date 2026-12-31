@@ -930,9 +930,9 @@ export class ShellLayout {
   });
 
   /**
-   * The sidebar's IdP admin (qits-2481): the IdP admin section, the idp's own admin pages shown in
-   * a frame in this app's main slot. `idp` opens the clients (a redirect), and the entry stays
-   * current on every page below it.
+   * The sidebar's IdP admin (qits-2481, qits-6073): the IdP admin section (Clients, Users,
+   * Signed-in devices). `idp` opens the clients (a redirect), and the entry stays current on every
+   * page below it.
    */
   protected readonly idp = outcomes('open-sidebar-idp', {
     open: exit('idp'),

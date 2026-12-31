@@ -2520,8 +2520,8 @@ export const INTERACTIONS = {
   'open-sidebar-idp': 'The sidebar’s IdP admin entry opens the IdP admin section',
   /**
    * `shell.layout.ts`: the IdP admin section's pages, listed below the sidebar's IdP admin while
-   * the section is open, open their page (Clients, Users, Signed-in devices; qits-2481), each the
-   * idp's own admin page in a frame. Navigates only, and names no pact.
+   * the section is open, open their page (Clients, Users, Signed-in devices; qits-2481, qits-6073).
+   * Navigates only, and names no pact.
    */
   'open-sidebar-idp-page': 'An IdP admin page below the sidebar’s IdP admin opens it',
   /**
@@ -2982,6 +2982,63 @@ export const INTERACTIONS = {
    * session transcripts.
    */
   'show-agent-archived-chat': 'An ended agent’s Chat tab shows its archived session transcripts',
+  /**
+   * `idp-clients.page.ts` via `IDP_SERVICE_CLIENTS` (qits-6073, `listServiceClients`): the IdP
+   * Clients page lists the service clients this identity provider issues tokens to.
+   */
+  'show-idp-clients':
+    'The Clients page lists the service clients the identity provider issues tokens to',
+  /**
+   * `idp-users.page.ts` via `IDP_USERS` (qits-6073, `listUsers`): the IdP Users page lists the
+   * people with an account on the identity provider and their roles.
+   */
+  'show-idp-users': 'The Users page lists the people with an account on the identity provider',
+  /**
+   * `idp-users.page.ts` via `IDP_INVITATIONS` (qits-6073, `listRegisterTokens`): the IdP Users
+   * page lists every register/device token ever minted.
+   */
+  'show-idp-invitations': 'The Users page lists every invitation and device token minted',
+  /**
+   * `idp-users.page.ts` via `IDP_INVITE_USER` (qits-6073, `mintRegisterToken`): Invite a person
+   * mints a one-time invitation link that connects the person's first device.
+   */
+  'invite-idp-user': 'Invite a person on the Users page mints a one-time invitation link',
+  /**
+   * `idp-users.page.ts` via `IDP_REVOKE_INVITATION` (qits-6073, `revokeRegisterToken`): Revoke on
+   * an open invitation ends it so whoever holds it cannot use it any more.
+   */
+  'revoke-idp-invitation': 'Revoke on an open invitation ends it so it cannot be used',
+  /**
+   * `idp-devices.page.ts` via `IDP_DEVICES` (qits-6073, `listDevices`): the Signed-in devices page
+   * lists the account's credential families.
+   */
+  'show-idp-devices': 'The Signed-in devices page lists the account’s credential families',
+  /**
+   * `idp-devices.page.ts` via `IDP_REVOKE_DEVICE` (qits-6073, `revokeDevice`): Revoke on a
+   * credential family ends its session.
+   */
+  'revoke-idp-device': 'Revoke on a credential family ends its session',
+  /**
+   * `idp-devices.page.ts` via `IDP_REMEMBERED_DEVICES` (qits-6073, `listRememberedDevices`): the
+   * Signed-in devices page lists the account's remembered browsers.
+   */
+  'show-idp-remembered-devices':
+    'The Signed-in devices page lists the account’s remembered browsers',
+  /**
+   * `idp-devices.page.ts` via `IDP_REVOKE_REMEMBERED_DEVICE` (qits-6073, `revokeRememberedDevice`):
+   * Revoke on a remembered browser forgets it.
+   */
+  'revoke-idp-remembered-device': 'Revoke on a remembered browser forgets it',
+  /**
+   * `idp-devices.page.ts` via `IDP_PASSKEYS` (qits-6073, `listPasskeys`): the Signed-in devices
+   * page lists the account's registered WebAuthn passkeys.
+   */
+  'show-idp-passkeys': 'The Signed-in devices page lists the account’s registered passkeys',
+  /**
+   * `idp-devices.page.ts` via `IDP_DELETE_PASSKEY` (qits-6073, `deletePasskey`): Remove on a
+   * passkey deletes it immediately unless it is the account's only way to sign in.
+   */
+  'delete-idp-passkey': 'Remove on a passkey deletes it from the account',
 } as const;
 
 /** A slug from {@link INTERACTIONS}. A slug that is not in the catalog does not compile. */

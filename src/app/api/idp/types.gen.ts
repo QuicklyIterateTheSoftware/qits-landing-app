@@ -249,21 +249,6 @@ export type MintDeviceRequest = {
     ttl?: string;
 };
 
-export type CliDownload = {
-    /**
-     * The CLI platform/architecture segment offered on the connect page, such as linux-amd64.
-     */
-    platform: string;
-    /**
-     * The newest published version of that CLI binary.
-     */
-    version: string;
-    /**
-     * Lower-case hex SHA-256 of that CLI binary.
-     */
-    sha256: string;
-};
-
 export type DeviceToken = {
     id: string;
     token: string;
@@ -286,6 +271,21 @@ export type DeviceToken = {
      * Newest CLI binaries and their SHA-256 hashes, when available.
      */
     cliDownloads?: Array<CliDownload>;
+};
+
+export type CliDownload = {
+    /**
+     * The CLI platform/architecture segment offered on the connect page, such as linux-amd64.
+     */
+    platform: string;
+    /**
+     * The newest published version of that CLI binary.
+     */
+    version: string;
+    /**
+     * Lower-case hex SHA-256 of that CLI binary.
+     */
+    sha256: string;
 };
 
 export type JoinRequest = {
@@ -314,7 +314,7 @@ export type JoinAnswer = {
  */
 export type Connection = {
     /**
-     * Which network keeps the device. A client that does not know the value stores nothing and says that it needs an update.
+     * Which network keeps the device: nodes, or qits-private on a platform without nodes. A client that does not know the value stores nothing and says that it needs an update.
      */
     network: string;
     /**
@@ -348,7 +348,7 @@ export type NextStep = {
 
 export type JoinRefusal = {
     /**
-     * bad-request, token-refused, used-by-another-device, name-taken, revoked, too-many-devices, too-large or try-again
+     * bad-request, token-refused, used-by-another-device, name-taken, revoked, too-many-devices, name-unused, no-entrance, too-large or try-again
      */
     code: string;
     message: string;
@@ -883,9 +883,9 @@ export type CommissionClientErrors = {
      */
     401: unknown;
     /**
-     * Not a service client with qits:system. A commissioned client is refused.
+     * Not a service client with qits:system: a commissioned client is refused. Also one without qits:admin-agent-commissioner that asks for the contextKind workspace-admin (qits-5597).
      */
-    403: unknown;
+    403: OAuthError;
     /**
      * The idp could not answer
      */
@@ -994,9 +994,13 @@ export type ListDevicesData = {
 
 export type ListDevicesErrors = {
     /**
-     * No live session cookie. A bearer is not read here.
+     * No live session cookie and no bearer, or an invalid bearer.
      */
     401: unknown;
+    /**
+     * Not a person. Every service client, commissioned token, workstation token, and exchanged token is refused.
+     */
+    403: unknown;
     /**
      * The idp could not answer
      */
@@ -1025,11 +1029,11 @@ export type RevokeDeviceData = {
 
 export type RevokeDeviceErrors = {
     /**
-     * No live session cookie. A bearer is not read here.
+     * No live session cookie and no bearer, or an invalid bearer.
      */
     401: unknown;
     /**
-     * A request that changes something and does not come from a page of the platform.
+     * Not a person (every service client, commissioned token, workstation token, and exchanged token is refused), or a cookie request that does not come from a page of the platform.
      */
     403: unknown;
     /**
@@ -1103,11 +1107,11 @@ export type ListPasskeysData = {
 
 export type ListPasskeysErrors = {
     /**
-     * No live session cookie.
+     * No live session cookie and no bearer, or an invalid bearer.
      */
     401: unknown;
     /**
-     * The request carries an Authorization header. Only the browser session is taken here.
+     * Not a person. Every service client, commissioned token, workstation token, and exchanged token is refused.
      */
     403: unknown;
     /**
@@ -1138,11 +1142,11 @@ export type DeletePasskeyData = {
 
 export type DeletePasskeyErrors = {
     /**
-     * No live session cookie.
+     * No live session cookie and no bearer, or an invalid bearer.
      */
     401: unknown;
     /**
-     * The request carries an Authorization header. Only the browser session is taken here.
+     * Not a person (every service client, commissioned token, workstation token, and exchanged token is refused), or a cookie request that does not come from a page of the platform.
      */
     403: unknown;
     /**
@@ -1901,9 +1905,9 @@ export type CommissionTokenErrors = {
      */
     401: unknown;
     /**
-     * Not a service client with qits:system. A commissioned client is refused.
+     * Not a service client with qits:system: a commissioned client is refused. Also one without qits:admin-agent-commissioner that asks for the contextKind workspace-admin (qits-5597).
      */
-    403: unknown;
+    403: OAuthError;
     /**
      * The token's subject belongs to another service client, or there is no user with the given userId; error_description says which
      */
@@ -2255,7 +2259,7 @@ export type ConnectDeviceData = {
 
 export type ConnectDeviceErrors = {
     /**
-     * bad-request: the body is not what it has to be
+     * bad-request: the body is not what it has to be; no-entrance: the token is right, but the platform lets no device in now, and the token stays good for every device; name-unused: the person has a device of that name that never connected
      */
     400: JoinRefusal;
     /**
@@ -2263,7 +2267,7 @@ export type ConnectDeviceErrors = {
      */
     403: JoinRefusal;
     /**
-     * used-by-another-device; name-taken: the person has a device of that name, the same device may ask again with another one; revoked: the device was removed; too-many-devices: the person has as many as one can have
+     * used-by-another-device; name-taken: the person has a device of that name, in the network of the nodes or in the old one; the same device may ask again with another one; revoked: the device was removed; too-many-devices: the person has as many as one can have
      */
     409: JoinRefusal;
     /**

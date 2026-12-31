@@ -197,10 +197,9 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * (`open-toggle`). Neither page creates a toggle: a toggle exists by its declaration in
  * qits-toggles-service's code.
  *
- * The IdP admin section (qits-2481) is at `idp/clients`, `idp/users` and `idp/devices`
- * (`IdpClientsPage`, `IdpUsersPage`, `IdpDevicesPage`): the idp's own admin pages
- * (qits-idp-frontend), each in a frame filling the main slot (`IdpFrame`), reached from the root
- * sidebar with no project open. `idp` redirects to `idp/clients`.
+ * The IdP admin section (qits-2481, qits-6073) is at `idp/clients`, `idp/users` and `idp/devices`
+ * (`IdpClientsPage`, `IdpUsersPage`, `IdpDevicesPage`): native pages calling `qits-idp-service`
+ * directly, reached from the root sidebar with no project open. `idp` redirects to `idp/clients`.
  *
  * `auth/callback` is where the sign-in comes back to (`@qits/angular`'s `qitsAuthCallbackRoute`, the
  * one callback page: `app.config.ts` passes `callbackRoute: false`); it sits first and outside the
