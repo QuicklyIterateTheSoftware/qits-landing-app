@@ -17,11 +17,14 @@ import {
 } from './agent-audio-engine';
 import {
   AgentVoiceBridge,
+  CLAUDE_NO_OPEN_HINT,
+  isVoiceLiveHarness,
   MIC_CLASSIFICATION_DELAY_MS,
   NO_OPEN_HINT,
   NO_OPEN_HINT_DELAY_MS,
   SUPERSEDED_ERROR,
   VOICE_LIVE_TRACER_NAME,
+  voiceLiveCommands,
 } from './agent-voice-bridge';
 import {
   AUDIO_FRAME_CLOSE,
@@ -218,6 +221,62 @@ describe('AgentVoiceBridge', () => {
     expect(ws.closed).toBe(true);
     expect(engine.disposed).toBe(true);
     expect(bridge.state()).toBe('idle');
+  });
+
+  it('uses /voice call, /voice hangup, and Claude no-open hint when harness is CLAUDE (qits-6089)', async () => {
+    expect(isVoiceLiveHarness('AGY')).toBe(true);
+    expect(isVoiceLiveHarness('CLAUDE')).toBe(true);
+    expect(isVoiceLiveHarness('OTHER')).toBe(false);
+    expect(isVoiceLiveHarness(null)).toBe(false);
+    expect(isVoiceLiveHarness(undefined)).toBe(false);
+    expect(voiceLiveCommands('AGY')).toEqual({
+      start: '/voice live\r',
+      stop: '/voice stop\r',
+      noOpenHint: NO_OPEN_HINT,
+    });
+    expect(voiceLiveCommands('CLAUDE')).toEqual({
+      start: '/voice call\r',
+      stop: '/voice hangup\r',
+      noOpenHint: CLAUDE_NO_OPEN_HINT,
+    });
+
+    await bridge.start({
+      workspacesOrigin: 'https://workspaces.qits.example',
+      agentId: 'claude-42',
+      harness: 'CLAUDE',
+      sendTerminalInput: (data) => terminalSent.push(data),
+    });
+    const ws = sockets[0];
+    const engine = engines[0];
+    ws.open();
+
+    expect(bridge.state()).toBe('live');
+    expect(terminalSent).toEqual(['/voice call\r']);
+
+    // No-open hint uses Claude wording and clears when OPEN arrives.
+    vi.advanceTimersByTime(NO_OPEN_HINT_DELAY_MS);
+    expect(bridge.hint()).toBe(CLAUDE_NO_OPEN_HINT);
+    ws.deliver(encodeOuterFrame(AUDIO_FRAME_OPEN, 1));
+    expect(bridge.hint()).toBeNull();
+
+    // Explicit stop sends /voice hangup\r.
+    bridge.stop({ sendStopCommand: true });
+    expect(terminalSent).toEqual(['/voice call\r', '/voice hangup\r']);
+    expect(ws.closed).toBe(true);
+    expect(engine.disposed).toBe(true);
+    expect(bridge.state()).toBe('idle');
+
+    // Non-command stop omits /voice hangup\r.
+    terminalSent.length = 0;
+    await bridge.start({
+      workspacesOrigin: 'https://workspaces.qits.example',
+      agentId: 'claude-42',
+      harness: 'CLAUDE',
+      sendTerminalInput: (data) => terminalSent.push(data),
+    });
+    sockets[1].open();
+    bridge.stop({ sendStopCommand: false });
+    expect(terminalSent).toEqual(['/voice call\r']);
   });
 
   it('transitions a mic-classified stream to speaker if a late speaker hello arrives (jitter safety)', async () => {

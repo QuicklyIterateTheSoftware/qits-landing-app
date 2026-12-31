@@ -157,6 +157,8 @@ describe('NodeServicePage', () => {
     expect(text('[data-memory]')).toBe('256 MiB');
     expect(text('[data-image]')).toBe('registry.example.org/example:1');
     expect(text('[data-swarm]')).toBe('Swarm of laptop');
+    expect(text('[data-networks]')).toBe('example-net · 10.231.0.7');
+    expect(element().querySelectorAll('[data-network]')).toHaveLength(1);
     expect(text('[data-requested]')).toBe(
       '2026-01-01 00:00 UTC by 00000000-0000-4000-8000-000000000002',
     );
@@ -166,6 +168,36 @@ describe('NodeServicePage', () => {
     // Derived: every recorded service with an image has a limit.
     await open(HEALTHY, { ...nodesGoldenMaster(HEALTHY, 'getService'), memoryMb: null });
     expect(text('[data-memory]')).toBe('no limit');
+  });
+
+  it('lists every live network and falls back for missing names or addresses', async () => {
+    const base = nodesGoldenMaster(HEALTHY, 'getService');
+    await open(HEALTHY, {
+      ...base,
+      live: {
+        ...base.live,
+        networks: [
+          { name: 'qits-private', address: '10.231.0.147' },
+          { name: null, address: '10.0.0.5' },
+          { name: 'pending-net', address: null },
+        ],
+      },
+    });
+    const rows = [...element().querySelectorAll('[data-network]')].map((item) =>
+      item.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(rows).toEqual([
+      'qits-private · 10.231.0.147',
+      'unknown network · 10.0.0.5',
+      'pending-net · –',
+    ]);
+  });
+
+  it('shows an en-dash when live networks are empty', async () => {
+    const base = nodesGoldenMaster(HEALTHY, 'getService');
+    await open(HEALTHY, { ...base, live: { ...base.live, networks: [] } });
+    expect(text('[data-networks]')).toBe('–');
+    expect(element().querySelectorAll('[data-network]')).toHaveLength(0);
   });
 
   it('lists each task with its node, state and health', async () => {
@@ -218,6 +250,8 @@ describe('NodeServicePage', () => {
     expect(text('[data-image]')).toBe('–');
     expect(text('[data-memory]')).toBe('–');
     expect(text('[data-running]')).toBe('–');
+    expect(text('[data-networks]')).toBe('–');
+    expect(element().querySelectorAll('[data-network]')).toHaveLength(0);
   });
 
   it('says why every value is hidden right after a takeover', async () => {

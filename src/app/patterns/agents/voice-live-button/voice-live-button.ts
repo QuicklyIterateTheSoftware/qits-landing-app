@@ -13,18 +13,23 @@ import {
 } from '@angular/core';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { AGENT_AUDIO_ENGINE_FACTORY } from '$core/workspaces/agent-audio-engine';
-import { AgentVoiceBridge } from '$core/workspaces/agent-voice-bridge';
+import {
+  AgentVoiceBridge,
+  isVoiceLiveHarness,
+  type VoiceLiveHarness,
+} from '$core/workspaces/agent-voice-bridge';
 import { AUDIO_WEB_SOCKET } from '$core/workspaces/audio-socket';
 import { ActiveAgentContext } from '$core/workspaces/element-share';
 import type { TerminalSocket } from '$core/workspaces/terminal-socket';
 
 /**
- * Shared **Voice Live** toggle button for Antigravity (`AGY`) agent web terminals (qits-6046):
- * bridges browser microphone capture and speaker playback to `WS /workspaces/agent/{agentId}/audio`
- * and sends `/voice live\r` / `/voice stop\r` over the attached terminal socket.
+ * Shared **Voice Live** toggle button for Antigravity (`AGY`) and Claude (`CLAUDE`) agent web
+ * terminals (qits-6046, qits-6089): bridges browser microphone capture and speaker playback to
+ * `WS /workspaces/agent/{agentId}/audio` and sends `/voice live\r` / `/voice stop\r` (for `AGY`)
+ * or `/voice call\r` / `/voice hangup\r` (for `CLAUDE`) over the attached terminal socket.
  *
- * - Renders **only** when `harness === 'AGY'` and an `agentId` is active; renders nothing for
- *   `CLAUDE`, unknown harnesses, or non-agent terminals.
+ * - Renders **only** when `harness` is `'AGY'` or `'CLAUDE'` and an `agentId` is active; renders
+ *   nothing for unknown harnesses or non-agent terminals.
  * - Disabled while `attached` is false (`link() !== 'open'`).
  * - Automatically tears down the voice session (closing the audio WS, stopping mic tracks, and
  *   closing `AudioContext`) on terminal detach, active-agent switch (`OSC 5113;agent;<id>`),
@@ -74,9 +79,9 @@ export class VoiceLiveButton {
 
   /** Active agent id (from `useAgentTui().activeAgentId()`). */
   readonly agentId = input<string | null>(null);
-  /** Resolved harness of the active agent (`'AGY'` enables the button; all others hide it). */
+  /** Resolved harness of the active agent (`'AGY'` or `'CLAUDE'` enables the button; all others hide it). */
   readonly harness = input<string | null>(null);
-  /** Attached terminal socket used to send `/voice live\r` and `/voice stop\r`. */
+  /** Attached terminal socket used to send harness voice start/stop commands. */
   readonly socket = input<TerminalSocket | null>(null);
   /** Whether the terminal socket is currently attached (`link() === 'open'`). */
   readonly attached = input(false);
@@ -89,7 +94,7 @@ export class VoiceLiveButton {
   );
 
   protected readonly visible = computed(
-    () => this.browser && this.harness() === 'AGY' && Boolean(this.agentId()),
+    () => this.browser && isVoiceLiveHarness(this.harness()) && Boolean(this.agentId()),
   );
 
   protected readonly busy = computed(
@@ -113,6 +118,7 @@ export class VoiceLiveButton {
   });
 
   private startedAgentId: string | null = null;
+  private startedHarness: VoiceLiveHarness | null = null;
   private startedSocket: TerminalSocket | null = null;
   private liveContextAgentId: string | null = null;
 
@@ -124,8 +130,8 @@ export class VoiceLiveButton {
       untracked(() => this.syncLiveContext(id));
     });
 
-    // Tear down any active voice session if the terminal detaches, switches agent, loses AGY
-    // harness, or swaps terminal socket.
+    // Tear down any active voice session if the terminal detaches, switches agent, changes or loses
+    // a supported voice harness, or swaps terminal socket.
     effect(() => {
       const attached = this.attached();
       const agentId = this.agentId();
@@ -135,7 +141,8 @@ export class VoiceLiveButton {
       if (!active) return;
       if (
         !attached ||
-        harness !== 'AGY' ||
+        !isVoiceLiveHarness(harness) ||
+        harness !== this.startedHarness ||
         agentId !== this.startedAgentId ||
         socket !== this.startedSocket
       ) {
@@ -152,6 +159,7 @@ export class VoiceLiveButton {
     if (this.bridge.active()) {
       const canSendStop = this.attached() && this.bridge.live();
       this.startedAgentId = null;
+      this.startedHarness = null;
       this.startedSocket = null;
       this.syncLiveContext(null);
       this.bridge.stop({ sendStopCommand: canSendStop });
@@ -160,15 +168,18 @@ export class VoiceLiveButton {
     }
 
     const agentId = this.agentId();
+    const harness = this.harness();
     const socket = this.socket();
-    if (!this.attached() || !agentId || !socket) return;
+    if (!this.attached() || !agentId || !isVoiceLiveHarness(harness) || !socket) return;
 
     this.startedAgentId = agentId;
+    this.startedHarness = harness;
     this.startedSocket = socket;
     // Start synchronously from the click gesture so AudioContext unlocks immediately.
     void this.bridge.start({
       workspacesOrigin: this.origins.api('workspaces'),
       agentId,
+      harness,
       sendTerminalInput: (data) => socket.send(data),
     });
     this.focusTerminal.emit();
@@ -176,6 +187,7 @@ export class VoiceLiveButton {
 
   private stopWithoutCommand(): void {
     this.startedAgentId = null;
+    this.startedHarness = null;
     this.startedSocket = null;
     this.syncLiveContext(null);
     if (this.bridge.active() || this.bridge.state() !== 'idle') {

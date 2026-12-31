@@ -7,7 +7,9 @@ import {
   outcomeLabel,
   outcomeTone,
   runningLabel,
+  serviceAddressesLabel,
   serviceName,
+  serviceNetworksTitle,
   serviceStateLabel,
   serviceTone,
   swarmTitle,
@@ -25,6 +27,7 @@ const marks = {
   machineState: { derived: ['role', 'state', 'availability'] },
   unmanaged: { derived: ['unmanaged'] },
   name: { derived: ['name', 'application', 'id'] },
+  addresses: { derived: ['live.networks'] },
   state: { derived: ['state', 'lastState'] },
   running: { derived: ['running', 'replicas'] },
   operation: { derived: ['result'] },
@@ -179,6 +182,16 @@ const marks = {
                       [qitsField]="marks.name"
                       >{{ serviceName(row) }}</a
                     >
+                    @if (addresses(row); as ips) {
+                      <span
+                        class="mt-0.5 block font-mono text-xs text-fg-muted"
+                        [fieldOf]="row"
+                        [qitsField]="marks.addresses"
+                        [title]="networksTitle(row)"
+                        data-addresses
+                        >{{ ips }}</span
+                      >
+                    }
                   </td>
                   <td class="py-1.5 pr-3">
                     <ui-chip
@@ -343,6 +356,8 @@ export class SwarmServices {
   protected readonly title = swarmTitle;
   protected readonly machineWords = machineLabel;
   protected readonly serviceName = serviceName;
+  protected readonly addresses = serviceAddressesLabel;
+  protected readonly networksTitle = serviceNetworksTitle;
   protected readonly stateLabel = serviceStateLabel;
   protected readonly tone = serviceTone;
   protected readonly running = runningLabel;

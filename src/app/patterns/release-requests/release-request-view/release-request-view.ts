@@ -67,6 +67,7 @@ import {
 } from '$core/projects/release-requests';
 import { ProjectScope } from '$core/projects/project-scope';
 import { SelectedProject } from '$core/projects/selected-project';
+import type { RefLink } from '$core/refs/ref-kinds';
 import { PROJECT_REPOSITORIES } from '$core/repositories/repository-records.operations';
 import { movesWrapper } from '$core/repositories/wrapper-commits';
 import type {
@@ -95,6 +96,7 @@ import { branchBoxes, hasParents, unsortedBoxes } from '$core/release-requests/b
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { TestCountView } from '$ui/components/test-count/test-count';
+import { QitsReleaseRequestRef } from '$ui/components/work-refs/release-request-ref';
 import { CommitChangesView } from '$patterns/release-requests/commit-changes/commit-changes';
 import { ReleaseChangesView } from '$patterns/release-requests/release-changes/release-changes';
 import { ReleaseBuilds } from '$patterns/release-requests/release-builds/release-builds';
@@ -310,6 +312,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
     QitsEntityList,
     QitsExit,
     QitsField,
+    QitsReleaseRequestRef,
     ReleaseApprovalActions,
     ReleaseBuilds,
     ReleaseChangesView,
@@ -831,50 +834,28 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                     >
                   }
                   @if (behind(request); as ahead) {
-                    @if (repo(); as repo) {
-                      <a
-                        class="text-accent no-underline hover:underline"
-                        [qitsExit]="relatedInRepository.queuedBehind"
-                        [exitParams]="{ slug: slug(), repo: repo, requestId: ahead }"
-                        title="Held back by the feature freeze: this request folds and gates nothing until the one ahead of it has released or been withdrawn"
-                        [fieldOf]="request"
-                        [qitsField]="{ derived: ['queuedBehindQualifiedId'] }"
-                        >queued behind <span class="font-mono">{{ ahead }}</span></a
-                      >
-                    } @else {
-                      <a
-                        class="text-accent no-underline hover:underline"
-                        [qitsExit]="related.queuedBehind"
-                        [exitParams]="{ requestId: ahead }"
-                        title="Held back by the feature freeze: this request folds and gates nothing until the one ahead of it has released or been withdrawn"
-                        [fieldOf]="request"
-                        [qitsField]="{ derived: ['queuedBehindQualifiedId'] }"
-                        >queued behind <span class="font-mono">{{ ahead }}</span></a
-                      >
-                    }
+                    <span
+                      title="Held back by the feature freeze: this request folds and gates nothing until the one ahead of it has released or been withdrawn"
+                      [fieldOf]="request"
+                      [qitsField]="{ derived: ['queuedBehindQualifiedId'] }"
+                      >queued behind
+                      <qits-rr-ref
+                        class="font-mono"
+                        [qualifiedId]="ahead"
+                        [link]="relatedLink('queuedBehind', ahead)"
+                    /></span>
                   }
                   @if (next(request); as after) {
-                    @if (repo(); as repo) {
-                      <a
-                        class="text-accent no-underline hover:underline"
-                        [qitsExit]="relatedInRepository.queuedNext"
-                        [exitParams]="{ slug: slug(), repo: repo, requestId: after }"
-                        title="The request queued behind this one: new asks land there while this one is frozen"
-                        [fieldOf]="request"
-                        [qitsField]="{ derived: ['queuedNextQualifiedId'] }"
-                        >next: <span class="font-mono">{{ after }}</span></a
-                      >
-                    } @else {
-                      <a
-                        class="text-accent no-underline hover:underline"
-                        [qitsExit]="related.queuedNext"
-                        [exitParams]="{ requestId: after }"
-                        title="The request queued behind this one: new asks land there while this one is frozen"
-                        [fieldOf]="request"
-                        [qitsField]="{ derived: ['queuedNextQualifiedId'] }"
-                        >next: <span class="font-mono">{{ after }}</span></a
-                      >
-                    }
+                    <span
+                      title="The request queued behind this one: new asks land there while this one is frozen"
+                      [fieldOf]="request"
+                      [qitsField]="{ derived: ['queuedNextQualifiedId'] }"
+                      >next:
+                      <qits-rr-ref
+                        class="font-mono"
+                        [qualifiedId]="after"
+                        [link]="relatedLink('queuedNext', after)"
+                    /></span>
                   }
                 </div>
 
@@ -913,57 +894,25 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                           >
                           <span class="text-fg-soft">
                             @if (move.fromQualifiedId) {
-                              @if (repo(); as repo) {
-                                <a
-                                  class="font-mono text-accent no-underline hover:underline"
-                                  [qitsExit]="relatedInRepository.movedFrom"
-                                  [exitParams]="{
-                                    slug: slug(),
-                                    repo: repo,
-                                    requestId: move.fromQualifiedId,
-                                  }"
-                                  [fieldOf]="move"
-                                  qitsField="fromQualifiedId"
-                                  >{{ move.fromQualifiedId }}</a
-                                >
-                              } @else {
-                                <a
-                                  class="font-mono text-accent no-underline hover:underline"
-                                  [qitsExit]="related.movedFrom"
-                                  [exitParams]="{ requestId: move.fromQualifiedId }"
-                                  [fieldOf]="move"
-                                  qitsField="fromQualifiedId"
-                                  >{{ move.fromQualifiedId }}</a
-                                >
-                              }
+                              <qits-rr-ref
+                                class="font-mono"
+                                [qualifiedId]="move.fromQualifiedId"
+                                [link]="relatedLink('movedFrom', move.fromQualifiedId)"
+                                [fieldOf]="move"
+                                qitsField="fromQualifiedId"
+                              />
                             } @else {
                               {{ none }}
                             }
                             →
                             @if (move.toQualifiedId) {
-                              @if (repo(); as repo) {
-                                <a
-                                  class="font-mono text-accent no-underline hover:underline"
-                                  [qitsExit]="relatedInRepository.movedTo"
-                                  [exitParams]="{
-                                    slug: slug(),
-                                    repo: repo,
-                                    requestId: move.toQualifiedId,
-                                  }"
-                                  [fieldOf]="move"
-                                  qitsField="toQualifiedId"
-                                  >{{ move.toQualifiedId }}</a
-                                >
-                              } @else {
-                                <a
-                                  class="font-mono text-accent no-underline hover:underline"
-                                  [qitsExit]="related.movedTo"
-                                  [exitParams]="{ requestId: move.toQualifiedId }"
-                                  [fieldOf]="move"
-                                  qitsField="toQualifiedId"
-                                  >{{ move.toQualifiedId }}</a
-                                >
-                              }
+                              <qits-rr-ref
+                                class="font-mono"
+                                [qualifiedId]="move.toQualifiedId"
+                                [link]="relatedLink('movedTo', move.toQualifiedId)"
+                                [fieldOf]="move"
+                                qitsField="toQualifiedId"
+                              />
                             } @else {
                               {{ none }}
                             }
@@ -1733,6 +1682,17 @@ export class ReleaseRequestView implements OpenReleaseRequest {
     movedFrom: exit('projects/:slug/components/:repo/release-requests/:requestId'),
     movedTo: exit('projects/:slug/components/:repo/release-requests/:requestId'),
   });
+
+  /** Preserves project-level vs repository-scoped navigation for related `<qits-rr-ref>` links. */
+  protected relatedLink(
+    kind: 'queuedBehind' | 'queuedNext' | 'movedFrom' | 'movedTo',
+    requestId: string,
+  ): RefLink {
+    const repo = this.repo();
+    return repo
+      ? { exit: this.relatedInRepository[kind], params: { slug: this.slug(), repo, requestId } }
+      : { exit: this.related[kind], params: { requestId } };
+  }
 
   /** There is no such request (a 404), or it is another project's than the address names. */
   protected readonly missing = computed(() => isMissing(this.read) || this.foreign());

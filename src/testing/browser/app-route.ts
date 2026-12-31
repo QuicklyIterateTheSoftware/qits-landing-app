@@ -213,6 +213,12 @@ export interface FrameReads {
    * platform'`. The Nodes pages read the same.
    */
   readonly nodes?: string;
+  /**
+   * nodes-control's `listNodes` (`ActiveSwarmNodes`, qits-6098: per-node submenus below Services
+   * in the Nodes sidebar, read once in the Nodes UI). Default `'nodes, asked by an admin'`, whose
+   * nodes are in no swarm so existing Nodes screenshots stay unchanged.
+   */
+  readonly nodeList?: string;
 }
 
 /** A frame read: which request it is, and how a state answers it. */
@@ -284,6 +290,12 @@ const FRAME_READS: readonly FrameRead[] = [
     fallback: 'the resources of nodes, asked by an agent of the platform',
     matches: (url) => url === '/nodes/api/resources',
     answer: (state) => goldenMaster(state, 'listNodeResources', 'nodes-control'),
+  },
+  {
+    key: 'nodeList',
+    fallback: 'nodes, asked by an admin',
+    matches: (url) => url === '/nodes/api/nodes',
+    answer: (state) => goldenMaster(state, 'listNodes', 'nodes-control'),
   },
 ];
 

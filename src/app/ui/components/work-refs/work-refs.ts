@@ -16,13 +16,22 @@ import {
 import { RefKinds } from '$core/refs/ref-kinds';
 import { QitsWorkBriefs } from '$core/work/work-briefs';
 import { qitsCommitMessageRuns, type QitsCommitMessageRun } from './commit-message';
+import { QitsReleaseRequestRef } from './release-request-ref';
 import { QitsTextRef } from './text-ref';
 import { QitsWorkRef } from './work-ref';
 
 /** Undoes one `qitsLinkWorkIds`; calling it again does nothing. */
 export type QitsWorkIdsDisposer = () => void;
 
-const NOT_LINKED = new Set(['A', 'QITS-WORK-REF', 'QITS-TEXT-REF', 'SCRIPT', 'STYLE', 'TEXTAREA']);
+const NOT_LINKED = new Set([
+  'A',
+  'QITS-WORK-REF',
+  'QITS-RR-REF',
+  'QITS-TEXT-REF',
+  'SCRIPT',
+  'STYLE',
+  'TEXTAREA',
+]);
 const NOTHING_TO_UNDO: QitsWorkIdsDisposer = () => undefined;
 
 /** A reference's place in the text: its element, and what it draws. */
@@ -87,7 +96,13 @@ function draw(
         continue;
       }
       if (run.kind === 'ref') briefs.request(run.project, run.text);
-      const host = doc.createElement(run.kind === 'ref' ? 'qits-work-ref' : 'qits-text-ref');
+      const tag =
+        run.kind === 'ref'
+          ? 'qits-work-ref'
+          : run.kind === 'release-request'
+            ? 'qits-rr-ref'
+            : 'qits-text-ref';
+      const host = doc.createElement(tag);
       pieces.append(host);
       placed.push({ host, run });
     }
@@ -104,6 +119,10 @@ function draw(
       ref = createComponent(QitsWorkRef, options);
       ref.setInput('project', run.project);
       ref.setInput('qualifiedId', run.text);
+    } else if (run.kind === 'release-request') {
+      ref = createComponent(QitsReleaseRequestRef, options);
+      ref.setInput('qualifiedId', run.text);
+      ref.setInput('link', run.link);
     } else {
       ref = createComponent(QitsTextRef, options);
       ref.setInput('text', run.text);

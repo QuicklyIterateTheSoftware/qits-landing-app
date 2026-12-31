@@ -481,6 +481,8 @@ export const LIST_SERVICES = [
   '[].result.operation',
   '[].result.outcome',
   '[].result.kept',
+  '[].live.networks[].name',
+  '[].live.networks[].address',
 ] as const;
 
 /** One service of the list. */
@@ -552,10 +554,15 @@ export const READ_SERVICE = [
   'tasks[].exitCode',
   'tasks[].outOfMemory',
   'inspect',
+  'live.networks[].name',
+  'live.networks[].address',
 ] as const;
 
 /** One service, cut to what its page reads. */
 export type ServiceDetails = Consumed<GetServiceResponses[200], typeof READ_SERVICE>;
+
+/** One network of a service, with its virtual address in it. */
+export type ServiceNetworkEntry = NonNullable<ServiceDetails['live']>['networks'][number];
 
 /** One task of it. */
 export type ServiceTaskEntry = NonNullable<ServiceDetails['tasks']>[number];

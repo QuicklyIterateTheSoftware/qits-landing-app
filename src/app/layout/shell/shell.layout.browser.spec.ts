@@ -27,6 +27,7 @@ import { hostOrigin } from '$core/platform/platform-origins';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { Board } from '$ui/components/board/board';
 import { BoardCard } from '$ui/components/board/board-card';
+import { uiAt } from './platform-uis';
 import { ShellLayout } from './shell.layout';
 import { SidebarOutlet } from './sidebar-outlet';
 import { movableClock } from '../../../testing/browser/clock';
@@ -327,6 +328,14 @@ describe('ShellLayout (screenshots)', () => {
   }
 
   /**
+   * The active-swarm nodes read (`ActiveSwarmNodes`, qits-6098), made only inside the Nodes UI.
+   */
+  async function answerNodeList(state = 'nodes, asked by an admin') {
+    const nodes = await goldenMaster(state, 'listNodes', 'nodes-control');
+    for (const read of http.match('/nodes/api/nodes')) read.flush(nodes);
+  }
+
+  /**
    * The layout at the root, with no project open: the nodes, the active agents, the open issues,
    * and the release requests of all projects (qits-6087) are read (`SelectedProject` reads the
    * project list once a URL names a project, qits-2146), the issues as `openIssues` records them
@@ -336,6 +345,7 @@ describe('ShellLayout (screenshots)', () => {
     url = '/',
     openIssues = NO_OPEN_ISSUE,
     requests: ReleaseRequestList = 'none',
+    nodeList = 'nodes, asked by an admin',
   ) {
     const answer = await projectReleaseRequests(requests);
     await TestBed.inject(Router).navigateByUrl(url);
@@ -346,6 +356,11 @@ describe('ShellLayout (screenshots)', () => {
     http.expectOne('/release/api/release-requests').flush(answer);
     refuseAgents();
     await answerNodes();
+    if (uiAt(url) === 'nodes') {
+      await answerNodeList(nodeList);
+    } else {
+      http.expectNone('/nodes/api/nodes');
+    }
     await answerOpenIssues(openIssues);
     await settle();
     await fixture.whenStable();
@@ -1465,6 +1480,10 @@ describe('ShellLayout (screenshots)', () => {
           for (const read of http.match('/projects/api/projects')) {
             read.flush(await goldenMaster('a project exists', 'listProjects'));
           }
+          // Entering `/nodes` triggers `ActiveSwarmNodes` to read the node list once.
+          if (uiAt(url) === 'nodes') {
+            await answerNodeList();
+          }
           await settle();
           await fixture.whenStable();
           fixture.detectChanges();
@@ -1580,6 +1599,8 @@ describe('ShellLayout (screenshots)', () => {
     await expect.element(layout).toMatchScreenshot('applications', { kind: 'DATA' });
     await userEvent.keyboard('{Tab}{Tab}{Enter}');
     await settle();
+    await answerNodeList();
+    await settle();
     await fixture.whenStable();
     fixture.detectChanges();
     expect(TestBed.inject(Router).url).toBe('/nodes');
@@ -1637,6 +1658,54 @@ describe('ShellLayout (screenshots)', () => {
         page.getByRole('navigation', { name: 'qits' }).getByRole('link', { name: 'Services' }),
       )
       .toHaveAttribute('aria-current', 'true');
+  });
+
+  it('open-sidebar-nodes-page serviceNode: lists active-swarm nodes below Services with aria-current states (qits-6098)', async () => {
+    await page.viewport(1280, 800);
+    const { fixture, layout } = await render(
+      '/nodes',
+      NO_OPEN_ISSUE,
+      'none',
+      'a node in maintenance, asked by an admin',
+    );
+    const sidebar = page.getByRole('navigation', { name: 'qits' });
+    // `laptop` has dockerSwarm: "worker"; `platform` and `spare` have "none" and are omitted.
+    expect(
+      sidebar
+        .getByRole('link')
+        .elements()
+        .map((link) => link.textContent?.trim()),
+    ).toEqual(['Overview', 'Services', 'laptop', 'Orphans', 'Add a node']);
+
+    const services = sidebar.getByRole('link', { name: 'Services', exact: true });
+    const laptop = sidebar.getByRole('link', { name: 'laptop', exact: true });
+    await expect.element(services).not.toHaveAttribute('aria-current');
+    await expect.element(laptop).not.toHaveAttribute('aria-current');
+
+    // Clicking the node submenu opens /nodes/-/services?node=laptop with aria-current="page" on
+    // the node and aria-current="true" on Services.
+    expect(await follow(fixture, laptop)).toBe('/nodes/-/services?node=laptop');
+    expect(reached()).toEqual(['open-sidebar-nodes-page:serviceNode']);
+    await expect.element(laptop).toHaveAttribute('aria-current', 'page');
+    await expect.element(services).toHaveAttribute('aria-current', 'true');
+    await expect.element(layout).toMatchScreenshot('nodes-services-node', { kind: 'DATA' });
+
+    // Clicking top-level Services returns to unfiltered /nodes/-/services with aria-current="page".
+    expect(await follow(fixture, services)).toBe('/nodes/-/services');
+    expect(reached()).toEqual([
+      'open-sidebar-nodes-page:serviceNode',
+      'open-sidebar-nodes-page:services',
+    ]);
+    await expect.element(services).toHaveAttribute('aria-current', 'page');
+    await expect.element(laptop).not.toHaveAttribute('aria-current');
+
+    // On a service detail page, Services carries aria-current="true" and node children carry none.
+    await TestBed.inject(Router).navigateByUrl('/nodes/-/services/a-service');
+    await settle();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await expect.element(services).toHaveAttribute('aria-current', 'true');
+    await expect.element(laptop).not.toHaveAttribute('aria-current');
   });
 
   it('switch-ui public: the menu leads to Public, whose sidebar has its Overview (qits-5261)', async () => {

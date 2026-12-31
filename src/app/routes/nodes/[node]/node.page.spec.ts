@@ -318,8 +318,8 @@ describe('NodePage', () => {
 
   it.each([
     ['none', undefined],
-    ['worker', '/nodes/-/services'],
-    ['manager', '/nodes/-/services'],
+    ['worker', '/nodes/-/services?node=laptop'],
+    ['manager', '/nodes/-/services?node=laptop'],
   ])('leads to the services when it is in a swarm: %s (qits-5769)', async (dockerSwarm, href) => {
     await open('laptop');
     const node = nodesGoldenMaster<{ capabilities: object }>(DOCKER, 'getNode');

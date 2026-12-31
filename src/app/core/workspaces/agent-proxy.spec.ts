@@ -1,4 +1,10 @@
-import { agentAudioSocketUrl, agentImageUploadUrl, agentSocketUrl } from './agent-proxy';
+import {
+  agentAudioSocketUrl,
+  agentImageContentUrl,
+  agentImagesListUrl,
+  agentImageUploadUrl,
+  agentSocketUrl,
+} from './agent-proxy';
 
 describe('agent-proxy', () => {
   it('formats audio WebSocket URLs for https and http origins and escapes agent ids', () => {
@@ -20,5 +26,26 @@ describe('agent-proxy', () => {
     expect(agentImageUploadUrl('https://workspaces.qits.example', 'a1')).toBe(
       'https://workspaces.qits.example/workspaces/agent/a1/images',
     );
+  });
+
+  it('formats image listing and content URLs and escapes agent and image ids (qits-6094)', () => {
+    expect(agentImagesListUrl('https://workspaces.qits.example', 'agent-1')).toBe(
+      'https://workspaces.qits.example/workspaces/agent/agent-1/images',
+    );
+    expect(agentImagesListUrl('https://workspaces.qits.example', 'agent/1?x=2')).toBe(
+      'https://workspaces.qits.example/workspaces/agent/agent%2F1%3Fx%3D2/images',
+    );
+    expect(
+      agentImageContentUrl(
+        'https://workspaces.qits.example',
+        'agent-1',
+        '0195a000-0000-7000-8000-000000000001.png',
+      ),
+    ).toBe(
+      'https://workspaces.qits.example/workspaces/agent/agent-1/images/0195a000-0000-7000-8000-000000000001.png',
+    );
+    expect(
+      agentImageContentUrl('https://workspaces.qits.example', 'agent/1', '../bad name.png'),
+    ).toBe('https://workspaces.qits.example/workspaces/agent/agent%2F1/images/..%2Fbad%20name.png');
   });
 });

@@ -10,11 +10,18 @@ import { QitsCommitMessage, qitsCommitMessageRuns } from './commit-message';
 
 const IDEA = '0192f3a4-1b2c-7d3e-8f40-5a6b7c8d9e0f';
 
-/** Knows the ids of `qits`, `nodes-4`, `ws-proof` and `@desk` (`RefKinds` has the real rule). */
+/** Knows the ids of `qits`, `nodes-4`, `qlaka-rr-32`, `ws-proof` and `@desk` (`RefKinds` has the real rule). */
 function find(word: RefWord): FoundRef | undefined {
   if (word.text === 'nodes-4') return { kind: 'work-item', project: 'nodes' };
   if (word.kind === 'work-item' && word.text.startsWith('qits-')) {
     return { kind: 'work-item', project: 'qits' };
+  }
+  if (word.kind === 'release-request' && word.text === 'qlaka-rr-32') {
+    return {
+      kind: 'release-request',
+      qualifiedId: word.text,
+      link: { exit: {} as never, params: { requestId: word.text } },
+    };
   }
   if (!['ws-proof', '@desk'].includes(word.text)) return undefined;
   return { kind: 'link', link: { exit: {} as never, params: { of: word.value } } };
@@ -24,16 +31,21 @@ function find(word: RefWord): FoundRef | undefined {
 const runs = (message: string, project?: string, rendered?: 'prose' | 'code') =>
   qitsCommitMessageRuns(message, project, find, rendered).map((run) => {
     if (run.kind === 'text') return run.text;
+    if (run.kind === 'release-request') return [run.text, 'release-request', run.link.params];
     return [run.text, run.kind === 'ref' ? run.project : run.link?.params];
   });
 
 describe('qitsCommitMessageRuns', () => {
   it('splits a text at the words that name something, each with where it leads', () => {
-    expect(runs('fix(qits-12): UTF-8 for nodes-4, other-4 on ws-proof', 'qits')).toEqual([
+    expect(
+      runs('fix(qits-12): UTF-8 for nodes-4 in qlaka-rr-32, other-4 on ws-proof', 'qits'),
+    ).toEqual([
       'fix(',
       ['qits-12', 'qits'],
       '): UTF-8 for ',
       ['nodes-4', 'nodes'],
+      ' in ',
+      ['qlaka-rr-32', 'release-request', { requestId: 'qlaka-rr-32' }],
       ', other-4 on ',
       ['ws-proof', { of: 'ws-proof' }],
     ]);
