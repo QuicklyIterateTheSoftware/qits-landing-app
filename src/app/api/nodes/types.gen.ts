@@ -1217,7 +1217,7 @@ export type ContainerDirectory = {
      */
     name?: string;
     /**
-     * The directory of the node: absolute and in its shortest form. It is /srv/<project>, with the project of the calling service, or below it. Mutually exclusive with name.
+     * The directory of the node: absolute and in its shortest form. Ordinary service callers may mount subdirectories below /srv/<project>/ (of their token's service_project), never bare /srv/<project>; qits-orchestrator-goservice may mount /srv/<project>/<component>/<name> or below it across all projects for backup and restore. Mutually exclusive with name.
      */
     source?: string;
     /**
@@ -1285,7 +1285,7 @@ export type ContainerRequest = {
      */
     consumer: string;
     /**
-     * The project slug that owns managed directories below /srv/<project>/<component>/<name>. Ordinary project callers may only name their own project (or leave it out to default to their token's service_project); cross-project callers (such as qits-deployments or admins) must name it when requesting managed directories.
+     * The project slug that owns managed directories below /srv/<project>/<component>/<name>. Ordinary project callers may only name their own project (or leave it out to default to their token's service_project); cross-project callers (such as qits-deployments, qits-orchestrator, or admins) must name it when requesting managed directories.
      */
     project?: string;
     /**
@@ -2655,10 +2655,6 @@ export type NodeCapabilities = {
  * For containers of the node, on every network of it.
  */
 export type MirrorAddresses = {
-    /**
-     * The base of the repositories: http://<address>:47380/git/.
-     */
-    git: string;
     /**
      * The registry of packages: http://<address>:47380/artifacts/registry/.
      */
