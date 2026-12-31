@@ -170,7 +170,7 @@ describe('WorkCreatePage (screenshots)', () => {
     const { opened, idea } = await fromIdea('EPIC');
     await page.elementLocator(opened.page).getByRole('button', { name: 'Cancel' }).click();
     await leftFor(opened);
-    expect(url()).toBe(`/projects/${opened.project.slug}/ideas/detail/${idea.qualifiedId}`);
+    expect(url()).toBe(`/work/ideas/detail/${idea.qualifiedId}`);
     expect(reached()).toEqual(['cancel-work-create:toIdea']);
   });
 
@@ -338,7 +338,7 @@ describe('WorkCreatePage (screenshots)', () => {
     const { opened, idea } = await fromIdea('TICKET');
     await page.elementLocator(opened.page).getByRole('link', { name: idea.title }).click();
     await leftFor(opened);
-    expect(url()).toBe(`/projects/${opened.project.slug}/ideas/detail/${idea.qualifiedId}`);
+    expect(url()).toBe(`/work/ideas/detail/${idea.qualifiedId}`);
     expect(reached()).toEqual(['open-inspiring-idea:open']);
   });
 

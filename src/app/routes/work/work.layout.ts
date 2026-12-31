@@ -23,6 +23,7 @@ import { WrapperClosings } from '$core/work/wrapper-closings';
 import { WORK_SOURCE } from '$core/work/work-marks';
 import { WORK_TABS } from '$core/work/work-tabs';
 import { WorkspaceActivity } from '$core/workspaces/workspace-activity';
+import { NewIdea } from '$patterns/ideas/new-idea/new-idea';
 import { AssigneeToggles } from '$patterns/work/assignee-toggles/assignee-toggles';
 import { NewWorkItem } from '$patterns/work/new-work-item/new-work-item';
 import { ProjectFilter } from '$patterns/projects/project-filter/project-filter';
@@ -89,6 +90,7 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
   imports: [
     AssigneeToggles,
     Dropdown,
+    NewIdea,
     NewWorkItem,
     NgTemplateOutlet,
     ProjectFilter,
@@ -193,7 +195,11 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
         data-work-head
       >
         <app-project-filter />
-        <app-new-work-item class="ml-auto" />
+        @if (current() === 'ideas') {
+          <app-new-idea class="ml-auto" />
+        } @else {
+          <app-new-work-item class="ml-auto" />
+        }
       </div>
       <div class="mx-auto max-w-[72rem] px-6 pt-3" [class.hidden]="!filterable()" data-assigned-to>
         <app-assignee-toggles [tab]="current()" />
@@ -257,6 +263,7 @@ export class WorkLayout {
   protected readonly cog = COG;
 
   private readonly switching = outcomes('switch-work-tab', {
+    ideas: exit('work/ideas'),
     refinement: exit('work/refinement'),
     schedule: exit('work/schedule'),
     inProgress: exit('work/in-progress'),
@@ -267,6 +274,7 @@ export class WorkLayout {
 
   /** Each tab's exit, by its segment (`WORK_TABS`). */
   private readonly exits: Readonly<Record<string, ExitOutcome>> = {
+    ideas: this.switching.ideas,
     refinement: this.switching.refinement,
     schedule: this.switching.schedule,
     'in-progress': this.switching.inProgress,
@@ -321,10 +329,14 @@ export class WorkLayout {
     this.tabs().find((tab) => tab.segment === this.current()),
   );
 
-  /** Whether the open page follows the filter by holder: Orphaned has a list of its own. */
+  /** Whether the open page follows the filter by holder: Ideas and Orphaned have lists of their own. */
   protected readonly filterable = computed(() => {
     const segment = this.current();
-    return segment !== 'orphaned' && WORK_TABS.some((tab) => tab.segment === segment);
+    return (
+      segment !== 'ideas' &&
+      segment !== 'orphaned' &&
+      WORK_TABS.some((tab) => tab.segment === segment)
+    );
   });
 
   private readonly pinned = viewChild.required<ElementRef<HTMLElement>>('pinned');

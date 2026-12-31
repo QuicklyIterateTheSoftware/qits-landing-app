@@ -3,12 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { client as projectsClient } from '../../../../../../../api/projects/client.gen';
-import { provideHeyApiClient } from '../../../../../../../api/projects/client/client.gen';
-import {
-  goldenMaster,
-  projectsGoldenMasters,
-} from '../../../../../../../../testing/golden-masters';
+import { client as projectsClient } from '../../../../../../api/projects/client.gen';
+import { provideHeyApiClient } from '../../../../../../api/projects/client/client.gen';
+import { goldenMaster, projectsGoldenMasters } from '../../../../../../../testing/golden-masters';
 import { IdeaEditPage, ideaPatchOf } from './idea-edit.page';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -44,8 +41,8 @@ describe('IdeaEditPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
-          { path: 'projects/:slug/ideas/detail/:ideaId/edit', component: IdeaEditPage },
-          { path: 'projects/:slug/ideas/detail/:ideaId', children: [] },
+          { path: 'work/ideas/detail/:ideaId/edit', component: IdeaEditPage },
+          { path: 'work/ideas/detail/:ideaId', children: [] },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -69,12 +66,13 @@ describe('IdeaEditPage', () => {
     const list = goldenMaster('a project exists', 'listProjects');
     const project = list.entries[0].project;
     const harness = await RouterTestingHarness.create();
-    const navigated = harness.navigateByUrl(`/projects/${project.slug}/ideas/detail/${at}/edit`);
+    const navigated = harness.navigateByUrl(`/work/ideas/detail/${at}/edit`);
     await settle();
-    http.expectOne('/projects/api/projects').flush(list);
+    for (const req of http.match('/projects/api/projects')) req.flush(list);
     await navigated;
     await ticked();
     http.expectOne(`${API}/${at}`).flush(goldenMaster(IDEAS, 'getIdea'));
+    await ticked();
     http
       .expectOne((req) => req.urlWithParams.startsWith(`${API}?`))
       .flush(goldenMaster(IDEAS, 'listIdeas'));
@@ -88,7 +86,7 @@ describe('IdeaEditPage', () => {
   }
 
   it('fills the form with the idea, offering the other ideas, and saves what changed', async () => {
-    const { element, button, harness, project } = await shown();
+    const { element, button, harness } = await shown();
     const title = element.querySelector<HTMLInputElement>('[aria-label=Title]')!;
     expect(title.value).toBe('Faster builds');
     expect(element.querySelector('[data-paragraphs]')?.textContent?.trim()).toBe('2/3 paragraphs');
@@ -105,13 +103,13 @@ describe('IdeaEditPage', () => {
     patch.flush(goldenMaster(IDEAS, 'patchIdea'));
     // The idea's page reads the idea as it opens (qits-2146): the form reads nothing more.
     await ticked();
-    expect(TestBed.inject(Router).url).toBe(`/projects/${project.slug}/ideas/detail/${ideaId}`);
+    expect(TestBed.inject(Router).url).toBe(`/work/ideas/detail/${ideaId}`);
   });
 
   it('opened by the logical id, offers the other ideas only and saves by it (qits-3611)', async () => {
     const logical: string = goldenMaster(IDEAS, 'getIdea').qualifiedId;
     expect(logical).toMatch(/-i-\d+$/);
-    const { element, button, harness, project } = await shown(logical);
+    const { element, button, harness } = await shown(logical);
     const options = [...element.querySelectorAll('select[aria-label="Enabled by"] option')];
     expect(options.map((o) => o.textContent?.trim())).toEqual(['No idea', 'Share the build cache']);
     const title = element.querySelector<HTMLInputElement>('[aria-label=Title]')!;
@@ -122,7 +120,7 @@ describe('IdeaEditPage', () => {
     await settle();
     http.expectOne(`${API}/${logical}`).flush(goldenMaster(IDEAS, 'patchIdea'));
     await ticked();
-    expect(TestBed.inject(Router).url).toBe(`/projects/${project.slug}/ideas/detail/${logical}`);
+    expect(TestBed.inject(Router).url).toBe(`/work/ideas/detail/${logical}`);
   });
 
   it('shows a refused edit in the service’s words', async () => {

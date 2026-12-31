@@ -55,11 +55,10 @@ export interface NavPage {
 /**
  * The shell's sections: one per sidebar entry, and Setup from the sidebar's Settings.
  */
-type SectionKey = 'ideas' | 'components' | 'deployments' | 'observability' | 'events' | 'setup';
+type SectionKey = 'components' | 'deployments' | 'observability' | 'events' | 'setup';
 
 /** A page of the open project the sidebar leads to: its exit takes the slug alone. */
 type ProjectPageExit = ExitOutcome<`projects/:slug/${
-  | 'ideas'
   | 'components'
   | 'deployments'
   | 'deployments/requests'
@@ -95,6 +94,7 @@ export interface NavChild extends NavPage {
  */
 export type GlobalPath =
   | 'work'
+  | 'work/ideas'
   | 'work/refinement'
   | 'work/schedule'
   | 'work/in-progress'
@@ -666,7 +666,6 @@ export class ShellLayout {
 
   /** The sidebar's sections, one exit each (epic qits-2000). */
   private readonly sections = outcomes('open-sidebar-section', {
-    ideas: exit('projects/:slug/ideas'),
     components: exit('projects/:slug/components'),
     deployments: exit('projects/:slug/deployments'),
     observability: exit('projects/:slug/observability'),
@@ -685,6 +684,7 @@ export class ShellLayout {
 
   /** The work pages below Work in the sidebar, one exit per `WORK_TABS` entry (epic qits-2000). */
   private readonly workPages = outcomes('open-sidebar-work-page', {
+    ideas: exit('work/ideas'),
     refinement: exit('work/refinement'),
     schedule: exit('work/schedule'),
     inProgress: exit('work/in-progress'),
@@ -764,6 +764,7 @@ export class ShellLayout {
 
   /** Each work page's exit, by its segment (`WORK_TABS`). */
   private readonly workPageExits: Readonly<Record<string, ExitOutcome<GlobalSectionPath>>> = {
+    ideas: this.workPages.ideas,
     refinement: this.workPages.refinement,
     schedule: this.workPages.schedule,
     'in-progress': this.workPages.inProgress,
@@ -1018,7 +1019,17 @@ export class ShellLayout {
         query,
         children: WORK_TABS.flatMap((tab) => {
           const to = this.workPageExits[tab.segment];
-          return to ? [{ label: tab.label, exit: to, path: to.url(), query }] : [];
+          return to
+            ? [
+                {
+                  label: tab.label,
+                  exit: to,
+                  path: to.url(),
+                  query,
+                  ...(tab.segment === 'ideas' ? { unnamed: true } : {}),
+                },
+              ]
+            : [];
         }),
       },
       {
@@ -1235,7 +1246,6 @@ export class ShellLayout {
     });
     const sections = this.sections;
     return [
-      link('ideas', 'Ideas', sections.ideas),
       { ...link('components', 'Components', sections.components), search: true },
       {
         ...link('deployments', 'Deployments', sections.deployments),
@@ -1367,7 +1377,7 @@ export class ShellLayout {
       const named = pages.flatMap((page) =>
         page.unnamed ? [] : [page.path, ...(page.alsoOn ?? [])],
       );
-      for (const page of [WORK_DETAIL, ...named]) {
+      for (const page of [WORK_DETAIL, IDEA_DETAIL, ...named]) {
         const leaf = globalLeaf(url, page);
         if (leaf === undefined) continue;
         // The thing's own page is its landing page; its tabs are pages within it.
@@ -1557,6 +1567,9 @@ export class ShellLayout {
 
 /** Where a work item's page is (`work/detail/:id`): the trail names the item. */
 const WORK_DETAIL = '/work/detail';
+
+/** Where an idea's page is (`work/ideas/detail/:ideaId`): the trail names the idea. */
+const IDEA_DETAIL = '/work/ideas/detail';
 
 /** True when `url` is `path` or a page below it, query and fragment ignored. */
 function within(url: string, path: string): boolean {

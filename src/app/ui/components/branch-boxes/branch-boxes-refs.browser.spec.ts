@@ -177,9 +177,7 @@ describe('BranchBoxesView with a link in a subject (browser)', () => {
         (link.element() as HTMLElement).focus();
         await userEvent.keyboard('{Enter}');
       }
-      await expect
-        .poll(() => TestBed.inject(Router).url)
-        .toBe('/projects/qits/ideas/detail/qits-i-12');
+      await expect.poll(() => TestBed.inject(Router).url).toBe('/work/ideas/detail/qits-i-12');
       expect(fixture.componentInstance.toggled).toEqual([]);
     });
   }

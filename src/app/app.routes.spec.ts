@@ -28,10 +28,10 @@ import { PersonPage } from './routes/people/[userId]/person.page';
 import { ProjectPickerPage } from './routes/projects/project-picker.page';
 import { ProjectNotFoundPage } from './routes/projects/[slug]/project-not-found.page';
 import { WorkCreatePage } from './routes/projects/[slug]/work/create/work-create.page';
-import { ProjectIdeasPage } from './routes/projects/[slug]/ideas/project-ideas.page';
+import { WorkIdeasPage } from './routes/work/ideas/work-ideas.page';
 import { IdeaCreatePage } from './routes/projects/[slug]/ideas/create/idea-create.page';
-import { IdeaPage } from './routes/projects/[slug]/ideas/detail/[ideaId]/idea.page';
-import { IdeaEditPage } from './routes/projects/[slug]/ideas/detail/[ideaId]/edit/idea-edit.page';
+import { IdeaPage } from './routes/work/ideas/detail/[ideaId]/idea.page';
+import { IdeaEditPage } from './routes/work/ideas/detail/[ideaId]/edit/idea-edit.page';
 import { NetworkAccessPage } from './routes/network-access/network-access.page';
 import { DocsReadRedirectPage } from './routes/projects/[slug]/docs/read/[site]/docs-read-redirect.page';
 import { RepositoryDependsOnPage } from './routes/projects/[slug]/components/[repo]/depends-on/repository-depends-on.page';
@@ -103,6 +103,7 @@ describe('work routes', () => {
   });
 
   it.each([
+    ['ideas', WorkIdeasPage],
     ['refinement', WorkRefinementPage],
     ['in-progress', WorkInProgressPage],
     ['acceptance', WorkAcceptancePage],
@@ -134,13 +135,16 @@ describe('work routes', () => {
     expect(await opened('/projects/qits/work/create?archetype=EPIC')).toEqual([WorkCreatePage]);
   });
 
-  // qits-5892: Work and Releases left the project, with no redirect.
+  // qits-5892, qits-6072: Work, Ideas and Releases left the project, with no redirect.
   it.each([
     'work',
     'work/in-progress',
     'work/detail/qits-112',
     'work/detail/qits-112/agent/chat',
     'work-archive',
+    'ideas',
+    'ideas/detail/qits-i-1',
+    'ideas/detail/qits-i-1/edit',
     'releases',
     'releases/requests/qlana-rr-1',
     'releases/builds/42',
@@ -364,12 +368,12 @@ describe('ideas routes', () => {
   );
 
   it.each([
-    ['ideas', ProjectIdeasPage],
-    ['ideas/create', IdeaCreatePage],
-    ['ideas/detail/i-1', IdeaPage],
-    ['ideas/detail/i-1/edit', IdeaEditPage],
-  ])('opens %s', async (path, page) => {
-    expect(await opened(`/projects/x/${path}`)).toEqual([page]);
+    ['/work/ideas', [WorkLayout, WorkIdeasPage]],
+    ['/projects/x/ideas/create', [IdeaCreatePage]],
+    ['/work/ideas/detail/i-1', [IdeaPage]],
+    ['/work/ideas/detail/i-1/edit', [IdeaEditPage]],
+  ])('opens %s', async (url, expected) => {
+    expect(await opened(url)).toEqual(expected);
   });
 });
 

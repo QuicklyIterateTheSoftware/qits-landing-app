@@ -86,11 +86,7 @@ describe('QitsCommitMessage', () => {
     return { fixture, element: fixture.nativeElement as HTMLElement };
   }
 
-  const HREFS = [
-    `/projects/qits/ideas/detail/${IDEA}`,
-    '/projects/qits/ideas/detail/qits-i-12',
-    '/desk',
-  ];
+  const HREFS = [`/work/ideas/detail/${IDEA}`, '/work/ideas/detail/qits-i-12', '/desk'];
 
   beforeEach(() => {
     TestBed.configureTestingModule({

@@ -5,11 +5,11 @@ import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { filter, Subject } from 'rxjs';
-import { client as projectsClient } from '../../../../../../api/projects/client.gen';
-import { provideHeyApiClient } from '../../../../../../api/projects/client/client.gen';
+import { client as projectsClient } from '../../../../../api/projects/client.gen';
+import { provideHeyApiClient } from '../../../../../api/projects/client/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
-import { goldenMaster, projectsGoldenMasters } from '../../../../../../../testing/golden-masters';
+import { goldenMaster, projectsGoldenMasters } from '../../../../../../testing/golden-masters';
 import { IdeaPage } from './idea.page';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -32,8 +32,8 @@ describe('IdeaPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
-          { path: 'projects/:slug/ideas/detail/:ideaId', component: IdeaPage },
-          { path: 'projects/:slug/ideas/detail/:ideaId/edit', children: [] },
+          { path: 'work/ideas/detail/:ideaId', component: IdeaPage },
+          { path: 'work/ideas/detail/:ideaId/edit', children: [] },
           { path: 'projects/:slug/work/create', children: [] },
         ]),
         provideHttpClient(),
@@ -70,12 +70,14 @@ describe('IdeaPage', () => {
     const list = goldenMaster('a project exists', 'listProjects');
     const project = list.entries[0].project;
     const harness = await RouterTestingHarness.create();
-    const navigated = harness.navigateByUrl(`/projects/${project.slug}/ideas/detail/${at}`);
+    const navigated = harness.navigateByUrl(`/work/ideas/detail/${at}`);
     await settle();
-    http.expectOne('/projects/api/projects').flush(list);
+    for (const req of http.match('/projects/api/projects')) req.flush(list);
     await navigated;
     await ticked();
     http.expectOne(`${API}/${at}`).flush(idea);
+    await ticked();
+    for (const req of http.match('/projects/api/projects')) req.flush(list);
     await ticked();
     await harness.fixture.whenStable();
     const element = harness.routeNativeElement as HTMLElement;
@@ -85,16 +87,14 @@ describe('IdeaPage', () => {
   }
 
   it('shows the idea, the ideas it enables and the work it inspired, linked', async () => {
-    const { element, project } = await shown();
+    const { element } = await shown();
     expect(element.textContent).toContain('queued');
     expect(element.textContent).toContain('Share the cache across runners.');
     const enables = element.querySelector('section[aria-label=Enables] a') as HTMLAnchorElement;
     expect(enables.textContent?.trim()).toBe('Share the build cache');
     const enabled = goldenMaster(IDEAS, 'getIdea').enables[0];
     expect(enabled.qualifiedId).toMatch(/-i-\d+$/);
-    expect(enables.getAttribute('href')).toBe(
-      `/projects/${project.slug}/ideas/detail/${enabled.qualifiedId}`,
-    );
+    expect(enables.getAttribute('href')).toBe(`/work/ideas/detail/${enabled.qualifiedId}`);
     const work = element.querySelector('[data-work-item]') as HTMLAnchorElement;
     expect(work.getAttribute('href')).toBe(`/work/detail/contract-00000001-1`);
     expect(element.querySelector('section[aria-label="Enabled by"]')?.textContent).toContain(
@@ -104,11 +104,11 @@ describe('IdeaPage', () => {
 
   it('draws the ids in its title as references (qits-5272)', async () => {
     const title = 'Faster builds, after contract-00000001-i-2';
-    const { element, project } = await shown({ ...goldenMaster(IDEAS, 'getIdea'), title });
+    const { element } = await shown({ ...goldenMaster(IDEAS, 'getIdea'), title });
     const h1 = element.querySelector('h1')!;
     expect(h1.textContent?.trim()).toBe(title);
     expect(h1.querySelector('qits-text-ref a')?.getAttribute('href')).toBe(
-      `/projects/${project.slug}/ideas/detail/contract-00000001-i-2`,
+      `/work/ideas/detail/contract-00000001-i-2`,
     );
   });
 
@@ -117,14 +117,14 @@ describe('IdeaPage', () => {
     // names an enabling idea (no recording holds one yet).
     const recorded = goldenMaster(IDEAS, 'getIdea');
     const enabler = recorded.enables[0];
-    const { element, project } = await shown({
+    const { element } = await shown({
       ...recorded,
       enabledByQualifiedId: enabler.qualifiedId,
       enabledByIdea: { ...enabler, archived: true },
     });
     const section = element.querySelector('section[aria-label="Enabled by"]')!;
     expect(section.querySelector('a')?.getAttribute('href')).toBe(
-      `/projects/${project.slug}/ideas/detail/${enabler.qualifiedId}`,
+      `/work/ideas/detail/${enabler.qualifiedId}`,
     );
     expect(section.querySelector('[data-enabler-archived]')?.textContent).toContain(
       'That idea is archived.',

@@ -1746,9 +1746,10 @@ export const INTERACTIONS = {
   'agents-menu':
     'The sidebar’s agents menu lists the agents of all projects with what they wait on and what needs attention',
   /**
-   * The Ideas page (`routes/projects/[slug]/ideas/`) via `IDEA_LIST` (qits-2146): the open
-   * project's ideas, filtered by status, with or without the archived ones (epic qits-888). The
-   * idea forms' "Enabled by" choice and the work item page's inspiration picker read the same list.
+   * The Ideas page (`routes/work/ideas/`) via `IDEA_LIST` (qits-2146, qits-6072): the ideas of the
+   * chosen projects or of all, filtered by status, with or without the archived ones (epic
+   * qits-888). The idea forms' "Enabled by" choice and the work item page's inspiration picker read
+   * one project's ideas via the same operation.
    */
   'list-ideas': 'The Ideas page lists the project’s ideas',
   /** An idea's page via `IDEA`: the idea, what enables it, what it enables and inspired. */
@@ -1767,13 +1768,13 @@ export const INTERACTIONS = {
    */
   'reprioritize-idea': 'Dragging an idea among the project’s ideas ranks it',
   /**
-   * `project-ideas.page.ts`: an idea's title on the Ideas page opens the idea's page. Navigates only,
+   * `work-ideas.page.ts`: an idea's title on the Ideas page opens the idea's page. Navigates only,
    * and names no pact (epic qits-2000).
    */
   'open-listed-idea': 'An idea’s title on the Ideas page opens the idea',
   /**
-   * `project-ideas.page.ts`: New idea on the Ideas page opens the idea form. Navigates only, and
-   * names no pact (epic qits-2000).
+   * `new-idea.ts` (qits-6072): New idea above the Ideas page opens the idea form of the one chosen
+   * project, or of the one picked in its menu. Navigates only, and names no pact (epic qits-2000).
    */
   'open-idea-create': 'New idea on the Ideas page opens the idea form',
   /**

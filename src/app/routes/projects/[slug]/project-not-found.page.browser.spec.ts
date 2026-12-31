@@ -41,7 +41,7 @@ describe('ProjectNotFoundPage (screenshots)', () => {
     }
   }
 
-  it.each(['work', 'work/detail/qits-112', 'releases/requests'])(
+  it.each(['work', 'work/detail/qits-112', 'ideas', 'ideas/detail/qits-i-1', 'releases/requests'])(
     'says that the old address %s does not exist, and stays there',
     async (path) => {
       const opened = await old(path);

@@ -75,7 +75,12 @@ const USAGE_ANSWERS = ['usageAnswer'];
  * The answers of `src/testing/browser/two-projects.ts` (qits-5892): one project's recorded rows, and
  * the same once more as another project's, until the pins hold the recordings of two projects.
  */
-const TWO_PROJECTS_ANSWERS = ['mergedRequestsAnswer', 'mergedStepsAnswer', 'mergedWorkAnswer'];
+const TWO_PROJECTS_ANSWERS = [
+  'mergedIdeasAnswer',
+  'mergedRequestsAnswer',
+  'mergedStepsAnswer',
+  'mergedWorkAnswer',
+];
 
 /**
  * The answers of `src/testing/browser/service-moves.ts` (qits-5941): recorded ones of qits-deployments

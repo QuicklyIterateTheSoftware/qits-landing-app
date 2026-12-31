@@ -148,7 +148,7 @@ const TEXT_REFS = [
     outcome: 'releaseRequest',
     page: '/releases/requests/qits-ci-service-rr-12',
   },
-  { text: `idea:${IDEA_ID}`, outcome: 'idea', page: `/projects/<project>/ideas/detail/${IDEA_ID}` },
+  { text: `idea:${IDEA_ID}`, outcome: 'idea', page: `/work/ideas/detail/${IDEA_ID}` },
   { text: '@desk', outcome: 'desk', page: '/desk' },
   {
     text: 'qits-ci-service',
@@ -194,7 +194,7 @@ describe('Markdown with work references (browser)', () => {
         provideRouter([
           { path: 'work/detail/:id', component: PageStub },
           { path: 'releases/requests/:requestId', component: PageStub },
-          { path: 'projects/:slug/ideas/detail/:ideaId', component: PageStub },
+          { path: 'work/ideas/detail/:ideaId', component: PageStub },
           { path: 'desk', component: PageStub },
           { path: 'projects/:slug/components/:repo', component: PageStub },
           { path: 'workspaces/:slotId', component: PageStub },
@@ -355,7 +355,7 @@ describe('Markdown with work references (browser)', () => {
     // Another project's work item and idea, each into its own project.
     expect(refOf('qits-9').element().closest('qits-work-ref')).not.toBeNull();
     const idea = view.getByRole('link', { name: 'qits-i-12', exact: true });
-    await expect.element(idea).toHaveAttribute('href', '/projects/qits/ideas/detail/qits-i-12');
+    await expect.element(idea).toHaveAttribute('href', '/work/ideas/detail/qits-i-12');
     for (const { text } of TEXT_REFS) {
       await expect.element(view.getByRole('link', { name: text, exact: true })).toBeVisible();
     }

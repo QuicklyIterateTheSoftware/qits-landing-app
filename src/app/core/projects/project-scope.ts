@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { computed, inject, Injectable, linkedSignal, PLATFORM_ID } from '@angular/core';
+import { projectOfIdea } from '$core/ideas/idea-ids';
 import { projectOfItem } from '$core/work/work-ids';
 import type { LoadState } from '$ui/components/spinner/spinner';
 import { projectSlugOf, SelectedProject } from './selected-project';
@@ -41,10 +42,13 @@ export function placeOf(url: string): Place {
   const slug = projectSlugOf(url);
   if (slug !== undefined) return { kind: 'project', slug };
   const [path, query = ''] = url.split('#')[0].split('?');
-  const [section, page, id] = path.split('/').filter(Boolean);
+  const [section, page, id, sub] = path.split('/').filter(Boolean);
   if (section !== 'work' && section !== 'releases') return { kind: 'elsewhere' };
   if (section === 'work' && page === 'detail') {
     return { kind: 'detail', section, own: projectOfItem(decoded(id)) };
+  }
+  if (section === 'work' && page === 'ideas' && id === 'detail') {
+    return { kind: 'detail', section, own: projectOfIdea(decoded(sub)) };
   }
   if (section === 'releases' && id !== undefined)
     return { kind: 'detail', section, own: undefined };

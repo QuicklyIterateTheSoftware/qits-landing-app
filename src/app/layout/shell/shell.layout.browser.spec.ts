@@ -213,6 +213,9 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'events', component: TestPage },
           { path: 'projects/:slug', component: TestPage },
           { path: 'work', component: TestPage },
+          { path: 'work/ideas', component: TestPage },
+          { path: 'work/ideas/detail/:ideaId', component: TestPage },
+          { path: 'work/ideas/detail/:ideaId/edit', component: TestPage },
           { path: 'work/refinement', component: PinnedPage },
           { path: 'work/schedule', component: TestPage },
           { path: 'work/in-progress', component: TallPage },
@@ -220,7 +223,6 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'work/archive', component: TestPage },
           { path: 'work/orphaned', component: TestPage },
           { path: 'work/detail/:item', component: TestPage },
-          { path: 'projects/:slug/ideas', component: TestPage },
           { path: 'releases', component: TestPage },
           { path: 'agents', component: TestPage },
           { path: 'agents/archive', component: TestPage },
@@ -494,13 +496,13 @@ describe('ShellLayout (screenshots)', () => {
   }
 
   it('lists the open project’s sections and marks the current one', async () => {
-    const { project, layout } = await renderProject('/ideas');
+    const { project, layout } = await renderProject('/events');
     const navigation = page.getByRole('navigation', { name: 'qits' });
     await expect
-      .element(navigation.getByRole('link', { name: 'Ideas', exact: true }))
+      .element(navigation.getByRole('link', { name: 'Events', exact: true }))
       .toHaveAttribute('aria-current', 'page');
-    // Work and Releases are of all projects: no section of one (qits-5892).
-    for (const name of ['Work', 'Releases']) {
+    // Work, Ideas and Releases are of all projects: no section of one (qits-5892, qits-6072).
+    for (const name of ['Work', 'Ideas', 'Releases']) {
       await expect
         .element(navigation.getByRole('link', { name, exact: true, includeHidden: true }))
         .not.toBeInTheDocument();
@@ -532,7 +534,7 @@ describe('ShellLayout (screenshots)', () => {
     await expect.element(layout).toMatchScreenshot('work-tab', { kind: 'DATA' });
   });
 
-  it('lists Refinement first of the work pages below Work, no Campaigns or Milestones, and marks it when open', async () => {
+  it('lists Ideas first of the work pages below Work, no Campaigns or Milestones, and marks it when open', async () => {
     await renderAll('/work/refinement');
     const navigation = page.getByRole('navigation', { name: 'qits' });
     await expect
@@ -542,13 +544,14 @@ describe('ShellLayout (screenshots)', () => {
     await expect.element(refinement).toBeVisible();
     await expect.element(refinement).toHaveAttribute('aria-current', 'page');
     // First of the work section's pages, below Work (epic qits-1899: no Campaigns;
-    // qits-5892: Ideas are the project's).
+    // qits-6072: Ideas leads Work).
     const labels = navigation
       .getByRole('link')
       .elements()
       .map((a) => a.textContent?.trim());
-    expect(labels.slice(labels.indexOf('Work'), labels.indexOf('Work') + 3)).toEqual([
+    expect(labels.slice(labels.indexOf('Work'), labels.indexOf('Work') + 4)).toEqual([
       'Work',
+      'Ideas',
       'Refinement',
       'Schedule',
     ]);
@@ -758,7 +761,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('truncates a project’s name wider than the trail within the window on a phone', async () => {
     await page.viewport(390, 844);
-    const { fixture, project } = await renderProject('/ideas');
+    const { fixture, project } = await renderProject('/events');
     const root = fixture.nativeElement as HTMLElement;
     const current = root.querySelector<HTMLElement>(
       'nav[aria-label="Breadcrumb"] > ol > li > [aria-current]',
@@ -848,7 +851,6 @@ describe('ShellLayout (screenshots)', () => {
 
   /** The sidebar's sections, by label, with their segment below the project and their outcome. */
   const SECTIONS = [
-    { label: 'Ideas', segment: 'ideas', outcome: 'ideas' },
     { label: 'Components', segment: 'components', outcome: 'components' },
     { label: 'Deployments', segment: 'deployments', outcome: 'deployments' },
     { label: 'Observability', segment: 'observability', outcome: 'observability' },
@@ -884,6 +886,7 @@ describe('ShellLayout (screenshots)', () => {
 
   /** The work pages below Work in the sidebar, by label, with their segment and their outcome. */
   const WORK_PAGES = [
+    { label: 'Ideas', segment: 'ideas', outcome: 'ideas' },
     { label: 'Refinement', segment: 'refinement', outcome: 'refinement' },
     { label: 'Schedule', segment: 'schedule', outcome: 'schedule' },
     { label: 'In Progress', segment: 'in-progress', outcome: 'inProgress' },
@@ -966,7 +969,7 @@ describe('ShellLayout (screenshots)', () => {
   });
 
   it('shows no Search while Components is closed', async () => {
-    await renderProject('/ideas');
+    await renderProject('/events');
     await expect
       .element(page.getByRole('combobox', { name: 'Search components', includeHidden: true }))
       .not.toBeInTheDocument();
@@ -1050,7 +1053,7 @@ describe('ShellLayout (screenshots)', () => {
       .toHaveAttribute('href', `/projects/${project.slug}/components/contract-service`);
     // The repository sidebar and the project's sections are not rendered meanwhile.
     expect(navigation.getByRole('list', { name: 'Repository' }).query()).toBeNull();
-    expect(navigation.getByRole('link', { name: 'Ideas', exact: true }).query()).toBeNull();
+    expect(navigation.getByRole('link', { name: 'Events', exact: true }).query()).toBeNull();
     await expect.element(layout).toMatchScreenshot('page-nav', { kind: 'DATA' });
 
     // Let go of, the repository sidebar is back.
@@ -1182,7 +1185,7 @@ describe('ShellLayout (screenshots)', () => {
   });
 
   it('open-project-settings open: the sidebar’s Settings opens the project’s settings, marked current there', async () => {
-    const { fixture, project } = await renderProject('/ideas');
+    const { fixture, project } = await renderProject('/events');
     const entry = page
       .getByRole('navigation', { name: 'qits' })
       .getByRole('link', { name: 'Settings' });
@@ -1201,7 +1204,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('open-project-settings open: on a phone the burger’s Settings opens the settings and closes the navigation', async () => {
     await page.viewport(390, 844);
-    const { fixture, project } = await renderProject('/ideas');
+    const { fixture, project } = await renderProject('/events');
     await userEvent.click(page.getByRole('button', { name: 'Navigation' }));
     fixture.detectChanges();
     const entry = page
@@ -1216,7 +1219,7 @@ describe('ShellLayout (screenshots)', () => {
   });
 
   it('open-project-desk open: the desk icon opens the Desk, marked current there', async () => {
-    const { fixture } = await renderProject('/ideas');
+    const { fixture } = await renderProject('/events');
     const icon = page.getByRole('banner').getByRole('link', { name: 'Desk' });
     await expect.element(icon).toHaveAttribute('title', 'Desk');
     await expect.element(icon).not.toHaveAttribute('aria-current');
@@ -1237,7 +1240,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('open-project-desk open: on a phone the top bar’s desk icon opens the Desk', async () => {
     await page.viewport(390, 844);
-    const { fixture } = await renderProject('/ideas');
+    const { fixture } = await renderProject('/events');
     // The icon shows on a phone too (qits-2792); the burger lists no Desk entry.
     const icon = page.getByRole('banner').getByRole('link', { name: 'Desk' });
     await expect.element(icon).toBeVisible();
@@ -1285,7 +1288,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('shows the open issues of all projects as a red badge on the desk icon (qits-2976)', async () => {
     await page.viewport(1280, 800);
-    const { fixture, layout } = await renderProject('/ideas', undefined, TWO_OPEN_ISSUES);
+    const { fixture, layout } = await renderProject('/events', undefined, TWO_OPEN_ISSUES);
     const icon = deskIcon(fixture);
     expect(icon.getAttribute('aria-label')).toBe('Desk, 2 open issues');
     expect(icon.getAttribute('title')).toBe('Desk, 2 open issues');
@@ -1304,7 +1307,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('says on the desk icon that more issues are open than were listed (qits-5417)', async () => {
     await page.viewport(1280, 800);
-    const { fixture, layout } = await renderProject('/ideas', undefined, CUT_OPEN_ISSUES);
+    const { fixture, layout } = await renderProject('/events', undefined, CUT_OPEN_ISSUES);
     const icon = deskIcon(fixture);
     expect(icon.getAttribute('aria-label')).toBe('Desk, 1+ open issues');
     expect(icon.querySelector('span')?.textContent?.trim()).toBe('1+');
@@ -1312,14 +1315,14 @@ describe('ShellLayout (screenshots)', () => {
   });
 
   it('shows no badge on the desk icon with no open issue (qits-2976)', async () => {
-    const { fixture } = await renderProject('/ideas');
+    const { fixture } = await renderProject('/events');
     const icon = deskIcon(fixture);
     expect(icon.getAttribute('aria-label')).toBe('Desk');
     expect(icon.querySelector('span')).toBeNull();
   });
 
   it('raises the badge when an issue is created and lowers it when one is resolved, without a reload (qits-2976)', async () => {
-    const { fixture } = await renderProject('/ideas');
+    const { fixture } = await renderProject('/events');
     const pass = movableClock();
     expect(deskIcon(fixture).querySelector('span')).toBeNull();
 
@@ -1351,7 +1354,7 @@ describe('ShellLayout (screenshots)', () => {
   });
 
   it('says on the desk icon that the open issues could not be read (qits-5417)', async () => {
-    const { fixture } = await renderProject('/ideas', undefined, TWO_OPEN_ISSUES);
+    const { fixture } = await renderProject('/events', undefined, TWO_OPEN_ISSUES);
     const pass = movableClock();
     await emit('EntityCreated', { projectId: 'another-project', archetype: 'ISSUE' });
     await pass(REFRESH_DEBOUNCE_MS);
@@ -1366,7 +1369,7 @@ describe('ShellLayout (screenshots)', () => {
   for (const width of [390, 1280]) {
     it(`keeps five menus in the top bar and puts agents and Settings at the sidebar’s foot, ${width}px wide (qits-2792)`, async () => {
       await page.viewport(width, 844);
-      const { fixture } = await renderProject('/ideas');
+      const { fixture } = await renderProject('/events');
       const root = fixture.nativeElement as HTMLElement;
       if (width < 768) {
         await userEvent.click(page.getByRole('button', { name: 'Navigation' }));
@@ -2059,10 +2062,10 @@ describe('ShellLayout (screenshots)', () => {
   }
 
   it('shows no global sections with a project open', async () => {
-    await renderProject('/ideas');
+    await renderProject('/events');
     const navigation = page.getByRole('navigation', { name: 'qits' });
     await expect
-      .element(navigation.getByRole('link', { name: 'Ideas', exact: true }))
+      .element(navigation.getByRole('link', { name: 'Events', exact: true }))
       .toBeVisible();
     await expect
       .element(navigation.getByRole('link', { name: 'IdP admin', includeHidden: true }))
@@ -2090,7 +2093,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('links no Network access with a project open, in the top bar or the sidebar (qits-2485)', async () => {
     await page.viewport(1280, 800);
-    await renderProject('/ideas');
+    await renderProject('/events');
     await expect
       .element(page.getByRole('link', { name: 'Network access', includeHidden: true }))
       .not.toBeInTheDocument();
@@ -2198,7 +2201,6 @@ describe('ShellLayout (screenshots)', () => {
    */
   const PROJECT_LAYER = [
     { path: '', current: 'page' },
-    { path: '/ideas', marked: 'Ideas', current: 'location' },
     { path: '/components', marked: 'Components', current: 'location' },
     { path: '/deployments/requests', marked: 'Requests', current: 'location' },
     { path: '/observability/logs', marked: 'Logs', current: 'location' },
@@ -2207,18 +2209,26 @@ describe('ShellLayout (screenshots)', () => {
   ] as const;
 
   /**
-   * Work and Releases (qits-5892): the root's layer, `marked` the sidebar's entry. One item's and one
-   * request's page end with its id; a build step's number is no name.
+   * Work and Releases (qits-5892, qits-6072): the root's layer, `marked` the sidebar's entry. One
+   * item's, idea's and request's page end with its id; a build step's number is no name.
    */
   const ALL_PROJECTS = [
-    { path: '/work', thing: undefined, marked: 'Work' },
-    { path: '/work/acceptance', thing: undefined, marked: 'Acceptance' },
-    { path: '/work/detail/qits-112', thing: 'qits-112', marked: undefined },
-    { path: '/releases/requests', thing: undefined, marked: 'Requests' },
-    { path: '/releases/requests/csa-rr-1', thing: 'csa-rr-1', marked: 'Requests' },
-    { path: '/releases/builds', thing: undefined, marked: 'Builds' },
-    { path: '/releases/builds/322', thing: undefined, marked: 'Builds' },
-    { path: '/releases/flaky-tests', thing: undefined, marked: 'Flaky tests' },
+    { path: '/work', thing: undefined, marked: 'Work', current: 'location' },
+    { path: '/work/ideas', thing: undefined, marked: 'Ideas', current: 'location' },
+    { path: '/work/ideas/detail/qits-i-1', thing: 'qits-i-1', marked: 'Ideas', current: 'page' },
+    {
+      path: '/work/ideas/detail/qits-i-1/edit',
+      thing: 'qits-i-1',
+      marked: 'Ideas',
+      current: 'location',
+    },
+    { path: '/work/acceptance', thing: undefined, marked: 'Acceptance', current: 'location' },
+    { path: '/work/detail/qits-112', thing: 'qits-112', marked: undefined, current: 'page' },
+    { path: '/releases/requests', thing: undefined, marked: 'Requests', current: 'location' },
+    { path: '/releases/requests/csa-rr-1', thing: 'csa-rr-1', marked: 'Requests', current: 'page' },
+    { path: '/releases/builds', thing: undefined, marked: 'Builds', current: 'location' },
+    { path: '/releases/builds/322', thing: undefined, marked: 'Builds', current: 'location' },
+    { path: '/releases/flaky-tests', thing: undefined, marked: 'Flaky tests', current: 'location' },
   ] as const;
 
   for (const at of ALL_PROJECTS) {
@@ -2228,7 +2238,7 @@ describe('ShellLayout (screenshots)', () => {
       expect(trailOf(fixture)).toEqual({
         labels: at.thing ? ['Qits', at.thing] : ['Qits'],
         links: at.thing ? ['Qits'] : [],
-        current: at.thing ? 'page' : 'location',
+        current: at.current,
       });
       if (at.marked) expect(markedOf(fixture)).toContain(at.marked);
     });
@@ -2301,7 +2311,7 @@ describe('ShellLayout (screenshots)', () => {
 
   /** A crumb before the last: where it is shown, its name, where it leads, its outcome. */
   const CRUMBS = [
-    { from: '/ideas', name: 'Qits', to: () => '/', outcome: 'home' },
+    { from: '/events', name: 'Qits', to: () => '/', outcome: 'home' },
     {
       from: '/components/contract-service/contracts',
       name: 'project',
@@ -2440,7 +2450,7 @@ describe('ShellLayout (screenshots)', () => {
 
   /** A project's page with `menu` opened from its button, and its reads answered. */
   async function openMenu(menu: Menu) {
-    const rendered = await renderProject('/ideas', menu.requests);
+    const rendered = await renderProject('/events', menu.requests);
     return { ...rendered, ...(await opened(menu, rendered.fixture, rendered.project.slug)) };
   }
 
@@ -2552,7 +2562,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('shows no … on a wide screen', async () => {
     await page.viewport(1280, 800);
-    await renderProject('/ideas');
+    await renderProject('/events');
     await expect
       .element(page.getByRole('button', { name: PATH.button, includeHidden: true }))
       .not.toBeVisible();

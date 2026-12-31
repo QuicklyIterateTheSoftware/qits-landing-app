@@ -22,6 +22,7 @@ export interface WorkTab {
  * Progress.
  */
 export const WORK_TABS: readonly WorkTab[] = [
+  { segment: 'ideas', label: 'Ideas' },
   { segment: 'refinement', label: 'Refinement', count: (graph) => graph.count('backlog') },
   {
     segment: 'schedule',

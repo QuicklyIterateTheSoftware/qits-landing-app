@@ -3,13 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page } from 'vitest/browser';
-import { goldenMaster } from '../../../../../../../../testing/browser/golden-master';
+import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
 import {
   openRoute,
   provideAppRoute,
   type OpenedRoute,
-} from '../../../../../../../../testing/browser/app-route';
-import { shootShellMenus } from '../../../../../../../../testing/browser/shell-menus';
+} from '../../../../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
 
 const IDEAS = 'a project with ideas';
 const ENABLED = 'an idea enabled by another idea';
@@ -40,10 +40,10 @@ describe('IdeaEditPage (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  /** The page at `path` below the recorded project ("a project exists"). */
-  async function open(path: string) {
+  /** The edit page at `/work/ideas/detail/<ideaId>/edit`. */
+  async function open(ideaId: string) {
     await page.viewport(1140, 900);
-    return openRoute((project) => `/projects/${project.slug}/${path}`);
+    return openRoute(`/work/ideas/detail/${ideaId}/edit`);
   }
 
   /** The list read: the generated client writes its query into the URL. */
@@ -70,7 +70,7 @@ describe('IdeaEditPage (screenshots)', () => {
   /** The form, filled with `state`'s recorded idea; the enabling choice from "a project with ideas". */
   async function form(state: string) {
     const idea = await goldenMaster(state, 'getIdea');
-    const opened = await open(`ideas/detail/${idea.qualifiedId}/edit`);
+    const opened = await open(idea.qualifiedId);
     http.expectOne(`/projects/api/ideas/${idea.qualifiedId}`).flush(idea);
     listRead().flush(await goldenMaster(IDEAS, 'listIdeas'));
     await opened.settled();
@@ -80,15 +80,14 @@ describe('IdeaEditPage (screenshots)', () => {
   }
 
   /** The idea's page the edit leaves for. */
-  const ideaUrl = (opened: OpenedRoute, ideaId: string) =>
-    `/projects/${opened.project.slug}/ideas/detail/${ideaId}`;
+  const ideaUrl = (ideaId: string) => `/work/ideas/detail/${ideaId}`;
 
   it('cancel-idea-edit back: Cancel goes back to the idea without a write', async () => {
     const { opened, idea, view } = await form(IDEAS);
     await view.getByRole('button', { name: 'Cancel' }).click();
     await leftFor(opened);
     expect(reached()).toEqual(['cancel-idea-edit:back']);
-    expect(TestBed.inject(Router).url).toBe(ideaUrl(opened, idea.qualifiedId));
+    expect(TestBed.inject(Router).url).toBe(ideaUrl(idea.qualifiedId));
   });
 
   it('edit-idea unchanged: Save with nothing changed goes back without a write', async () => {
@@ -96,7 +95,7 @@ describe('IdeaEditPage (screenshots)', () => {
     await view.getByRole('button', { name: 'Save' }).click();
     await leftFor(opened);
     expect(reached()).toEqual(['edit-idea:unchanged']);
-    expect(TestBed.inject(Router).url).toBe(ideaUrl(opened, idea.qualifiedId));
+    expect(TestBed.inject(Router).url).toBe(ideaUrl(idea.qualifiedId));
   });
 
   it('edit-idea saved: Save sends the change, then goes back to the idea', async () => {
@@ -111,7 +110,7 @@ describe('IdeaEditPage (screenshots)', () => {
     patch.flush(patched);
     await leftFor(opened);
     expect(reached()).toEqual(['edit-idea:saved']);
-    expect(TestBed.inject(Router).url).toBe(ideaUrl(opened, idea.qualifiedId));
+    expect(TestBed.inject(Router).url).toBe(ideaUrl(idea.qualifiedId));
   });
 
   it('edit-idea refused: a refused Save keeps the form, with the service’s words', async () => {
@@ -127,7 +126,7 @@ describe('IdeaEditPage (screenshots)', () => {
     await opened.settled();
     await expect.element(view.getByRole('alert')).toMatchTextContent('at most one');
     expect(reached()).toEqual(['edit-idea:refused']);
-    expect(TestBed.inject(Router).url).toBe(`${ideaUrl(opened, idea.qualifiedId)}/edit`);
+    expect(TestBed.inject(Router).url).toBe(`${ideaUrl(idea.qualifiedId)}/edit`);
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('refused', { kind: 'ERROR' });
@@ -137,7 +136,7 @@ describe('IdeaEditPage (screenshots)', () => {
     'fills the form with the idea and counts its description (%s)',
     async (picture) => {
       const idea = await goldenMaster(IDEAS, 'getIdea');
-      const opened = await open(`ideas/detail/${idea.qualifiedId}/edit`);
+      const opened = await open(idea.qualifiedId);
       http.expectOne(`/projects/api/ideas/${idea.qualifiedId}`).flush(idea);
       listRead().flush(await goldenMaster(IDEAS, 'listIdeas'));
       await opened.settled();

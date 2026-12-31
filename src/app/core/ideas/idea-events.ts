@@ -1,5 +1,6 @@
-import { mayNameProject } from '$core/events/project-ref';
+import { mayNameOneOf, mayNameProject } from '$core/events/project-ref';
 import { type WithPayload } from '$core/events/refresh-on';
+import type { ProjectSet } from '$core/projects/project-scope';
 
 /**
  * qits-projects' idea events on qits-events (epic qits-888): an idea created, edited (title,
@@ -20,6 +21,14 @@ export const IDEA_EVENTS = [
  */
 export function aboutProjectIdeas(event: WithPayload, project: string | undefined): boolean {
   return mayNameProject(event, project);
+}
+
+/**
+ * Whether an idea event is, or may be, about one of `projects` (`mayNameOneOf`; empty is all,
+ * undefined is none): what `/work/ideas` narrows its `refreshOn` by (qits-6072).
+ */
+export function aboutIdeasIn(event: WithPayload, projects: ProjectSet | undefined): boolean {
+  return mayNameOneOf(event, projects);
 }
 
 /** An idea's derived status: no counted work names it, some does, or all of it is DONE. */

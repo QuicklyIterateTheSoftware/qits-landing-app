@@ -11,6 +11,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { exit, outcomes, QitsEntityList, qitsMutation, qitsResource, stay } from '@qits/angular';
 import { map } from 'rxjs';
+import { projectOfIdea } from '$core/ideas/idea-ids';
 import {
   ideaRefusal,
   ideaRunRefusal,
@@ -20,7 +21,6 @@ import {
 import { EDIT_IDEA, IDEA, IDEA_LIST } from '$core/ideas/ideas.operations';
 import { loadState } from '$core/resources/load-state';
 import { valueMarks } from '$core/marks/value-marks';
-import { SelectedProject } from '$core/projects/selected-project';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { IdeaForm, type IdeaFormValue } from '$patterns/ideas/idea-form/idea-form';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
@@ -87,18 +87,17 @@ export function ideaPatchOf(before: IdeaFormValue, after: IdeaFormValue): IdeaPa
   `,
 })
 export class IdeaEditPage {
-  private readonly selected = inject(SelectedProject);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   /** Save: the idea's page after the write, or with nothing to send; the form kept on a refusal. */
   protected readonly editing = outcomes('edit-idea', {
-    saved: exit('projects/:slug/ideas/detail/:ideaId'),
-    unchanged: exit('projects/:slug/ideas/detail/:ideaId'),
+    saved: exit('work/ideas/detail/:ideaId'),
+    unchanged: exit('work/ideas/detail/:ideaId'),
     refused: stay(),
   });
   /** Cancel: back to the idea, without a write. */
   protected readonly cancelling = outcomes('cancel-idea-edit', {
-    back: exit('projects/:slug/ideas/detail/:ideaId'),
+    back: exit('work/ideas/detail/:ideaId'),
   });
 
   protected readonly id = toSignal(
@@ -135,12 +134,12 @@ export class IdeaEditPage {
     };
   });
 
-  private readonly projectId = computed(() => this.selected.project()?.slug);
+  private readonly projectId = computed(() => this.idea()?.projectSlug ?? projectOfIdea(this.id()));
 
   /** The project's ideas, for the "Enabled by" choice; in the browser only. */
   protected readonly ideas = qitsResource(IDEA_LIST, () => {
     const project = this.projectId();
-    return this.browser && project ? { query: { project } } : undefined;
+    return this.browser && project ? { query: { project: [project] } } : undefined;
   });
 
   private readonly editing$ = qitsMutation(EDIT_IDEA);
@@ -161,7 +160,7 @@ export class IdeaEditPage {
 
   /** The idea's page's params. */
   private ideaParams() {
-    return { slug: this.selected.slug() ?? '', ideaId: this.id() };
+    return { ideaId: this.id() };
   }
 
   protected back(): void {

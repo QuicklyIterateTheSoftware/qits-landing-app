@@ -28,8 +28,8 @@ describe('IdeaCreatePage', () => {
       providers: [
         provideRouter([
           { path: 'projects/:slug/ideas/create', component: IdeaCreatePage },
-          { path: 'projects/:slug/ideas/detail/:ideaId', children: [] },
-          { path: 'projects/:slug/ideas', children: [] },
+          { path: 'work/ideas/detail/:ideaId', children: [] },
+          { path: 'work/ideas', children: [] },
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -96,9 +96,7 @@ describe('IdeaCreatePage', () => {
     create.flush(created, { status: 201, statusText: 'Created' });
     await ticked();
     expect(created.qualifiedId).toMatch(/-i-\d+$/);
-    expect(TestBed.inject(Router).url).toBe(
-      `/projects/${project.slug}/ideas/detail/${created.qualifiedId}`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/work/ideas/detail/${created.qualifiedId}`);
   });
 
   it('shows the service’s 400 message and keeps what was typed', async () => {

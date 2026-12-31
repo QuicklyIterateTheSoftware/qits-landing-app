@@ -1,12 +1,5 @@
-import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  PLATFORM_ID,
-  signal,
-} from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import {
   exit,
   outcomes,
@@ -17,16 +10,11 @@ import {
   qitsMutation,
   qitsResource,
 } from '@qits/angular';
-import {
-  aboutProjectIdeas,
-  IDEA_EVENTS,
-  IDEA_STATUSES,
-  type IdeaStatus,
-} from '$core/ideas/idea-events';
+import { aboutIdeasIn, IDEA_EVENTS, IDEA_STATUSES, type IdeaStatus } from '$core/ideas/idea-events';
 import type { IdeaEntry } from '$core/ideas/ideas.consumes';
 import { IdeasViewStore, type IdeasView } from '$core/ideas/ideas-view';
 import { ideaStatusTone } from '$core/ideas/idea-path';
-import { inIdeaRank, rankableIdea } from '$core/ideas/idea-rank';
+import { ideaAnchor, inIdeaRank, rankableIdea } from '$core/ideas/idea-rank';
 import { ideaTree } from '$core/ideas/idea-tree';
 import {
   ideaRefusal,
@@ -35,15 +23,12 @@ import {
   withPriorities,
 } from '$core/ideas/idea-writes';
 import { IDEA_LIST, REPRIORITIZE } from '$core/ideas/ideas.operations';
+import { projectQuery, ProjectScope, sameProjects } from '$core/projects/project-scope';
 import { SelectedProject } from '$core/projects/selected-project';
 import { loadState } from '$core/resources/load-state';
-import {
-  reorderAnchor,
-  type ReorderAnchor,
-  type ReorderIndexMove,
-} from '$core/reorder/reorder-anchor';
+import { type ReorderAnchor, type ReorderIndexMove } from '$core/reorder/reorder-anchor';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
-import type { Action } from '$ui/components/action-button/action';
+import { ProjectTag } from '$patterns/projects/project-tag/project-tag';
 import { Chip } from '$ui/components/chip/chip';
 import { DragHandle } from '$ui/components/drag-handle/drag-handle';
 import { Dropdown } from '$ui/components/dropdown/dropdown';
@@ -101,7 +86,7 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
  * another project’s events read nothing. Toggling "Show archived" in List reads the other list afresh.
  */
 @Component({
-  selector: 'app-project-ideas-page',
+  selector: 'app-work-ideas-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     Chip,
@@ -110,6 +95,7 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
     NgTemplateOutlet,
     LoadFailure,
     PageLayoutComponent,
+    ProjectTag,
     QitsEntity,
     QitsEntityList,
     QitsExit,
@@ -120,8 +106,8 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
   ],
   host: { class: 'block' },
   template: `
-    <div class="mx-auto max-w-[72rem] px-6 pt-8 pb-12">
-      <app-page-layout title="Ideas" [actions]="actions()">
+    <div class="mx-auto max-w-[72rem] px-6 pt-6 pb-12">
+      <app-page-layout title="Ideas">
         <div class="mb-4 flex flex-wrap items-center gap-4 text-sm text-fg">
           <div class="flex gap-1" role="group" aria-label="Status">
             @for (option of filters; track option.label) {
@@ -192,7 +178,7 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
           </ui-dropdown>
         </div>
         <ui-load-failure
-          message="This project’s ideas could not be read."
+          message="Ideas could not be read."
           [class.hidden]="state() !== 'error'"
           (retry)="retry()"
         />
@@ -233,11 +219,16 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
                 <a
                   class="font-semibold break-words text-accent no-underline hover:underline"
                   [qitsExit]="listed.open"
-                  [exitParams]="{ slug: slug(), ideaId: idea.qualifiedId ?? '' }"
+                  [exitParams]="{ ideaId: idea.qualifiedId ?? '' }"
                   [fieldOf]="idea"
                   qitsField="title"
                   >{{ idea.title }}</a
                 >
+                <app-project-tag
+                  [slug]="idea.projectSlug"
+                  [fieldOf]="idea"
+                  qitsField="projectSlug"
+                />
               </ng-template>
               @for (root of roots(); track root.idea.qualifiedId) {
                 <li class="flex flex-col gap-2">
@@ -305,6 +296,7 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
               aria-label="Ideas"
               uiReorderList
               reorderLabel="Ideas"
+              [reorderAllows]="allows"
               [qitsEntityList]="ideas"
               (reordered)="move($event)"
             >
@@ -341,11 +333,16 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
                   <a
                     class="font-semibold break-words text-accent no-underline hover:underline"
                     [qitsExit]="listed.open"
-                    [exitParams]="{ slug: slug(), ideaId: idea.qualifiedId ?? '' }"
+                    [exitParams]="{ ideaId: idea.qualifiedId ?? '' }"
                     [fieldOf]="idea"
                     qitsField="title"
                     >{{ idea.title }}</a
                   >
+                  <app-project-tag
+                    [slug]="idea.projectSlug"
+                    [fieldOf]="idea"
+                    qitsField="projectSlug"
+                  />
                   <ui-drag-handle
                     [shown]="rankable(idea)"
                     [label]="'Move ' + (idea.title ?? '')"
@@ -367,9 +364,9 @@ const VIEW_CHOICES: readonly { readonly view: IdeasView; readonly label: string 
     </div>
   `,
 })
-export class ProjectIdeasPage {
+export class WorkIdeasPage {
   private readonly selected = inject(SelectedProject);
-  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly scope = inject(ProjectScope);
   protected readonly views = inject(IdeasViewStore);
   protected readonly cog = COG;
   protected readonly choices = VIEW_CHOICES;
@@ -379,14 +376,8 @@ export class ProjectIdeasPage {
 
   /** An idea's title: the idea's page. */
   protected readonly listed = outcomes('open-listed-idea', {
-    open: exit('projects/:slug/ideas/detail/:ideaId'),
+    open: exit('work/ideas/detail/:ideaId'),
   });
-  /** New idea: the idea form. */
-  private readonly creating = outcomes('open-idea-create', {
-    open: exit('projects/:slug/ideas/create'),
-  });
-
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
 
   protected readonly filters: readonly { label: string; value: IdeaStatus | null }[] = [
     { label: 'All', value: null },
@@ -401,26 +392,25 @@ export class ProjectIdeasPage {
   protected readonly tone = ideaStatusTone;
   protected readonly rankable = rankableIdea;
 
-  /** The open project's slug, in the browser only: the read waits for it. */
-  private readonly projectId = computed(() =>
-    this.browser ? this.selected.project()?.slug : undefined,
-  );
-
   /**
-   * The list read's query: the archived ones too when asked, and always in the tree (qits-2820), so
-   * an archived parent is at hand. Equal queries are one value, so switching "Show archived" in the
-   * tree reads nothing again.
+   * The list read's query: the chosen projects (empty for all), with the archived ones when asked,
+   * and always in the tree (qits-2820), so an archived parent is at hand. Equal queries are one
+   * value, so switching "Show archived" in the tree reads nothing again.
    */
   private readonly listQuery = computed(
-    () => {
-      const project = this.projectId();
-      if (!project) return undefined;
-      return this.archived() || this.tree() ? { project, archived: true } : { project };
+    (): { project?: string[]; archived?: boolean } | undefined => {
+      const projects = this.scope.asked();
+      if (!projects) return undefined;
+      const query = projectQuery(projects);
+      return this.archived() || this.tree() ? { ...query, archived: true } : query;
     },
-    { equal: (a, b) => a?.project === b?.project && a?.archived === b?.archived },
+    {
+      equal: (a, b) =>
+        a === b || (!!a && !!b && sameProjects(a.project, b.project) && a.archived === b.archived),
+    },
   );
 
-  /** The open project's slugeas, with the archived ones when asked; read again on its idea events. */
+  /** The ideas of the chosen projects (or all), with the archived ones when asked; read again on idea events. */
   protected readonly ideas = qitsResource(
     IDEA_LIST,
     () => {
@@ -430,7 +420,7 @@ export class ProjectIdeasPage {
     {
       refreshOn: {
         names: IDEA_EVENTS,
-        when: (event) => aboutProjectIdeas(event, this.projectId()),
+        when: (event) => aboutIdeasIn(event, this.scope.asked()),
       },
     },
   );
@@ -438,7 +428,10 @@ export class ProjectIdeasPage {
   /** Ranks a dropped idea. */
   private readonly reprioritizing = qitsMutation(REPRIORITIZE);
 
-  protected readonly state = computed((): LoadState => loadState(this.ideas));
+  protected readonly state = computed((): LoadState => {
+    const scope = this.scope.state();
+    return scope === 'loaded' ? loadState(this.ideas) : scope;
+  });
 
   /** The read's ideas, in rank order (`byIdeaRank`, qits-1791); none until it answered. */
   private readonly ranked = computed(() =>
@@ -470,29 +463,23 @@ export class ProjectIdeasPage {
   protected readonly refusal = signal<string | undefined>(undefined);
 
   protected readonly emptyText = computed(() =>
-    this.status() ? `No ${this.status()?.toLowerCase()} ideas.` : 'This project has no ideas yet.',
+    this.status() ? `No ${this.status()?.toLowerCase()} ideas.` : 'No ideas yet.',
   );
 
-  protected readonly actions = computed((): readonly Action[] => [
-    {
-      label: 'New idea',
-      variant: 'success',
-      callback: () => void this.creating.open.go({ slug: this.slug() }),
-      outcomes: [this.creating.open],
-    },
-  ]);
+  /** Whether a drop is offered: only next to a rankable idea of the same project (`ideaAnchor`, qits-6072). */
+  protected readonly allows = (from: number, to: number): boolean =>
+    !!ideaAnchor(this.shown(), { from, to });
 
   /**
-   * A drop among the shown ideas, sent as its place among the rankable ones; nothing for an
-   * unrankable idea or a drop that leaves the rankable ideas in their order.
+   * A drop among the shown ideas, sent as its place among the same project's rankable ones;
+   * nothing for an unrankable idea, a cross-project gap, or a drop that leaves the project's
+   * rankable ideas in their order.
    */
   protected move(move: ReorderIndexMove): void {
     const shown = this.shown();
-    const ids = shown.map((idea) => idea.qualifiedId ?? '');
-    const rankable = new Set(shown.filter(rankableIdea).map((idea) => idea.qualifiedId));
-    const anchor = reorderAnchor(ids, move, (id) => !!id && rankable.has(id));
-    const moved = ids[move.from];
-    if (!this.projectId() || !moved || !anchor) return;
+    const moved = shown[move.from]?.qualifiedId;
+    const anchor = ideaAnchor(shown, move);
+    if (!moved || !anchor) return;
     void this.reprioritize(moved, anchor);
   }
 
@@ -530,6 +517,7 @@ export class ProjectIdeasPage {
   }
 
   protected retry(): void {
-    this.ideas.reload();
+    if (this.selected.listState() === 'error') this.selected.projects.reload();
+    else this.ideas.reload();
   }
 }

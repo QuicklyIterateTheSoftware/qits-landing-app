@@ -2991,7 +2991,7 @@
             "app": "qits-landing-app",
             "interaction": "edit-idea",
             "kind": "ui",
-            "route": "projects/:slug/ideas/detail/:ideaId/edit"
+            "route": "work/ideas/detail/:ideaId/edit"
           }
         }
       },
@@ -3995,8 +3995,102 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "list-ideas",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "list-ideas: listIdeas",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project slug that names no project",
+          "params": {
+            "slug": "contract-00000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "query": {
+            "project": {
+              "expression": "${slug}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "project": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^contract-00000001$"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/ideas",
+        "query": {
+          "project": [
+            "contract-00000001"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "message": "Project not found: contract-00000001"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "listIdeas"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "list-ideas",
             "kind": "ui",
-            "route": "projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId/edit"
+            "route": "projects/:slug/ideas/create, work/ideas, work/ideas/detail/:ideaId/edit"
           }
         }
       },
@@ -4052,6 +4146,7 @@
                 "archived": false,
                 "enabledByQualifiedId": null,
                 "priority": null,
+                "projectSlug": "contract-00000001",
                 "qualifiedId": "contract-00000001-i-1",
                 "status": "QUEUED",
                 "title": "Faster builds"
@@ -4060,6 +4155,7 @@
                 "archived": false,
                 "enabledByQualifiedId": "contract-00000001-i-1",
                 "priority": null,
+                "projectSlug": "contract-00000001",
                 "qualifiedId": "contract-00000001-i-2",
                 "status": "PLANNED",
                 "title": "Share the build cache"
@@ -4086,6 +4182,14 @@
                       "index": 0,
                       "rules": {
                         "$.archived": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.projectSlug": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -4131,6 +4235,266 @@
                           ]
                         },
                         "$.enabledByQualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.projectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.title": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "listIdeas"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "list-ideas",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "list-ideas: listIdeas",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "two projects with ideas",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "projectSlug": "contract-00000001",
+            "secondProjectId": "00000000-0000-4000-8000-000000000002",
+            "secondProjectSlug": "contract-00000002"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/projects/api/ideas"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "ideas": [
+              {
+                "archived": false,
+                "enabledByQualifiedId": null,
+                "priority": 2,
+                "projectSlug": "contract-00000002",
+                "qualifiedId": "contract-00000002-i-1",
+                "status": "PLANNED",
+                "title": "Shorter deploys"
+              },
+              {
+                "archived": false,
+                "enabledByQualifiedId": null,
+                "priority": null,
+                "projectSlug": "contract-00000001",
+                "qualifiedId": "contract-00000001-i-1",
+                "status": "QUEUED",
+                "title": "Faster builds"
+              },
+              {
+                "archived": false,
+                "enabledByQualifiedId": "contract-00000001-i-1",
+                "priority": null,
+                "projectSlug": "contract-00000001",
+                "qualifiedId": "contract-00000001-i-2",
+                "status": "PLANNED",
+                "title": "Share the build cache"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.ideas": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.archived": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.priority": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.projectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.title": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.archived": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.projectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.title": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 2,
+                      "rules": {
+                        "$.archived": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.enabledByQualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.projectSlug": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -11326,7 +11690,7 @@
             "app": "qits-landing-app",
             "interaction": "show-idea",
             "kind": "ui",
-            "route": "projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/work/create"
+            "route": "projects/:slug/work/create, work/ideas/detail/:ideaId, work/ideas/detail/:ideaId/edit"
           }
         }
       },
@@ -11388,6 +11752,7 @@
                 "title": "Cache the build dependencies"
               }
             ],
+            "projectSlug": "contract-00000001",
             "qualifiedId": "contract-00000001-i-1",
             "status": "QUEUED",
             "title": "Faster builds"
@@ -11502,6 +11867,14 @@
                 }
               ]
             },
+            "$.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.qualifiedId": {
               "combine": "AND",
               "matchers": [
@@ -11599,6 +11972,7 @@
             "enabledByQualifiedId": null,
             "enables": [],
             "inspired": [],
+            "projectSlug": "contract-00000001",
             "qualifiedId": "contract-00000001-i-3",
             "status": "PLANNED",
             "title": "Smaller images"
@@ -11614,6 +11988,14 @@
         "matchingRules": {
           "body": {
             "$.archived": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.projectSlug": {
               "combine": "AND",
               "matchers": [
                 {
@@ -11673,7 +12055,7 @@
             "app": "qits-landing-app",
             "interaction": "show-idea",
             "kind": "ui",
-            "route": "projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit"
+            "route": "work/ideas/detail/:ideaId, work/ideas/detail/:ideaId/edit"
           }
         }
       },
@@ -11724,6 +12106,7 @@
             "enabledByQualifiedId": "contract-00000001-i-1",
             "enables": [],
             "inspired": [],
+            "projectSlug": "contract-00000001",
             "qualifiedId": "contract-00000001-i-2",
             "status": "PLANNED",
             "title": "Share the build cache"
@@ -11771,6 +12154,14 @@
               ]
             },
             "$.enabledByQualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.projectSlug": {
               "combine": "AND",
               "matchers": [
                 {
