@@ -602,115 +602,121 @@ describe('AgentDialog', () => {
     );
   });
 
-  describe('Voice Live button (qits-6046)', () => {
-    it('shows Voice Live only for AGY agents, starts voice audio, and tears down on dialog close', async () => {
-      const audioSockets: { url: string; closed: boolean; open: () => void }[] = [];
-      const disposed: boolean[] = [];
-      const activeList = signal<{ agentId: string; harness: string }[]>([
-        { agentId: entry('ui-builder').agentId!, harness: 'AGY' },
-      ]);
+  describe('Voice Live button (qits-6046, qits-6089)', () => {
+    it.each([
+      { harness: 'AGY', startCommand: '/voice live\r' },
+      { harness: 'CLAUDE', startCommand: '/voice call\r' },
+    ])(
+      'shows Voice Live for $harness agents, starts voice audio, and tears down on dialog close',
+      async ({ harness, startCommand }) => {
+        const audioSockets: { url: string; closed: boolean; open: () => void }[] = [];
+        const disposed: boolean[] = [];
+        const activeList = signal<{ agentId: string; harness: string }[]>([
+          { agentId: entry('ui-builder').agentId!, harness },
+        ]);
 
-      TestBed.resetTestingModule();
-      TestBed.configureTestingModule({
-        providers: [
-          { provide: PLATFORM_ID, useValue: 'browser' },
-          provideHttpClient(),
-          provideHttpClientTesting(),
-          live.provider,
-          provideHeyApiClient(projectsClient),
-          provideTestPlatformOrigins({
-            projects: 'https://projects.qits.example',
-            workspaces: 'https://workspaces.qits.example',
-          }),
-          {
-            provide: EVENT_SOURCE,
-            useValue: () => ({ onmessage: null, onerror: null, readyState: 1, close: () => {} }),
-          },
-          { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
-          {
-            provide: ActiveAgents,
-            useValue: { agents: activeList, resource: { isLoading: () => false } },
-          },
-          {
-            provide: WEB_SOCKET,
-            useValue: (url: string) => {
-              const socket = new FakeSocket(url);
-              sockets.push(socket);
-              return socket;
-            },
-          },
-          {
-            provide: AUDIO_WEB_SOCKET,
-            useValue: (url: string): AudioWebSocketLike => {
-              let state = 0;
-              const sock: AudioWebSocketLike & { closed: boolean; open: () => void } = {
-                url,
-                binaryType: 'arraybuffer',
-                onopen: null,
-                onmessage: null,
-                onclose: null,
-                onerror: null,
-                get readyState() {
-                  return state;
-                },
-                closed: false,
-                send: () => undefined,
-                close() {
-                  this.closed = true;
-                  state = 3;
-                },
-                open() {
-                  state = WEB_SOCKET_OPEN;
-                  this.onopen?.(new Event('open'));
-                },
-              };
-              audioSockets.push(sock);
-              return sock;
-            },
-          },
-          {
-            provide: AGENT_AUDIO_ENGINE_FACTORY,
-            useValue: (): AgentAudioEngine => ({
-              unlock: () => undefined,
-              startCapture: async () => undefined,
-              playPcm: () => undefined,
-              clearPlayback: () => undefined,
-              dispose: () => {
-                disposed.push(true);
-              },
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({
+          providers: [
+            { provide: PLATFORM_ID, useValue: 'browser' },
+            provideHttpClient(),
+            provideHttpClientTesting(),
+            live.provider,
+            provideHeyApiClient(projectsClient),
+            provideTestPlatformOrigins({
+              projects: 'https://projects.qits.example',
+              workspaces: 'https://workspaces.qits.example',
             }),
-          },
-        ],
-      });
-      http = TestBed.inject(HttpTestingController);
+            {
+              provide: EVENT_SOURCE,
+              useValue: () => ({ onmessage: null, onerror: null, readyState: 1, close: () => {} }),
+            },
+            { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
+            {
+              provide: ActiveAgents,
+              useValue: { agents: activeList, resource: { isLoading: () => false } },
+            },
+            {
+              provide: WEB_SOCKET,
+              useValue: (url: string) => {
+                const socket = new FakeSocket(url);
+                sockets.push(socket);
+                return socket;
+              },
+            },
+            {
+              provide: AUDIO_WEB_SOCKET,
+              useValue: (url: string): AudioWebSocketLike => {
+                let state = 0;
+                const sock: AudioWebSocketLike & { closed: boolean; open: () => void } = {
+                  url,
+                  binaryType: 'arraybuffer',
+                  onopen: null,
+                  onmessage: null,
+                  onclose: null,
+                  onerror: null,
+                  get readyState() {
+                    return state;
+                  },
+                  closed: false,
+                  send: () => undefined,
+                  close() {
+                    this.closed = true;
+                    state = 3;
+                  },
+                  open() {
+                    state = WEB_SOCKET_OPEN;
+                    this.onopen?.(new Event('open'));
+                  },
+                };
+                audioSockets.push(sock);
+                return sock;
+              },
+            },
+            {
+              provide: AGENT_AUDIO_ENGINE_FACTORY,
+              useValue: (): AgentAudioEngine => ({
+                unlock: () => undefined,
+                startCapture: async () => undefined,
+                playPcm: () => undefined,
+                clearPlayback: () => undefined,
+                dispose: () => {
+                  disposed.push(true);
+                },
+              }),
+            },
+          ],
+        });
+        http = TestBed.inject(HttpTestingController);
 
-      const { fixture, element } = await render();
-      const voiceBtn = () => element.querySelector<HTMLButtonElement>('button.voice-live');
-      expect(voiceBtn()).not.toBeNull();
-      expect(voiceBtn()!.disabled).toBe(true);
+        const { fixture, element } = await render();
+        const voiceBtn = () => element.querySelector<HTMLButtonElement>('button.voice-live');
+        expect(voiceBtn()).not.toBeNull();
+        expect(voiceBtn()!.disabled).toBe(true);
 
-      sockets[0].open();
-      await settle(fixture);
-      expect(voiceBtn()!.disabled).toBe(false);
+        sockets[0].open();
+        await settle(fixture);
+        expect(voiceBtn()!.disabled).toBe(false);
 
-      voiceBtn()!.click();
-      await settle(fixture);
-      expect(audioSockets.map((s) => s.url)).toEqual([
-        `wss://workspaces.qits.example/workspaces/agent/${entry('ui-builder').agentId}/audio`,
-      ]);
-      audioSockets[0].open();
-      await settle(fixture);
-      expect(sockets[0].sent).toContain(JSON.stringify({ type: 'data', data: '/voice live\r' }));
-      expect(voiceBtn()!.textContent?.trim()).toBe('Stop Voice');
+        voiceBtn()!.click();
+        await settle(fixture);
+        expect(audioSockets.map((s) => s.url)).toEqual([
+          `wss://workspaces.qits.example/workspaces/agent/${entry('ui-builder').agentId}/audio`,
+        ]);
+        audioSockets[0].open();
+        await settle(fixture);
+        expect(sockets[0].sent).toContain(JSON.stringify({ type: 'data', data: startCommand }));
+        expect(voiceBtn()!.textContent?.trim()).toBe('Stop Voice');
 
-      // Closing the dialog tears down the voice session cleanly.
-      element.querySelector<HTMLButtonElement>('button.close')!.click();
-      await settle(fixture);
-      expect(audioSockets[0].closed).toBe(true);
-      expect(disposed).toEqual([true]);
-    });
+        // Closing the dialog tears down the voice session cleanly.
+        element.querySelector<HTMLButtonElement>('button.close')!.click();
+        await settle(fixture);
+        expect(audioSockets[0].closed).toBe(true);
+        expect(disposed).toEqual([true]);
+      },
+    );
 
-    it('never renders Voice Live for CLAUDE agents', async () => {
+    it('never renders Voice Live when the agent harness is unknown', async () => {
       const { fixture, element } = await render();
       sockets[0].open();
       await settle(fixture);

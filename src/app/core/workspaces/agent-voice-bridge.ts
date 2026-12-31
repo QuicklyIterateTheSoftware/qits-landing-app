@@ -25,15 +25,46 @@ import type { AudioWebSocketFactory, AudioWebSocketLike } from './audio-socket';
 
 export type VoiceBridgeState = 'idle' | 'requesting-mic' | 'connecting' | 'live' | 'error';
 
+export type VoiceLiveHarness = 'AGY' | 'CLAUDE';
+
+export function isVoiceLiveHarness(
+  harness: string | null | undefined,
+): harness is VoiceLiveHarness {
+  return harness === 'AGY' || harness === 'CLAUDE';
+}
+
+export interface VoiceLiveCommands {
+  readonly start: string;
+  readonly stop: string;
+  readonly noOpenHint: string;
+}
+
 /** Delay after `OPEN(streamID)` before classifying a silent stream as microphone capture. */
 export const MIC_CLASSIFICATION_DELAY_MS = 150;
 
-/** Wait after entering `live` before hinting that `/voice live` may not have reached the prompt. */
+/** Wait after entering `live` before hinting that the voice slash command may not have reached the prompt. */
 export const NO_OPEN_HINT_DELAY_MS = 5_000;
 
 export const SUPERSEDED_ERROR = 'Voice audio was taken over by another session.';
 export const NO_OPEN_HINT =
   'Waiting for Antigravity audio… If a menu or compose box is open, close it or run /voice live.';
+export const CLAUDE_NO_OPEN_HINT =
+  'Waiting for Claude audio… If a menu or compose box is open, close it or run /voice call.';
+
+export function voiceLiveCommands(harness: VoiceLiveHarness = 'AGY'): VoiceLiveCommands {
+  if (harness === 'CLAUDE') {
+    return {
+      start: '/voice call\r',
+      stop: '/voice hangup\r',
+      noOpenHint: CLAUDE_NO_OPEN_HINT,
+    };
+  }
+  return {
+    start: '/voice live\r',
+    stop: '/voice stop\r',
+    noOpenHint: NO_OPEN_HINT,
+  };
+}
 
 /** OpenTelemetry tracer name used for caught Voice Live audio / WebSocket error spans. */
 export const VOICE_LIVE_TRACER_NAME = 'voice-live';
@@ -50,6 +81,7 @@ export interface VoiceBridgeStartOptions {
   readonly workspacesOrigin: string;
   readonly agentId: string;
   readonly sendTerminalInput: (data: string) => void;
+  readonly harness?: VoiceLiveHarness;
 }
 
 export interface VoiceBridgeStopOptions {
@@ -57,11 +89,13 @@ export interface VoiceBridgeStopOptions {
 }
 
 /**
- * Browser-side multiplexed audio bridge and Voice Live session state machine (qits-6046).
+ * Browser-side multiplexed audio bridge and Voice Live session state machine (qits-6046, qits-6089).
  *
  * Bridges {@link AgentAudioEngine} (browser mic + Web Audio speaker) to
  * `WS /workspaces/agent/{agentId}/audio` (`qits-6044`) using the outer 5-byte big-endian
- * multiplexed framing and inner Antigravity `micwire` (`JETSKI-AUDIO/1`) speaker/mic protocols.
+ * multiplexed framing and inner `micwire` (`JETSKI-AUDIO/1`) speaker/mic protocols for
+ * Antigravity (`AGY`: `/voice live\r` / `/voice stop\r`) and Claude (`CLAUDE`: `/voice call\r` /
+ * `/voice hangup\r`).
  */
 export class AgentVoiceBridge {
   private readonly _state = signal<VoiceBridgeState>('idle');
@@ -83,6 +117,7 @@ export class AgentVoiceBridge {
   private engine: AgentAudioEngine | null = null;
   private ws: AudioWebSocketLike | null = null;
   private sendTerminalInput: ((data: string) => void) | null = null;
+  private activeCommands: VoiceLiveCommands = voiceLiveCommands('AGY');
   private readonly streams = new Map<number, StreamEntry>();
   private noOpenTimer: ReturnType<typeof setTimeout> | null = null;
   private sawOpen = false;
@@ -97,17 +132,20 @@ export class AgentVoiceBridge {
   /**
    * Starts Voice Live: synchronously unlocks `AudioContext` inside the user click gesture,
    * requests microphone capture, opens `/workspaces/agent/{agentId}/audio`, and sends
-   * `/voice live\r` once connected.
+   * the harness voice start command (`/voice live\r` for `AGY`, `/voice call\r` for `CLAUDE`)
+   * once connected.
    */
   async start(options: VoiceBridgeStartOptions): Promise<void> {
     if (this.active()) return;
 
     const gen = ++this.sessionGen;
+    const commands = voiceLiveCommands(options.harness);
     this._error.set(null);
     this._hint.set(null);
     this.sawOpen = false;
     this.sawSocketError = false;
     this.sendTerminalInput = options.sendTerminalInput;
+    this.activeCommands = commands;
 
     const engine = this.createAudioEngine();
     this.engine = engine;
@@ -168,14 +206,14 @@ export class AgentVoiceBridge {
       }
       this._state.set('live');
       try {
-        this.sendTerminalInput?.('/voice live\r');
+        this.sendTerminalInput?.(commands.start);
       } catch {
         // Best-effort terminal input.
       }
       this.noOpenTimer = setTimeout(() => {
         this.noOpenTimer = null;
         if (gen === this.sessionGen && this._state() === 'live' && !this.sawOpen) {
-          this._hint.set(NO_OPEN_HINT);
+          this._hint.set(commands.noOpenHint);
         }
       }, NO_OPEN_HINT_DELAY_MS);
     };
@@ -246,7 +284,8 @@ export class AgentVoiceBridge {
   /**
    * Stops Voice Live, releasing microphone tracks, speaker playback, AudioContext, and closing
    * the audio bridge WebSocket. When `sendStopCommand` is true and the bridge is live, emits
-   * `/voice stop\r` to the terminal before closing.
+   * the harness voice stop command (`/voice stop\r` for `AGY`, `/voice hangup\r` for `CLAUDE`)
+   * to the terminal before closing.
    */
   stop(options?: VoiceBridgeStopOptions): void {
     const shouldSendStop =
@@ -254,11 +293,12 @@ export class AgentVoiceBridge {
       this._state() === 'live' &&
       this.sendTerminalInput !== null;
     const send = this.sendTerminalInput;
+    const stopCommand = this.activeCommands.stop;
 
     this.sessionGen++;
     if (shouldSendStop && send) {
       try {
-        send('/voice stop\r');
+        send(stopCommand);
       } catch {
         // Best-effort stop command; closing the audio socket aborts container streams regardless.
       }
@@ -473,6 +513,7 @@ export class AgentVoiceBridge {
     }
     this.streams.clear();
     this.sendTerminalInput = null;
+    this.activeCommands = voiceLiveCommands('AGY');
 
     if (this.ws) {
       const socket = this.ws;

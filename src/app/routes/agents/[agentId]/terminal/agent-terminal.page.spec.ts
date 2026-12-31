@@ -313,14 +313,14 @@ describe('AgentTerminalPage', () => {
     expect(text()).toContain('Could not paste image: The image is larger than 20 MB.');
   });
 
-  it('hides Voice Live on CLAUDE agents and enables it on AGY agents with full lifecycle (qits-6046)', async () => {
-    // Recorded golden master agent is CLAUDE -> button never renders.
+  it('enables Voice Live on CLAUDE and AGY agents, hides it on unknown harnesses, and handles OSC 5113 switches (qits-6046, qits-6089)', async () => {
+    // Recorded golden master agent is CLAUDE -> button renders and is enabled once attached.
     await open();
     sockets[0].open();
     harness.detectChanges();
     expect(
       (harness.routeNativeElement as HTMLElement).querySelector('button.voice-live'),
-    ).toBeNull();
+    ).not.toBeNull();
 
     // Reconfigure with an AGY agent + fake audio socket/engine.
     const audioSockets: { url: string; closed: boolean; open: () => void }[] = [];
@@ -371,6 +371,7 @@ describe('AgentTerminalPage', () => {
             agents: signal([
               { agentId: 'other-claude', harness: 'CLAUDE' },
               { agentId: 'other-agy', harness: 'AGY' },
+              { agentId: 'other-unknown', harness: 'UNKNOWN' },
             ]),
             resource: { isLoading: () => false },
           },
@@ -443,7 +444,7 @@ describe('AgentTerminalPage', () => {
     harness.detectChanges();
     expect(sockets[0].sent).toContain(JSON.stringify({ type: 'data', data: '/voice live\r' }));
 
-    // OSC 5113;agent;<other> switch to a CLAUDE agent tears down Voice Live and hides the button.
+    // OSC 5113;agent;<other> switch to a CLAUDE agent tears down the AGY session and keeps Voice Live available for CLAUDE.
     const pageInstance = harness.routeDebugElement!.componentInstance as unknown as {
       tui: { setActiveAgent(id: string): void };
     };
@@ -451,6 +452,24 @@ describe('AgentTerminalPage', () => {
     harness.detectChanges();
     expect(audioSockets[0].closed).toBe(true);
     expect(disposed).toEqual([true]);
+    expect(voiceBtn()).not.toBeNull();
+
+    // Starting Voice Live on the CLAUDE agent sends /voice call\r.
+    voiceBtn()!.click();
+    await settle();
+    harness.detectChanges();
+    expect(audioSockets.at(-1)!.url).toBe(
+      'wss://workspaces.qits.example/workspaces/agent/other-claude/audio',
+    );
+    audioSockets.at(-1)!.open();
+    harness.detectChanges();
+    expect(sockets[0].sent).toContain(JSON.stringify({ type: 'data', data: '/voice call\r' }));
+
+    // Switching to an unknown-harness agent tears down Voice Live and hides the button.
+    pageInstance.tui.setActiveAgent('other-unknown');
+    harness.detectChanges();
+    expect(audioSockets.at(-1)!.closed).toBe(true);
+    expect(disposed).toEqual([true, true]);
     expect(voiceBtn()).toBeNull();
 
     // Switching to another AGY agent brings the button back targeting the new agentId.
@@ -469,6 +488,6 @@ describe('AgentTerminalPage', () => {
     // Navigating away tears down the active voice session.
     await harness.navigateByUrl(`/agent/${agentId}`);
     expect(audioSockets.at(-1)!.closed).toBe(true);
-    expect(disposed).toEqual([true, true]);
+    expect(disposed).toEqual([true, true, true]);
   });
 });
