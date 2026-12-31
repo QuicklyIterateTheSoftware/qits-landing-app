@@ -9,6 +9,16 @@ export interface SecretStatusBadge {
   readonly tone: ChipTone;
 }
 
+/** Category of an egress secret entry in `GET /egress/api/secrets` `inventory[]`. */
+export type EgressSecretKind = EgressSecret['kind'];
+
+/** Unified inventory split into the page's three category sections, preserving server order. */
+export interface GroupedEgressSecrets {
+  readonly grantSecrets: readonly EgressSecret[];
+  readonly harnessOAuth: readonly EgressSecret[];
+  readonly oauthClientSecrets: readonly EgressSecret[];
+}
+
 const STATUS_BADGES: Readonly<Record<string, SecretStatusBadge>> = {
   OK: { label: 'OK', tone: 'ok' },
   EXPIRING: { label: 'Expiring', tone: 'waiting' },
@@ -17,9 +27,41 @@ const STATUS_BADGES: Readonly<Record<string, SecretStatusBadge>> = {
   UNKNOWN: { label: 'Unchecked', tone: 'neutral' },
 };
 
+const KIND_LABELS: Readonly<Record<EgressSecretKind, string>> = {
+  GRANT_SECRET: 'Grant secret',
+  HARNESS_OAUTH: 'Harness OAuth',
+  OAUTH_CLIENT_SECRET: 'OAuth client',
+};
+
 /** Maps an API secret status (`OK`, `EXPIRING`, `REFUSED`, `MISSING`, `UNKNOWN`) to its chip. */
 export function secretStatusBadge(status: string | null | undefined): SecretStatusBadge {
   return (status && STATUS_BADGES[status]) || STATUS_BADGES['UNKNOWN'];
+}
+
+/** Short chip label for a secret's category (`GRANT_SECRET`, `HARNESS_OAUTH`, `OAUTH_CLIENT_SECRET`). */
+export function secretKindLabel(kind: EgressSecretKind): string {
+  return KIND_LABELS[kind];
+}
+
+/** Partitions `inventory` into the three sections shown on `/system/egress/secrets`. */
+export function groupEgressSecrets(inventory: readonly EgressSecret[]): GroupedEgressSecrets {
+  const grantSecrets: EgressSecret[] = [];
+  const harnessOAuth: EgressSecret[] = [];
+  const oauthClientSecrets: EgressSecret[] = [];
+  for (const entry of inventory) {
+    switch (entry.kind) {
+      case 'GRANT_SECRET':
+        grantSecrets.push(entry);
+        break;
+      case 'HARNESS_OAUTH':
+        harnessOAuth.push(entry);
+        break;
+      case 'OAUTH_CLIENT_SECRET':
+        oauthClientSecrets.push(entry);
+        break;
+    }
+  }
+  return { grantSecrets, harnessOAuth, oauthClientSecrets };
 }
 
 /** The DOM element id (and URL fragment `#<name>`) for a secret entry on `/system/egress/secrets`. */

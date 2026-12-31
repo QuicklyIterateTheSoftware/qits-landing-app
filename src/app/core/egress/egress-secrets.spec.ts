@@ -3,10 +3,47 @@ import {
   createTokenLabel,
   egressSecretCaption,
   egressTestRefusal,
+  groupEgressSecrets,
   secretAnchor,
+  secretKindLabel,
   secretStatusBadge,
 } from './egress-secrets';
+import type { EgressSecret } from './egress-secrets.consumes';
 import { TEST_EGRESS_SECRET_OP } from './egress-secrets.operations';
+
+function entry(name: string, kind: EgressSecret['kind']): EgressSecret {
+  return {
+    name,
+    shortName: name,
+    kind,
+    testable: kind === 'GRANT_SECRET',
+    projectSlug: null,
+    settingKey: '',
+    command: '',
+    managePath: kind === 'HARNESS_OAUTH' ? '/agent-configuration' : null,
+    configured: true,
+    status: 'OK',
+    consecutive401: 0,
+    first401At: null,
+    last401At: null,
+    lastAcceptedAt: null,
+    expiresAt: null,
+    refreshExpiresAt: null,
+    lastRefreshAt: null,
+    lastRefreshError: null,
+    lastProbeAt: null,
+    lastProbeStatus: null,
+    openIssue: null,
+    accountLabel: null,
+    routes: [],
+    hosts: [],
+    provider: null,
+    description: null,
+    createTokenUrl: null,
+    createTokenNote: null,
+    permissions: [],
+  };
+}
 
 describe('secretStatusBadge', () => {
   it('maps each API secret status to its label and tone', () => {
@@ -19,10 +56,42 @@ describe('secretStatusBadge', () => {
   });
 });
 
+describe('secretKindLabel', () => {
+  it('maps each secret category to its chip label', () => {
+    expect(secretKindLabel('GRANT_SECRET')).toBe('Grant secret');
+    expect(secretKindLabel('HARNESS_OAUTH')).toBe('Harness OAuth');
+    expect(secretKindLabel('OAUTH_CLIENT_SECRET')).toBe('OAuth client');
+  });
+});
+
+describe('groupEgressSecrets', () => {
+  it('partitions inventory into the three sections while preserving server order', () => {
+    const grouped = groupEgressSecrets([
+      entry('HETZNER_DNS', 'GRANT_SECRET'),
+      entry('PROJECT_QITS_GITHUB_BACKUP', 'GRANT_SECRET'),
+      entry('AGY_OAUTH', 'HARNESS_OAUTH'),
+      entry('CLAUDE_OAUTH', 'HARNESS_OAUTH'),
+      entry('AGY_CLIENT_ID', 'OAUTH_CLIENT_SECRET'),
+      entry('AGY_CLIENT_SECRET', 'OAUTH_CLIENT_SECRET'),
+    ]);
+    expect(grouped.grantSecrets.map((s) => s.name)).toEqual([
+      'HETZNER_DNS',
+      'PROJECT_QITS_GITHUB_BACKUP',
+    ]);
+    expect(grouped.harnessOAuth.map((s) => s.name)).toEqual(['AGY_OAUTH', 'CLAUDE_OAUTH']);
+    expect(grouped.oauthClientSecrets.map((s) => s.name)).toEqual([
+      'AGY_CLIENT_ID',
+      'AGY_CLIENT_SECRET',
+    ]);
+  });
+});
+
 describe('secretAnchor', () => {
   it('uses the secret name directly so issue URLs (#<SECRET>) match', () => {
     expect(secretAnchor('PROJECT_QITS_GITHUB_BACKUP')).toBe('PROJECT_QITS_GITHUB_BACKUP');
     expect(secretAnchor('HETZNER_DNS')).toBe('HETZNER_DNS');
+    expect(secretAnchor('CLAUDE_OAUTH')).toBe('CLAUDE_OAUTH');
+    expect(secretAnchor('AGY_CLIENT_SECRET')).toBe('AGY_CLIENT_SECRET');
   });
 });
 

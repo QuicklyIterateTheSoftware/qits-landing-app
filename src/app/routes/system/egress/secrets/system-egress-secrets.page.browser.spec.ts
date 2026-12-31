@@ -1,5 +1,6 @@
 import { HttpTestingController, type TestRequest } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page } from 'vitest/browser';
 import { goldenMaster } from '../../../../../testing/browser/golden-master';
@@ -19,13 +20,16 @@ const TEST_HETZNER_URL = '/egress/api/secrets/HETZNER_DNS/test';
 const PATH = '/system/egress/secrets';
 
 /**
- * Screenshots of the System section's Egress secrets page (qits-5777) inside the shell
+ * Screenshots of the System section's Egress secrets page (qits-5777, qits-6076) inside the shell
  * (`openRoute`), with no project open, answered with qits-egress's recordings: "egress secrets are
- * tracked" (`secrets`: `HETZNER_DNS` OK and `PROJECT_QITS_GITHUB_BACKUP` REFUSED with open issue
- * `qits-42`, prefilled GitHub link, "All repositories" note, and CLI commands) and "no grant table
- * is held" (`empty`). Also covers `#PROJECT_QITS_GITHUB_BACKUP` fragment highlight (`targeted`),
- * loading (`loading`), read error (`unavailable`), and both outcomes of `test-egress-secret`
- * (`tested` and `test-refused`).
+ * tracked" (`secrets`: all three sections — grant secrets `HETZNER_DNS` and
+ * `PROJECT_QITS_GITHUB_BACKUP`, managed harness OAuth logins `AGY_OAUTH` and `CLAUDE_OAUTH`, and
+ * OAuth client secrets `AGY_CLIENT_ID` and `AGY_CLIENT_SECRET`) and "no grant table is held"
+ * (`empty`: inline empty grant table notice alongside the four unconfigured OAuth/client entries).
+ * Also covers `#PROJECT_QITS_GITHUB_BACKUP` and `#CLAUDE_OAUTH` fragment highlighting, phone
+ * (`390 px`) and desktop (`1140 px`) zero-overflow checks, `/agent-configuration` navigation
+ * (`open-egress-secret-agent-configuration:open`), loading (`loading`), read error
+ * (`unavailable`), and both outcomes of `test-egress-secret` (`tested` and `test-refused`).
  */
 describe('SystemEgressSecretsPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -59,16 +63,42 @@ describe('SystemEgressSecretsPage (screenshots)', () => {
     return { opened, view: page.elementLocator(opened.page) };
   }
 
+  /**
+   * Lets navigation started by an exit finish and answers reads of the destination route with 404:
+   * the destination page is its own spec's.
+   */
+  async function leftFor(opened: OpenedRoute) {
+    for (let round = 0, quiet = 0; round < 20 && quiet < 2; round++) {
+      await opened.idle();
+      const openReqs = http.match(() => true).filter((request) => !request.cancelled);
+      for (const request of openReqs) {
+        request.flush(null, { status: 404, statusText: 'Not Found' });
+      }
+      quiet = openReqs.length ? 0 : quiet + 1;
+    }
+  }
+
   const frame = (opened: OpenedRoute) => page.elementLocator(opened.frame);
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
 
   it.each(['secrets', 'shell menus'])(
-    'show-egress-secrets: lists tracked secrets with status, open issue, prefilled token link and CLI command (%s)',
+    'show-egress-secrets: lists grant secrets, managed harness OAuth logins, and OAuth client secrets (%s)',
     async (picture) => {
       const { opened, view } = await render(TRACKED);
       await expect
         .element(view.getByRole('heading', { name: 'Egress secrets', exact: true }))
         .toBeVisible();
+      await expect
+        .element(view.getByRole('heading', { name: 'Grant secrets', exact: true }))
+        .toBeVisible();
+      await expect
+        .element(view.getByRole('heading', { name: 'Managed harness OAuth logins', exact: true }))
+        .toBeVisible();
+      await expect
+        .element(view.getByRole('heading', { name: 'OAuth client secrets', exact: true }))
+        .toBeVisible();
+
+      await expect.element(view).toMatchTextContent('6 secrets, 1 refused');
       await expect.element(view).toMatchTextContent('HETZNER_DNS');
       await expect.element(view).toMatchTextContent('PROJECT_QITS_GITHUB_BACKUP');
       await expect.element(view).toMatchTextContent('qits-42');
@@ -76,6 +106,16 @@ describe('SystemEgressSecretsPage (screenshots)', () => {
       await expect
         .element(view)
         .toMatchTextContent('qits egress secrets set GITHUB_BACKUP --project qits');
+      await expect.element(view).toMatchTextContent('AGY_OAUTH');
+      await expect.element(view).toMatchTextContent('agent@example.test');
+      await expect.element(view).toMatchTextContent('CLAUDE_OAUTH');
+      await expect.element(view).toMatchTextContent('api.anthropic.com');
+      await expect.element(view).toMatchTextContent('AGY_CLIENT_ID');
+      await expect.element(view).toMatchTextContent('QITS_EGRESS_AGY_CLIENT_SECRET');
+
+      // Desktop 1140px zero horizontal overflow check.
+      expect(opened.page.scrollWidth).toBeLessThanOrEqual(opened.page.clientWidth);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(1140);
 
       const navigation = frame(opened).getByRole('navigation', { name: 'qits' });
       await expect
@@ -94,6 +134,14 @@ describe('SystemEgressSecretsPage (screenshots)', () => {
     },
   );
 
+  it('fits a 390px phone viewport without horizontal overflow', async () => {
+    await page.viewport(390, 844);
+    const opened = await openRoute(PATH);
+    await answer(opened, TRACKED);
+    expect(opened.page.scrollWidth).toBeLessThanOrEqual(opened.page.clientWidth);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
+  });
+
   it('highlights the secret named by the URL fragment', async () => {
     const { opened } = await render(TRACKED, `${PATH}#PROJECT_QITS_GITHUB_BACKUP`);
     const card = opened.page.querySelector('#PROJECT_QITS_GITHUB_BACKUP');
@@ -101,11 +149,32 @@ describe('SystemEgressSecretsPage (screenshots)', () => {
     await expect.element(frame(opened)).toMatchScreenshot('targeted', { kind: 'DATA' });
   });
 
-  it('show-egress-secrets: says when no egress secrets are declared', async () => {
+  it('highlights a managed harness OAuth secret targeted by the URL fragment', async () => {
+    const { opened } = await render(TRACKED, `${PATH}#CLAUDE_OAUTH`);
+    const card = opened.page.querySelector('#CLAUDE_OAUTH');
+    expect(card?.getAttribute('data-targeted')).toBe('true');
+  });
+
+  it('open-egress-secret-agent-configuration open: managed harness OAuth link opens /agent-configuration', async () => {
+    const { opened } = await render(TRACKED);
+    const claude = page.elementLocator(opened.page.querySelector('#CLAUDE_OAUTH') as HTMLElement);
+    const link = claude.getByRole('link', { name: 'Manage in Agent configuration' });
+    await expect.element(link).toHaveAttribute('href', '/agent-configuration');
+    await link.click();
+    await leftFor(opened);
+    expect(reached()).toEqual(['open-egress-secret-agent-configuration:open']);
+    expect(TestBed.inject(Router).url).toBe('/agent-configuration');
+  });
+
+  it('show-egress-secrets: shows the inline empty grant notice alongside unconfigured OAuth and client sections', async () => {
     const { opened, view } = await render(EMPTY);
     await expect
       .element(view.getByRole('status'))
       .toMatchTextContent('No egress secrets are declared in the current grant table.');
+    await expect.element(view).toMatchTextContent('AGY_OAUTH');
+    await expect.element(view).toMatchTextContent('CLAUDE_OAUTH');
+    await expect.element(view).toMatchTextContent('AGY_CLIENT_ID');
+    await expect.element(view).toMatchTextContent('AGY_CLIENT_SECRET');
     await expect.element(frame(opened)).toMatchScreenshot('empty', { kind: 'NO_DATA' });
   });
 
