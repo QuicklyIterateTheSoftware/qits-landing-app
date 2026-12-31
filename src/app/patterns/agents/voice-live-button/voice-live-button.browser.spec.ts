@@ -12,6 +12,7 @@ import {
   MICWIRE_FRAME_CLEAR,
 } from '$core/workspaces/audio-bridge-protocol';
 import { AUDIO_WEB_SOCKET, type AudioWebSocketLike } from '$core/workspaces/audio-socket';
+import { ActiveAgentContext } from '$core/workspaces/element-share';
 import { MIC_CHUNK_BYTES } from '$core/workspaces/pcm-resampler';
 import type { TerminalSocket } from '$core/workspaces/terminal-socket';
 import { TerminalScreen, type ScreenFrames } from '$ui/components/terminal-screen/terminal-screen';
@@ -180,6 +181,9 @@ describe('VoiceLiveButton (Chromium Web Audio pipeline)', () => {
     sockets[0].open();
     fixture.detectChanges();
 
+    const activeCtx = TestBed.inject(ActiveAgentContext);
+    expect(activeCtx.liveAgentId()).toBe('agy-agent-1');
+
     const stopBtn = page.getByRole('button', { name: 'Stop Voice' });
     await expect.element(stopBtn).toBeVisible();
     await expect.element(stopBtn).toHaveAttribute('aria-pressed', 'true');
@@ -256,6 +260,7 @@ describe('VoiceLiveButton (Chromium Web Audio pipeline)', () => {
     // Click Stop Voice -> sends /voice stop\r, closes socket, stops mic track, returns focus.
     await stopBtn.click();
     fixture.detectChanges();
+    expect(activeCtx.liveAgentId()).toBeNull();
     await expect.element(page.getByRole('button', { name: 'Voice Live' })).toBeVisible();
     expect(fixture.componentInstance.sent).toEqual(['/voice live\r', '/voice stop\r']);
     expect(sockets[0].closed).toBe(true);

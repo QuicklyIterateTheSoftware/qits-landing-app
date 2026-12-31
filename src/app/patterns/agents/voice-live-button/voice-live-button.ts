@@ -15,6 +15,7 @@ import { PlatformOrigins } from '$core/platform/platform-origins';
 import { AGENT_AUDIO_ENGINE_FACTORY } from '$core/workspaces/agent-audio-engine';
 import { AgentVoiceBridge } from '$core/workspaces/agent-voice-bridge';
 import { AUDIO_WEB_SOCKET } from '$core/workspaces/audio-socket';
+import { ActiveAgentContext } from '$core/workspaces/element-share';
 import type { TerminalSocket } from '$core/workspaces/terminal-socket';
 
 /**
@@ -69,6 +70,7 @@ import type { TerminalSocket } from '$core/workspaces/terminal-socket';
 export class VoiceLiveButton {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly origins = inject(PlatformOrigins);
+  private readonly activeAgentContext = inject(ActiveAgentContext);
 
   /** Active agent id (from `useAgentTui().activeAgentId()`). */
   readonly agentId = input<string | null>(null);
@@ -112,8 +114,16 @@ export class VoiceLiveButton {
 
   private startedAgentId: string | null = null;
   private startedSocket: TerminalSocket | null = null;
+  private liveContextAgentId: string | null = null;
 
   constructor() {
+    // Keep ActiveAgentContext aligned with whether this Voice Live session is currently live.
+    effect(() => {
+      const live = this.bridge.live();
+      const id = live ? this.startedAgentId : null;
+      untracked(() => this.syncLiveContext(id));
+    });
+
     // Tear down any active voice session if the terminal detaches, switches agent, loses AGY
     // harness, or swaps terminal socket.
     effect(() => {
@@ -143,6 +153,7 @@ export class VoiceLiveButton {
       const canSendStop = this.attached() && this.bridge.live();
       this.startedAgentId = null;
       this.startedSocket = null;
+      this.syncLiveContext(null);
       this.bridge.stop({ sendStopCommand: canSendStop });
       this.focusTerminal.emit();
       return;
@@ -166,8 +177,22 @@ export class VoiceLiveButton {
   private stopWithoutCommand(): void {
     this.startedAgentId = null;
     this.startedSocket = null;
+    this.syncLiveContext(null);
     if (this.bridge.active() || this.bridge.state() !== 'idle') {
       this.bridge.stop({ sendStopCommand: false });
+    }
+  }
+
+  private syncLiveContext(agentId: string | null): void {
+    if (agentId) {
+      if (this.liveContextAgentId && this.liveContextAgentId !== agentId) {
+        this.activeAgentContext.clearLiveAgent(this.liveContextAgentId);
+      }
+      this.liveContextAgentId = agentId;
+      this.activeAgentContext.setLiveAgent(agentId);
+    } else if (this.liveContextAgentId) {
+      this.activeAgentContext.clearLiveAgent(this.liveContextAgentId);
+      this.liveContextAgentId = null;
     }
   }
 }

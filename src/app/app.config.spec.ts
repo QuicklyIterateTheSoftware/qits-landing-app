@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import {
   FetchEventSource,
+  QITS_ELEMENT_SHARE,
   QITS_SIGN_IN,
   QitsAuthCallbackPage,
   qitsAuthCallbackRoute,
@@ -109,5 +110,12 @@ describe('appConfig', () => {
     expect(config[0]).toEqual(qitsAuthCallbackRoute);
     expect(config[0].component).toBe(QitsAuthCallbackPage);
     expect(config.filter((route) => route.path === 'auth/callback')).toHaveLength(1);
+  });
+
+  it('provides QITS_ELEMENT_SHARE for element-only screenshot sharing (qits-6088)', () => {
+    const handler = TestBed.inject(QITS_ELEMENT_SHARE, null);
+    expect(handler).not.toBeNull();
+    expect(typeof handler?.listTargets).toBe('function');
+    expect(typeof handler?.send).toBe('function');
   });
 });
