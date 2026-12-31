@@ -1520,7 +1520,9 @@ export const INTERACTIONS = {
    */
   'show-acting-agent': 'An agent that acted on a release request shows by its readable name',
   /**
-   * `agent-name.ts`: that name opens the agent's page. Navigates only, and names no pact (qits-5274).
+   * `agent-name.ts`: hovering or clicking that name opens an Agent InfoCard popover whose link
+   * opens the agent's page (`agents/:agentId`). Navigates only, and names no pact (qits-5274,
+   * qits-6102).
    */
   'open-acting-agent': 'The name of an agent that acted on a release request opens its page',
   /**

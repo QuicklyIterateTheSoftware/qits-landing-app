@@ -3,7 +3,8 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { onTestFinished, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 import type { ListProjectReleaseRequestsResponses } from '../../../api/release';
 import { SUBJECTS_URL } from '../../../../testing/adhoc';
 import { answerActingAgents } from '../../../../testing/browser/acting-agents';
@@ -181,20 +182,68 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     return { opened, view: page.elementLocator(opened.page) };
   }
 
-  it('names the agents that asked, each a link', async () => {
+  it('names the agents that asked, each an interactive trigger', async () => {
     const { opened, view } = await renderByAgents();
     await expect
       .element(view)
       .toMatchTextContent("a-person, developer, contract-00000001-9's agent");
-    await expect.element(view.getByRole('link', { name: 'developer', exact: true })).toBeVisible();
+    await expect
+      .element(view.getByRole('button', { name: 'developer', exact: true }))
+      .toBeVisible();
+    await expect
+      .element(view.getByRole('button', { name: "contract-00000001-9's agent", exact: true }))
+      .toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('by-agents', { kind: 'DATA' });
   });
 
-  it('open-acting-agent agent: the name of an agent that asked opens its page', async () => {
+  it('shows an Agent InfoCard popover on click with status, harness, ticket, and detail link', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-01-01T00:05:00Z') });
+    onTestFinished(() => void vi.useRealTimers());
+
     const { opened, view } = await renderByAgents();
+    const trigger = view.getByRole('button', {
+      name: "contract-00000001-9's agent",
+      exact: true,
+    });
+    await trigger.click();
+    await opened.settled();
+    await answerActingAgents(http, ['onItem']);
+    await opened.settled();
+
+    const card = view.getByRole('group', {
+      name: "contract-00000001-9's agent",
+      exact: true,
+    });
+    await expect.element(card).toBeVisible();
+    await expect
+      .element(card.getByRole('link', { name: "contract-00000001-9's agent", exact: true }))
+      .toHaveAttribute('href', '/agents/00000000-0000-4000-8000-0000000000a1');
+    await expect.element(card).toMatchTextContent('5m ago');
+    await expect.element(card).toMatchTextContent('Claude Code · running · provisioning');
+    await expect.element(card).toMatchTextContent('contract-00000001-9');
+    await expect.element(card).toMatchTextContent('Invoice totals are off by one cent');
+
+    // Freeze the open popover so `open-acting-agent:agent` and `agent-popover` state are visibly shown.
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('agent-popover', { kind: 'DATA' });
+
+    // Escape closes the popover cleanly.
+    await userEvent.keyboard('{Escape}');
+    await opened.settled();
+    expect(opened.page.querySelector('.app-agent-panel')).toBeNull();
+  });
+
+  it('open-acting-agent agent: the link inside an agent’s InfoCard opens its page', async () => {
+    const { opened, view } = await renderByAgents();
+    await view.getByRole('button', { name: 'developer', exact: true }).click();
+    await opened.settled();
+    await answerActingAgents(http, ['standing']);
+    await opened.settled();
     const link = view.getByRole('link', { name: 'developer', exact: true });
+    await expect.element(link).toBeVisible();
     const href = (link.element() as HTMLAnchorElement).getAttribute('href');
     await link.click();
     await leftFor(opened);
