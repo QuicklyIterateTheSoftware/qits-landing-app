@@ -8,6 +8,7 @@ import {
 } from '$core/workspaces/agent-audio-engine';
 import { SUPERSEDED_ERROR } from '$core/workspaces/agent-voice-bridge';
 import { AUDIO_WEB_SOCKET, type AudioWebSocketLike } from '$core/workspaces/audio-socket';
+import { ActiveAgentContext } from '$core/workspaces/element-share';
 import type { TerminalSocket } from '$core/workspaces/terminal-socket';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 import { VoiceLiveButton } from './voice-live-button';
@@ -247,5 +248,58 @@ describe('VoiceLiveButton', () => {
 
     expect(el.querySelector('[role="alert"]')?.textContent?.trim()).toBe(SUPERSEDED_ERROR);
     expect(engines[1].disposed).toBe(true);
+  });
+
+  it('updates ActiveAgentContext when Voice Live starts, stops, switches agent, or closes', async () => {
+    const fixture = TestBed.createComponent(Host);
+    const activeCtx = TestBed.inject(ActiveAgentContext);
+    fixture.detectChanges();
+    const btn = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      'button.voice-live',
+    )!;
+
+    expect(activeCtx.liveAgentId()).toBeNull();
+
+    // Mic denial never registers a live agent.
+    nextCaptureError = new AgentAudioError('mic-denied', 'Microphone access was denied.');
+    btn.click();
+    await settle();
+    fixture.detectChanges();
+    expect(activeCtx.liveAgentId()).toBeNull();
+
+    // Going live registers agent-1.
+    nextCaptureError = null;
+    btn.click();
+    await settle();
+    sockets[0].open();
+    fixture.detectChanges();
+    expect(activeCtx.liveAgentId()).toBe('agent-1');
+
+    // Explicit stop clears ActiveAgentContext.
+    btn.click();
+    fixture.detectChanges();
+    expect(activeCtx.liveAgentId()).toBeNull();
+
+    // Going live then switching agent clears ActiveAgentContext.
+    btn.click();
+    await settle();
+    sockets[1].open();
+    fixture.detectChanges();
+    expect(activeCtx.liveAgentId()).toBe('agent-1');
+
+    fixture.componentInstance.agentId.set('agent-2');
+    fixture.detectChanges();
+    expect(activeCtx.liveAgentId()).toBeNull();
+
+    // Going live on agent-2 then server close (superseded) clears ActiveAgentContext.
+    btn.click();
+    await settle();
+    sockets[2].open();
+    fixture.detectChanges();
+    expect(activeCtx.liveAgentId()).toBe('agent-2');
+
+    sockets[2].serverClose(1000, 'superseded');
+    fixture.detectChanges();
+    expect(activeCtx.liveAgentId()).toBeNull();
   });
 });

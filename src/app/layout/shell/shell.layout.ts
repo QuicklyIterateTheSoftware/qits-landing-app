@@ -217,8 +217,9 @@ export interface NavNote {
  *
  * Below 768px the top bar's padding and gaps tighten, so on a phone the trail keeps room for its
  * "…" and the current page beside the burger and the bar's five menus (qits-2792): the nodes
- * (qits-3963), version bumps, notifications, the release requests of the page's projects and the Desk. The
- * bar holds those five at
+ * (qits-3963), version bumps, notifications, the release requests (all projects across root
+ * navigation, qits-6087, or scoped on a project, `/work`, or `/releases`, hidden only on an unknown
+ * project slug) and the Desk. The bar holds those five at
  * every width; the desk icon (qits-2484) shows on phones too since the agents menu and the gear
  * left it for the sidebar, so no burger entry stands in for it any more. The active agents of all
  * projects (`app-agents-menu`, its live state and overdue marks as in the bar) sit at the sidebar's
@@ -339,8 +340,9 @@ export interface NavNote {
           [ui]="ui()"
         />
         <!-- The menus at the right end, the same five at every width (qits-2792): the nodes
-             (qits-3963), version bumps and notifications (always), then the release requests of the page's
-             projects (on a project's pages, Work and Releases only) and the Desk (always: it is no project's, qits-5417).
+             (qits-3963), version bumps, notifications, release requests (all projects across root
+             navigation, qits-6087, scoped on a project, Work, or Releases, hidden only on an unknown
+             project slug) and the Desk (always: it is no project's, qits-5417).
              The agents menu and Settings are the sidebar's, the theme the Setup page's or the
              root sidebar's. Network access is no project's concern: only the sidebar without a
              project links it (qits-2485). -->
@@ -1205,8 +1207,8 @@ export class ShellLayout {
   /**
    * The newest release request (`latestReleaseRequest`) of the projects the page shows, as the line
    * below the sidebar's Releases entry: its repository and version, and its state. The requests are
-   * `ProjectReleaseRequests`', read on the pages of Work and Releases; until they are there, without
-   * any, and on another global page, there is no line.
+   * `ProjectReleaseRequests`' (read across root pages for all projects, qits-6087, and scoped on
+   * filtered Work/Releases); until they are there, or without any, there is no line.
    *
    * Staleness (qits-1270): that resource's `RELEASE_REQUEST_EVENTS` `refreshOn` reads the answer
    * again, so a request FINALIZED by `ReleaseRequestStateChanged` moves this line too.

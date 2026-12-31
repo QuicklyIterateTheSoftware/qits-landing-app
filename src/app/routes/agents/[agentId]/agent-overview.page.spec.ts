@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
+import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import type { AgentDetail } from '$core/workspaces/agents.consumes';
 import { OPEN_AGENT } from '$core/workspaces/open-agent';
 import { client as observabilityClient } from '../../../api/observability/client.gen';
@@ -45,6 +46,7 @@ describe('AgentOverviewPage', () => {
           useValue: () => Object.assign(stream, { onerror: null, readyState: 1, close: () => {} }),
         },
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
+        { provide: ProjectReleaseRequests, useValue: { requests: () => [] } },
         {
           provide: OPEN_AGENT,
           useValue: {

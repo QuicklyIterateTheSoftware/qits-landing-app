@@ -242,12 +242,14 @@ export const INTERACTIONS = {
    */
   'show-project-loc': 'The project cards show how many lines of code each project has',
   /**
-   * `release-menu.ts`: the top bar's lightning menu, for the open project — read when the project
-   * opens, and again when domain events say its requests changed. The menu, the sidebar's Release
-   * Requests entry and the Release Requests page share the one request, `ProjectReleaseRequests`'
-   * `PROJECT_RELEASE_REQUESTS` (qits-2146), whose operations pact spec binds it.
+   * `release-menu.ts`: the top bar's lightning menu, shown across root navigation (all projects,
+   * qits-6087) and scoped on `/projects/:slug`, `/work`, and `/releases` (hidden only on an unknown
+   * project slug) — read when the shell opens and again when the live stream or domain events say
+   * its requests changed. The menu, the sidebar's Releases entry and the Release Requests page
+   * share the one request, `ProjectReleaseRequests`' `PROJECT_RELEASE_REQUESTS` (qits-2146), whose
+   * operations pact spec binds it.
    */
-  'open-release-requests': 'Opening the release menu lists the project’s pending release requests',
+  'open-release-requests': 'Opening the release menu lists pending release requests',
   /**
    * `release-requests.page.ts` via `ProjectReleaseRequests` (`PROJECT_RELEASE_REQUESTS`,
    * qits-2146): the Release Requests page lists every request of the open project qits-projects

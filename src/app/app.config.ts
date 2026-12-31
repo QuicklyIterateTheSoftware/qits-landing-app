@@ -41,6 +41,7 @@ import { PlatformOrigins, type PlatformApp } from '$core/platform/platform-origi
 import { provideAppUpdates } from '$core/updates/app-updates';
 import { provideChunkReloadReset, reloadOnFailedImport } from '$core/updates/chunk-reload';
 import { provideWorkReferences } from '$core/work/work-briefs';
+import { provideElementShare } from '$core/workspaces/element-share';
 import { environment } from '../environments/environment';
 
 /**
@@ -91,6 +92,8 @@ export const appConfig: ApplicationConfig = {
     // Error records and Navigation spans; dark unless `main.ts` found a telemetry target. The
     // capture button (qits-5088) shows only when the relay carries a capture section.
     provideQitsIntegration(withFeatureCapture()),
+    // Opt-in element-only screenshot sharing into active running agent sessions (qits-6088).
+    provideElementShare(),
     // The bearer sign-in (epic qits-543): the idp's authorization code with PKCE, the bearer on
     // every platform call, the event stream through `fetch()`, WebSockets with the bearer as a
     // subprotocol. `auth/callback` is placed in `app.routes.ts`, outside the session guard.

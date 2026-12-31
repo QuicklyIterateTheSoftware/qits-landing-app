@@ -10,7 +10,10 @@ import { provideHeyApiClient } from '../../../api/release/client/client.gen';
 import type { ReviewThread, ReviewThreads } from '$core/release-requests/release-threads.consumes';
 import { provideWorkReferences } from '$core/work/work-briefs';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
-import { releaseRequestAnswer } from '../../../../testing/browser/release-requests';
+import {
+  projectReleaseRequests,
+  releaseRequestAnswer,
+} from '../../../../testing/browser/release-requests';
 import { resourceStub } from '../../../../testing/resource-stub';
 import { ReleaseChangesView } from './release-changes';
 
@@ -78,6 +81,9 @@ describe('ReleaseChangesView (screenshots)', () => {
     };
     await settled();
     const at = (tail: string, query?: Record<string, string>) => releaseUrl(request, tail, query);
+    for (const read of http.match('/release/api/release-requests')) {
+      read.flush(await projectReleaseRequests('none'));
+    }
     http.expectOne(at('/dependency-changes')).flush(null, { status: 404, statusText: 'Not Found' });
     http
       .expectOne(at('/changes'))

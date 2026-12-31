@@ -1,4 +1,5 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { qitsResource } from '@qits/angular';
 import { readSettled } from '$core/events/live-changes';
 import { isAway } from '$core/events/live-subjects';
@@ -10,7 +11,10 @@ import { followPlaces } from '$core/release/live-places';
 import { followProjects } from '$core/release/release-live';
 import { releaseEventName, RELEASE_STEP_EVENTS } from '$core/release/release-step-events';
 import { affectsReleaseRequests, RELEASE_REQUEST_EVENTS } from './release-request-events';
-import { projectQuery, ProjectScope } from './project-scope';
+import { projectQuery, ProjectScope, sameProjects, type ProjectSet } from './project-scope';
+
+/** Empty set means all projects, shared across root pages outside `/work`, `/releases`, and `/projects/:slug`. */
+const ALL_PROJECTS: ProjectSet = [];
 
 /**
  * The events the list follows: the requests' own and their steps', each name once. Beside the live
@@ -22,11 +26,12 @@ const LIST_EVENTS: readonly string[] = [
 
 /**
  * The release requests of the projects the page is of (`ProjectScope`, qits-5892: the open project, or
- * those the filter of `/work` and `/releases` chose, or all), as the shell reads them (qits-2146): the
- * lightning menu, the sidebar's Releases line (its newest request) and what an agent's wait on a
- * request shows (the agents menu, `app-agent-status`). One root service holding one `qitsResource`
- * over `PROJECT_RELEASE_REQUESTS`, one request however many projects, in the browser only (the
- * server render has no session to send). A failed read again keeps the requests shown.
+ * those the filter of `/work` and `/releases` chose, or all — falling back to all projects across root
+ * navigation outside `/work`, `/releases`, and `/projects/:slug`, qits-6087), as the shell reads them
+ * (qits-2146): the lightning menu, the sidebar's Releases line (its newest request) and what an agent's
+ * wait on a request shows (the agents menu, `app-agent-status`). One root service holding one
+ * `qitsResource` over `PROJECT_RELEASE_REQUESTS`, one request however many projects, in the browser
+ * only (the server render has no session to send). A failed read again keeps the requests shown.
  *
  * The lightning menu (handed `resource` by the shell) and the Release Requests page read the same
  * answer from here: one request for all of them.
@@ -46,9 +51,21 @@ const LIST_EVENTS: readonly string[] = [
 @Injectable({ providedIn: 'root' })
 export class ProjectReleaseRequests {
   private readonly scope = inject(ProjectScope);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  /** The projects whose requests are read (none named: all); undefined while none are. */
-  readonly projects = this.scope.asked;
+  /**
+   * The projects whose requests are read (none named: all); undefined on the server render, or while
+   * named projects wait for the project list or include an unknown slug. Root pages outside `/work`,
+   * `/releases`, and `/projects/:slug` (`scope.projects() === undefined`) fall back to all projects.
+   */
+  readonly projects = computed(
+    (): ProjectSet | undefined => {
+      if (!this.browser) return undefined;
+      if (this.scope.projects() === undefined) return ALL_PROJECTS;
+      return this.scope.asked();
+    },
+    { equal: sameProjects },
+  );
 
   /** Their one live stream. */
   private readonly live = followProjects(this.projects);
@@ -109,6 +126,7 @@ export class ProjectReleaseRequests {
 
   /** The read: loading until it answered, an error when the first read failed or none can be made. */
   readonly state = computed((): LoadState => {
+    if (this.scope.projects() === undefined) return loadState(this.resource);
     const scope = this.scope.state();
     return scope === 'loaded' ? loadState(this.resource) : scope;
   });

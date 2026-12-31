@@ -116,7 +116,7 @@ describe('AgentsMenu', () => {
     fixture.detectChanges();
     await settle();
     http.expectOne(agentsUrl).flush({ agents });
-    if (project()) http.expectOne(requestsUrl).flush(requests);
+    http.expectOne(project() ? requestsUrl : '/release/api/release-requests').flush(requests);
     await settle();
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
