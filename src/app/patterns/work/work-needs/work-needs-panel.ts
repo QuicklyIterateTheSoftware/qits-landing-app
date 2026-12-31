@@ -17,6 +17,7 @@ import { SET_WORK_NEEDS } from '$core/work/work-writes.operations';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { Chip } from '$ui/components/chip/chip';
+import { QitsReleaseRequestRef } from '$ui/components/work-refs/release-request-ref';
 import { WorkRef } from '$patterns/work/work-ref/work-ref';
 
 /**
@@ -37,7 +38,7 @@ import { WorkRef } from '$patterns/work/work-ref/work-ref';
 @Component({
   selector: 'app-work-needs-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, Chip, WorkRef],
+  imports: [ActionButton, Chip, QitsReleaseRequestRef, WorkRef],
   host: { class: 'block' },
   template: `
     <section class="flex flex-col gap-2 text-sm text-fg" aria-label="Needs">
@@ -47,6 +48,11 @@ import { WorkRef } from '$patterns/work/work-ref/work-ref';
           <li class="flex flex-wrap items-center gap-2" data-work-need>
             @if (kindOf(need) === 'ITEM') {
               <app-work-ref [qualifiedId]="need.qualifiedId ?? ''" />
+            } @else if (kindOf(need) === 'RELEASE_REQUEST' && need.qualifiedId) {
+              <span
+                >{{ kinds[kindOf(need)] }}
+                <qits-rr-ref class="font-mono break-all" [qualifiedId]="need.qualifiedId"
+              /></span>
             } @else {
               <span
                 >{{ kinds[kindOf(need)] }}

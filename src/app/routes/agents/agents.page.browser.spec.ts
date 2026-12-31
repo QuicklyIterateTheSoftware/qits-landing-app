@@ -5,6 +5,7 @@ import { outcomeRecords, visibleDataMarks } from '@qits/angular/testing/browser'
 import { page } from 'vitest/browser';
 import { goldenMaster } from '../../../testing/browser/golden-master';
 import { answerItemNeeds } from '../../../testing/browser/item-needs';
+import { releaseRequestAnswer } from '../../../testing/browser/release-requests';
 import {
   openRoute,
   provideAppRoute,
@@ -128,6 +129,26 @@ describe('AgentsPage (screenshots)', () => {
       }
     },
   );
+
+  it('opens a release request wait popover on the Agents page', async () => {
+    const opened = await render();
+    await answerSlots(opened);
+    const view = page.elementLocator(opened.page);
+    await view.getByRole('button', { name: 'ledger-rr-7', exact: true }).click();
+    const recorded = await releaseRequestAnswer('awaitingApproval');
+    await expect
+      .poll(() =>
+        http.match('/release/api/release-requests/ledger-rr-7').map((call) => call.flush(recorded)),
+      )
+      .toHaveLength(1);
+    await opened.settled();
+    await expect.element(view.getByRole('tooltip')).toMatchTextContent('awaiting approval');
+    await expect.element(page.elementLocator(opened.frame)).toMatchScreenshot('rr-ref-open', {
+      kind: 'DATA',
+      viewports: ['DESKTOP'],
+      reason: "the popover's widths are release-request-ref.browser.spec.ts's",
+    });
+  });
 
   it.each(['needing-attention', 'work-ref preview', 'shell menus'])(
     'shows which agents need a person, and why (%s)',

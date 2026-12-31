@@ -774,6 +774,12 @@ export const INTERACTIONS = {
   'open-work-ref':
     'A work reference in a title, description, comment or commit subject opens the item’s page',
   /**
+   * `ui/components/work-refs/release-request-ref.ts` (`<qits-rr-ref>`, qits-6104): the link in a
+   * release request reference's popover opens the request's page when the caller supplies no exit
+   * of its own. Navigates only, and names no pact.
+   */
+  'open-rr-ref': 'A release request reference popover opens the release request’s page',
+  /**
    * `core/refs/ref-kinds.ts` (`RefKinds`, for `<qits-commit-message>` and the `[qitsWorkRefs]`
    * markdown): a release request, an idea, a repository, a workspace, a machine, a toggle, an
    * ad-hoc agent or `@desk` named in a text opens its page. Navigates only, and names no pact

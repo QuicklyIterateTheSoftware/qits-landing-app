@@ -530,7 +530,8 @@ describe('ReleaseRequestPage (screenshots)', () => {
 
   it('links the request queued behind a frozen one', async () => {
     const { opened, view } = await shownBare('frozen');
-    await expect.element(view.getByRole('link', { name: 'next: csa-rr-2' })).toBeVisible();
+    await expect.element(view).toMatchTextContent('next: csa-rr-2');
+    await expect.element(view.getByRole('button', { name: 'csa-rr-2', exact: true })).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('frozen', { kind: 'DATA' });
@@ -538,7 +539,22 @@ describe('ReleaseRequestPage (screenshots)', () => {
 
   it('open-related-release-request queuedNext: “next:” opens the request queued behind', async () => {
     const { opened, view } = await shownBare('frozen');
-    await view.getByRole('link', { name: 'next: csa-rr-2' }).click();
+    const preview = await releaseRequestAnswer('queued');
+    await view.getByRole('button', { name: 'csa-rr-2', exact: true }).click();
+    await expect
+      .poll(() =>
+        http.match('/release/api/release-requests/csa-rr-2').map((call) => call.flush(preview)),
+      )
+      .toHaveLength(1);
+    await opened.settled();
+    const tooltip = view.getByRole('tooltip');
+    await expect.element(tooltip).toBeVisible();
+    await expect.element(page.elementLocator(opened.frame)).toMatchScreenshot('queued-next-open', {
+      kind: 'DATA',
+      viewports: ['DESKTOP'],
+      reason: "the popover's widths are release-request-ref.browser.spec.ts's",
+    });
+    await tooltip.getByRole('link', { name: 'csa-rr-2', exact: true }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-related-release-request:queuedNext']);
     expect(url()).toBe(`/releases/requests/csa-rr-2`);
@@ -546,7 +562,8 @@ describe('ReleaseRequestPage (screenshots)', () => {
 
   it('links the request a queued one waits behind', async () => {
     const { opened, view } = await shownBare('queued');
-    await expect.element(view.getByRole('link', { name: 'queued behind csa-rr-1' })).toBeVisible();
+    await expect.element(view).toMatchTextContent('queued behind csa-rr-1');
+    await expect.element(view.getByRole('button', { name: 'csa-rr-1', exact: true })).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('queued', { kind: 'DATA' });
@@ -554,7 +571,24 @@ describe('ReleaseRequestPage (screenshots)', () => {
 
   it('open-related-release-request queuedBehind: “queued behind” opens the request ahead', async () => {
     const { opened, view } = await shownBare('queued');
-    await view.getByRole('link', { name: 'queued behind csa-rr-1' }).click();
+    const preview = await releaseRequestAnswer('frozen');
+    await view.getByRole('button', { name: 'csa-rr-1', exact: true }).click();
+    await expect
+      .poll(() =>
+        http.match('/release/api/release-requests/csa-rr-1').map((call) => call.flush(preview)),
+      )
+      .toHaveLength(1);
+    await opened.settled();
+    const tooltip = view.getByRole('tooltip');
+    await expect.element(tooltip).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('queued-behind-open', {
+        kind: 'DATA',
+        viewports: ['DESKTOP'],
+        reason: "the popover's widths are release-request-ref.browser.spec.ts's",
+      });
+    await tooltip.getByRole('link', { name: 'csa-rr-1', exact: true }).click();
     await leftFor(opened);
     expect(fired()).toEqual(['open-related-release-request:queuedBehind']);
     expect(url()).toBe(`/releases/requests/csa-rr-1`);
@@ -629,8 +663,12 @@ describe('ReleaseRequestPage (screenshots)', () => {
   it('lists a moved source with the request it left and the one it joined', async () => {
     const { opened, moves } = await moved();
     await expect.element(moves).toMatchTextContent('ticket/qits-13');
-    await expect.element(moves.getByRole('link', { name: 'csa-rr-1', exact: true })).toBeVisible();
-    await expect.element(moves.getByRole('link', { name: 'csa-rr-2', exact: true })).toBeVisible();
+    await expect
+      .element(moves.getByRole('button', { name: 'csa-rr-1', exact: true }))
+      .toBeVisible();
+    await expect
+      .element(moves.getByRole('button', { name: 'csa-rr-2', exact: true }))
+      .toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('moved', { kind: 'DATA' });
@@ -638,7 +676,22 @@ describe('ReleaseRequestPage (screenshots)', () => {
 
   it('open-related-release-request movedFrom: a move’s first request opens', async () => {
     const { opened, moves } = await moved();
-    await moves.getByRole('link', { name: 'csa-rr-1', exact: true }).click();
+    const preview = await releaseRequestAnswer('frozen');
+    await moves.getByRole('button', { name: 'csa-rr-1', exact: true }).click();
+    await expect
+      .poll(() =>
+        http.match('/release/api/release-requests/csa-rr-1').map((call) => call.flush(preview)),
+      )
+      .toHaveLength(1);
+    await opened.settled();
+    const tooltip = moves.getByRole('tooltip');
+    await expect.element(tooltip).toBeVisible();
+    await expect.element(page.elementLocator(opened.frame)).toMatchScreenshot('moved-from-open', {
+      kind: 'DATA',
+      viewports: ['DESKTOP'],
+      reason: "the popover's widths are release-request-ref.browser.spec.ts's",
+    });
+    await tooltip.getByRole('link', { name: 'csa-rr-1', exact: true }).click();
     await leftFor(opened);
     expect(fired()).toEqual([
       'ask-move-release-source:asked',
@@ -649,7 +702,22 @@ describe('ReleaseRequestPage (screenshots)', () => {
 
   it('open-related-release-request movedTo: a move’s second request opens', async () => {
     const { opened, moves } = await moved();
-    await moves.getByRole('link', { name: 'csa-rr-2', exact: true }).click();
+    const preview = await releaseRequestAnswer('queued');
+    await moves.getByRole('button', { name: 'csa-rr-2', exact: true }).click();
+    await expect
+      .poll(() =>
+        http.match('/release/api/release-requests/csa-rr-2').map((call) => call.flush(preview)),
+      )
+      .toHaveLength(1);
+    await opened.settled();
+    const tooltip = moves.getByRole('tooltip');
+    await expect.element(tooltip).toBeVisible();
+    await expect.element(page.elementLocator(opened.frame)).toMatchScreenshot('moved-to-open', {
+      kind: 'DATA',
+      viewports: ['DESKTOP'],
+      reason: "the popover's widths are release-request-ref.browser.spec.ts's",
+    });
+    await tooltip.getByRole('link', { name: 'csa-rr-2', exact: true }).click();
     await leftFor(opened);
     expect(fired()).toEqual([
       'ask-move-release-source:asked',

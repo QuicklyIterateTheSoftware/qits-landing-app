@@ -23,9 +23,13 @@ export interface RefLink {
   readonly params: PathParams<string>;
 }
 
-/** What a word names: a work item of `project` (`<qits-work-ref>` draws it), or a thing with a page. */
+/**
+ * What a word names: a work item of `project` (`<qits-work-ref>` draws it), a release request
+ * (`<qits-rr-ref>` draws it), or another thing with a page (`<qits-text-ref>` draws it).
+ */
 export type FoundRef =
   | { readonly kind: 'work-item'; readonly project: string }
+  | { readonly kind: 'release-request'; readonly qualifiedId: string; readonly link: RefLink }
   | { readonly kind: 'link'; readonly link: RefLink };
 
 /** The text a word is in: one object for all its words. */
@@ -116,10 +120,16 @@ export class RefKinds {
   private readonly kinds: readonly IdKind[] = [
     // `<short slug>-rr-<n>`, and for an older request `<repository name>-rr-<n>`.
     {
-      candidate: (word) => word.kind === 'release-request',
+      candidate: (word) => word.kind === 'release-request' && word.place !== 'inside',
       find: ({ text: requestId }, { project }) => {
         const slug = this.repositories()?.prefixed(requestId.replace(/-rr-\d+$/, ''), project);
-        return slug ? link(this.pages.releaseRequest, { slug, requestId }) : undefined;
+        return slug
+          ? {
+              kind: 'release-request',
+              qualifiedId: requestId,
+              link: { exit: this.pages.releaseRequest, params: { requestId } },
+            }
+          : undefined;
       },
     },
     // `<project slug>-i-<n>`, and `idea:<uuid>`, which names no project: the text's own.
