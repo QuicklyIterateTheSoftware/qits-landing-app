@@ -203,7 +203,8 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     expect(href).toMatch(/^\/agents\/[0-9a-f-]+$/);
   });
 
-  it('open-acting-person person: the name of a person who asked opens their page', async () => {
+  /** The page of a request a person asked for, named by qits-idp's recording of them. */
+  async function renderByPerson() {
     const people = await goldenMaster<{ subject: string; username: string }[]>(
       'an admin signed in to the CLI',
       'listUserSubjects',
@@ -213,7 +214,21 @@ describe('ReleaseRequestsPage (screenshots)', () => {
     const opened = await render('by person');
     http.expectOne(SUBJECTS_URL).flush(people);
     await opened.settled();
-    const view = page.elementLocator(opened.page);
+    return { opened, person, view: page.elementLocator(opened.page) };
+  }
+
+  it('names the person who asked as a link', async () => {
+    const { opened, person, view } = await renderByPerson();
+    await expect
+      .element(view.getByRole('link', { name: person.username, exact: true }))
+      .toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('by-person', { kind: 'DATA' });
+  });
+
+  it('open-acting-person person: the name of a person who asked opens their page', async () => {
+    const { opened, person, view } = await renderByPerson();
     const link = view.getByRole('link', { name: person.username, exact: true });
     await link.click();
     await leftFor(opened);
