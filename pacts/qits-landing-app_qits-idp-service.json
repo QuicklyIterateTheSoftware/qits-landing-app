@@ -108,7 +108,7 @@
             "app": "qits-landing-app",
             "interaction": "list-assignable-users",
             "kind": "ui",
-            "route": "network-access, projects/:slug/work/create, toggles/:slug, work/detail/:id"
+            "route": "network-access, people/:userId, projects/:slug/work/create, releases/requests, toggles/:slug, work/detail/:id"
           }
         }
       },
@@ -659,7 +659,7 @@
             "app": "qits-landing-app",
             "interaction": "show-device-owners",
             "kind": "ui",
-            "route": "network-access, projects/:slug/work/create, toggles/:slug, work/detail/:id"
+            "route": "network-access, people/:userId, projects/:slug/work/create, releases/requests, toggles/:slug, work/detail/:id"
           }
         }
       },
@@ -876,7 +876,7 @@
             "app": "qits-landing-app",
             "interaction": "show-toggle",
             "kind": "ui",
-            "route": "network-access, projects/:slug/work/create, toggles/:slug, work/detail/:id"
+            "route": "network-access, people/:userId, projects/:slug/work/create, releases/requests, toggles/:slug, work/detail/:id"
           }
         }
       },

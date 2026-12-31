@@ -10256,7 +10256,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "show-person-release-requests",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "people/:userId"
           }
         }
       },
