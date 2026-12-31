@@ -155,7 +155,6 @@ const TEXT_REFS = [
     outcome: 'repository',
     page: '/projects/qits/components/qits-ci-service',
   },
-  { text: 'ws-812', outcome: 'workspace', page: '/workspaces/812' },
   { text: 'ws-proof', outcome: 'machine', page: '/nodes/ws-proof' },
   { text: 'desk-dark-mode', outcome: 'toggle', page: '/toggles/desk-dark-mode' },
   { text: 'adhoc-amber-newt', outcome: 'agent', page: '/agents/a1' },
@@ -359,12 +358,37 @@ describe('Markdown with work references (browser)', () => {
     for (const { text } of TEXT_REFS) {
       await expect.element(view.getByRole('link', { name: text, exact: true })).toBeVisible();
     }
+    // Workspace id renders as an interactive popover trigger button, while ws-proof stays a link.
+    await expect
+      .element(view.getByRole('button', { name: 'ws-812', exact: true }))
+      .toHaveAttribute('aria-expanded', 'false');
     // What names nothing stays text.
     expect(view.getByRole('link', { name: 'other-i-12', exact: true }).elements()).toEqual([]);
     await expect
       .element(view.getByText('@first.last', { exact: true }))
       .toHaveClass('font-semibold');
     await expect.element(view).toMatchScreenshot('text-refs', { kind: 'DATA' });
+  });
+
+  it('opens the workspace popover of ws-812 and navigates via open-text-ref:workspace', async () => {
+    const { view } = await renderEveryKind();
+    const http = TestBed.inject(HttpTestingController);
+    const trigger = view.getByRole('button', { name: 'ws-812', exact: true });
+    await userEvent.click(trigger);
+    http
+      .expectOne('/workspaces/api/workspaces/812')
+      .flush(
+        await goldenMaster('a workspace slot hosting agents', 'getWorkspace', 'qits-workspaces'),
+      );
+    const region = view.getByRole('region', { name: 'Workspace ws-contract' });
+    await expect.element(region).toBeVisible();
+    const link = region.getByRole('link', { name: 'ws-contract', exact: true });
+    await expect.element(link).toHaveAttribute('href', '/workspaces/812');
+    await expect.element(link).toHaveAttribute('data-qits-outcome', 'open-text-ref:workspace');
+    await expect.element(view).toMatchScreenshot('workspace-text-ref-open', { kind: 'DATA' });
+    await userEvent.click(link);
+    await expect.poll(() => outcomeRecords().map((r) => r.outcome)).toEqual(['workspace']);
+    expect(TestBed.inject(Router).url).toBe('/workspaces/812');
   });
 
   for (const { text, outcome, page: path } of TEXT_REFS) {

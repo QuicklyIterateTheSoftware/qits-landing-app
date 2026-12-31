@@ -50,6 +50,8 @@ import {
 import { utcMinute } from '$core/projects/release-requests';
 import { loadState } from '$core/resources/load-state';
 import { isMissing } from '$core/resources/resource-family';
+import { parseWorkspaceSlotId } from '$core/workspaces/workspace-previews';
+import { WorkspaceRef } from '$patterns/workspaces/workspace-ref/workspace-ref';
 import { Chip } from '$ui/components/chip/chip';
 import { JsonBlock } from '$ui/components/json-block/json-block';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
@@ -95,6 +97,7 @@ const marks = {
     QitsField,
     QitsTriggers,
     Spinner,
+    WorkspaceRef,
   ],
   host: { class: 'block' },
   template: `
@@ -151,12 +154,23 @@ const marks = {
                           row.consumer
                         }}</span>
                         @if (row.reference) {
-                          <span
-                            class="block text-xs text-fg-soft"
-                            [fieldOf]="row"
-                            qitsField="reference"
-                            >{{ row.reference }}</span
-                          >
+                          @if (workspaceSlotId(row); as slotId) {
+                            <span class="block text-xs">
+                              <app-workspace-ref
+                                [slotId]="slotId"
+                                [label]="row.reference"
+                                [fieldOf]="row"
+                                qitsField="reference"
+                              />
+                            </span>
+                          } @else {
+                            <span
+                              class="block text-xs text-fg-soft"
+                              [fieldOf]="row"
+                              qitsField="reference"
+                              >{{ row.reference }}</span
+                            >
+                          }
                         }
                         <span
                           class="block font-mono text-xs break-all text-fg-muted"
@@ -441,6 +455,10 @@ export class NodeContainers {
   protected readonly startable = canStart;
   protected readonly stoppable = canStop;
   protected readonly givable = canGiveUp;
+
+  protected workspaceSlotId(row: ContainerEntry): number | undefined {
+    return row.consumer === 'qits-workspaces' ? parseWorkspaceSlotId(row.reference) : undefined;
+  }
 
   /** Reads the containers again, and the open inspect document. */
   reload(): void {

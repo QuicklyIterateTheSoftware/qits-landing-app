@@ -15,6 +15,7 @@ import { SelectedProject } from '$core/projects/selected-project';
 import { TOGGLE_SLUGS } from '$core/toggles/toggles.operations';
 import type { ReferableAgents } from '$core/workspaces/agents.consumes';
 import { REFERABLE_AGENTS } from '$core/workspaces/agents.operations';
+import { parseWorkspaceSlotId } from '$core/workspaces/workspace-previews';
 import type { RefWord } from './ref-words';
 
 /** Where a reference that is no work item leads: a declared exit with its params. */
@@ -23,9 +24,10 @@ export interface RefLink {
   readonly params: PathParams<string>;
 }
 
-/** What a word names: a work item of `project` (`<qits-work-ref>` draws it), or a thing with a page. */
+/** What a word names: a work item of `project` (`<qits-work-ref>`), a workspace (`<app-workspace-ref>`), or a thing with a page. */
 export type FoundRef =
   | { readonly kind: 'work-item'; readonly project: string }
+  | { readonly kind: 'workspace'; readonly slotId: number; readonly link: RefLink }
   | { readonly kind: 'link'; readonly link: RefLink };
 
 /** The text a word is in: one object for all its words. */
@@ -143,11 +145,17 @@ export class RefKinds {
     },
     // `ws-<n>`, a workspace that hosts an active agent: a resolved one has no page.
     {
-      candidate: (word) => /^ws-\d+$/.test(word.text),
+      candidate: (word) => word.place === 'alone' && /^ws-\d+$/i.test(word.text),
       find: ({ text }) => {
-        const slotId = text.slice('ws-'.length);
-        return this.agents()?.workspaces.has(slotId)
-          ? link(this.pages.workspace, { slotId })
+        const slotId = parseWorkspaceSlotId(text);
+        if (slotId === undefined) return undefined;
+        const raw = String(slotId);
+        return this.agents()?.workspaces.has(raw)
+          ? {
+              kind: 'workspace',
+              slotId,
+              link: { exit: this.pages.workspace, params: { slotId: raw } },
+            }
           : undefined;
       },
     },

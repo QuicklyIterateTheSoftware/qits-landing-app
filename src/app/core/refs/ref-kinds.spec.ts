@@ -69,11 +69,17 @@ class Text {
   readonly project = input('qits');
 }
 
-/** What the text draws: a link as `text → address`, a work item as `text → work item`. */
+/** What the text draws: a link as `text → address`, a work item as `text → work item`, a workspace as `text → workspace`. */
 function refsOf(element: HTMLElement): string[] {
-  return [...element.querySelectorAll<HTMLElement>('qits-work-ref, qits-text-ref a')].map(
-    (ref) => `${ref.textContent?.trim()} → ${ref.getAttribute('href') ?? 'work item'}`,
-  );
+  return [
+    ...element.querySelectorAll<HTMLElement>(
+      'qits-work-ref, qits-text-ref a, app-workspace-ref button',
+    ),
+  ].map((ref) => {
+    const label = ref.textContent?.trim() ?? '';
+    if (ref.tagName === 'BUTTON') return `${label} → workspace`;
+    return `${label} → ${ref.getAttribute('href') ?? 'work item'}`;
+  });
 }
 
 /** The project list with `slugs`. */
@@ -218,7 +224,7 @@ describe('RefKinds', () => {
       list: AGENTS,
       read: `${AGENTS}?state=ACTIVE`,
       text: 'ws-812 and ws-813',
-      links: ['ws-812 → /workspaces/812', 'ws-813 → /workspaces/813'],
+      links: ['ws-812 → workspace', 'ws-813 → workspace'],
       unknown: 'ws-1',
     },
     'an ad-hoc agent': {
@@ -286,6 +292,16 @@ describe('RefKinds', () => {
     );
     expect(refs()).toEqual([]);
     expect(asked).toEqual([]);
+  });
+
+  it('excludes ws-<digits> inside URLs, paths, code spans, and ws-0 (qits-6106)', async () => {
+    const { element, draw, refs } = await render(
+      'Check https://example.test/ws-812, foo/ws-812, `ws-812`, ws-0, and WS-812.',
+    );
+    expect(answer()).toEqual([`${AGENTS}?state=ACTIVE`]);
+    await draw();
+    expect(refs()).toEqual(['WS-812 → workspace']);
+    expect(element.querySelectorAll('app-workspace-ref button')).toHaveLength(1);
   });
 
   it('takes a toggle for one only where the text speaks of toggles', async () => {

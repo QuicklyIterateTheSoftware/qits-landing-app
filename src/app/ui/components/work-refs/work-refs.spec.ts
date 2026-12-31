@@ -1,5 +1,10 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component, Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { client as workspacesClient } from '../../../api/workspaces/client.gen';
+import { provideHeyApiClient } from '../../../api/workspaces/client/client.gen';
 import { SelectedProject } from '$core/projects/selected-project';
 import { provideQitsWorkBriefs } from '$core/work/work-briefs';
 import { resourceStub } from '../../../../testing/resource-stub';
@@ -27,6 +32,10 @@ describe('qitsLinkWorkIds', () => {
     projects = resourceStub(listOf('qits', 'nodes'));
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([{ path: '**', children: [] }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideHeyApiClient(workspacesClient),
         testWorkLink,
         provideQitsWorkBriefs(async () => []),
         { provide: SelectedProject, useValue: { projects } },
@@ -85,5 +94,25 @@ describe('qitsLinkWorkIds', () => {
     projects.set(listOf('nodes'));
     expect(drawn()).toEqual(['nodes-4', 'qits-1']);
     expect(element.textContent).toBe('nodes-4 after qits-1, not other-2');
+  });
+
+  it('mounts <app-workspace-ref> for prose ws-<digits> only, leaves code/links untouched, and restores on undo (qits-6106)', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    const html = '<p>Open ws-812, not <code>ws-812</code> or <a href="#x">ws-812</a>.</p>';
+    const first = link(html, 'qits');
+    first.undo();
+    await new Promise((resolve) => setTimeout(resolve));
+    http.expectOne('/workspaces/api/agents?state=ACTIVE').flush({
+      agents: [{ agentId: 'a-1', workspaceRowId: 812 }],
+    });
+    await new Promise((resolve) => setTimeout(resolve));
+
+    const { root, undo, drawn } = link(html, 'qits');
+    expect(drawn('app-workspace-ref button')).toEqual(['ws-812']);
+    expect(root.querySelector('code app-workspace-ref')).toBeNull();
+    expect(root.querySelector('a app-workspace-ref')).toBeNull();
+    undo();
+    expect(root.innerHTML).toBe(html);
+    http.verify();
   });
 });

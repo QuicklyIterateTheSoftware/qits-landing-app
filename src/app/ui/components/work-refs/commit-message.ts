@@ -2,16 +2,24 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { RefKinds, type RefLink } from '$core/refs/ref-kinds';
 import { refWords } from '$core/refs/ref-words';
 import { QitsWorkBriefs } from '$core/work/work-briefs';
+import { WorkspaceRef } from '$patterns/workspaces/workspace-ref/workspace-ref';
 import { QitsTextRef } from './text-ref';
 import { QitsWorkRef } from './work-ref';
 
 /**
  * One run of a commit message: text as it is, a work item's qualified id with the slug of its
- * project, or another reference with the page it leads to; a mention that leads nowhere has none.
+ * project, a workspace id (`<app-workspace-ref>`), or another reference with the page it leads to;
+ * a mention that leads nowhere has none.
  */
 export type QitsCommitMessageRun =
   | { readonly kind: 'text'; readonly text: string }
   | { readonly kind: 'ref'; readonly text: string; readonly project: string }
+  | {
+      readonly kind: 'workspace';
+      readonly text: string;
+      readonly slotId: number;
+      readonly link: RefLink;
+    }
   | { readonly kind: 'text-ref'; readonly text: string; readonly link?: RefLink };
 
 /**
@@ -39,11 +47,13 @@ export function qitsCommitMessageRuns(
     const found = find(word, inText);
     if (!found && (word.kind !== 'mention' || inText.code)) continue;
     if (word.start > from) runs.push({ kind: 'text', text: message.slice(from, word.start) });
-    runs.push(
-      found?.kind === 'work-item'
-        ? { kind: 'ref', text: word.text, project: found.project }
-        : { kind: 'text-ref', text: word.text, link: found?.link },
-    );
+    if (found?.kind === 'work-item') {
+      runs.push({ kind: 'ref', text: word.text, project: found.project });
+    } else if (found?.kind === 'workspace') {
+      runs.push({ kind: 'workspace', text: word.text, slotId: found.slotId, link: found.link });
+    } else {
+      runs.push({ kind: 'text-ref', text: word.text, link: found?.link });
+    }
     from = word.end;
   }
   if (from < message.length) runs.push({ kind: 'text', text: message.slice(from) });
@@ -59,10 +69,12 @@ export function qitsCommitMessageRuns(
 @Component({
   selector: 'qits-commit-message',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [QitsTextRef, QitsWorkRef],
+  imports: [QitsTextRef, QitsWorkRef, WorkspaceRef],
   template: `@for (run of runs(); track $index) {
     @if (run.kind === 'ref') {
       <qits-work-ref [project]="run.project" [qualifiedId]="run.text" />
+    } @else if (run.kind === 'workspace') {
+      <app-workspace-ref [slotId]="run.slotId" [label]="run.text" [link]="run.link" />
     } @else if (run.kind === 'text-ref') {
       <qits-text-ref [text]="run.text" [link]="run.link" />
     } @else {
