@@ -1,6 +1,7 @@
-import { isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import {
+  computed,
   DestroyRef,
   effect,
   inject,
@@ -37,26 +38,88 @@ import { describeRefusal, refusalOf, sentence } from './refusals';
 
 const NON_AGENT_SEGMENTS: ReadonlySet<string> = new Set(['archive', 'workers']);
 
+/** The `localStorage` key holding the last chosen element-screenshot target agent (qits-6092). */
+export const ELEMENT_SHARE_TARGET_KEY = 'qits.elementShare.targetAgentId';
+
+/** Window property set by Android's trusted WebView to hint the active native Voice Live agent. */
+export const NATIVE_VOICE_AGENT_WINDOW_KEY = '__qitsNativeVoiceAgentId';
+
+/** Window `CustomEvent` dispatched by Android's trusted WebView when native Voice Live changes. */
+export const NATIVE_VOICE_AGENT_EVENT = 'qits:native-voice-agent';
+
+type NativeVoiceWindow = Window & { [NATIVE_VOICE_AGENT_WINDOW_KEY]?: unknown };
+
+function normalizeAgentId(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed || null;
+}
+
+function browserStorage(document: Document): Storage | undefined {
+  try {
+    return document.defaultView?.localStorage;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
- * Tracks the currently active live agent session (e.g. Voice Live) across the application so
- * element-screenshot sharing pre-selects that agent first (qits-6088).
+ * Tracks the currently active live agent session (in-browser Voice Live or Android native Voice
+ * Live hint) across the application so element-screenshot sharing pre-selects that agent first
+ * (qits-6088, qits-6092).
  */
 @Injectable({ providedIn: 'root' })
 export class ActiveAgentContext {
-  private readonly liveId = signal<string | null>(null);
+  private readonly browserLiveId = signal<string | null>(null);
+  private readonly nativeLiveId = signal<string | null>(null);
 
-  /** Agent id currently hosting an active live session (such as Voice Live), or null. */
-  readonly liveAgentId = this.liveId.asReadonly();
+  /**
+   * Agent id currently hosting an active live session (in-browser Voice Live taking precedence
+   * over Android native Voice Live hint), or null.
+   */
+  readonly liveAgentId = computed(() => this.browserLiveId() ?? this.nativeLiveId());
+
+  constructor() {
+    if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
+    const win = inject(DOCUMENT).defaultView as NativeVoiceWindow | null;
+    if (!win) return;
+
+    this.nativeLiveId.set(normalizeAgentId(win[NATIVE_VOICE_AGENT_WINDOW_KEY]));
+
+    const onNativeVoiceAgent = (event: Event): void => {
+      const detail = (event as CustomEvent<unknown>).detail;
+      if (
+        typeof detail !== 'object' ||
+        detail === null ||
+        Array.isArray(detail) ||
+        !('agentId' in detail)
+      ) {
+        return;
+      }
+      const raw = (detail as { agentId?: unknown }).agentId;
+      if (raw === null) {
+        this.nativeLiveId.set(null);
+        return;
+      }
+      if (typeof raw === 'string') {
+        this.nativeLiveId.set(normalizeAgentId(raw));
+      }
+    };
+
+    win.addEventListener(NATIVE_VOICE_AGENT_EVENT, onNativeVoiceAgent);
+    inject(DestroyRef).onDestroy(() => {
+      win.removeEventListener(NATIVE_VOICE_AGENT_EVENT, onNativeVoiceAgent);
+    });
+  }
 
   setLiveAgent(agentId: string | null): void {
-    const trimmed = agentId?.trim() ?? '';
-    this.liveId.set(trimmed || null);
+    this.browserLiveId.set(normalizeAgentId(agentId));
   }
 
   clearLiveAgent(agentId?: string | null): void {
-    const expected = agentId?.trim();
-    if (!expected || this.liveId() === expected) {
-      this.liveId.set(null);
+    const expected = normalizeAgentId(agentId);
+    if (!expected || this.browserLiveId() === expected) {
+      this.browserLiveId.set(null);
     }
   }
 }
@@ -141,7 +204,7 @@ async function readActiveAgents(injector: Injector): Promise<readonly ListedAgen
   if (activeAgents.resource.status() === 'error') {
     activeAgents.resource.reload();
   }
-  return new Promise<readonly ListedAgent[]>((resolve) => {
+  return new Promise<readonly ListedAgent[]>((resolve, reject) => {
     let settled = false;
     const finish = (agents: readonly ListedAgent[]) => {
       if (settled) return;
@@ -149,10 +212,20 @@ async function readActiveAgents(injector: Injector): Promise<readonly ListedAgen
       ref.destroy();
       resolve(agents);
     };
+    const fail = (error: Error) => {
+      if (settled) return;
+      settled = true;
+      ref.destroy();
+      reject(error);
+    };
     const ref = effect(
       () => {
         if (activeAgents.resource.hasValue()) {
           finish(activeAgents.agents());
+          return;
+        }
+        if (activeAgents.resource.status() === 'error') {
+          fail(new Error('Could not load active agents.'));
           return;
         }
         if (!activeAgents.resource.isLoading() && activeAgents.resource.status() !== 'idle') {
@@ -167,14 +240,61 @@ async function readActiveAgents(injector: Injector): Promise<readonly ListedAgen
 
 function createElementShareHandler(): QitsElementShareHandler {
   const browser = isPlatformBrowser(inject(PLATFORM_ID));
+  const document = inject(DOCUMENT);
   const injector = inject(Injector);
   const http = inject(HttpClient);
   const origins = inject(PlatformOrigins);
   const activeAgentContext = inject(ActiveAgentContext);
   const router = inject(Router, { optional: true });
   const targetLabels = new Map<string, string>();
+  const fallbackPersistedId = signal<string | null>(null);
+  let usingFallback = false;
 
   const labelFor = (targetId: string): string => targetLabels.get(targetId) ?? targetId;
+
+  const readPersistedTargetId = (): string | null => {
+    if (!browser) return null;
+    if (usingFallback) return fallbackPersistedId();
+    try {
+      const store = browserStorage(document);
+      if (!store) return fallbackPersistedId();
+      const raw = store.getItem(ELEMENT_SHARE_TARGET_KEY);
+      if (raw === null) return null;
+      const trimmed = raw.trim();
+      if (!trimmed) {
+        try {
+          store.removeItem(ELEMENT_SHARE_TARGET_KEY);
+        } catch {
+          // Ignore cleanup errors for blank stored values.
+        }
+        return null;
+      }
+      return trimmed;
+    } catch {
+      return fallbackPersistedId();
+    }
+  };
+
+  const writePersistedTargetId = (targetId: string | null): void => {
+    if (!browser) return;
+    const normalized = normalizeAgentId(targetId);
+    fallbackPersistedId.set(normalized);
+    try {
+      const store = browserStorage(document);
+      if (!store) {
+        usingFallback = true;
+        return;
+      }
+      if (normalized) {
+        store.setItem(ELEMENT_SHARE_TARGET_KEY, normalized);
+      } else {
+        store.removeItem(ELEMENT_SHARE_TARGET_KEY);
+      }
+      usingFallback = false;
+    } catch {
+      usingFallback = true;
+    }
+  };
 
   return {
     async listTargets(): Promise<readonly QitsElementShareTarget[]> {
@@ -186,10 +306,38 @@ function createElementShareHandler(): QitsElementShareHandler {
       return targets;
     },
 
-    preferredTargetId(): string | null {
+    persistedTargetId(): string | null {
+      return readPersistedTargetId();
+    },
+
+    setPersistedTargetId(targetId: string | null): void {
+      writePersistedTargetId(targetId);
+    },
+
+    preferredTargetId(targets?: readonly QitsElementShareTarget[]): string | null {
+      const activeIds = targets ? new Set(targets.map((target) => target.id)) : null;
+
+      let saved = readPersistedTargetId();
+      if (saved && activeIds && !activeIds.has(saved)) {
+        writePersistedTargetId(null);
+        saved = null;
+      }
+
       const live = activeAgentContext.liveAgentId();
-      if (live) return live;
-      return router ? agentIdFromRouteUrl(router.url) : null;
+      if (live && (!activeIds || activeIds.has(live))) {
+        return live;
+      }
+
+      if (saved) {
+        return saved;
+      }
+
+      const routeAgent = router ? agentIdFromRouteUrl(router.url) : null;
+      if (routeAgent && (!activeIds || activeIds.has(routeAgent))) {
+        return routeAgent;
+      }
+
+      return null;
     },
 
     async send(request: QitsElementShareRequest): Promise<QitsElementShareResult> {
