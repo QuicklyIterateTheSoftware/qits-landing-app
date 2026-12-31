@@ -1,0 +1,470 @@
+import { computed, signal, type Signal } from '@angular/core';
+import { WEB_SOCKET_OPEN } from '@qits/angular';
+import { agentAudioSocketUrl } from './agent-proxy';
+import {
+  AgentAudioError,
+  type AgentAudioEngine,
+  type AgentAudioEngineFactory,
+} from './agent-audio-engine';
+import {
+  AUDIO_FRAME_CLOSE,
+  AUDIO_FRAME_DATA,
+  AUDIO_FRAME_OPEN,
+  AUDIO_FRAME_RESET,
+  AUDIO_MAX_CONCURRENT_STREAMS,
+  decodeOuterFrame,
+  encodeMicwireErr,
+  encodeMicwireOk,
+  encodeOuterDataChunks,
+  encodeOuterReset,
+  matchesMicwirePrefix,
+  MicwireSpeakerParser,
+} from './audio-bridge-protocol';
+import type { AudioWebSocketFactory, AudioWebSocketLike } from './audio-socket';
+
+export type VoiceBridgeState = 'idle' | 'requesting-mic' | 'connecting' | 'live' | 'error';
+
+/** Delay after `OPEN(streamID)` before classifying a silent stream as microphone capture. */
+export const MIC_CLASSIFICATION_DELAY_MS = 150;
+
+/** Wait after entering `live` before hinting that `/voice live` may not have reached the prompt. */
+export const NO_OPEN_HINT_DELAY_MS = 5_000;
+
+export const SUPERSEDED_ERROR = 'Voice audio was taken over by another session.';
+export const NO_OPEN_HINT =
+  'Waiting for Antigravity audio… If a menu or compose box is open, close it or run /voice live.';
+
+interface StreamEntry {
+  mode: 'pending' | 'mic' | 'speaker';
+  timer: ReturnType<typeof setTimeout> | null;
+  probeBuffer: Uint8Array;
+  parser: MicwireSpeakerParser | null;
+  sampleRate: number;
+}
+
+export interface VoiceBridgeStartOptions {
+  readonly workspacesOrigin: string;
+  readonly agentId: string;
+  readonly sendTerminalInput: (data: string) => void;
+}
+
+export interface VoiceBridgeStopOptions {
+  readonly sendStopCommand?: boolean;
+}
+
+/**
+ * Browser-side multiplexed audio bridge and Voice Live session state machine (qits-6046).
+ *
+ * Bridges {@link AgentAudioEngine} (browser mic + Web Audio speaker) to
+ * `WS /workspaces/agent/{agentId}/audio` (`qits-6044`) using the outer 5-byte big-endian
+ * multiplexed framing and inner Antigravity `micwire` (`JETSKI-AUDIO/1`) speaker/mic protocols.
+ */
+export class AgentVoiceBridge {
+  private readonly _state = signal<VoiceBridgeState>('idle');
+  private readonly _error = signal<string | null>(null);
+  private readonly _hint = signal<string | null>(null);
+
+  readonly state: Signal<VoiceBridgeState> = this._state.asReadonly();
+  readonly error: Signal<string | null> = this._error.asReadonly();
+  readonly hint: Signal<string | null> = this._hint.asReadonly();
+  readonly active = computed(
+    () =>
+      this._state() === 'requesting-mic' ||
+      this._state() === 'connecting' ||
+      this._state() === 'live',
+  );
+  readonly live = computed(() => this._state() === 'live');
+
+  private sessionGen = 0;
+  private engine: AgentAudioEngine | null = null;
+  private ws: AudioWebSocketLike | null = null;
+  private sendTerminalInput: ((data: string) => void) | null = null;
+  private readonly streams = new Map<number, StreamEntry>();
+  private noOpenTimer: ReturnType<typeof setTimeout> | null = null;
+  private sawOpen = false;
+  private sawSocketError = false;
+  private messageQueue: Promise<void> = Promise.resolve();
+
+  constructor(
+    private readonly openAudioSocket: AudioWebSocketFactory,
+    private readonly createAudioEngine: AgentAudioEngineFactory,
+  ) {}
+
+  /**
+   * Starts Voice Live: synchronously unlocks `AudioContext` inside the user click gesture,
+   * requests microphone capture, opens `/workspaces/agent/{agentId}/audio`, and sends
+   * `/voice live\r` once connected.
+   */
+  async start(options: VoiceBridgeStartOptions): Promise<void> {
+    if (this.active()) return;
+
+    const gen = ++this.sessionGen;
+    this._error.set(null);
+    this._hint.set(null);
+    this.sawOpen = false;
+    this.sawSocketError = false;
+    this.sendTerminalInput = options.sendTerminalInput;
+
+    const engine = this.createAudioEngine();
+    this.engine = engine;
+    try {
+      // Unlock/resume AudioContext synchronously within the click gesture.
+      engine.unlock();
+    } catch (error) {
+      this.cleanupResources();
+      this.fail(gen, errorMessage(error, 'Voice Live is not supported in this browser.'));
+      return;
+    }
+
+    this._state.set('requesting-mic');
+    try {
+      await engine.startCapture((pcmChunk) => this.handleMicChunk(gen, pcmChunk));
+    } catch (error) {
+      if (gen !== this.sessionGen) {
+        engine.dispose();
+        return;
+      }
+      this.cleanupResources();
+      this.fail(gen, errorMessage(error, 'Could not start microphone capture.'));
+      return;
+    }
+
+    if (gen !== this.sessionGen) {
+      engine.dispose();
+      return;
+    }
+
+    this._state.set('connecting');
+    const url = agentAudioSocketUrl(options.workspacesOrigin, options.agentId);
+    let socket: AudioWebSocketLike;
+    try {
+      socket = this.openAudioSocket(url);
+      socket.binaryType = 'arraybuffer';
+    } catch (error) {
+      this.cleanupResources();
+      this.fail(gen, errorMessage(error, 'Could not open voice audio connection.'));
+      return;
+    }
+
+    this.ws = socket;
+    socket.onopen = () => {
+      if (gen !== this.sessionGen) {
+        try {
+          socket.close(1000, 'stale');
+        } catch {
+          // Ignore stale close error.
+        }
+        return;
+      }
+      this._state.set('live');
+      try {
+        this.sendTerminalInput?.('/voice live\r');
+      } catch {
+        // Best-effort terminal input.
+      }
+      this.noOpenTimer = setTimeout(() => {
+        this.noOpenTimer = null;
+        if (gen === this.sessionGen && this._state() === 'live' && !this.sawOpen) {
+          this._hint.set(NO_OPEN_HINT);
+        }
+      }, NO_OPEN_HINT_DELAY_MS);
+    };
+
+    socket.onmessage = (event) => {
+      if (gen !== this.sessionGen) return;
+      const data = event.data;
+      if (data instanceof ArrayBuffer) {
+        this.handleBinaryFrame(gen, new Uint8Array(data));
+      } else if (data instanceof Uint8Array) {
+        this.handleBinaryFrame(gen, data);
+      } else if (typeof Blob !== 'undefined' && data instanceof Blob) {
+        this.messageQueue = this.messageQueue.then(async () => {
+          if (gen !== this.sessionGen) return;
+          const buf = await data.arrayBuffer();
+          if (gen !== this.sessionGen) return;
+          this.handleBinaryFrame(gen, new Uint8Array(buf));
+        });
+      }
+    };
+
+    socket.onerror = () => {
+      if (gen !== this.sessionGen) return;
+      this.sawSocketError = true;
+    };
+
+    socket.onclose = (event) => {
+      if (gen !== this.sessionGen) return;
+      const previousState = this._state();
+      const hadError = this.sawSocketError;
+      this.sessionGen++;
+      this.cleanupResources();
+
+      if (event.code === 1000 && event.reason === 'superseded') {
+        this._error.set(SUPERSEDED_ERROR);
+        this._state.set('error');
+        return;
+      }
+      if (previousState === 'connecting') {
+        this._error.set('Could not connect voice audio for this agent.');
+        this._state.set('error');
+        return;
+      }
+      if (event.code === 1000 && !hadError) {
+        this._error.set(null);
+        this._state.set('idle');
+        return;
+      }
+      this._error.set('Voice audio connection closed unexpectedly.');
+      this._state.set('error');
+    };
+  }
+
+  /**
+   * Stops Voice Live, releasing microphone tracks, speaker playback, AudioContext, and closing
+   * the audio bridge WebSocket. When `sendStopCommand` is true and the bridge is live, emits
+   * `/voice stop\r` to the terminal before closing.
+   */
+  stop(options?: VoiceBridgeStopOptions): void {
+    const shouldSendStop =
+      Boolean(options?.sendStopCommand) &&
+      this._state() === 'live' &&
+      this.sendTerminalInput !== null;
+    const send = this.sendTerminalInput;
+
+    this.sessionGen++;
+    if (shouldSendStop && send) {
+      try {
+        send('/voice stop\r');
+      } catch {
+        // Best-effort stop command; closing the audio socket aborts container streams regardless.
+      }
+    }
+    this.cleanupResources();
+    this._error.set(null);
+    this._hint.set(null);
+    this._state.set('idle');
+  }
+
+  private handleMicChunk(gen: number, pcmChunk: Uint8Array): void {
+    if (gen !== this.sessionGen || !this.ws || this.ws.readyState !== WEB_SOCKET_OPEN) return;
+    if (pcmChunk.byteLength === 0) return;
+    for (const [streamId, stream] of this.streams) {
+      if (stream.mode !== 'mic') continue;
+      for (const frame of encodeOuterDataChunks(streamId, pcmChunk)) {
+        this.sendSocketFrame(frame);
+      }
+    }
+  }
+
+  private handleBinaryFrame(gen: number, raw: Uint8Array): void {
+    if (gen !== this.sessionGen) return;
+    const frame = decodeOuterFrame(raw);
+    if (!frame) return;
+
+    switch (frame.kind) {
+      case AUDIO_FRAME_OPEN:
+        this.onStreamOpen(gen, frame.streamId);
+        break;
+      case AUDIO_FRAME_DATA:
+        this.onStreamData(frame.streamId, frame.payload);
+        break;
+      case AUDIO_FRAME_CLOSE:
+        this.removeStream(frame.streamId, false);
+        break;
+      case AUDIO_FRAME_RESET:
+        this.removeStream(frame.streamId, true);
+        break;
+    }
+  }
+
+  private onStreamOpen(gen: number, streamId: number): void {
+    this.sawOpen = true;
+    this.clearNoOpenTimer();
+    this._hint.set(null);
+
+    if (this.streams.has(streamId)) {
+      this.removeStream(streamId, false);
+    }
+    if (this.streams.size >= AUDIO_MAX_CONCURRENT_STREAMS) {
+      this.sendSocketFrame(encodeOuterReset(streamId, 'too many concurrent audio streams'));
+      return;
+    }
+
+    const entry: StreamEntry = {
+      mode: 'pending',
+      timer: null,
+      probeBuffer: new Uint8Array(0),
+      parser: null,
+      sampleRate: 24_000,
+    };
+    entry.timer = setTimeout(() => {
+      entry.timer = null;
+      if (gen !== this.sessionGen) return;
+      if (this.streams.get(streamId) === entry && entry.mode === 'pending') {
+        entry.mode = 'mic';
+      }
+    }, MIC_CLASSIFICATION_DELAY_MS);
+    this.streams.set(streamId, entry);
+  }
+
+  private onStreamData(streamId: number, payload: Uint8Array): void {
+    const entry = this.streams.get(streamId);
+    if (!entry || payload.byteLength === 0) return;
+
+    if (entry.mode === 'speaker') {
+      this.feedSpeaker(streamId, entry, payload);
+      return;
+    }
+
+    // Both `pending` and `mic` (jitter safety!) watch incoming bytes from `agy` for the
+    // `JETSKI-AUDIO/1 ` speaker hello line; `agy` never writes bytes on a microphone stream.
+    entry.probeBuffer = concatBytes(entry.probeBuffer, payload);
+    const match = matchesMicwirePrefix(entry.probeBuffer);
+    if (match === 'partial') {
+      if (entry.timer !== null) {
+        clearTimeout(entry.timer);
+        entry.timer = null;
+      }
+      return;
+    }
+    if (match === 'match') {
+      if (entry.timer !== null) {
+        clearTimeout(entry.timer);
+        entry.timer = null;
+      }
+      entry.mode = 'speaker';
+      entry.parser = new MicwireSpeakerParser();
+      const buffered = entry.probeBuffer;
+      entry.probeBuffer = new Uint8Array(0);
+      this.feedSpeaker(streamId, entry, buffered);
+      return;
+    }
+
+    // Unexpected non-micwire bytes from `agy`: abort this stream cleanly.
+    this.replyErrAndReset(streamId, 'invalid speaker hello');
+  }
+
+  private feedSpeaker(streamId: number, entry: StreamEntry, bytes: Uint8Array): void {
+    const parser = entry.parser;
+    if (!parser) return;
+    const events = parser.push(bytes);
+    for (const event of events) {
+      if (!this.streams.has(streamId)) return;
+      switch (event.type) {
+        case 'hello':
+          entry.sampleRate = event.rate;
+          this.sendStreamData(streamId, encodeMicwireOk());
+          break;
+        case 'audio':
+          try {
+            this.engine?.playPcm(event.samples, entry.sampleRate);
+          } catch (error) {
+            this.replyErrAndReset(streamId, errorMessage(error, 'playback error'));
+            return;
+          }
+          break;
+        case 'clear':
+          this.engine?.clearPlayback();
+          break;
+        case 'error':
+          this.replyErrAndReset(streamId, event.reason);
+          return;
+      }
+    }
+  }
+
+  private replyErrAndReset(streamId: number, reason: string): void {
+    this.sendStreamData(streamId, encodeMicwireErr(reason));
+    this.sendSocketFrame(encodeOuterReset(streamId, reason));
+    this.removeStream(streamId, true);
+  }
+
+  private sendStreamData(streamId: number, bytes: Uint8Array): void {
+    for (const frame of encodeOuterDataChunks(streamId, bytes)) {
+      this.sendSocketFrame(frame);
+    }
+  }
+
+  private sendSocketFrame(frame: Uint8Array<ArrayBuffer>): void {
+    const ws = this.ws;
+    if (!ws || ws.readyState !== WEB_SOCKET_OPEN) return;
+    try {
+      ws.send(frame);
+    } catch {
+      // Socket closed concurrently; onclose handles cleanup.
+    }
+  }
+
+  private removeStream(streamId: number, clearAudio: boolean): void {
+    const entry = this.streams.get(streamId);
+    if (!entry) return;
+    if (entry.timer !== null) {
+      clearTimeout(entry.timer);
+      entry.timer = null;
+    }
+    this.streams.delete(streamId);
+    if (clearAudio && entry.mode === 'speaker') {
+      this.engine?.clearPlayback();
+    }
+  }
+
+  private clearNoOpenTimer(): void {
+    if (this.noOpenTimer !== null) {
+      clearTimeout(this.noOpenTimer);
+      this.noOpenTimer = null;
+    }
+  }
+
+  private fail(gen: number, message: string): void {
+    if (gen !== this.sessionGen) return;
+    this._error.set(message);
+    this._hint.set(null);
+    this._state.set('error');
+  }
+
+  private cleanupResources(): void {
+    this.clearNoOpenTimer();
+    for (const entry of this.streams.values()) {
+      if (entry.timer !== null) {
+        clearTimeout(entry.timer);
+        entry.timer = null;
+      }
+    }
+    this.streams.clear();
+    this.sendTerminalInput = null;
+
+    if (this.ws) {
+      const socket = this.ws;
+      this.ws = null;
+      socket.onopen = null;
+      socket.onmessage = null;
+      socket.onerror = null;
+      socket.onclose = null;
+      try {
+        socket.close(1000, 'stopped');
+      } catch {
+        // Ignore close errors during teardown.
+      }
+    }
+
+    if (this.engine) {
+      const engine = this.engine;
+      this.engine = null;
+      engine.dispose();
+    }
+  }
+}
+
+function concatBytes(a: Uint8Array, b: Uint8Array): Uint8Array {
+  if (a.byteLength === 0) return b.slice();
+  const out = new Uint8Array(a.byteLength + b.byteLength);
+  out.set(a, 0);
+  out.set(b, a.byteLength);
+  return out;
+}
+
+function errorMessage(error: unknown, fallback: string): string {
+  if (error instanceof AgentAudioError && error.message) return error.message;
+  if (error instanceof Error && error.message.trim()) return error.message.trim();
+  return fallback;
+}

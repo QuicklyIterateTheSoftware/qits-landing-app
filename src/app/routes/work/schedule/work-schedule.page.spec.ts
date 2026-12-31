@@ -39,11 +39,15 @@ describe('WorkSchedulePage', () => {
 
   afterEach(() => http.verify());
 
-  /** The page with `state`'s work and every criteria read answered. */
-  async function shown(state = WORK) {
+  /** The page with `state`'s work (optionally transformed) and every criteria read answered. */
+  async function shown(
+    state = WORK,
+    transform: (entities: Record<string, unknown>[]) => Record<string, unknown>[] = (e) => e,
+  ) {
     const list = goldenMaster('a project exists', 'listProjects');
     const project = list.entries[0].project;
-    const work = goldenMaster(state, 'listProjectWork');
+    const raw = goldenMaster(state, 'listProjectWork');
+    const work = { ...raw, entities: transform(raw.entities) };
     const harness = await RouterTestingHarness.create();
     const navigated = harness.navigateByUrl(`/work/schedule?project=${project.slug}`);
     await settle();
@@ -102,17 +106,45 @@ describe('WorkSchedulePage', () => {
     expect(titles('schedule-scheduled')).toEqual(['Ready for dev epic', 'Ready for dev ticket']);
     expect(byTitle('Refined epic').textContent).toContain('It does what it says.');
     expect(byTitle('Ready for dev ticket').textContent).toContain('It does what it says.');
-    // Started tickets nobody holds wait here too, each with its status (qits-5519).
+    // Started epics and tickets nobody holds wait here too, each with its status (qits-5519, qits-6079).
     expect(titles('schedule-unheld')).toEqual([
+      'Implementing epic',
       'Implementing ticket',
+      'Implemented epic',
       'Implemented ticket',
+      'Verifying epic',
       'Verifying ticket',
+      'Started epic',
     ]);
     expect(byTitle('Verifying ticket').querySelector('ui-tag')?.textContent).toContain('verifying');
+    expect(byTitle('Implementing epic').querySelector('ui-tag')?.textContent).toContain(
+      'implementing',
+    );
     // Nothing ticked yet: nothing to send.
     expect(scheduleButton().disabled).toBe(true);
     // A feature or a task is never listed on its own: the started epic's pieces are not here.
     expect(byTitle('Started feature')).toBeUndefined();
+  });
+
+  it('excludes assigned REFINED, READY_FOR_DEV, and started epics and tickets from all Schedule lists (qits-6079)', async () => {
+    const heldTitles = new Set([
+      'Refined epic',
+      'Ready for dev ticket',
+      'Implementing epic',
+      'Implementing ticket',
+    ]);
+    const { titles } = await shown(WORK, (entities) =>
+      entities.map((e) => (heldTitles.has(String(e['title'])) ? { ...e, assignee: 'dana' } : e)),
+    );
+    expect(titles('schedule-to-schedule')).toEqual(['Refined ticket']);
+    expect(titles('schedule-scheduled')).toEqual(['Ready for dev epic']);
+    expect(titles('schedule-unheld')).toEqual([
+      'Implemented epic',
+      'Implemented ticket',
+      'Verifying epic',
+      'Verifying ticket',
+      'Started epic',
+    ]);
   });
 
   it('schedules the ticked items, each on its own, and shows a refusal verbatim', async () => {

@@ -21,7 +21,7 @@ import { InProgressViewStore, type InProgressView } from '$core/work/in-progress
 import { SelectedWork } from '$core/work/selected-work';
 import { WrapperClosings } from '$core/work/wrapper-closings';
 import { WORK_SOURCE } from '$core/work/work-marks';
-import { WORK_TABS } from '$core/work/work-tabs';
+import { drawnOn, WORK_TABS } from '$core/work/work-tabs';
 import { WorkspaceActivity } from '$core/workspaces/workspace-activity';
 import { AssigneeToggles } from '$patterns/work/assignee-toggles/assignee-toggles';
 import { NewWorkItem } from '$patterns/work/new-work-item/new-work-item';
@@ -195,8 +195,12 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
         <app-project-filter />
         <app-new-work-item class="ml-auto" />
       </div>
-      <div class="mx-auto max-w-[72rem] px-6 pt-3" [class.hidden]="!filterable()" data-assigned-to>
-        <app-assignee-toggles [tab]="current()" />
+      <div
+        class="mx-auto max-w-[72rem] px-6 pt-3"
+        [class.hidden]="!showAssigneeFilter()"
+        data-assigned-to
+      >
+        <app-assignee-toggles [tab]="current()" [options]="assigneeOptions()" />
       </div>
       <!-- A project that does not exist has no list: the filter says so. -->
       <div [class.hidden]="scope.unknown().length">
@@ -247,6 +251,7 @@ export class WorkLayout {
   protected readonly views = inject(InProgressViewStore);
 
   private readonly assignees = inject(AssigneeFilter);
+  private readonly workspaces = inject(WorkspaceActivity);
 
   protected readonly scope = inject(ProjectScope);
   private readonly route = inject(ActivatedRoute);
@@ -282,7 +287,7 @@ export class WorkLayout {
    */
   protected readonly tabs = computed(() => {
     const all = this.work.graph();
-    const graph = this.filterable() ? this.assignees.graph() : all;
+    const graph = this.showAssigneeFilter() ? this.assignees.graph() : all;
     const holdsClosed = this.work.holdsClosed();
     return WORK_TABS.flatMap((tab) => {
       const exit = this.exits[tab.segment];
@@ -327,6 +332,23 @@ export class WorkLayout {
     return segment !== 'orphaned' && WORK_TABS.some((tab) => tab.segment === segment);
   });
 
+  /** The distinct assignee options on the open tab (from unfiltered work, so selection never hides options). */
+  protected readonly assigneeOptions = computed(() =>
+    this.filterable()
+      ? this.assignees.optionsAmong(
+          drawnOn(this.current(), this.work.graph(), {
+            epicBoards: this.views.view() === 'epics',
+            agentItems: this.workspaces.agentSet(),
+          }),
+        )
+      : [],
+  );
+
+  /** Whether the Assigned to bar is shown and applied: only when the open tab has >= 2 options (qits-6079). */
+  protected readonly showAssigneeFilter = computed(
+    () => this.filterable() && this.assigneeOptions().length > 1,
+  );
+
   private readonly pinned = viewChild.required<ElementRef<HTMLElement>>('pinned');
 
   /** The pinned tabs' height in px, kept current while it changes (0 on the server). */
@@ -343,13 +365,12 @@ export class WorkLayout {
       destroy.onDestroy(() => observer.disconnect());
     });
     this.work.followTransitions(destroy);
-    this.assignees.follow(destroy, this.filterable);
+    this.assignees.follow(destroy, this.filterable, this.showAssigneeFilter);
     inject(WrapperClosings).follow(destroy);
     // In the browser only, as the work: the server render holds no token to send.
     if (isPlatformBrowser(inject(PLATFORM_ID))) {
-      const workspaces = inject(WorkspaceActivity);
-      workspaces.wantOpen();
-      workspaces.follow(destroy);
+      this.workspaces.wantOpen();
+      this.workspaces.follow(destroy);
     }
   }
 

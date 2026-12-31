@@ -92,6 +92,22 @@ describe('SystemBackupsPage (screenshots)', () => {
     },
   );
 
+  it('stretches all four summary stat tiles to equal height at desktop width', async () => {
+    const { opened } = await render();
+    const stats = Array.from(opened.page.querySelectorAll<HTMLElement>('ui-stat'));
+    expect(stats).toHaveLength(4);
+    const dls = stats.map((stat) => stat.querySelector<HTMLElement>('dl')!.getBoundingClientRect());
+    const dts = stats.map((stat) => stat.querySelector<HTMLElement>('dt')!.getBoundingClientRect());
+    const dds = stats.map((stat) => stat.querySelector<HTMLElement>('dd')!.getBoundingClientRect());
+
+    expect(dls[0].height).toBeGreaterThan(0);
+    for (let i = 0; i < stats.length; i++) {
+      expect(dls[i].height).toBeCloseTo(dls[0].height, 1);
+      expect(dts[i].top).toBeCloseTo(dls[i].top, 1);
+      expect(dds[i].top).toBeCloseTo(dts[i].bottom, 1);
+    }
+  });
+
   it.each(['loading', 'unavailable'])(
     'marks the page as loading, then says backups could not be read, with Retry (%s)',
     async (picture) => {

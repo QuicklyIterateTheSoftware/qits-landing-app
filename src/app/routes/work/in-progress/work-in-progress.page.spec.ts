@@ -57,15 +57,21 @@ describe('WorkInProgressPage', () => {
     return { agents: ids.map((entityId) => ({ ...agent, entityId })) };
   }
 
-  async function shown(titles: string[]) {
+  const DEV_STATUSES = new Set(['READY_FOR_DEV', 'IMPLEMENTING', 'IMPLEMENTED', 'VERIFYING']);
+
+  async function shown(
+    titles: string[],
+    assign: (e: { archetype: string; status: string; title: string }) => boolean = (e) =>
+      (e.archetype === 'EPIC' || e.archetype === 'TICKET') && DEV_STATUSES.has(e.status),
+  ) {
     const list = goldenMaster('a project exists', 'listProjects');
     const project = list.entries[0].project;
     const recorded = goldenMaster(WORK, 'listProjectWork');
-    // Somebody holds each ticket: one nobody holds is on the Schedule tab (qits-5519).
+    // Dev-status epics and tickets are held by default so they appear on the board (qits-6079).
     const work = {
       ...recorded,
-      entities: recorded.entities.map((e: { archetype: string }) =>
-        e.archetype === 'TICKET' ? { ...e, assignee: 'dana.weber' } : e,
+      entities: recorded.entities.map((e: { archetype: string; status: string; title: string }) =>
+        assign(e) ? { ...e, assignee: 'dana.weber' } : e,
       ),
     };
     const harness = await RouterTestingHarness.create();
@@ -142,7 +148,7 @@ describe('WorkInProgressPage', () => {
       'Verified ticket',
       'Dropped epic',
     ]);
-    const before = section(element, 'Agents on earlier work');
+    const before = section(element, 'Before dev');
     const after = section(element, 'Agents on later work');
     expect(before.className).not.toContain('hidden');
     expect(after.className).not.toContain('hidden');
@@ -159,6 +165,32 @@ describe('WorkInProgressPage', () => {
     expect(board.textContent?.match(/Implementing ticket/g)).toHaveLength(1);
     expect(before.textContent).not.toContain('Implementing ticket');
     expect(after.textContent).not.toContain('Implementing ticket');
+  });
+
+  it('shows assigned REPORTED and REFINED items in Before dev with status tags, deduplicated with active agents, and hides empty phone Nothing here (qits-6079)', async () => {
+    // Only Reported epic and Refined ticket are assigned (no dev-status items assigned); an active
+    // agent is also on Refined ticket and unassigned Reported ticket.
+    const element = await shown(
+      ['Refined ticket', 'Reported ticket'],
+      (e) => e.title === 'Reported epic' || e.title === 'Refined ticket',
+    );
+    const before = section(element, 'Before dev');
+    expect(before.className).not.toContain('hidden');
+    expect(before.textContent).toContain('Reported epic');
+    expect(before.textContent).toContain('Reported ticket');
+    // Deduplicated: Refined ticket is both assigned and has an active agent, rendered once.
+    expect(before.textContent?.match(/Refined ticket/g)).toHaveLength(1);
+    expect([...before.querySelectorAll('ui-tag')].map((t) => t.textContent?.trim())).toEqual(
+      expect.arrayContaining(['reported', 'refined']),
+    );
+    // Unassigned Implementing epic stays off In Progress (no epic board, not in Kanban).
+    expect(epicBoards(element)).toEqual([]);
+    expect(element.querySelector('app-kanban-board')?.textContent).not.toContain(
+      'Implementing epic',
+    );
+    // On phone, the empty dev-board stacked list is hidden so "Nothing here" is not shown beneath Before dev.
+    const [stacked] = stackedList(element);
+    expect(stacked.parentElement!.className).toBe('hidden');
   });
 
   // qits-2051: by default each epic on the board has its own epic board, its whole subtree, and the
@@ -247,9 +279,9 @@ describe('WorkInProgressPage', () => {
     );
   });
 
-  it('shows no agent section when no agent is on this project’s work', async () => {
+  it('shows no pre-dev or later section when nothing is before or after dev', async () => {
     const element = await shown([]);
-    expect(section(element, 'Agents on earlier work').className).toContain('hidden');
+    expect(section(element, 'Before dev').className).toContain('hidden');
     expect(section(element, 'Agents on later work').className).toContain('hidden');
   });
 });

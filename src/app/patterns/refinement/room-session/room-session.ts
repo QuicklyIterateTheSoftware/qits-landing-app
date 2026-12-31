@@ -5,6 +5,7 @@ import {
   computed,
   DestroyRef,
   effect,
+  ElementRef,
   inject,
   input,
   output,
@@ -30,12 +31,14 @@ import {
   wantsSession,
 } from '$core/refinement/refinement-room';
 import { workWriteRunRefusal } from '$core/work/work-writes';
+import { useAgentHarness } from '$core/workspaces/agent-harnesses';
 import { useAgentTui } from '$core/workspaces/agent-tui';
 import {
   EMPTY_TERMINAL_FRAMES,
   TerminalSocket,
   type TerminalLink,
 } from '$core/workspaces/terminal-socket';
+import { VoiceLiveButton } from '$patterns/agents/voice-live-button/voice-live-button';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { Chip } from '$ui/components/chip/chip';
@@ -77,7 +80,7 @@ type SessionWrite = 'start' | 'stop' | 'discard';
 @Component({
   selector: 'app-room-session',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, Chip, QitsEntity, QitsField, TerminalScreen],
+  imports: [ActionButton, Chip, QitsEntity, QitsField, TerminalScreen, VoiceLiveButton],
   host: { class: 'block' },
   template: `
     <section class="flex flex-col gap-4" aria-label="Session">
@@ -142,6 +145,13 @@ type SessionWrite = 'start' | 'stop' | 'discard';
                 Try to attach again
               </button>
             }
+            <app-voice-live-button
+              [agentId]="tui.activeAgentId()"
+              [harness]="activeHarness()"
+              [socket]="socket()"
+              [attached]="link() === 'open'"
+              (focusTerminal)="focusTerminal()"
+            />
           }
           @if (tui.pasteError(); as failure) {
             <span class="paste-failure text-sm text-danger" role="status">{{ failure }}</span>
@@ -181,6 +191,7 @@ export class RoomSession {
   private readonly origins = inject(PlatformOrigins);
   private readonly openSocket = inject(WEB_SOCKET);
   private readonly document = inject(DOCUMENT);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly ensuring = qitsMutation(ENSURE_REFINEMENT);
   private readonly stopping = qitsMutation(STOP_REFINEMENT);
@@ -262,6 +273,9 @@ export class RoomSession {
     socket: () => this.socket(),
     initialAgentId: () => this.room().agentId ?? null,
   });
+  protected readonly activeHarness = useAgentHarness({
+    activeAgentId: () => (this.socket() ? this.tui.activeAgentId() : null),
+  });
   protected readonly frames = computed(() => this.socket()?.frames() ?? EMPTY_TERMINAL_FRAMES);
   protected readonly link = computed<TerminalLink>(() => this.socket()?.status() ?? 'connecting');
   protected readonly linkLabel = computed(() => LINK_LABELS[this.link()]);
@@ -276,6 +290,12 @@ export class RoomSession {
       untracked(() => this.attach(at));
     });
     inject(DestroyRef).onDestroy(() => this.detach());
+  }
+
+  protected focusTerminal(): void {
+    this.host.nativeElement
+      .querySelector<HTMLTextAreaElement>('ui-terminal-screen textarea')
+      ?.focus();
   }
 
   private async pressDiscard(): Promise<void> {

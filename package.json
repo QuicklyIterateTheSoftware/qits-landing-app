@@ -1,6 +1,6 @@
 {
   "name": "qits-landing-app",
-  "version": "2026.1231.115408",
+  "version": "2026.1231.165503",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -66,7 +66,7 @@
     "@qits/idp-golden-masters": "2026.1228.175516",
     "@qits/maintenance-golden-masters": "2026.1224.41105",
     "@qits/observability-golden-masters": "2026.1230.114627",
-    "@qits/orchestrator-golden-masters": "2026.1231.113625",
+    "@qits/orchestrator-golden-masters": "2026.1231.120602",
     "@qits/projects-goservice-golden-masters": "2026.1231.11253",
     "@qits/release-golden-masters": "2026.1230.194939",
     "@qits/system-golden-masters": "2026.1231.950",

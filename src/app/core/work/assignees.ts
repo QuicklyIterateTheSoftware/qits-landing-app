@@ -42,6 +42,14 @@ export function assigneeOf(item: HeldItem | null | undefined): Assignee | null {
 }
 
 /**
+ * Whether anyone holds `item` (by name, or by type and id), matching `holderKey(entry) !== UNASSIGNED`
+ * so `WorkGraph` and `AssigneeFilter` agree on whether an item is assigned (qits-6079).
+ */
+export function hasAssignee(item: HeldItem | null | undefined): boolean {
+  return Boolean(item?.assignee?.trim() || (item?.assigneeType && item?.assigneeId));
+}
+
+/**
  * Whether `a` and `b` are the same holder: by id. Where one has no id, only two without one are the
  * same, by name.
  */

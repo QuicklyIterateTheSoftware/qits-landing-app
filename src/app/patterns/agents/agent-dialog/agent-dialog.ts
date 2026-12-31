@@ -45,6 +45,7 @@ import { NAMED_AGENTS, START_NAMED_AGENT } from '$core/named-agents/named-agents
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { WEB_SOCKET } from '$core/platform/web-socket';
 import { openedContext, type OpenedContextFields } from '$core/ui-builder/opened-context';
+import { useAgentHarness } from '$core/workspaces/agent-harnesses';
 import { useAgentTui } from '$core/workspaces/agent-tui';
 import {
   agentTerminalSocketUrl,
@@ -52,6 +53,7 @@ import {
   TerminalSocket,
   type TerminalLink,
 } from '$core/workspaces/terminal-socket';
+import { VoiceLiveButton } from '$patterns/agents/voice-live-button/voice-live-button';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 import { TerminalScreen } from '$ui/components/terminal-screen/terminal-screen';
 
@@ -124,7 +126,7 @@ interface ShownAgent {
 @Component({
   selector: 'app-agent-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, QitsEntity, QitsEntityList, QitsField, TerminalScreen],
+  imports: [Chip, QitsEntity, QitsEntityList, QitsField, TerminalScreen, VoiceLiveButton],
   host: { class: 'contents' },
   template: `
     <dialog
@@ -168,6 +170,13 @@ interface ShownAgent {
                 Try to attach again
               </button>
             }
+            <app-voice-live-button
+              [agentId]="tui.activeAgentId()"
+              [harness]="activeHarness()"
+              [socket]="socket()"
+              [attached]="link() === 'open'"
+              (focusTerminal)="focusTerminal()"
+            />
           }
           @if (startFailure(); as failure) {
             <span class="start-failure text-sm text-danger" role="status">{{ failure }}</span>
@@ -365,6 +374,9 @@ export class AgentDialog {
     socket: () => this.socket(),
     initialAgentId: () => this.shown()?.agentId ?? null,
   });
+  protected readonly activeHarness = useAgentHarness({
+    activeAgentId: () => (this.socket() ? this.tui.activeAgentId() : null),
+  });
   protected readonly frames = computed(() => this.socket()?.frames() ?? EMPTY_TERMINAL_FRAMES);
   protected readonly link = computed<TerminalLink>(() => this.socket()?.status() ?? 'connecting');
   protected readonly linkLabel = computed(() => LINK_LABELS[this.link()]);
@@ -479,6 +491,10 @@ export class AgentDialog {
     if (event.target === this.dialog().nativeElement) this.finish();
   }
 
+  protected focusTerminal(): void {
+    this.pane().nativeElement.querySelector('textarea')?.focus();
+  }
+
   /**
    * Pastes the opened-context block into the agent's input, bracketed so it is not sent, its
    * control characters dropped (`bracketedPaste`): parts of it come from the URL.
@@ -489,7 +505,7 @@ export class AgentDialog {
     if (!context || !socket || this.link() !== 'open' || this.contextLoading()) return;
     socket.send(bracketedPaste(openedContext(context)));
     // Back to the terminal (xterm's input), so the person types on after the paste.
-    this.pane().nativeElement.querySelector('textarea')?.focus();
+    this.focusTerminal();
   }
 
   /** Starts the agent once, on open; the list is read once this is over, either way. */
