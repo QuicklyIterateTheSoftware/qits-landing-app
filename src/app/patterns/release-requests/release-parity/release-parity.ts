@@ -1,14 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { readAddressOf } from '$core/release-requests/release-request-writes';
-import {
-  exit,
-  outcomes,
-  QitsEntity,
-  QitsEntityList,
-  QitsExit,
-  QitsField,
-  qitsResource,
-} from '@qits/angular';
+import { QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
 import { entriesInOrder, introducingTickets, isUnmatched, parityKey } from '$core/release/parity';
 import type { ClosedEntry, ParityReport, ReportEntry } from '$core/release/parity.consumes';
 import { RELEASE_REQUEST_REPORTS } from '$core/release/parity.operations';
@@ -18,6 +10,7 @@ import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
+import { QitsWorkRef } from '$ui/components/work-refs/work-ref';
 
 /** A part of the report the tab lists: the delta's two halves, then every entry. */
 interface Section {
@@ -36,7 +29,7 @@ interface Section {
  * delta: what this fold adds (`added`) and what it closes (`closed`, with what the entry is now),
  * and every entry: the operation (provider and operationId), the app that makes it, its status
  * (unmatched, or ignored with the reason) and the commit and ticket that introduced it, each ticket
- * opening its work item (`open-parity-work`). A fold without a report (`parity: null`: it ran
+ * opening its work item (`open-work-ref:opened` via `<qits-work-ref lazy>`). A fold without a report (`parity: null`: it ran
  * before release-tools printed one, or its parity step has not run yet) says so.
  *
  * The read follows the request: its params read the fold and the last change, so an event that
@@ -48,7 +41,16 @@ interface Section {
 @Component({
   selector: 'app-release-parity',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, EmptyText, LoadFailure, QitsEntity, QitsEntityList, QitsExit, QitsField, Spinner],
+  imports: [
+    Chip,
+    EmptyText,
+    LoadFailure,
+    QitsEntity,
+    QitsEntityList,
+    QitsField,
+    QitsWorkRef,
+    Spinner,
+  ],
   host: { class: 'block' },
   template: `
     <section
@@ -143,12 +145,7 @@ interface Section {
                         entry.introduction?.shortSha
                       }}</span>
                       @for (ticket of tickets(entry); track ticket) {
-                        <a
-                          class="font-mono text-accent no-underline hover:underline"
-                          [qitsExit]="work.item"
-                          [exitParams]="{ id: ticket }"
-                          >{{ ticket }}</a
-                        >
+                        <qits-work-ref lazy class="font-mono text-accent" [qualifiedId]="ticket" />
                       }
                     </span>
                   </li>
@@ -220,11 +217,6 @@ export class ReleaseParity {
   protected nowOf(entry: ReportEntry): string | undefined {
     return this.closedNow().get(parityKey(entry));
   }
-
-  /** A ticket of an entry: its work item. */
-  protected readonly work = outcomes('open-parity-work', {
-    item: exit('work/detail/:id'),
-  });
 
   protected readonly marks = MARKS;
   protected readonly unmatched = isUnmatched;

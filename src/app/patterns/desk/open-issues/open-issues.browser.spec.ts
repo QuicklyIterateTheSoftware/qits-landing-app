@@ -12,8 +12,7 @@ import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
-import { provideQitsWorkBriefs } from '$core/work/work-briefs';
-import { testWorkLink } from '../../../../testing/work-link';
+import { provideQitsWorkBriefs, workLink } from '$core/work/work-briefs';
 import { OpenIssues } from './open-issues';
 
 /** The generated client builds its request after a few awaits; let them run. */
@@ -28,8 +27,8 @@ const OPEN_ISSUE = 'a project with an open issue';
  * `app-issue-description`) is that of "a project with an open issue" (qits-2039), whose description
  * shows below its title; the second's is recorded nowhere and fails, which draws none.
  *
- * An issue's id is a declared exit (`open-open-issue` `issue`, epic qits-2000), shown by
- * `open-issue` and followed once, to a stub of the issue's page.
+ * An issue's id opens its page via `<qits-work-ref lazy>` (`open-work-ref:opened`, epic qits-2000),
+ * shown by `open-issue` and followed once, to a stub of the issue's page.
  */
 describe('OpenIssues (screenshots)', () => {
   let http: HttpTestingController;
@@ -42,9 +41,8 @@ describe('OpenIssues (screenshots)', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
         provideTestPlatformOrigins(),
-        // Work references in the issues: no briefs, links to the bare path. The library's defaults
-        // need platform origins, which this app does not provide.
-        testWorkLink,
+        // Work references in the issues: no briefs, app's work link (`open-work-ref:opened`).
+        workLink,
         provideQitsWorkBriefs(async () => []),
         // No live stream in a screenshot: the real DomainEvents, on a stream that never connects.
         {
@@ -105,18 +103,21 @@ describe('OpenIssues (screenshots)', () => {
     return { locator, issue };
   }
 
-  it('lists an open issue, its id linking its page', async () => {
+  it('lists an open issue, its id opening a work-ref popover', async () => {
     const { locator, issue } = await shown();
     await expect
-      .element(locator.getByRole('link', { name: issue.qualifiedId, exact: true }))
+      .element(locator.getByRole('button', { name: issue.qualifiedId, exact: true }))
       .toBeVisible();
     await commands.parkPointer();
     await expect.element(locator).toMatchScreenshot('open-issue', { kind: 'DATA' });
   });
 
-  it('open-open-issue issue: an issue’s id opens its page', async () => {
+  it('open-work-ref opened: an issue’s id opens its page via the popover', async () => {
     const { locator, issue } = await shown();
-    await userEvent.click(locator.getByRole('link', { name: issue.qualifiedId, exact: true }));
+    await userEvent.click(locator.getByRole('button', { name: issue.qualifiedId, exact: true }));
+    await userEvent.click(
+      locator.getByRole('tooltip').getByRole('link', { name: issue.qualifiedId, exact: true }),
+    );
     await settle();
     // The URL names a project now, so the list the texts' references are checked against is read.
     http
@@ -124,7 +125,7 @@ describe('OpenIssues (screenshots)', () => {
       .flush(await goldenMaster('a project exists', 'listProjects'));
     expect(TestBed.inject(Router).url).toBe(`/work/detail/${issue.qualifiedId}`);
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
-      'open-open-issue:issue',
+      'open-work-ref:opened',
     ]);
   });
 

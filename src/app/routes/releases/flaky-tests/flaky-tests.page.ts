@@ -24,6 +24,7 @@ import type { Action } from '$ui/components/action-button/action';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
+import { QitsWorkRef } from '$ui/components/work-refs/work-ref';
 
 /**
  * The flaky tests of all projects, or of those "Project" (`app-project-filter`, qits-5892) chooses, at `/releases/flaky-tests` (qits-4741): every test that
@@ -47,6 +48,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
     QitsEntityList,
     QitsExit,
     QitsField,
+    QitsWorkRef,
     Spinner,
   ],
   host: { class: 'block' },
@@ -109,14 +111,13 @@ import { Spinner } from '$ui/components/spinner/spinner';
                       >
                       @if (test.ticket; as ticket) {
                         <span>ticket</span>
-                        <a
-                          class="font-mono text-accent no-underline hover:underline"
-                          [qitsExit]="work.item"
-                          [exitParams]="{ id: ticket }"
+                        <qits-work-ref
+                          lazy
+                          class="font-mono text-accent"
+                          [qualifiedId]="ticket"
                           [fieldOf]="test"
                           qitsField="ticket"
-                          >{{ ticket }}</a
-                        >
+                        />
                       } @else {
                         <span data-no-ticket>ticket not filed yet</span>
                       }
@@ -174,9 +175,8 @@ export class FlakyTestsPage {
       (this.flaky.hasValue() ? this.flaky.value()?.tests : undefined) ?? [],
   );
 
-  /** A flaky test's ticket, or the request it failed in last. */
+  /** The request a flaky test failed in last. Tickets open through `<qits-work-ref lazy>` (`open-work-ref:opened`). */
   protected readonly work = outcomes('open-flaky-test-work', {
-    item: exit('work/detail/:id'),
     request: exit('releases/requests/:requestId'),
   });
 

@@ -104,7 +104,7 @@ describe('BranchBoxesView with work references (browser)', () => {
 
   it('opens the brief on hover: the id, its status, when it changed, its title', async () => {
     const { view, ref, panel } = await render();
-    await expect.element(panel).not.toBeVisible();
+    await expect.element(panel).not.toBeInTheDocument();
     await userEvent.hover(ref);
     await expect.element(panel).toBeVisible();
     const tooltip = view.getByRole('tooltip');
@@ -126,7 +126,7 @@ describe('BranchBoxesView with work references (browser)', () => {
 
     // A second tap on the id closes it, and follows nothing either.
     await tap(ref.element());
-    await expect.element(panel).not.toBeVisible();
+    await expect.element(panel).not.toBeInTheDocument();
     expect(location.hash).toBe('');
     expect(fixture.componentInstance.toggled).toEqual([]);
 
@@ -134,7 +134,7 @@ describe('BranchBoxesView with work references (browser)', () => {
     await tap(ref.element());
     await expect.element(panel).toBeVisible();
     await tap(document.querySelector('#outside')!);
-    await expect.element(panel).not.toBeVisible();
+    await expect.element(panel).not.toBeInTheDocument();
     expect(location.hash).toBe('');
   });
 });

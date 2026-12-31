@@ -23,7 +23,6 @@ import {
   QitsTriggers,
   stay,
 } from '@qits/angular';
-import { QITS_WORK_LINK, type QitsWorkExitLink } from '$core/work/work-briefs';
 import { map } from 'rxjs';
 import { loadState } from '$core/resources/load-state';
 import { explainToggleRefusal, toggleRefusalOf } from '$core/toggles/toggle-refusals';
@@ -49,6 +48,7 @@ import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { QitsWorkRef } from '$ui/components/work-refs/work-ref';
 
 /** A save's refusal as the editor shows it: what was said, and the rule it names (400). */
 interface Refused {
@@ -70,9 +70,9 @@ interface Refused {
  *
  * Beside the description (qits-2726): when a retirement run last saw a deployed pact evaluate the
  * toggle (`lastUsedAt`, `1 Jan 2026 00:00:00Z`, or "never by a deployed pact"), and its open removal
- * ticket (`removalTicket`): a qualified id of project qits links to the item's page through the
- * app's work link (`QITS_WORK_LINK`, the exit `open-work-ref:opened`; no brief is read), an entity
- * uuid is text, none is nothing.
+ * ticket (`removalTicket`): a qualified id of project qits opens through `<qits-work-ref lazy>`
+ * (`open-work-ref:opened`; no brief is read on initial render), an entity uuid is text, none is
+ * nothing.
  *
  * The rules are an ordered list, the first that matches deciding, each with its own on/off value:
  * - **User**: the bearer subjects it matches. **Add a person** picks one by username and appends
@@ -101,6 +101,7 @@ interface Refused {
     QitsExit,
     QitsField,
     QitsTriggers,
+    QitsWorkRef,
     Spinner,
   ],
   host: { class: 'block' },
@@ -147,17 +148,17 @@ interface Refused {
                   <span [fieldOf]="toggle" [qitsField]="marks.lastUsed" data-last-used>{{
                     lastUsed()
                   }}</span>
-                  @if (ticketLink(); as link) {
+                  @if (ticketId(); as id) {
                     · removal ticket
-                    <a
-                      class="font-mono text-accent no-underline hover:underline"
-                      [qitsExit]="link.exit"
-                      [exitParams]="link.params"
+                    <qits-work-ref
+                      lazy
+                      class="font-mono text-accent"
+                      [project]="removalTicketProject"
+                      [qualifiedId]="id"
                       [fieldOf]="toggle"
                       qitsField="removalTicket"
                       data-removal-ticket
-                      >{{ toggle.removalTicket }}</a
-                    >
+                    />
                   } @else if (toggle.removalTicket) {
                     · removal ticket
                     <span
@@ -374,8 +375,6 @@ interface Refused {
 export class TogglePage {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly route = inject(ActivatedRoute);
-  /** Where a work id leads: `open-work-ref:opened`, `provideWorkReferences()`'s. */
-  private readonly workLink = inject(QITS_WORK_LINK);
 
   protected readonly back = outcomes('back-to-toggles', { list: exit('toggles') });
   protected readonly editing = outcomes('edit-toggle-rules', {
@@ -437,13 +436,10 @@ export class TogglePage {
   /** When a deployed pact last evaluated the toggle, or never. */
   protected readonly lastUsed = computed(() => lastUsedText(this.detail()?.lastUsedAt));
 
-  /** The open removal ticket's link: only a qualified id of project qits has one. */
-  protected readonly ticketLink = computed((): QitsWorkExitLink | undefined => {
-    const id = removalTicketId(this.detail()?.removalTicket);
-    if (!id) return undefined;
-    const link = this.workLink(REMOVAL_TICKET_PROJECT, id);
-    return 'exit' in link ? link : undefined;
-  });
+  protected readonly removalTicketProject = REMOVAL_TICKET_PROJECT;
+
+  /** The open removal ticket's qualified id, when it is a qualified id of project qits. */
+  protected readonly ticketId = computed(() => removalTicketId(this.detail()?.removalTicket));
 
   /** The version a save names: the read's, or the last save's. */
   private readonly version = signal<number | undefined>(undefined);

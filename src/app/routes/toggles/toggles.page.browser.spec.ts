@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 import { workLink } from '$core/work/work-briefs';
 import { goldenMaster } from '../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute, type OpenedRoute } from '../../../testing/browser/app-route';
@@ -70,7 +70,7 @@ describe('TogglesPage (screenshots)', () => {
       await expect.element(table.getByRole('link', { name: 'toggles-smoke' })).toBeVisible();
       await expect.element(table).toMatchTextContent('else off');
       await expect.element(table).toMatchTextContent('never by a deployed pact');
-      expect(table.getByRole('link', { name: 'qits-1' }).elements()).toHaveLength(0);
+      expect(table.getByRole('button', { name: 'qits-1' }).elements()).toHaveLength(0);
       expect(view.getByRole('button', { name: /new|create|add/i }).elements()).toHaveLength(0);
       // The root sidebar's Toggles is current on its page.
       const navigation = page
@@ -95,12 +95,22 @@ describe('TogglesPage (screenshots)', () => {
     await answer(opened, RETIRING);
     const table = page.elementLocator(opened.page).getByRole('table', { name: 'Toggles' });
     await expect.element(table).toMatchTextContent('1 Jan 2026 00:00:00Z');
-    await expect
-      .element(table.getByRole('link', { name: 'qits-1' }))
-      .toHaveAttribute('href', '/work/detail/qits-1');
+    await expect.element(table.getByRole('button', { name: 'qits-1' })).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('removal-ticket', { kind: 'DATA' });
+    await table.getByRole('button', { name: 'qits-1' }).click();
+    await expect
+      .element(table.getByRole('tooltip').getByRole('link', { name: 'qits-1' }))
+      .toHaveAttribute('href', '/work/detail/qits-1');
+    await commands.parkPointer();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('work-item-popover-open', {
+        kind: 'DATA',
+        viewports: ['DESKTOP'],
+        reason: 'work-ref popover layout is covered in work-ref.browser.spec.ts',
+      });
   });
 
   it('open-toggle toggle: a toggle’s name opens its rules', async () => {

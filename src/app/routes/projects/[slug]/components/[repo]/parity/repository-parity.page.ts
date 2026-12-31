@@ -51,6 +51,7 @@ import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner } from '$ui/components/spinner/spinner';
+import { QitsWorkRef } from '$ui/components/work-refs/work-ref';
 
 /** What this page's own actions answered for one entry, until the read shows it. */
 interface Done {
@@ -110,6 +111,7 @@ interface Row {
     QitsExit,
     QitsField,
     QitsTriggers,
+    QitsWorkRef,
     Spinner,
   ],
   host: { class: 'block' },
@@ -200,12 +202,11 @@ interface Row {
                         <span class="font-mono">{{ entry.introduction?.shortSha }}</span>
                         <span class="min-w-0 break-words">{{ entry.introduction?.subject }}</span>
                         @for (ticket of tickets(entry); track ticket) {
-                          <a
-                            class="font-mono text-accent no-underline hover:underline"
-                            [qitsExit]="work.item"
-                            [exitParams]="{ id: ticket }"
-                            >{{ ticket }}</a
-                          >
+                          <qits-work-ref
+                            lazy
+                            class="font-mono text-accent"
+                            [qualifiedId]="ticket"
+                          />
                         }
                       </div>
                       @if (unmatched(entry)) {
@@ -219,12 +220,11 @@ interface Row {
                           @if (added) {
                             <span class="text-xs" data-filed="add"
                               >add ticket
-                              <a
-                                class="font-mono text-accent no-underline hover:underline"
-                                [qitsExit]="work.item"
-                                [exitParams]="{ id: added }"
-                                >{{ added }}</a
-                              >
+                              <qits-work-ref
+                                lazy
+                                class="font-mono text-accent"
+                                [qualifiedId]="added"
+                              />
                               filed</span
                             >
                           } @else {
@@ -243,12 +243,11 @@ interface Row {
                           @if (done.remove; as removed) {
                             <span class="text-xs" data-filed="remove"
                               >remove ticket
-                              <a
-                                class="font-mono text-accent no-underline hover:underline"
-                                [qitsExit]="work.item"
-                                [exitParams]="{ id: removed }"
-                                >{{ removed }}</a
-                              >
+                              <qits-work-ref
+                                lazy
+                                class="font-mono text-accent"
+                                [qualifiedId]="removed"
+                              />
                               filed</span
                             >
                           } @else {
@@ -411,9 +410,8 @@ export class RepositoryParityPage {
   /** What the last action came to, for a person; empty before one. */
   protected readonly note = signal('');
 
-  /** A ticket or a request an entry names. */
+  /** An ignore's release request. Tickets open through `<qits-work-ref lazy>` (`open-work-ref:opened`). */
   protected readonly work = outcomes('open-parity-work', {
-    item: exit('work/detail/:id'),
     request: exit('releases/requests/:requestId'),
   });
 

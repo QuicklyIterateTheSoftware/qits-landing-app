@@ -31,6 +31,7 @@ import { EventChain } from '$patterns/events/event-chain/event-chain';
 import { JsonBlock } from '$ui/components/json-block/json-block';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { QitsWorkRef } from '$ui/components/work-refs/work-ref';
 
 /** The data marks of what the page derives from the event (a class constant, as the rule reads). */
 const MARKS = {
@@ -54,8 +55,8 @@ const MARKS = {
  * - Header: "← Events" back to the list (`leave-project-event`); the event's name with its badge
  *   (`info` for a release: `SCMRelease`, `SoftwareRelease`); its repository · gist (`eventGist`);
  *   and what it concerns (`eventSubjects`, as the list's rows), a release request linking its page
- *   (`open-project-event-subject` `releaseRequest`). A work item is named, not linked: no recorded
- *   event this page reads names one, so no screenshot could follow that exit.
+ *   (`open-project-event-subject` `releaseRequest`) and a work item opening via `<qits-work-ref lazy>`
+ *   (`open-work-ref:opened`).
  * - Facts: Occurred (`formatInstant`, and the exact instant as it was stamped), Recorded
  *   (`createdAt`), Updated (`updatedAt`), Publisher, Environment (else "Recorded before the
  *   platform stamped tiers."), Description (else "None") and Cause: the causing event's page
@@ -101,6 +102,7 @@ const MARKS = {
     QitsEntity,
     QitsExit,
     QitsField,
+    QitsWorkRef,
     Spinner,
   ],
   host: { class: 'block' },
@@ -175,15 +177,27 @@ const MARKS = {
                         [qitsField]="marks.subjects"
                       >
                         <span class="text-fg-muted">{{ kindLabel(subject) }}</span>
-                        @if (subject.link?.exit === 'releaseRequest') {
-                          <a
-                            class="font-mono text-accent no-underline hover:underline"
-                            [qitsExit]="opening.releaseRequest"
-                            [exitParams]="{ requestId: requestIdOf(subject) }"
-                            >{{ subject.label }}</a
-                          >
-                        } @else {
-                          <span class="font-mono text-fg">{{ subject.label }}</span>
+                        @switch (subject.link?.exit) {
+                          @case ('releaseRequest') {
+                            <a
+                              class="font-mono text-accent no-underline hover:underline"
+                              [qitsExit]="opening.releaseRequest"
+                              [exitParams]="{ requestId: requestIdOf(subject) }"
+                              >{{ subject.label }}</a
+                            >
+                          }
+                          @case ('workItem') {
+                            <qits-work-ref
+                              lazy
+                              class="font-mono text-accent"
+                              [project]="slug() || undefined"
+                              [qualifiedId]="workIdOf(subject)"
+                              [label]="subject.label"
+                            />
+                          }
+                          @default {
+                            <span class="font-mono text-fg">{{ subject.label }}</span>
+                          }
                         }
                       </span>
                     }
@@ -427,6 +441,10 @@ export class ProjectEventPage {
 
   protected requestIdOf(subject: EventSubject): string {
     return subject.link?.exit === 'releaseRequest' ? subject.link.requestId : '';
+  }
+
+  protected workIdOf(subject: EventSubject): string {
+    return subject.link?.exit === 'workItem' ? subject.link.id : '';
   }
 
   protected payloadOf(event: ProjectEventDetail) {

@@ -32,6 +32,7 @@ import type { Action } from '$ui/components/action-button/action';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { QitsWorkRef } from '$ui/components/work-refs/work-ref';
 
 /** A whole ref of this shape is a release request's (`<repository>-rr-<n>`). */
 const RELEASE_REQUEST_REF = /^\S+-rr-\d+$/;
@@ -103,6 +104,7 @@ function when(instant: string | null | undefined): string {
     QitsEntityList,
     QitsExit,
     QitsField,
+    QitsWorkRef,
     Spinner,
   ],
   host: { class: 'block' },
@@ -185,15 +187,15 @@ function when(instant: string | null | undefined): string {
                           >{{ event.itemRef }}</a
                         >
                       } @else if (kind === 'workItem') {
-                        <a
-                          class="font-mono text-accent no-underline hover:underline"
-                          [qitsExit]="opening.workItem"
-                          [exitParams]="{ id: event.itemRef ?? '' }"
-                          [exitFragment]="fragment(event)"
+                        <qits-work-ref
+                          lazy
+                          class="font-mono text-accent"
+                          [project]="event.projectSlug ?? undefined"
+                          [qualifiedId]="event.itemRef ?? ''"
+                          [fragment]="fragment(event)"
                           [fieldOf]="event"
                           qitsField="itemRef"
-                          >{{ event.itemRef }}</a
-                        >
+                        />
                       } @else {
                         <span
                           class="font-mono"
@@ -262,13 +264,12 @@ export class DeskPage {
   protected readonly when = when;
 
   /**
-   * Where a line's item leads (`open-desk-line`, epic qits-2000), one exit per kind, chosen in the
-   * template: a release request's page (`releaseRequest`) or a work item's (`workItem`), at the
-   * comment the line came from when it names one.
+   * Where a line's release request leads (`open-desk-line`, epic qits-2000). Work items open
+   * through `<qits-work-ref lazy>` (`open-work-ref:opened`), at the comment the line came from
+   * when it names one.
    */
   protected readonly opening = outcomes('open-desk-line', {
     releaseRequest: exit('releases/requests/:requestId'),
-    workItem: exit('work/detail/:id'),
   });
 
   /** Whether the desk agent's dialog is open (qits-2495). */

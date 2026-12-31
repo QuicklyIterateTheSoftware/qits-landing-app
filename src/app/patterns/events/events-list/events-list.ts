@@ -48,6 +48,7 @@ import { JsonBlock } from '$ui/components/json-block/json-block';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { QitsWorkRef } from '$ui/components/work-refs/work-ref';
 
 /** No stored names yet. */
 const NO_NAMES: EventNames = { names: [] };
@@ -84,8 +85,8 @@ const NO_NAMES: EventNames = { names: [] };
  *
  * Where it leads is declared (epic qits-2000): a row's Open link opens the event's own page
  * (`open-project-event` `event`, qits-2338), a release request a row names opens its page
- * (`open-project-event-subject` `releaseRequest`), a work item its page (`workItem`); each only
- * while scoped to a project. An agent is named but not linked: no recorded event names one, so no
+ * (`open-project-event-subject` `releaseRequest`), a work item its page (`open-work-ref:opened` via
+ * `<qits-work-ref lazy>`); each only while scoped to a project. An agent is named but not linked: no recorded event names one, so no
  * screenshot could follow the exit.
  *
  * It reads through its own `qitsResource`s over `PROJECT_EVENTS_LIST` and `EVENT_NAMES`, in the
@@ -111,6 +112,7 @@ const NO_NAMES: EventNames = { names: [] };
     QitsEntityList,
     QitsExit,
     QitsField,
+    QitsWorkRef,
     Spinner,
   ],
   host: { class: 'block' },
@@ -294,12 +296,13 @@ const NO_NAMES: EventNames = { names: [] };
                         >
                       }
                       @case ('workItem') {
-                        <a
-                          class="font-mono text-accent no-underline hover:underline"
-                          [qitsExit]="opening.workItem"
-                          [exitParams]="{ id: workIdOf(subject) }"
-                          >{{ subject.label }}</a
-                        >
+                        <qits-work-ref
+                          lazy
+                          class="font-mono text-accent"
+                          [project]="slug() || undefined"
+                          [qualifiedId]="workIdOf(subject)"
+                          [label]="subject.label"
+                        />
                       }
                       @default {
                         <span class="font-mono text-fg">{{ subject.label }}</span>
@@ -358,10 +361,9 @@ export class EventsList {
   /** The types the list starts on (none: every type); a new value starts the filters over. */
   readonly startTypes = input<readonly string[]>([]);
 
-  /** A release request or a work item a row names: its page. */
+  /** A release request a row names: its page. Work items open through `<qits-work-ref lazy>` (`open-work-ref:opened`). */
   protected readonly opening = outcomes('open-project-event-subject', {
     releaseRequest: exit('releases/requests/:requestId'),
-    workItem: exit('work/detail/:id'),
   });
 
   /** A row's event: its own page (qits-2338). */

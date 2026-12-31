@@ -542,17 +542,19 @@ describe('ReleaseChangesView', () => {
     await step();
 
     const message = element.querySelector('qits-commit-message')!;
-    const ref = message.querySelector('qits-work-ref .qits-work-ref')!;
+    const ref = message.querySelector<HTMLElement>('qits-work-ref .qits-work-ref')!;
     expect(ref.textContent).toBe(ticket.qualifiedId);
+    // Closed panel is not mounted, so the message text stays clean with no hidden panel DOM.
+    expect(message.querySelector('[role="tooltip"]')).toBeNull();
+    expect(message.textContent).toBe(moved.commits[0].message);
+
+    ref.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    await step();
     const panel = message.querySelector('[role="tooltip"]')!;
     expect(panel.textContent).toContain(ticket.title);
     expect(panel.querySelector('a')?.getAttribute('href')).toBe(
       `/work/detail/${ticket.qualifiedId}`,
     );
-    // The panel is in the DOM (for aria-describedby); without it, the text is the message.
-    const shown = message.cloneNode(true) as Element;
-    shown.querySelectorAll('.qits-work-ref-panel').forEach((open) => open.remove());
-    expect(shown.textContent).toBe(moved.commits[0].message);
   });
 
   it('shows a manifest’s dependency changes instead of its diff, with the diff a press away', async () => {

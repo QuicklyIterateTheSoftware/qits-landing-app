@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
 import { ticking } from '$core/time/clock';
+import { projectOfItem } from '$core/work/work-ids';
 import { waitSubject } from '$core/workspaces/agent-attention';
 import { relativeSince } from '$core/workspaces/agent-labels';
 import { waitEnd } from '$core/workspaces/agent-overview';
 import type { AgentWait } from '$core/workspaces/agents.consumes';
 import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
+import { QitsWorkRef } from '$ui/components/work-refs/work-ref';
 
 /**
  * One open wait of an agent, a line: what it waits on (`waitSubject`), linked where that has a page
@@ -20,7 +22,7 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
 @Component({
   selector: 'app-agent-wait',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [QitsEntity, QitsExit, QitsField],
+  imports: [QitsEntity, QitsExit, QitsField, QitsWorkRef],
   host: { class: 'block' },
   template: `
     <p
@@ -44,16 +46,17 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
           >
         }
         @case ('WORK_ITEM') {
-          <a
+          <qits-work-ref
+            lazy
             class="text-accent"
-            [qitsExit]="opening.workItem"
-            [exitParams]="{ id: subject().id! }"
+            [project]="subject().project ?? undefined"
+            [qualifiedId]="subject().id!"
+            [label]="subject().text"
             [fieldOf]="wait()"
             [qitsField]="{
               derived: ['subjectKind', 'subjectQualifiedId', 'subjectRef', 'label'],
             }"
-            >{{ subject().text }}</a
-          >
+          />
         }
         @case ('CI_RUN') {
           <a
@@ -66,16 +69,17 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
           >
         }
         @case ('COMMENTS') {
-          <a
+          <qits-work-ref
+            lazy
             class="text-accent"
-            [qitsExit]="opening.comments"
-            [exitParams]="{ id: subject().id! }"
+            [project]="subject().project ?? undefined"
+            [qualifiedId]="subject().id!"
+            [label]="subject().text"
             [fieldOf]="wait()"
             [qitsField]="{
               derived: ['subjectKind', 'subjectQualifiedId', 'subjectRef', 'label'],
             }"
-            >{{ subject().text }}</a
-          >
+          />
         }
         @default {
           <span
@@ -100,8 +104,20 @@ import { OpenProjectWaits } from '$core/workspaces/open-project-waits';
         }}</span>
         @if (wait().work; as work) {
           <span
-            >for <span [fieldOf]="wait()" qitsField="work">{{ work }}</span></span
-          >
+            >for
+            @if (projectOfWork(work); as project) {
+              <qits-work-ref
+                lazy
+                class="text-accent"
+                [project]="project"
+                [qualifiedId]="work"
+                [fieldOf]="wait()"
+                qitsField="work"
+              />
+            } @else {
+              <span [fieldOf]="wait()" qitsField="work">{{ work }}</span>
+            }
+          </span>
         }
       }
       @if (wait().brokenReason; as reason) {
@@ -118,13 +134,16 @@ export class AgentWaitLine {
   private readonly waits = inject(OpenProjectWaits);
   private readonly now = ticking(() => this.times());
 
-  /** A wait's subject, one exit per kind that has a page here (epic qits-2000). */
+  /**
+   * A wait's non-work subject, one exit per kind that has a page here (epic qits-2000). Work-item
+   * and comments waits open through `<qits-work-ref lazy>` (`open-work-ref:opened`).
+   */
   protected readonly opening = outcomes('open-agent-wait', {
     releaseRequest: exit('releases/requests/:requestId'),
-    workItem: exit('work/detail/:id'),
-    comments: exit('work/detail/:id'),
     step: exit('releases/builds/:stepRunId'),
   });
+
+  protected readonly projectOfWork = projectOfItem;
 
   protected readonly subject = computed(() => waitSubject(this.wait(), this.waits.context()));
 

@@ -231,7 +231,14 @@ describe('AgentOverviewPage', () => {
       ],
     });
     await run(fixture);
-    const links = [...section(fixture, 'agent-waits').querySelectorAll('a')];
+    const waitsSection = section(fixture, 'agent-waits');
+    for (const trigger of waitsSection.querySelectorAll<HTMLButtonElement>(
+      'qits-work-ref button.qits-work-ref',
+    )) {
+      trigger.click();
+    }
+    fixture.detectChanges();
+    const links = [...waitsSection.querySelectorAll('a')];
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
       '/work/detail/nodes-32',
       '/work/detail/nodes-32',

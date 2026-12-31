@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 import { workLink } from '$core/work/work-briefs';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
 import {
@@ -105,7 +105,7 @@ describe('TogglePage (screenshots)', () => {
         .toBeVisible();
       await expect.element(view).toMatchTextContent('version 0');
       await expect.element(view).toMatchTextContent('Last used: never by a deployed pact');
-      expect(view.getByRole('link', { name: 'qits-1' }).elements()).toHaveLength(0);
+      expect(view.getByRole('button', { name: 'qits-1' }).elements()).toHaveLength(0);
       const rules = view.getByRole('list', { name: 'Rules' });
       expect(rules.getByRole('listitem').elements()).toHaveLength(1);
       await expect.element(rules.getByRole('listitem', { name: 'Rule 1: Default' })).toBeVisible();
@@ -201,12 +201,22 @@ describe('TogglePage (screenshots)', () => {
     const opened = await open(RETIRING);
     const view = page.elementLocator(opened.page);
     await expect.element(view).toMatchTextContent('Last used: 1 Jan 2026 00:00:00Z');
-    await expect
-      .element(view.getByRole('link', { name: 'qits-1' }))
-      .toHaveAttribute('href', '/work/detail/qits-1');
+    await expect.element(view.getByRole('button', { name: 'qits-1' })).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('removal-ticket', { kind: 'DATA' });
+    await view.getByRole('button', { name: 'qits-1' }).click();
+    await expect
+      .element(view.getByRole('tooltip').getByRole('link', { name: 'qits-1' }))
+      .toHaveAttribute('href', '/work/detail/qits-1');
+    await commands.parkPointer();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('work-item-popover-open', {
+        kind: 'DATA',
+        viewports: ['DESKTOP'],
+        reason: 'work-ref popover layout is covered in work-ref.browser.spec.ts',
+      });
   });
 
   it.each(['conflict', 'reloaded'])(

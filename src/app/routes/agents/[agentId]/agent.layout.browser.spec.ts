@@ -2,7 +2,8 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
+import { workLink } from '$core/work/work-briefs';
 import { EVENT_SOURCE } from '$core/events/domain-events';
 import { WEB_SOCKET } from '$core/platform/web-socket';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
@@ -31,7 +32,7 @@ import {
  * The clock is pinned four minutes after the recordings' instants. The event stream never connects.
  *
  * Its links are declared exits (epic qits-2000), shown by `starting` and each followed once: the
- * item (`open-agent-item` `open`), the slot (`open-agent-workspace` `open`) and the tabs
+ * item (`open-work-ref:opened` via `<qits-work-ref lazy>`), the slot (`open-agent-workspace` `open`) and the tabs
  * (`switch-agent-tab` `overview`, `chat`, `files`, `terminal`). The page each leaves for is its own spec's:
  * its reads are answered with an error (`leftFor`), and the Terminal tab's socket never opens.
  */
@@ -63,6 +64,7 @@ describe('AgentLayout (screenshots)', () => {
     TestBed.configureTestingModule({
       providers: [
         provideAppRoute(),
+        workLink,
         provideTestPlatformOrigins({ workspaces: 'https://workspaces.test' }),
         {
           provide: EVENT_SOURCE,
@@ -142,9 +144,7 @@ describe('AgentLayout (screenshots)', () => {
     const process = await answerStart(opened, agent.agentId);
     const view = page.elementLocator(layoutOf(opened));
     await expect.element(view.getByRole('heading', { name: `Agent ${ITEM}` })).toBeVisible();
-    await expect
-      .element(view.getByRole('link', { name: ITEM }))
-      .toHaveAttribute('href', `/work/detail/${ITEM}`);
+    await expect.element(view.getByRole('button', { name: ITEM })).toBeVisible();
     await expect.element(view).not.toMatchTextContent('waiting on you');
     await expect
       .element(view.getByRole('link', { name: `ws-${slot}` }))
@@ -177,13 +177,23 @@ describe('AgentLayout (screenshots)', () => {
   /** The outcomes the test reached, as their marks name them. */
   const reached = () => outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`);
 
-  it('open-agent-item open: the agent’s item opens the item’s page', async () => {
+  it('open-work-ref opened: the agent’s item opens the item’s page', async () => {
     const { opened, agent } = await render();
     await answerAgent(opened, agent.agentId, agent);
     await answerStart(opened, agent.agentId);
-    await page.elementLocator(layoutOf(opened)).getByRole('link', { name: ITEM }).click();
+    const view = page.elementLocator(layoutOf(opened));
+    await view.getByRole('button', { name: ITEM }).click();
+    await commands.parkPointer();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('work-item-popover-open', {
+        kind: 'DATA',
+        viewports: ['DESKTOP'],
+        reason: 'work-ref popover layout is covered in work-ref.browser.spec.ts',
+      });
+    await view.getByRole('tooltip').getByRole('link', { name: ITEM }).click();
     await leftFor(opened);
-    expect(reached()).toEqual(['open-agent-item:open']);
+    expect(reached()).toEqual(['open-work-ref:opened']);
     expect(TestBed.inject(Router).url).toBe(`/work/detail/${ITEM}`);
   });
 

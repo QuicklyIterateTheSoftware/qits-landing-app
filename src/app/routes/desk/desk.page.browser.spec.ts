@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page } from 'vitest/browser';
+import { workLink } from '$core/work/work-briefs';
 import { goldenMaster } from '../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute, type OpenedRoute } from '../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../testing/browser/shell-menus';
@@ -36,7 +37,7 @@ describe('DeskPage (screenshots)', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideAppRoute()] });
+    TestBed.configureTestingModule({ providers: [provideAppRoute(), workLink] });
     http = TestBed.inject(HttpTestingController);
   });
 
@@ -122,8 +123,8 @@ describe('DeskPage (screenshots)', () => {
     expect(rows).toHaveLength(entities.length);
     for (const [i, issue] of entities.entries()) {
       await expect
-        .element(view.getByRole('link', { name: issue.qualifiedId, exact: true }))
-        .toHaveAttribute('href', `/work/detail/${issue.qualifiedId}`);
+        .element(view.getByRole('button', { name: issue.qualifiedId, exact: true }))
+        .toBeVisible();
       expect(rows[i].textContent).toContain(issue.projectSlug);
     }
     await expect
@@ -171,7 +172,7 @@ describe('DeskPage (screenshots)', () => {
       const { opened, view } = await loaded(RECEIVED);
       await expect.element(view).toMatchTextContent('delivered');
       await expect
-        .element(view.getByRole('link', { name: 'contract-00000001-1580', exact: true }))
+        .element(view.getByRole('button', { name: 'contract-00000001-1580', exact: true }))
         .toBeVisible();
       await expect
         .element(view.getByRole('link', { name: 'contract-service-rr-7', exact: true }))
@@ -197,34 +198,55 @@ describe('DeskPage (screenshots)', () => {
       .toMatchScreenshot('message-open', { kind: 'DATA' });
   });
 
-  it.each([
-    ['releaseRequest', 'contract-service-rr-7', 'releases/requests/contract-service-rr-7'],
-    ['workItem', 'contract-00000001-1580', 'work/detail/contract-00000001-1580'],
-  ])('open-desk-line %s: the line’s item “%s” opens its page', async (outcome, name, path) => {
+  it('open-desk-line releaseRequest: the line’s release request opens its page', async () => {
     const { opened, view } = await loaded(RECEIVED);
-    await view.getByRole('link', { name, exact: true }).click();
+    await view.getByRole('link', { name: 'contract-service-rr-7', exact: true }).click();
     await leftFor(opened);
-    expect(fired()).toEqual([`open-desk-line:${outcome}`]);
-    expect(TestBed.inject(Router).url).toBe(`/${path}`);
+    expect(fired()).toEqual(['open-desk-line:releaseRequest']);
+    expect(TestBed.inject(Router).url).toBe('/releases/requests/contract-service-rr-7');
+  });
+
+  it('open-work-ref opened: the line’s work item opens its page via the popover', async () => {
+    const { opened, view } = await loaded(RECEIVED);
+    await view.getByRole('button', { name: 'contract-00000001-1580', exact: true }).click();
+    await commands.parkPointer();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('work-item-popover-open', {
+        kind: 'DATA',
+        viewports: ['DESKTOP'],
+        reason: 'work-ref popover layout is covered in work-ref.browser.spec.ts',
+      });
+    await view
+      .getByRole('tooltip')
+      .getByRole('link', { name: 'contract-00000001-1580', exact: true })
+      .click();
+    await leftFor(opened);
+    expect(fired()).toEqual(['open-work-ref:opened']);
+    expect(TestBed.inject(Router).url).toBe('/work/detail/contract-00000001-1580');
   });
 
   it('links a line that names a comment to that comment', async () => {
     const { opened, view } = await loaded(COMMENTED);
     await expect
-      .element(view.getByRole('link', { name: 'contract-00000001-1', exact: true }))
+      .element(view.getByRole('button', { name: 'contract-00000001-1', exact: true }))
       .toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('commented', { kind: 'DATA' });
   });
 
-  it('open-desk-line workItem: a line that names a comment opens the item at that comment', async () => {
+  it('open-work-ref opened: a line that names a comment opens the item at that comment', async () => {
     const messages = await goldenMaster(COMMENTED, 'listDeskTriggerMessages');
     const commentId = messages.messages[0].events[0].commentId;
     const { opened, view } = await loaded(COMMENTED);
-    await view.getByRole('link', { name: 'contract-00000001-1', exact: true }).click();
+    await view.getByRole('button', { name: 'contract-00000001-1', exact: true }).click();
+    await view
+      .getByRole('tooltip')
+      .getByRole('link', { name: 'contract-00000001-1', exact: true })
+      .click();
     await leftFor(opened);
-    expect(fired()).toEqual(['open-desk-line:workItem']);
+    expect(fired()).toEqual(['open-work-ref:opened']);
     expect(TestBed.inject(Router).url).toBe(
       `/work/detail/contract-00000001-1#comment-${commentId}`,
     );

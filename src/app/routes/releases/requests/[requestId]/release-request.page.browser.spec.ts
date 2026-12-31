@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page, userEvent } from 'vitest/browser';
+import { workLink } from '$core/work/work-briefs';
 import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
 import { answerActingAgents } from '../../../../../testing/browser/acting-agents';
 import {
@@ -64,8 +65,8 @@ import { signedInAs, signOut } from '../../../../../testing/browser/signed-in-as
  * `manual-review`, so Approve and Decline show), review threads and builds.
  *
  * The page's links are declared exits (epic qits-2000), each followed once, its trigger shown in a
- * screenshot first: on the `obsolete` case (qits-2039), the head's work item
- * (`open-release-request-work` `item`), "← Release requests" (`leave-release-request` `list`) and
+ * screenshot first: on the `obsolete` case (qits-2039), the head's work item via `<qits-work-ref lazy>`
+ * (`open-work-ref:opened`), "← Release requests" (`leave-release-request` `list`) and
  * the superseding request (`open-related-release-request` `supersededBy`); csa-rr-1's `next:`
  * (`queuedNext`, `frozen`), csa-rr-2's `queued behind` (`queuedBehind`, `queued`), and after Move
  * on csa-rr-1's `ticket/qits-13` the moved source's two requests (`movedFrom`, `movedTo`). Those
@@ -152,7 +153,12 @@ describe('ReleaseRequestPage (screenshots)', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       // The author of the recorded review comment, who may edit it.
-      providers: [signedInAs('a-person'), provideAppRoute(), provideTestPlatformOrigins()],
+      providers: [
+        signedInAs('a-person'),
+        provideAppRoute(),
+        workLink,
+        provideTestPlatformOrigins(),
+      ],
     });
     http = TestBed.inject(HttpTestingController);
   });
@@ -303,7 +309,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
 
   it('shows an obsolete request: its work item and the request that superseded it', async () => {
     const { opened, view } = await shownBare('obsolete');
-    await expect.element(view.getByRole('link', { name: 'qits-12', exact: true })).toBeVisible();
+    await expect.element(view.getByRole('button', { name: 'qits-12', exact: true })).toBeVisible();
     await expect
       .element(view.getByRole('link', { name: 'Open the request that superseded it' }))
       .toBeVisible();
@@ -321,11 +327,20 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await shootShellMenus(opened, 'obsolete');
   });
 
-  it('open-release-request-work item: the head’s work item opens its page', async () => {
+  it('open-work-ref opened: the head’s work item opens its page via the popover', async () => {
     const { opened, view } = await shownBare('obsolete');
-    await view.getByRole('link', { name: 'qits-12', exact: true }).click();
+    await view.getByRole('button', { name: 'qits-12', exact: true }).click();
+    await commands.parkPointer();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('work-item-popover-open', {
+        kind: 'DATA',
+        viewports: ['DESKTOP'],
+        reason: 'work-ref popover layout is covered in work-ref.browser.spec.ts',
+      });
+    await view.getByRole('tooltip').getByRole('link', { name: 'qits-12', exact: true }).click();
     await leftFor(opened);
-    expect(fired()).toEqual(['open-release-request-work:item']);
+    expect(fired()).toEqual(['open-work-ref:opened']);
     expect(url()).toBe('/work/detail/qits-12');
   });
 

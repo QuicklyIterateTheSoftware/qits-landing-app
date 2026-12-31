@@ -1,11 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import {
-  exit,
-  outcomes,
   QitsApiError,
   QitsEntity,
   QitsEntityList,
-  QitsExit,
   QitsField,
   qitsMutation,
   type QitsResourceRef,
@@ -18,6 +15,7 @@ import { refusalOf } from '$core/work/moves';
 import { IssueDescription } from '$patterns/desk/issue-description/issue-description';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
+import { QitsWorkRef } from '$ui/components/work-refs/work-ref';
 
 /**
  * The open issues of all projects (qits-1819, qits-5417): what the delivery desk could not resolve on
@@ -27,8 +25,8 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
  *
  * Resolve writes the answer on the thread first, when there is one, and then moves the issue. The
  * desk hears of both. The list row has no description: each issue's own read has it
- * (`app-issue-description`). An issue's id opens its page through the declared exit
- * `open-open-issue:issue`. The ids in its title are references, as in its description (qits-5272).
+ * (`app-issue-description`). An issue's id opens its page through `<qits-work-ref lazy>`
+ * (`open-work-ref:opened`). The ids in its title are references, as in its description (qits-5272).
  *
  * It reads them through its page's `AllOpenIssues`, the read the banner's desk icon counts, and writes through
  * `qitsMutation`s (`ADD_WORK_COMMENT`, `MOVE_WORK`; qits-2146), in the browser only. Marks
@@ -46,8 +44,8 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
     QitsCommitMessage,
     QitsEntity,
     QitsEntityList,
-    QitsExit,
     QitsField,
+    QitsWorkRef,
   ],
   host: { class: 'block' },
   template: `
@@ -83,14 +81,14 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
             entityKey="qualifiedId"
           >
             <div class="flex flex-wrap items-baseline gap-2">
-              <a
-                class="font-mono text-sm text-accent no-underline hover:underline"
-                [qitsExit]="opening.issue"
-                [exitParams]="{ id: ref(issue) }"
+              <qits-work-ref
+                lazy
+                class="font-mono text-sm text-accent"
+                [project]="slugOf(issue) || undefined"
+                [qualifiedId]="ref(issue)"
                 [fieldOf]="issue"
                 qitsField="qualifiedId"
-                >{{ issue.qualifiedId }}</a
-              >
+              />
               <span class="text-xs text-fg-muted" [fieldOf]="issue" qitsField="projectSlug">{{
                 issue.projectSlug
               }}</span>
@@ -144,11 +142,6 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
   `,
 })
 export class OpenIssues {
-  /** An issue's id opens its page (`open-open-issue`, epic qits-2000). */
-  protected readonly opening = outcomes('open-open-issue', {
-    issue: exit('work/detail/:id'),
-  });
-
   /** The OPEN issues' read: `AllOpenIssues`', which the desk icon counts too (qits-5417). */
   readonly read = input.required<QitsResourceRef<OpenIssueList>>();
   protected readonly list = computed(

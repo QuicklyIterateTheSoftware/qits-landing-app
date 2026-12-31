@@ -142,7 +142,7 @@ import {
   repositoryRef,
   sameRepository,
 } from '$core/repositories/repository-ref';
-import { projectOfItem } from '$core/work/work-ids';
+import { QitsWorkRef } from '$ui/components/work-refs/work-ref';
 
 const PRIORITY_TITLE =
   'The highest priority among this request’s branches. Nothing is reordered by it yet.';
@@ -227,9 +227,9 @@ const UNATTENDED_TITLE =
  * qits-projects answers no moves, and nothing is listed.
  *
  * Every link into the app is a declared exit (epic qits-2000): the work it carries
- * (`open-release-request-work`), the list (`leave-release-request`) and the other requests it names
- * (`open-related-release-request`). The tabs only change `?tab=` on this page, so they declare
- * nothing.
+ * (`open-work-ref:opened` via `<qits-work-ref lazy>`), the list (`leave-release-request`) and the
+ * other requests it names (`open-related-release-request`). The tabs only change `?tab=` on this
+ * page, so they declare nothing.
  *
  * On a repository's request the lifecycle follows the facts; on the project's estate release (its
  * wrapper repository) it comes first, because there the open question is the approval.
@@ -308,6 +308,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
     QitsEntityList,
     QitsExit,
     QitsField,
+    QitsWorkRef,
     ReleaseBuilds,
     ReleaseChangesView,
     ReleaseContracts,
@@ -356,13 +357,13 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                   [qitsField]="marks.items"
                 >
                   @if (item.qualifiedId) {
-                    <a
-                      class="font-mono text-xl wrap-anywhere text-accent no-underline hover:underline"
-                      [qitsExit]="work.item"
-                      [exitParams]="{ id: item.qualifiedId }"
+                    <qits-work-ref
+                      lazy
+                      class="font-mono text-xl wrap-anywhere text-accent"
+                      [qualifiedId]="item.qualifiedId"
+                      [label]="item.text"
                       data-work-item
-                      >{{ item.text }}</a
-                    >
+                    />
                   } @else {
                     <span class="break-words">{{ item.text }}</span>
                   }
@@ -1628,13 +1629,6 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   reload(): void {
     this.read.reload();
   }
-
-  /**
-   * The work the page links (epic qits-2000): the work item an item of the head names.
-   */
-  protected readonly work = outcomes('open-release-request-work', {
-    item: exit('work/detail/:id'),
-  });
 
   /** "The deployment of this release": its deployment requests in this app (qits-2323). */
   protected readonly deployments = outcomes('open-release-deployment-requests', {

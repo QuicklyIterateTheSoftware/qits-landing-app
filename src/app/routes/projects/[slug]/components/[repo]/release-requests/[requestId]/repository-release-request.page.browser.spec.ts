@@ -151,6 +151,15 @@ describe('RepositoryReleaseRequestPage (screenshots)', () => {
         await expect
           .element(page.elementLocator(opened.frame))
           .toMatchScreenshot('obsolete', { kind: 'DATA' });
+        await view.getByRole('button', { name: 'qits-12', exact: true }).click();
+        await commands.parkPointer();
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('work-item-popover-open', {
+            kind: 'DATA',
+            viewports: ['DESKTOP'],
+            reason: 'work-ref popover layout is covered in work-ref.browser.spec.ts',
+          });
       }
       if (picture === 'shell menus') {
         await shootShellMenus(opened, 'obsolete');

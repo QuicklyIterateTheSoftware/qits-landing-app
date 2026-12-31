@@ -2,7 +2,8 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
+import { workLink } from '$core/work/work-briefs';
 import { goldenMaster } from '../../../../../../testing/browser/golden-master';
 import {
   openRoute,
@@ -22,7 +23,7 @@ const ENABLED = 'an idea enabled by another idea';
  *
  * Its exits (epic qits-2000), each followed once: the enabling idea (`open-enabling-idea` `open`,
  * shown by `enabled-by`), an idea it enables (`open-enabled-idea` `open`), a work item it inspired
- * (`open-inspired-work` `open`), Edit (`open-idea-edit` `open`), and Create epic / Create ticket
+ * (`open-work-ref:opened` via `<qits-work-ref lazy>`), Edit (`open-idea-edit` `open`), and Create epic / Create ticket
  * (`create-work-from-idea` `epic` / `ticket`, with the form's query), the last four shown by
  * `idea`. The page each leaves for is its own spec's: its reads are answered with an error
  * (`leftFor`).
@@ -31,7 +32,7 @@ describe('IdeaPage (screenshots)', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideAppRoute()] });
+    TestBed.configureTestingModule({ providers: [provideAppRoute(), workLink] });
     http = TestBed.inject(HttpTestingController);
   });
 
@@ -127,15 +128,22 @@ describe('IdeaPage (screenshots)', () => {
     expect(TestBed.inject(Router).url).toBe(`/work/ideas/detail/${enabled.qualifiedId}`);
   });
 
-  it('open-inspired-work open: a work item it inspired opens the item', async () => {
+  it('open-work-ref opened: a work item it inspired opens the item via the popover', async () => {
     const { opened, view, idea } = await shown(IDEAS);
     const work = idea.inspired[0];
-    await view
-      .getByRole('region', { name: 'Inspired work' })
-      .getByRole('link', { name: work.qualifiedId })
-      .click();
+    const region = view.getByRole('region', { name: 'Inspired work' });
+    await region.getByRole('button', { name: work.qualifiedId }).click();
+    await commands.parkPointer();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('work-item-popover-open', {
+        kind: 'DATA',
+        viewports: ['DESKTOP'],
+        reason: 'work-ref popover layout is covered in work-ref.browser.spec.ts',
+      });
+    await region.getByRole('tooltip').getByRole('link', { name: work.qualifiedId }).click();
     await leftFor(opened);
-    expect(reached()).toEqual(['open-inspired-work:open']);
+    expect(reached()).toEqual(['open-work-ref:opened']);
     expect(TestBed.inject(Router).url).toBe(`/work/detail/${work.qualifiedId}`);
   });
 

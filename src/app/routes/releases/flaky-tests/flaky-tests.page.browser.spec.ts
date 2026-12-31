@@ -2,7 +2,8 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
+import { workLink } from '$core/work/work-briefs';
 import {
   openRoute,
   provideAppRoute,
@@ -21,7 +22,7 @@ describe('FlakyTestsPage (screenshots)', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideAppRoute()] });
+    TestBed.configureTestingModule({ providers: [provideAppRoute(), workLink] });
     http = TestBed.inject(HttpTestingController);
   });
 
@@ -61,7 +62,7 @@ describe('FlakyTestsPage (screenshots)', () => {
     async (picture) => {
       const { opened, view } = await render();
       await expect.element(view).toMatchTextContent('failed 2 times');
-      await expect.element(view.getByRole('link', { name: 'qits-900' })).toBeVisible();
+      await expect.element(view.getByRole('button', { name: 'qits-900' })).toBeVisible();
       if (picture === 'flaky-tests') {
         await expect
           .element(page.elementLocator(opened.frame))
@@ -115,12 +116,21 @@ describe('FlakyTestsPage (screenshots)', () => {
       .toMatchScreenshot('failed', { kind: 'ERROR' });
   });
 
-  it('open-flaky-test-work item: the ticket opens its work item', async () => {
+  it('open-work-ref opened: the ticket opens its work item', async () => {
     const { opened, view } = await render();
-    await view.getByRole('link', { name: 'qits-900' }).click();
+    await view.getByRole('button', { name: 'qits-900' }).click();
+    await commands.parkPointer();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('work-item-popover-open', {
+        kind: 'DATA',
+        viewports: ['DESKTOP'],
+        reason: 'work-ref popover layout is covered in work-ref.browser.spec.ts',
+      });
+    await view.getByRole('tooltip').getByRole('link', { name: 'qits-900' }).click();
     await leftFor(opened);
     expect(TestBed.inject(Router).url).toBe(`/work/detail/qits-900`);
-    expect(reached()).toEqual(['open-flaky-test-work:item']);
+    expect(reached()).toEqual(['open-work-ref:opened']);
   });
 
   it('open-flaky-test-work request: the request it failed in opens', async () => {

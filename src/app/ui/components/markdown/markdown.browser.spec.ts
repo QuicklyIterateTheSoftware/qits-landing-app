@@ -264,7 +264,7 @@ describe('Markdown with work references (browser)', () => {
     const { view, refOf, panel } = await render(description());
     const ref = refOf(ticket.qualifiedId);
     await expect.element(ref).toHaveClass('qits-work-ref');
-    await expect.element(panel).not.toBeVisible();
+    await expect.element(panel).not.toBeInTheDocument();
     await userEvent.hover(ref);
     await expect.element(panel).toBeVisible();
     const tooltip = view.getByRole('tooltip');
@@ -289,11 +289,11 @@ describe('Markdown with work references (browser)', () => {
 
     // A second tap closes it, and follows nothing either; a tap outside closes it too.
     await tap(ref.element());
-    await expect.element(panel).not.toBeVisible();
+    await expect.element(panel).not.toBeInTheDocument();
     await tap(ref.element());
     await expect.element(panel).toBeVisible();
     await tap(document.querySelector('#outside')!);
-    await expect.element(panel).not.toBeVisible();
+    await expect.element(panel).not.toBeInTheDocument();
     expect(location.href).toBe(before);
   });
 

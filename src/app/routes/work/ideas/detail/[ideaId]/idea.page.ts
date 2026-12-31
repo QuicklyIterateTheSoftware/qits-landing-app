@@ -41,6 +41,7 @@ import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Markdown } from '$ui/components/markdown/markdown';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
+import { QitsWorkRef } from '$ui/components/work-refs/work-ref';
 
 /**
  * One idea's page (epic qits-888), at `/projects/<slug>/ideas/detail/<logical id>` (qits-3611:
@@ -58,8 +59,8 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
  * words; a write that went through reads the idea again.
  *
  * Where it leads is declared (epic qits-2000): the enabling idea (`open-enabling-idea` `open`), an
- * idea it enables (`open-enabled-idea` `open`), a work item it inspired (`open-inspired-work`
- * `open`), Edit (`open-idea-edit` `open`), and Create epic / Create ticket (`create-work-from-idea`
+ * idea it enables (`open-enabled-idea` `open`), a work item it inspired (`open-work-ref:opened` via
+ * `<qits-work-ref lazy>`), Edit (`open-idea-edit` `open`), and Create epic / Create ticket (`create-work-from-idea`
  * `epic` / `ticket`, the form's query naming the archetype, the idea's title and description and
  * the idea as `inspiredBy`).
  *
@@ -86,6 +87,7 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
     QitsEntity,
     QitsExit,
     QitsField,
+    QitsWorkRef,
     Spinner,
   ],
   host: { class: 'block' },
@@ -242,15 +244,14 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
                       [qitsEntity]="work"
                       entityKey="qualifiedId"
                     >
-                      <a
-                        class="font-mono whitespace-nowrap text-accent no-underline hover:underline"
-                        [qitsExit]="inspiredWork.open"
-                        [exitParams]="{ id: work.qualifiedId ?? '' }"
+                      <qits-work-ref
+                        lazy
+                        class="font-mono whitespace-nowrap text-accent"
+                        [qualifiedId]="work.qualifiedId ?? ''"
                         data-work-item
                         [fieldOf]="work"
                         qitsField="qualifiedId"
-                        >{{ work.qualifiedId }}</a
-                      >
+                      />
                       <span
                         class="text-fg-muted"
                         [fieldOf]="work"
@@ -287,10 +288,6 @@ export class IdeaPage {
   /** An idea under "Enables": that idea's page. */
   protected readonly enabledIdeas = outcomes('open-enabled-idea', {
     open: exit('work/ideas/detail/:ideaId'),
-  });
-  /** A work item under "Inspired work": the item's page. */
-  protected readonly inspiredWork = outcomes('open-inspired-work', {
-    open: exit('work/detail/:id'),
   });
   /** Edit: the idea's edit form. */
   private readonly editing = outcomes('open-idea-edit', {

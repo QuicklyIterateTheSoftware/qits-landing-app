@@ -3,7 +3,8 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
+import { workLink } from '$core/work/work-briefs';
 import type { ListProjectReleaseRequestsResponses } from '../../../api/release';
 import { SUBJECTS_URL } from '../../../../testing/adhoc';
 import { answerActingAgents } from '../../../../testing/browser/acting-agents';
@@ -36,15 +37,16 @@ import { shootShellMenus } from '../../../../testing/browser/shell-menus';
  *
  * A row's links are declared exits (`open-listed-release-request`, epic qits-2000), each followed
  * once: the request's name (`request`, as an item's text is), `queued behind` on `frozen`
- * (`queuedBehind`), an agent's name on `by agents` (`open-acting-agent`), and on `awaiting approval` the check that needs a person (`attention`, at the
- * check's anchor) and an item's work item (`workItem`, qits-2039). The page each leaves for is its own spec's: its reads are answered with
- * an error (`leftFor`).
+ * (`queuedBehind`), an agent's name on `by agents` (`open-acting-agent`), and on `awaiting approval`
+ * the check that needs a person (`attention`, at the check's anchor). An item's work item opens via
+ * `<qits-work-ref lazy>` (`open-work-ref:opened`, qits-6105). The page each leaves for is its own
+ * spec's: its reads are answered with an error (`leftFor`).
  */
 describe('ReleaseRequestsPage (screenshots)', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideAppRoute()] });
+    TestBed.configureTestingModule({ providers: [provideAppRoute(), workLink] });
     http = TestBed.inject(HttpTestingController);
   });
 
@@ -158,18 +160,29 @@ describe('ReleaseRequestsPage (screenshots)', () => {
   it('links the work item a request’s item names', async () => {
     const opened = await render('awaiting approval');
     const view = page.elementLocator(opened.page);
-    await expect.element(view.getByRole('link', { name: 'qits-13', exact: true })).toBeVisible();
+    await expect.element(view.getByRole('button', { name: 'qits-13', exact: true })).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('work-item', { kind: 'DATA' });
   });
 
-  it('open-listed-release-request workItem: an item’s work item opens its page', async () => {
+  it('open-work-ref opened: an item’s work item opens its InfoCard popover and its link opens its page', async () => {
     const opened = await render('awaiting approval');
     const view = page.elementLocator(opened.page);
-    await view.getByRole('link', { name: 'qits-13', exact: true }).click();
+    await view.getByRole('button', { name: 'qits-13', exact: true }).click();
+    const tooltip = view.getByRole('tooltip');
+    await expect.element(tooltip.getByRole('link', { name: 'qits-13', exact: true })).toBeVisible();
+    await commands.parkPointer();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('work-item-popover-open', {
+        kind: 'DATA',
+        viewports: ['DESKTOP'],
+        reason: 'work-ref popover layout is covered in work-ref.browser.spec.ts',
+      });
+    await tooltip.getByRole('link', { name: 'qits-13', exact: true }).click();
     await leftFor(opened);
-    expect(fired()).toEqual(['open-listed-release-request:workItem']);
+    expect(fired()).toEqual(['open-work-ref:opened']);
     expect(TestBed.inject(Router).url).toBe('/work/detail/qits-13');
   });
 

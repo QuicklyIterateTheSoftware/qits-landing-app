@@ -63,6 +63,7 @@ import { AdminMark } from '$ui/components/admin-mark/admin-mark';
 import { AgentConfigurationWarning } from '$ui/components/agent-configuration-warning/agent-configuration-warning';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { QitsWorkRef } from '$ui/components/work-refs/work-ref';
 import { projectOfItem } from '$core/work/work-ids';
 
 /**
@@ -89,9 +90,10 @@ import { projectOfItem } from '$core/work/work-ids';
  * A layout: its tabs are its child routes, in a row of links below the header, shown once the agent
  * is known: the Overview at the bare address (`AgentOverviewPage`, qits-5254: the agent's work, release
  * requests and waits, which the header then leaves out; anybody may read it) and `AGENT_TABS`
- * (`chat`, `files` and `terminal`). Its links are declared exits (epic qits-2000): the item (`open-agent-item`), the
- * slot (`open-agent-workspace`) and one per tab (`switch-agent-tab`, marked current while its tab
- * is open: `[qitsExit]` sets `aria-current`).
+ * (`chat`, `files` and `terminal`). Its links are declared exits (epic qits-2000): the item
+ * (`open-work-ref:opened` via `<qits-work-ref lazy>`), the slot (`open-agent-workspace`) and one
+ * per tab (`switch-agent-tab`, marked current while its tab is open: `[qitsExit]` sets
+ * `aria-current`).
  *
  * The agent comes from the layout's own `qitsResource` over `AGENT_DETAIL` (qits-2146; `getAgent`
  * by the URL's `:agentId`, in any state), and the start from one over `AGENT_START`
@@ -132,6 +134,7 @@ import { projectOfItem } from '$core/work/work-ids';
     QitsEntity,
     QitsExit,
     QitsField,
+    QitsWorkRef,
     RouterOutlet,
     Spinner,
     StartingLog,
@@ -156,14 +159,13 @@ import { projectOfItem } from '$core/work/work-ids';
                 @if (agent.entityId || agent.entityTitle) {
                   <p class="m-0 flex flex-wrap items-baseline gap-x-2 text-base">
                     @if (agent.entityId; as id) {
-                      <a
-                        class="font-semibold text-accent no-underline hover:underline"
-                        [qitsExit]="item.open"
-                        [exitParams]="{ id }"
+                      <qits-work-ref
+                        lazy
+                        class="font-semibold text-accent"
+                        [qualifiedId]="id"
                         [fieldOf]="agent"
                         qitsField="entityId"
-                        >{{ agent.entityId }}</a
-                      >
+                      />
                     }
                     @if (agent.entityTitle; as title) {
                       <span class="text-fg" [fieldOf]="agent" qitsField="entityTitle">{{
@@ -378,11 +380,6 @@ export class AgentLayout implements OpenAgentRead {
   private readonly activeAgents = inject(ActiveAgents);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly leaders = inject(AdhocLeaders);
-
-  /** The header's item, linked to its page (epic qits-2000). */
-  protected readonly item = outcomes('open-agent-item', {
-    open: exit('work/detail/:id'),
-  });
 
   /** The agent's slot, linked to its page (epic qits-2000). */
   protected readonly workspace = outcomes('open-agent-workspace', {

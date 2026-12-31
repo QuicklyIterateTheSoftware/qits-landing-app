@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page } from 'vitest/browser';
 import { SINCE_PRESETS } from '$core/events/project-events';
+import { workLink } from '$core/work/work-briefs';
 import { goldenMaster } from '../../../../../testing/browser/golden-master';
 import {
   openRoute,
@@ -39,7 +40,7 @@ describe('ProjectEventsPage (screenshots)', () => {
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
-    TestBed.configureTestingModule({ providers: [provideAppRoute()] });
+    TestBed.configureTestingModule({ providers: [provideAppRoute(), workLink] });
     http = TestBed.inject(HttpTestingController);
   });
 
@@ -96,7 +97,7 @@ describe('ProjectEventsPage (screenshots)', () => {
       ]);
       await expect.element(rows.first()).toMatchTextContent('1 Jan 2026 00:00:00Z · 4m ago');
       await expect
-        .element(view.getByRole('link', { name: `${opened.project.slug}-42` }))
+        .element(view.getByRole('button', { name: `${opened.project.slug}-42` }))
         .toBeVisible();
       await expect.element(view.getByRole('link', { name: 'qits-ci-service-rr-12' })).toBeVisible();
       if (picture === 'populated') {
@@ -299,12 +300,22 @@ describe('ProjectEventsPage (screenshots)', () => {
     expect(TestBed.inject(Router).url).toBe(`/releases/requests/qits-ci-service-rr-12`);
   });
 
-  it('open-project-event-subject workItem: a work item a row names opens its page', async () => {
+  it('open-work-ref opened: a work item a row names opens its page via the popover', async () => {
     const opened = await open(RECENT);
     const id = `${opened.project.slug}-42`;
-    await page.elementLocator(opened.page).getByRole('link', { name: id }).click();
+    const view = page.elementLocator(opened.page);
+    await view.getByRole('button', { name: id }).click();
+    await commands.parkPointer();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('work-item-popover-open', {
+        kind: 'DATA',
+        viewports: ['DESKTOP'],
+        reason: 'work-ref popover layout is covered in work-ref.browser.spec.ts',
+      });
+    await view.getByRole('tooltip').getByRole('link', { name: id }).click();
     await leftFor(opened);
-    expect(reached()).toEqual(['open-project-event-subject:workItem']);
+    expect(reached()).toEqual(['open-work-ref:opened']);
     expect(TestBed.inject(Router).url).toBe(`/work/detail/${id}`);
   });
 });

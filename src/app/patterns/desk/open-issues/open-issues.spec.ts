@@ -157,14 +157,16 @@ describe('OpenIssues', () => {
     await settle();
     fixture.detectChanges();
     const rows = [...element.querySelectorAll('li')];
-    expect(rows.map((row) => row.querySelector('a')?.getAttribute('href'))).toEqual([
-      '/work/detail/qits-7',
-      '/work/detail/nodes-3',
-    ]);
     expect(rows.map((row) => row.querySelector('span')?.textContent?.trim())).toEqual([
       'qits',
       'nodes',
     ]);
+    const hrefs = rows.map((row) => {
+      row.querySelector<HTMLButtonElement>('qits-work-ref button.qits-work-ref')!.click();
+      fixture.detectChanges();
+      return row.querySelector('qits-work-ref a.qits-work-ref-link')?.getAttribute('href');
+    });
+    expect(hrefs).toEqual(['/work/detail/qits-7', '/work/detail/nodes-3']);
     expect(asked).toContainEqual(['nodes', ['nodes-4']]);
   });
 
@@ -242,10 +244,11 @@ describe('OpenIssues', () => {
     http.expectOne('/projects/api/work/qits-3').flush(old);
     await settle();
     fixture.detectChanges();
-    expect([...element.querySelectorAll('li a')].map((link) => link.textContent)).toEqual([
-      'qits-3',
-      'qits-7',
-    ]);
+    expect(
+      [...element.querySelectorAll('li > div > qits-work-ref button.qits-work-ref')].map(
+        (trigger) => trigger.textContent,
+      ),
+    ).toEqual(['qits-3', 'qits-7']);
     expect(hint.classList).not.toContain('hidden');
     expect(hint.textContent?.trim()).toBe(
       'Only the newest 2 open issues are shown; more are open.',
