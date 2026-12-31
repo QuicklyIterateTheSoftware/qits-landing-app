@@ -1061,6 +1061,7 @@ const CASES: readonly Case[] = [
     answers: ([service]: ServiceEntry[]) => {
       expect(service.state).toBe(stands);
       expect(service.result?.outcome).toBe(outcome);
+      expect(service.live?.networks).toEqual([{ name: 'example-net', address: '10.231.0.7' }]);
     },
   })),
   {
@@ -1121,6 +1122,11 @@ const CASES: readonly Case[] = [
     answers: (service: ServiceDetails) => {
       expect(service.state).toBe(stands);
       expect(service.result?.outcome).toBe(outcome);
+      if (state === IMAGE_MISSING || state === TAKING_OVER || state === TAKEOVER_FAILED) {
+        expect(service.live ?? null).toBeNull();
+      } else {
+        expect(service.live?.networks).toEqual([{ name: 'example-net', address: '10.231.0.7' }]);
+      }
     },
   })),
   {

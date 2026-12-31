@@ -25,6 +25,7 @@ function makeService(overrides: Partial<ServiceEntry> & { id: string }): Service
     stateSince: '2026-01-01T00:00:00Z',
     problem: null,
     result: { operation: 'deploy', outcome: 'healthy', kept: false },
+    live: null,
     ...overrides,
   };
 }

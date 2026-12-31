@@ -85,6 +85,10 @@ describe('NodeServicesPage (screenshots)', () => {
       const view = page.elementLocator(opened.page);
       await expect.element(view.getByRole('heading', { name: 'Swarm of laptop' })).toBeVisible();
       await expect.element(view.getByRole('link', { name: 'dev-example' })).toBeVisible();
+      await expect.element(view.getByText('10.231.0.7')).toBeVisible();
+      await expect
+        .element(page.elementLocator(opened.page.querySelector('[data-addresses]')!))
+        .toHaveAttribute('title', 'example-net: 10.231.0.7');
       await expect.element(view.getByText('rolled back')).toBeVisible();
       if (picture === 'rolled-back') {
         await expect

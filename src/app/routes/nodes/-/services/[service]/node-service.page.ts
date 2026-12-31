@@ -33,6 +33,7 @@ import {
   NOTHING,
   runningLabel,
   serviceName,
+  serviceNetworks,
   serviceStateLabel,
   serviceTone,
   swarmTitle,
@@ -89,6 +90,7 @@ const marks = {
   state: { derived: ['state', 'lastState'] },
   since: { derived: ['stateSince'] },
   running: { derived: ['running', 'replicas'] },
+  networks: { derived: ['live.networks'] },
   value: { derived: ['image', 'application', 'memoryMb'] },
   requested: { derived: ['requestedBy', 'requestedAt'] },
   environment: { derived: ['environment', 'image'] },
@@ -290,6 +292,30 @@ const marks = {
                         <span class="font-mono text-xs" [fieldOf]="shown" qitsField="swarm">{{
                           shown.swarm
                         }}</span>
+                      }
+                    </dd>
+                    <dt class="text-fg-muted">Networks</dt>
+                    <dd class="m-0" [fieldOf]="shown" [qitsField]="marks.networks" data-networks>
+                      @if (networks(shown).length) {
+                        <ul class="m-0 list-none p-0">
+                          @for (net of networks(shown); track $index) {
+                            <li class="wrap-anywhere" data-network>
+                              @if (net.name) {
+                                <span>{{ net.name }}</span>
+                              } @else {
+                                <span class="text-fg-muted">unknown network</span>
+                              }
+                              <span class="text-fg-muted"> · </span>
+                              @if (net.address) {
+                                <span class="font-mono text-xs leading-5">{{ net.address }}</span>
+                              } @else {
+                                <span class="text-fg-muted">{{ nothing }}</span>
+                              }
+                            </li>
+                          }
+                        </ul>
+                      } @else {
+                        {{ nothing }}
                       }
                     </dd>
                     <dt class="text-fg-muted">Image</dt>
@@ -895,6 +921,7 @@ export class NodeServicePage {
   protected readonly stateLabel = serviceStateLabel;
   protected readonly tone = serviceTone;
   protected readonly memory = memoryLimitLabel;
+  protected readonly networks = serviceNetworks;
   protected readonly running = runningLabel;
   protected readonly swarmName = swarmTitle;
   protected readonly taskTone = taskTone;

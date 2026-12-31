@@ -5,9 +5,12 @@ import {
   outcomeTone,
   reasonLabel,
   runningLabel,
+  serviceAddressesLabel,
   serviceChip,
   serviceIds,
   serviceName,
+  serviceNetworks,
+  serviceNetworksTitle,
   serviceStateLabel,
   serviceTone,
   swarmBlocks,
@@ -195,5 +198,83 @@ describe('waitsForManager', () => {
     expect(waitsForManager(removing, [SWARM])).toBe(false);
     expect(waitsForManager(ORPHAN, [away])).toBe(false);
     expect(waitsForManager({ ...removing, kind: 'volume' }, [away])).toBe(false);
+  });
+});
+
+describe('service network formatting', () => {
+  it('returns empty results when live or networks is absent', () => {
+    expect(serviceNetworks({ live: null })).toEqual([]);
+    expect(serviceAddressesLabel({ live: null })).toBeNull();
+    expect(serviceNetworksTitle({ live: null })).toBe('');
+
+    expect(serviceNetworks({ live: { networks: [] } })).toEqual([]);
+    expect(serviceAddressesLabel({ live: { networks: [] } })).toBeNull();
+    expect(serviceNetworksTitle({ live: { networks: [] } })).toBe('');
+  });
+
+  it('ignores missing or blank addresses in summary and title while preserving entries', () => {
+    const live = {
+      networks: [
+        { name: 'qits-private', address: null },
+        { name: null, address: '   ' },
+      ],
+    };
+    expect(serviceNetworks({ live })).toEqual(live.networks);
+    expect(serviceAddressesLabel({ live })).toBeNull();
+    expect(serviceNetworksTitle({ live })).toBe('');
+  });
+
+  it('formats one or two addresses without truncation and labels null network names', () => {
+    expect(
+      serviceAddressesLabel({
+        live: { networks: [{ name: 'example-net', address: '10.231.0.7' }] },
+      }),
+    ).toBe('10.231.0.7');
+    expect(
+      serviceNetworksTitle({
+        live: { networks: [{ name: 'example-net', address: '10.231.0.7' }] },
+      }),
+    ).toBe('example-net: 10.231.0.7');
+
+    const two = {
+      live: {
+        networks: [
+          { name: 'example-net', address: '10.231.0.7' },
+          { name: null, address: '10.0.0.5' },
+        ],
+      },
+    };
+    expect(serviceAddressesLabel(two)).toBe('10.231.0.7, 10.0.0.5');
+    expect(serviceNetworksTitle(two)).toBe('example-net: 10.231.0.7, unknown network: 10.0.0.5');
+  });
+
+  it('truncates after two addresses with +n while keeping every addressed entry in the tooltip', () => {
+    const three = {
+      live: {
+        networks: [
+          { name: 'qits-private', address: '10.231.0.7' },
+          { name: 'pending-net', address: null },
+          { name: null, address: '10.0.0.5' },
+          { name: 'mesh-net', address: '10.0.0.9' },
+        ],
+      },
+    };
+    expect(serviceAddressesLabel(three)).toBe('10.231.0.7, 10.0.0.5 +1');
+    expect(serviceNetworksTitle(three)).toBe(
+      'qits-private: 10.231.0.7, unknown network: 10.0.0.5, mesh-net: 10.0.0.9',
+    );
+
+    const four = {
+      live: {
+        networks: [
+          { name: 'a', address: '10.0.0.1' },
+          { name: 'b', address: '10.0.0.2' },
+          { name: 'c', address: '10.0.0.3' },
+          { name: 'd', address: '10.0.0.4' },
+        ],
+      },
+    };
+    expect(serviceAddressesLabel(four)).toBe('10.0.0.1, 10.0.0.2 +2');
+    expect(serviceNetworksTitle(four)).toBe('a: 10.0.0.1, b: 10.0.0.2, c: 10.0.0.3, d: 10.0.0.4');
   });
 });

@@ -103,11 +103,51 @@ describe('NodeServicesPage', () => {
     await open(recorded(ROLLED_BACK));
     expect(text('h2')).toBe('Swarm of laptop');
     expect(text(`[data-service="${ID}"]`)).toBe(
-      'dev-examplerunning 1 of 1 Deployment rolled back qits-deployments registry.example.org/example:2 2026-01-01 00:00 UTC',
+      'dev-example10.231.0.7running 1 of 1 Deployment rolled back qits-deployments registry.example.org/example:2 2026-01-01 00:00 UTC',
     );
+    expect(text(`[data-service="${ID}"] [data-addresses]`)).toBe('10.231.0.7');
+    expect(
+      element().querySelector(`[data-service="${ID}"] [data-addresses]`)?.getAttribute('title'),
+    ).toBe('example-net: 10.231.0.7');
     expect(element().querySelector(`[data-service="${ID}"] a`)?.getAttribute('href')).toBe(
       `/nodes/-/services/${ID}`,
     );
+  });
+
+  it('truncates multiple network addresses with a full tooltip and omits when absent', async () => {
+    const answers = recorded(TAKEN_OVER);
+    const [service] = answers.services as { id: string; live: Record<string, unknown> }[];
+    await open({
+      ...answers,
+      services: [
+        {
+          ...service,
+          id: 'multi',
+          name: 'dev-multi',
+          live: {
+            ...service.live,
+            networks: [
+              { name: 'qits-private', address: '10.231.0.7' },
+              { name: null, address: '10.0.0.5' },
+              { name: 'extra-net', address: '10.0.0.9' },
+            ],
+          },
+        },
+        { ...service, id: 'no-live', name: 'dev-no-live', live: null },
+        {
+          ...service,
+          id: 'no-ips',
+          name: 'dev-no-ips',
+          live: { ...service.live, networks: [{ name: 'qits-private', address: null }] },
+        },
+      ],
+    });
+    expect(text('[data-service="multi"] [data-addresses]')).toBe('10.231.0.7, 10.0.0.5 +1');
+    expect(
+      element().querySelector('[data-service="multi"] [data-addresses]')?.getAttribute('title'),
+    ).toBe('qits-private: 10.231.0.7, unknown network: 10.0.0.5, extra-net: 10.0.0.9');
+    expect(element().querySelector('[data-service="no-live"] [data-addresses]')).toBeNull();
+    expect(element().querySelector('[data-service="no-ips"] [data-addresses]')).toBeNull();
   });
 
   it('groups the services by swarm, with the machines of each', async () => {
