@@ -3475,6 +3475,62 @@
       "route": "projects/:slug/components"
     }
   ],
+  "src/app/routes/projects/[slug]/deployments/project-deployments.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a service that was taken over, asked by an admin",
+      "operationId": "listServices",
+      "route": "projects/:slug/deployments"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "projects/:slug/deployments"
+    },
+    {
+      "provider": "qits-deployments-goservice",
+      "state": "an application running in an environment",
+      "operationId": "listApplications",
+      "route": "projects/:slug/deployments"
+    },
+    {
+      "provider": "qits-deployments-goservice",
+      "state": "services at home in Docker and at nodes-control",
+      "operationId": "listServiceHomes",
+      "route": "projects/:slug/deployments"
+    },
+    {
+      "provider": "qits-deployments-goservice",
+      "state": "the deployments of an environment asked for by its name",
+      "operationId": "listDeployments",
+      "route": "projects/:slug/deployments"
+    },
+    {
+      "provider": "qits-maintenance-service",
+      "state": "a project with pact edges",
+      "operationId": "listPactEdges",
+      "route": "projects/:slug/deployments"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "projects/:slug/deployments"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "projects/:slug/deployments"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "projects/:slug/deployments"
+    }
+  ],
   "src/app/routes/projects/[slug]/deployments/requests/[requestId]/deployment-request.page.browser.spec.ts": [
     {
       "provider": "nodes-control-goservice",
@@ -3889,126 +3945,6 @@
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "projects/:slug/ideas/create"
-    }
-  ],
-  "src/app/routes/projects/[slug]/ideas/detail/[ideaId]/edit/idea-edit.page.browser.spec.ts": [
-    {
-      "provider": "nodes-control-goservice",
-      "state": "the resources of nodes, asked by an agent of the platform",
-      "operationId": "listNodeResources",
-      "route": "projects/:slug/ideas/detail/:ideaId/edit"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "projects/:slug/ideas/detail/:ideaId/edit"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with ideas",
-      "operationId": "getIdea",
-      "route": "projects/:slug/ideas/detail/:ideaId/edit"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with ideas",
-      "operationId": "listIdeas",
-      "route": "projects/:slug/ideas/detail/:ideaId/edit"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with ideas",
-      "operationId": "patchIdea",
-      "route": "projects/:slug/ideas/detail/:ideaId/edit"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "projects/:slug/ideas/detail/:ideaId/edit"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "an idea enabled by another idea",
-      "operationId": "getIdea",
-      "route": "projects/:slug/ideas/detail/:ideaId/edit"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "projects/:slug/ideas/detail/:ideaId/edit"
-    }
-  ],
-  "src/app/routes/projects/[slug]/ideas/detail/[ideaId]/idea.page.browser.spec.ts": [
-    {
-      "provider": "nodes-control-goservice",
-      "state": "the resources of nodes, asked by an agent of the platform",
-      "operationId": "listNodeResources",
-      "route": "projects/:slug/ideas/detail/:ideaId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "projects/:slug/ideas/detail/:ideaId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with ideas",
-      "operationId": "getIdea",
-      "route": "projects/:slug/ideas/detail/:ideaId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "projects/:slug/ideas/detail/:ideaId"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "an idea enabled by another idea",
-      "operationId": "getIdea",
-      "route": "projects/:slug/ideas/detail/:ideaId"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "projects/:slug/ideas/detail/:ideaId"
-    }
-  ],
-  "src/app/routes/projects/[slug]/ideas/project-ideas.page.browser.spec.ts": [
-    {
-      "provider": "nodes-control-goservice",
-      "state": "the resources of nodes, asked by an agent of the platform",
-      "operationId": "listNodeResources",
-      "route": "projects/:slug/ideas"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project exists",
-      "operationId": "listProjects",
-      "route": "projects/:slug/ideas"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with ideas",
-      "operationId": "listIdeas",
-      "route": "projects/:slug/ideas"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "projects/:slug/ideas"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "projects/:slug/ideas"
     }
   ],
   "src/app/routes/projects/[slug]/observability/errors/[fingerprint]/observability-error.page.browser.spec.ts": [
@@ -6553,6 +6489,138 @@
       "state": "workspace capacity on a placement node and lease targets",
       "operationId": "getWorkspaceCapacity",
       "route": "work/detail/:id"
+    }
+  ],
+  "src/app/routes/work/ideas/detail/[ideaId]/edit/idea-edit.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "work/ideas/detail/:ideaId/edit"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "work/ideas/detail/:ideaId/edit"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with ideas",
+      "operationId": "getIdea",
+      "route": "work/ideas/detail/:ideaId/edit"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with ideas",
+      "operationId": "listIdeas",
+      "route": "work/ideas/detail/:ideaId/edit"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with ideas",
+      "operationId": "patchIdea",
+      "route": "work/ideas/detail/:ideaId/edit"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "work/ideas/detail/:ideaId/edit"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "an idea enabled by another idea",
+      "operationId": "getIdea",
+      "route": "work/ideas/detail/:ideaId/edit"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "work/ideas/detail/:ideaId/edit"
+    }
+  ],
+  "src/app/routes/work/ideas/detail/[ideaId]/idea.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "work/ideas/detail/:ideaId"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "work/ideas/detail/:ideaId"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with ideas",
+      "operationId": "getIdea",
+      "route": "work/ideas/detail/:ideaId"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "work/ideas/detail/:ideaId"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "an idea enabled by another idea",
+      "operationId": "getIdea",
+      "route": "work/ideas/detail/:ideaId"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "work/ideas/detail/:ideaId"
+    }
+  ],
+  "src/app/routes/work/ideas/work-ideas.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "work/ideas"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project exists",
+      "operationId": "listProjects",
+      "route": "work/ideas"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with ideas",
+      "operationId": "listIdeas",
+      "route": "work/ideas"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "work/ideas"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "two projects exist",
+      "operationId": "listProjects",
+      "route": "work/ideas"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a project with workspaces bound to work items",
+      "operationId": "listOpenWorkspaces",
+      "route": "work/ideas"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "work/ideas"
     }
   ],
   "src/app/routes/work/in-progress/work-in-progress.page.browser.spec.ts": [

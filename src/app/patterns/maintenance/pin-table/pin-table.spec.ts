@@ -29,8 +29,12 @@ describe('pinTables', () => {
 
   it('counts a transitive through no known pin with the rest', () => {
     const tables = pinTables({
+      name: 'repo',
+      status: 'OK',
+      lastScanAt: null,
+      message: null,
       pins: [],
-      transitives: [{ name: 'x', via: 'gone', behind: true }],
+      transitives: [{ ecosystem: null, name: 'x', version: null, via: 'gone', behind: true }],
     });
     expect(tables.other.transitives).toBe(1);
     expect(tables.other.behind).toHaveLength(1);

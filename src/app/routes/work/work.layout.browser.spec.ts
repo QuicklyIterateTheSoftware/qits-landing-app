@@ -82,8 +82,9 @@ describe('WorkLayout (screenshots)', () => {
     await opened.settled();
     const element = locate();
     const tabs = element.getByRole('navigation', { name: 'Work' }).getByRole('link');
-    await expect.element(tabs.nth(2)).toMatchTextContent('5');
+    await expect.element(tabs.nth(3)).toMatchTextContent('5');
     expect(tabs.elements().map((a) => a.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+      'Ideas',
       'Refinement 2',
       'Schedule 6',
       'In Progress 5',
@@ -93,6 +94,7 @@ describe('WorkLayout (screenshots)', () => {
       'Orphaned',
     ]);
     expect(tabs.elements().map((a) => a.getAttribute('href'))).toEqual([
+      `/work/ideas?project=${project.slug}`,
       `/work/refinement?project=${project.slug}`,
       `/work/schedule?project=${project.slug}`,
       `/work/in-progress?project=${project.slug}`,
@@ -100,7 +102,7 @@ describe('WorkLayout (screenshots)', () => {
       `/work/archive?project=${project.slug}`,
       `/work/orphaned?project=${project.slug}`,
     ]);
-    await expect.element(tabs.nth(2)).toHaveAttribute('aria-current', 'page');
+    await expect.element(tabs.nth(3)).toHaveAttribute('aria-current', 'page');
     await expect.element(tabs.nth(0)).not.toHaveAttribute('aria-current');
     await expect
       .element(element.getByRole('heading', { level: 1 }))
@@ -116,7 +118,7 @@ describe('WorkLayout (screenshots)', () => {
     await opened.settled();
     const element = locate();
     const tabs = element.getByRole('navigation', { name: 'Work' }).getByRole('link');
-    const activeLi = tabs.nth(2).element().closest('li')!;
+    const activeLi = tabs.nth(3).element().closest('li')!;
     const inactiveLi = tabs.nth(0).element().closest('li')!;
     expect(getComputedStyle(activeLi).borderBottomColor).not.toBe('rgba(0, 0, 0, 0)');
     expect(getComputedStyle(inactiveLi).borderBottomColor).toBe('rgba(0, 0, 0, 0)');
@@ -219,8 +221,8 @@ describe('WorkLayout (screenshots)', () => {
     const { opened, locate, frame, work } = await shown('archive');
     const element = locate();
     const tabs = element.getByRole('navigation', { name: 'Work' }).getByRole('link');
-    await expect.element(tabs.nth(4)).toHaveAttribute('aria-current', 'page');
-    await expect.element(tabs.nth(0)).toHaveAccessibleName('Refinement');
+    await expect.element(tabs.nth(5)).toHaveAttribute('aria-current', 'page');
+    await expect.element(tabs.nth(1)).toHaveAccessibleName('Refinement');
     await expect.element(frame).toMatchScreenshot('loading', { kind: 'PENDING' });
     work.flush(null, { status: 500, statusText: 'Server Error' });
     await opened.settled();
@@ -306,6 +308,7 @@ describe('WorkLayout (screenshots)', () => {
     await expect.element(panel).toBeVisible();
     const links = panel.getByRole('link');
     expect(links.elements().map((a) => a.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+      'Ideas',
       'Refinement 2',
       'Schedule 6',
       'In Progress 5',
@@ -315,6 +318,7 @@ describe('WorkLayout (screenshots)', () => {
       'Orphaned',
     ]);
     expect(links.elements().map((a) => a.getAttribute('aria-current'))).toEqual([
+      null,
       null,
       null,
       'page',
@@ -354,6 +358,7 @@ describe('WorkLayout (screenshots)', () => {
   }
 
   it.each([
+    ['ideas', 'Ideas', 'ideas'],
     ['refinement', 'Refinement', 'refinement'],
     ['schedule', 'Schedule', 'schedule'],
     ['inProgress', 'In Progress', 'in-progress'],

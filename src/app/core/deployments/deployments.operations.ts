@@ -8,6 +8,7 @@ import {
   listDeploymentRequests,
   listDeployments,
   listMoves,
+  listServiceHomes,
   moveApplication,
   removeAutoResolve,
   setAutoResolve,
@@ -19,9 +20,11 @@ import {
   GET_PUBLIC_EDGE,
   LIST_APPLICATION_CONTAINERS,
   LIST_APPLICATIONS,
+  LIST_DEPLOYMENT_TILES,
   LIST_MOVES,
   LIST_PROJECT_DEPLOYMENT_REQUESTS,
   LIST_RELEASE_DEPLOYMENT_REQUESTS,
+  LIST_SERVICE_HOMES,
   LIST_TIER_DEPLOYMENTS,
   MOVE_APPLICATION,
 } from './deployments.consumes';
@@ -105,6 +108,30 @@ export const APPLICATION_CONTAINERS = qitsOperation({
   method: 'GET',
   call: listDeployments,
   consumes: LIST_APPLICATION_CONTAINERS,
+});
+
+/**
+ * One tier's deployments (`listDeployments?environmentId=`, its name, qits-6077), newest first,
+ * for the Deployments graph page's status tiles (version, status, container name and timestamps).
+ */
+export const PROJECT_TIER_DEPLOYMENTS = qitsOperation({
+  provider: 'qits-deployments-goservice',
+  operationId: 'listDeployments',
+  method: 'GET',
+  call: listDeployments,
+  consumes: LIST_DEPLOYMENT_TILES,
+});
+
+/**
+ * Where each deployed service runs (`listServiceHomes`, qits-6077): its node hostname, home state,
+ * nodes-control service id and any move problem, for the Deployments graph page's tiles.
+ */
+export const SERVICE_HOMES = qitsOperation({
+  provider: 'qits-deployments-goservice',
+  operationId: 'listServiceHomes',
+  method: 'GET',
+  call: listServiceHomes,
+  consumes: LIST_SERVICE_HOMES,
 });
 
 /**

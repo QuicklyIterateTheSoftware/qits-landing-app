@@ -84,9 +84,7 @@ describe('IdeaCreatePage (screenshots)', () => {
     http.expectOne('/projects/api/ideas').flush(created, { status: 201, statusText: 'Created' });
     await leftFor(opened);
     expect(reached()).toEqual(['create-idea:created']);
-    expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/ideas/detail/${created.qualifiedId}`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/work/ideas/detail/${created.qualifiedId}`);
   });
 
   it('cancel-idea-create back: Cancel goes back to the ideas', async () => {
@@ -94,7 +92,7 @@ describe('IdeaCreatePage (screenshots)', () => {
     await view.getByRole('button', { name: 'Cancel' }).click();
     await leftFor(opened);
     expect(reached()).toEqual(['cancel-idea-create:back']);
-    expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/ideas`);
+    expect(TestBed.inject(Router).url).toBe(`/work/ideas?project=${opened.project.slug}`);
   });
 
   it('shows the shell’s menus over the form (qits-2225)', async () => {

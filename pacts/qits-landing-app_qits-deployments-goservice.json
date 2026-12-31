@@ -1147,7 +1147,7 @@
             "app": "qits-landing-app",
             "interaction": "link-metric-application",
             "kind": "ui",
-            "route": "nodes/-/services/:service, projects/:slug/components"
+            "route": "nodes/-/services/:service, projects/:slug/components, projects/:slug/deployments"
           }
         }
       },
@@ -2930,7 +2930,7 @@
             "app": "qits-landing-app",
             "interaction": "show-component-facts",
             "kind": "ui",
-            "route": "nodes/-/services/:service, projects/:slug/components"
+            "route": "nodes/-/services/:service, projects/:slug/components, projects/:slug/deployments"
           }
         }
       },
@@ -3047,7 +3047,7 @@
             "app": "qits-landing-app",
             "interaction": "show-component-facts",
             "kind": "ui",
-            "route": "nodes/-/services/:service, projects/:slug/components, projects/:slug/deployments/requests/:requestId"
+            "route": "nodes/-/services/:service, projects/:slug/components, projects/:slug/deployments, projects/:slug/deployments/requests/:requestId"
           }
         }
       },
@@ -5881,7 +5881,7 @@
             "app": "qits-landing-app",
             "interaction": "show-deployment-request",
             "kind": "ui",
-            "route": "nodes/-/services/:service, projects/:slug/components, projects/:slug/deployments/requests/:requestId"
+            "route": "nodes/-/services/:service, projects/:slug/components, projects/:slug/deployments, projects/:slug/deployments/requests/:requestId"
           }
         }
       },
@@ -6594,6 +6594,489 @@
           ]
         },
         "matchingRules": {
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-deployments-goservice",
+            "operationId": "listApplications"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-project-deployments",
+            "kind": "ui",
+            "route": "nodes/-/services/:service, projects/:slug/components, projects/:slug/deployments"
+          }
+        }
+      },
+      "description": "show-project-deployments: listApplications",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "an application running in an environment",
+          "params": {
+            "applicationId": "00000000-0000-4000-8000-000000000001:contract-app-00000001",
+            "applicationName": "contract-app-00000001",
+            "environmentId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/deployments/api/applications"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "applications": [
+              {
+                "environmentName": "contract-00000001",
+                "name": "contract-app-00000001",
+                "projectSlug": "contract-project",
+                "repositoryName": "contract-app-00000001"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.applications": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.environmentName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.name": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.projectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.repositoryName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-deployments-goservice",
+            "operationId": "listDeployments"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-project-deployments",
+            "kind": "ui",
+            "route": "nodes/-/services/:service, projects/:slug/components, projects/:slug/deployments, projects/:slug/deployments/requests/:requestId"
+          }
+        }
+      },
+      "description": "show-project-deployments: listDeployments",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "the deployments of an environment asked for by its name",
+          "params": {
+            "applicationName": "contract-app-00000001",
+            "environmentName": "contract-00000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "query": {
+            "environmentId": {
+              "expression": "${environmentName}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "environmentId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^contract-00000001$"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/deployments/api/deployments",
+        "query": {
+          "environmentId": [
+            "contract-00000001"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "deployments": [
+              {
+                "applicationName": "contract-app-00000001",
+                "containerName": "contract-00000001-contract-app-00000001",
+                "createdAt": "2026-01-01T00:00:00Z",
+                "environmentName": "contract-00000001",
+                "finishedAt": "2026-01-01T00:00:00Z",
+                "id": "00000000-0000-4000-8000-000000000002",
+                "status": "ACTIVE",
+                "version": "2026.101.120000"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.deployments": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 1,
+                  "min": 1
+                }
+              ]
+            },
+            "$.deployments[*].applicationName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deployments[*].containerName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deployments[*].createdAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.deployments[*].environmentName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deployments[*].finishedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?(Z|[+-]\\d{2}:?\\d{2})$"
+                }
+              ]
+            },
+            "$.deployments[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              ]
+            },
+            "$.deployments[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.deployments[*].version": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-deployments-goservice",
+            "operationId": "listServiceHomes"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-project-deployments",
+            "kind": "ui",
+            "route": "projects/:slug/deployments"
+          }
+        }
+      },
+      "description": "show-project-deployments: listServiceHomes",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "services at home in Docker and at nodes-control",
+          "params": {
+            "applicationId": "00000000-0000-4000-8000-000000000001:contract-app",
+            "environmentId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/deployments/api/service-homes"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "services": [
+              {
+                "applicationName": "contract-app",
+                "environmentName": "dev",
+                "home": "docker",
+                "node": "n1",
+                "nodesId": null,
+                "problem": null,
+                "service": "dev-contract-app"
+              },
+              {
+                "applicationName": "contract-moved",
+                "environmentName": "dev",
+                "home": "nodes",
+                "node": "n1",
+                "nodesId": "00000000-0000-4000-8000-000000000002",
+                "problem": null,
+                "service": "dev-contract-moved"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.services": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.applicationName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.environmentName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.home": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.node": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.service": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.applicationName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.environmentName": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.home": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.node": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.nodesId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          ]
+                        },
+                        "$.service": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
           "header": {
             "Content-Type": {
               "combine": "AND",

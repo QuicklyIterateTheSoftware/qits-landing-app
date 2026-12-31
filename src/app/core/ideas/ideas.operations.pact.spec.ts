@@ -77,6 +77,8 @@ const OPERATIONS: readonly OwnedOperation[] = [
 ];
 
 const IDEAS = 'a project with ideas';
+const TWO_PROJECTS = 'two projects with ideas';
+const UNKNOWN_PROJECT = 'a project slug that names no project';
 const NO_WORK = 'a project with no work';
 const RANKED = 'a project with three ideas, one with a priority';
 const ENABLED = 'an idea enabled by another idea';
@@ -159,12 +161,34 @@ describe('qits-landing-app → qits-projects-goservice pact: ideas', () => {
         exampleQuery(masters.operation(IDEAS, 'listIdeas'))['project'],
       );
       const { data, error } = await at(server.url, () =>
-        IDEA_LIST.fetch({ query: { project: projectId } }),
+        IDEA_LIST.fetch({ query: { project: [projectId] } }),
       );
       expect(error).toBeUndefined();
       const ideas = inIdeaRank(data?.ideas ?? []);
       expect(ideas).toHaveLength(2);
       expect(ideas[0]?.title).toBe('Faster builds');
+      expect(ideas[0]?.projectSlug).toBeTruthy();
+    }));
+
+  it('list-ideas: every project’s ideas, without a project filter (qits-6072)', () =>
+    given(TWO_PROJECTS, IDEA_LIST, 'list-ideas').executeTest(async (server) => {
+      const { data, error } = await at(server.url, () => IDEA_LIST.fetch({}));
+      expect(error).toBeUndefined();
+      const ideas = inIdeaRank(data?.ideas ?? []);
+      expect(ideas.length).toBeGreaterThan(0);
+      expect(ideas.every((idea) => Boolean(idea.projectSlug))).toBe(true);
+    }));
+
+  it('list-ideas: an unknown project is refused (404)', () =>
+    given(UNKNOWN_PROJECT, IDEA_LIST, 'list-ideas', IDEA_REFUSAL).executeTest(async (server) => {
+      const slug = singleQueryValue(
+        exampleQuery(masters.operation(UNKNOWN_PROJECT, 'listIdeas'))['project'],
+      );
+      const { data, error } = await at(server.url, () =>
+        IDEA_LIST.fetch({ query: { project: [slug] } }),
+      );
+      expect(data).toBeUndefined();
+      expect(ideaRefusal(error, 404)).toContain('Project not found');
     }));
 
   it('show-idea: an idea with the work it inspired and the idea it enables', () =>

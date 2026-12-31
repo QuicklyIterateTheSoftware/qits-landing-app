@@ -17,7 +17,7 @@ const PINNING = 'manifests that pin artifacts';
 const INGEST = '/maintenance/api/artifacts/ingest';
 
 /** The artifact "an artifact released in several versions" recorded (its provider-state params). */
-const ARTIFACT = { ecosystem: 'maven', name: 'eu.wohlben.qits:contract-core' };
+const ARTIFACT = { ecosystem: 'maven', name: 'eu.wohlben.qits:contract-core' } as const;
 
 /** The page's read, as the cell sees it: its operation and a `reload` the spec counts. */
 const source = { operation: MAINTENANCE_ARTIFACT_VERSIONS, reload: vi.fn() };

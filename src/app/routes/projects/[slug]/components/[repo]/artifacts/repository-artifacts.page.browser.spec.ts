@@ -100,7 +100,7 @@ describe('RepositoryArtifactsPage (screenshots)', () => {
         .element(sidebar().getByRole('link', { name: 'Overview' }))
         .not.toHaveAttribute('aria-current');
       // The project's sections are not rendered while a repository is open.
-      expect(sidebar().getByRole('link', { name: 'Ideas', exact: true }).query()).toBeNull();
+      expect(sidebar().getByRole('link', { name: 'Events', exact: true }).query()).toBeNull();
       if (picture === 'populated') {
         await expect
           .element(page.elementLocator(opened.frame))
@@ -195,6 +195,8 @@ describe('RepositoryArtifactsPage (screenshots)', () => {
     await leftFor(opened);
     expect(TestBed.inject(Router).url).toBe(`/projects/${opened.project.slug}/components`);
     expect(reached()).toEqual(['leave-sidebar-repository:components']);
-    await expect.element(sidebar().getByRole('link', { name: 'Ideas', exact: true })).toBeVisible();
+    await expect
+      .element(sidebar().getByRole('link', { name: 'Events', exact: true }))
+      .toBeVisible();
   });
 });

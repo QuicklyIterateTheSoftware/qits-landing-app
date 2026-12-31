@@ -175,11 +175,11 @@ export const listDevelopmentGuideVariants = <ThrowOnError extends boolean = fals
 });
 
 /**
- * List a project's ideas
+ * List ideas
  *
- * The project's ideas in rank order: priority descending, null after every number, then oldest first. The archived ones are left out unless archived=true, which INCLUDES them beside the rest (it does not narrow to them); status narrows to one derived status. The project is its slug, its name or its id.
+ * The ideas of every project, or of those that project names, in rank order: priority descending, null after every number, then oldest first; projectSlug names the project of each. The archived ones are left out unless archived=true, which INCLUDES them beside the rest (it does not narrow to them); status narrows to one derived status. Each project is its slug, its name or its id; repeat the parameter for more than one.
  */
-export const listIdeas = <ThrowOnError extends boolean = false>(options: Options<ListIdeasData, ThrowOnError>): RequestResult<ListIdeasResponses, ListIdeasErrors, ThrowOnError> => (options.client ?? client).get<ListIdeasResponses, ListIdeasErrors, ThrowOnError>({
+export const listIdeas = <ThrowOnError extends boolean = false>(options?: Options<ListIdeasData, ThrowOnError>): RequestResult<ListIdeasResponses, ListIdeasErrors, ThrowOnError> => (options?.client ?? client).get<ListIdeasResponses, ListIdeasErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/projects/api/ideas',
     ...options

@@ -22,6 +22,21 @@ describe('placeOf', () => {
       section: 'work',
       own: 'nodes',
     });
+    expect(placeOf('/work/ideas/detail/nodes-i-32')).toEqual({
+      kind: 'detail',
+      section: 'work',
+      own: 'nodes',
+    });
+    expect(placeOf('/work/ideas/detail/nodes-i-32/edit')).toEqual({
+      kind: 'detail',
+      section: 'work',
+      own: 'nodes',
+    });
+    expect(placeOf('/work/ideas?project=nodes')).toEqual({
+      kind: 'list',
+      section: 'work',
+      chosen: ['nodes'],
+    });
     expect(placeOf('/releases/requests/nctrl-rr-7')).toEqual({
       kind: 'detail',
       section: 'releases',
@@ -99,6 +114,18 @@ describe('ProjectScope', () => {
     expect(TestBed.inject(ProjectScope).asked()).toBe(two);
     // The next item, opened from the first, is still of that list.
     expect(at('/work/detail/qits-1').asked).toBe(two);
+    // An idea detail and its edit opened from /work/ideas keep the filter too (qits-6072).
+    const ideasTwo = at('/work/ideas?project=qits&project=nodes').asked;
+    expect(at('/work/ideas/detail/nodes-i-1')).toEqual({
+      asked: ideasTwo,
+      project: ['nodes', 'qits'],
+      shows: true,
+    });
+    expect(at('/work/ideas/detail/nodes-i-1/edit')).toEqual({
+      asked: ideasTwo,
+      project: ['nodes', 'qits'],
+      shows: true,
+    });
   });
 
   it('reads the item’s own project when the list did not have it, or there was no list', () => {

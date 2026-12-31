@@ -10,6 +10,7 @@ import {
 import { exit, outcomes, QitsEntityList, qitsMutation, qitsResource, stay } from '@qits/angular';
 import { createIdeaParams, ideaRefusal, ideaRunRefusal } from '$core/ideas/idea-writes';
 import { CREATE_IDEA, IDEA_LIST } from '$core/ideas/ideas.operations';
+import { PROJECT_PARAM } from '$core/projects/project-scope';
 import { SelectedProject } from '$core/projects/selected-project';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { IdeaForm, type IdeaFormValue } from '$patterns/ideas/idea-form/idea-form';
@@ -61,12 +62,12 @@ export class IdeaCreatePage {
 
   /** Create: the new idea's page, or the form kept with the refusal. */
   protected readonly creation = outcomes('create-idea', {
-    created: exit('projects/:slug/ideas/detail/:ideaId'),
+    created: exit('work/ideas/detail/:ideaId'),
     refused: stay(),
   });
-  /** Cancel: back to the Ideas page. */
+  /** Cancel: back to the Ideas page (`/work/ideas?project=<slug>`). */
   protected readonly cancelling = outcomes('cancel-idea-create', {
-    back: exit('projects/:slug/ideas'),
+    back: exit('work/ideas'),
   });
 
   protected readonly busy = signal(false);
@@ -77,7 +78,7 @@ export class IdeaCreatePage {
   /** The project's ideas, for the "Enabled by" choice; in the browser only. */
   protected readonly ideas = qitsResource(IDEA_LIST, () => {
     const project = this.projectId();
-    return this.browser && project ? { query: { project } } : undefined;
+    return this.browser && project ? { query: { project: [project] } } : undefined;
   });
 
   private readonly creating = qitsMutation(CREATE_IDEA);
@@ -89,7 +90,11 @@ export class IdeaCreatePage {
   );
 
   protected back(): void {
-    void this.cancelling.back.go({ slug: this.selected.slug() ?? '' });
+    const slug = this.selected.slug();
+    void this.cancelling.back.go(
+      undefined,
+      slug ? { queryParams: { [PROJECT_PARAM]: slug } } : undefined,
+    );
   }
 
   protected async create(value: IdeaFormValue): Promise<void> {
@@ -110,6 +115,6 @@ export class IdeaCreatePage {
       this.refusal.set(outcome.refusal);
       return;
     }
-    void this.creation.created.go({ slug: this.selected.slug() ?? '', ideaId: outcome.id });
+    void this.creation.created.go({ ideaId: outcome.id });
   }
 }

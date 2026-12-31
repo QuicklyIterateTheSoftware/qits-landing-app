@@ -41,7 +41,7 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  *
  * The work section: `work` is `WorkLayout`, the work of all projects or of those its
  * repeated `?project=` names (qits-5892, `ProjectScope`), a row of tabs over its pages
- * (`refinement`, `schedule`, `in-progress`, `acceptance`, `archive`, `orphaned`). An item's page is at
+ * (`ideas`, `refinement`, `schedule`, `in-progress`, `acceptance`, `archive`, `orphaned`). An item's page is at
  * `work/detail/<qualified id>`, so an id can never be taken for a tab; it sits outside the layout,
  * with no tabs, and its refinement room at `work/detail/<qualified id>/refinement`
  * (`RefinementRoomPage`, qits-3086), its view in `?tab=`. `/work` opens `in-progress` by a `redirectTo`, not a page as at the root: the
@@ -52,10 +52,12 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * A new epic or ticket is filed at `projects/<slug>/work/create` (`WorkCreatePage`, epic qits-888), its
  * query filling the form (an idea's Create epic / Create ticket names the idea as `inspiredBy`).
  *
- * A project's ideas (epic qits-888) are at `projects/<slug>/ideas` (`ProjectIdeasPage`), a new one
- * at `ideas/create` (`IdeaCreatePage`), one idea at `ideas/detail/<idea id>` (`IdeaPage`, in the
- * work section's `detail` scheme so an id can never be taken for `create`) and its edit at
- * `ideas/detail/<idea id>/edit` (`IdeaEditPage`).
+ * Ideas (epic qits-888, moved to the root Work section in qits-6072) are at `work/ideas`
+ * (`WorkIdeasPage`, a tab of `WorkLayout`), a new one at `projects/<slug>/ideas/create`
+ * (`IdeaCreatePage`), one idea at `work/ideas/detail/<idea id>` (`IdeaPage`, outside `WorkLayout`)
+ * and its edit at `work/ideas/detail/<idea id>/edit` (`IdeaEditPage`). Old addresses below a
+ * project (`projects/<slug>/ideas`, `…/ideas/detail/…`) redirect nowhere: `ProjectNotFoundPage`
+ * says that they do not exist.
  *
  * The Releases section (qits-2482), of the same projects: `releases` is a parent with no component, its
  * pages its children: Requests, Builds and Flaky tests. `/releases` opens `requests` by a relative
@@ -104,9 +106,10 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * `traces/<traceId>` (`ObservabilityTracePage`, qits-2343, `?source=`) one of its traces as a
  * waterfall, reached from a trace id on the Traces, Errors and Logs pages.
  *
- * The Deployments section (qits-2315): `projects/<slug>/deployments` is a parent with no
- * component, like Observability; `/deployments` opens `requests` (`DeploymentRequestsPage`, the
- * project's deployment requests, pending and completed) by a relative `redirectTo`.
+ * The Deployments section (qits-2315, qits-6077): `projects/<slug>/deployments` renders the
+ * project's deployment graph (`ProjectDeploymentsPage`), one status tile per deployed application
+ * with Pact dependency edges on tile selection. `requests` (`DeploymentRequestsPage`) lists the
+ * project's deployment requests, pending and completed.
  * `requests/by-release/<repository>/<version>` (`DeploymentRequestsByReleasePage`, qits-2323) is the
  * requests one release produced, its variants' included (the repository by name, an older link's id
  * replaced by it): one opens its page in its place, several
@@ -344,6 +347,18 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'work/ideas/detail/:ideaId',
+        loadComponent: () =>
+          import('./routes/work/ideas/detail/[ideaId]/idea.page').then((m) => m.IdeaPage),
+      },
+      {
+        path: 'work/ideas/detail/:ideaId/edit',
+        loadComponent: () =>
+          import('./routes/work/ideas/detail/[ideaId]/edit/idea-edit.page').then(
+            (m) => m.IdeaEditPage,
+          ),
+      },
+      {
         // Outside the layout like an item's page, and before it, so `create` is never a tab.
         path: 'projects/:slug/work/create',
         loadComponent: () =>
@@ -352,31 +367,10 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'projects/:slug/ideas',
-        loadComponent: () =>
-          import('./routes/projects/[slug]/ideas/project-ideas.page').then(
-            (m) => m.ProjectIdeasPage,
-          ),
-      },
-      {
         path: 'projects/:slug/ideas/create',
         loadComponent: () =>
           import('./routes/projects/[slug]/ideas/create/idea-create.page').then(
             (m) => m.IdeaCreatePage,
-          ),
-      },
-      {
-        path: 'projects/:slug/ideas/detail/:ideaId',
-        loadComponent: () =>
-          import('./routes/projects/[slug]/ideas/detail/[ideaId]/idea.page').then(
-            (m) => m.IdeaPage,
-          ),
-      },
-      {
-        path: 'projects/:slug/ideas/detail/:ideaId/edit',
-        loadComponent: () =>
-          import('./routes/projects/[slug]/ideas/detail/[ideaId]/edit/idea-edit.page').then(
-            (m) => m.IdeaEditPage,
           ),
       },
       {
@@ -392,6 +386,11 @@ export const routes: Routes = [
         children: [
           // A redirect, not a page like the root's `RootPage`: see "The work section" above.
           { path: '', pathMatch: 'full', redirectTo: 'in-progress' },
+          {
+            path: 'ideas',
+            loadComponent: () =>
+              import('./routes/work/ideas/work-ideas.page').then((m) => m.WorkIdeasPage),
+          },
           {
             path: 'refinement',
             loadComponent: () =>
@@ -799,11 +798,17 @@ export const routes: Routes = [
         ':repo/entities/:entity',
       ]),
       {
-        // The Deployments section (qits-2315): no layout of its own, one page per view.
+        // The Deployments section (qits-2315, qits-6077): no layout of its own, one page per view.
         path: 'projects/:slug/deployments',
         children: [
-          // Relative, as the Observability section's: see "The Deployments section".
-          { path: '', pathMatch: 'full', redirectTo: 'requests' },
+          {
+            path: '',
+            pathMatch: 'full',
+            loadComponent: () =>
+              import('./routes/projects/[slug]/deployments/project-deployments.page').then(
+                (m) => m.ProjectDeploymentsPage,
+              ),
+          },
           {
             path: 'requests',
             loadComponent: () =>

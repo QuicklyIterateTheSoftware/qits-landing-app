@@ -77,11 +77,11 @@ describe('WorkInspiration', () => {
     const { fixture, element } = await render('EPIC', logical);
     const link = () => element.querySelector('[data-inspired-by] a') as HTMLAnchorElement;
     expect(element.querySelector('[data-idea-id]')?.textContent?.trim()).toBe(logical);
-    expect(link().getAttribute('href')).toBe(`/projects/contract/ideas/detail/${logical}`);
+    expect(link().getAttribute('href')).toBe(`/work/ideas/detail/${logical}`);
     http.expectOne(`/projects/api/ideas/${logical}`).flush(goldenMaster(IDEAS, 'getIdea'));
     await answered(fixture);
     expect(link().textContent?.trim()).toBe('Faster builds');
-    expect(link().getAttribute('href')).toBe(`/projects/contract/ideas/detail/${logical}`);
+    expect(link().getAttribute('href')).toBe(`/work/ideas/detail/${logical}`);
   });
 
   it('reads nothing for an item that names no idea, and shows nothing on an unknown archetype', async () => {

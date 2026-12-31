@@ -107,7 +107,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
                 <a
                   class="font-semibold text-accent no-underline hover:underline"
                   [qitsExit]="inspiring.open"
-                  [exitParams]="{ slug: slug(), ideaId }"
+                  [exitParams]="{ ideaId }"
                   [qitsEntity]="read"
                   entityKey="qualifiedId"
                   [entitySource]="idea"
@@ -119,7 +119,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
                 <a
                   class="font-semibold text-accent no-underline hover:underline"
                   [qitsExit]="inspiring.open"
-                  [exitParams]="{ slug: slug(), ideaId }"
+                  [exitParams]="{ ideaId }"
                   >{{ ideaId }}</a
                 >
               }
@@ -220,12 +220,12 @@ export class WorkCreatePage {
   });
   /** Cancel: back to the idea the form was opened from, or to the project's work (`/work?project=<slug>`). */
   private readonly cancelling = outcomes('cancel-work-create', {
-    toIdea: exit('projects/:slug/ideas/detail/:ideaId'),
+    toIdea: exit('work/ideas/detail/:ideaId'),
     toWork: exit('work'),
   });
   /** The "Inspired by" link: the idea's page. */
   protected readonly inspiring = outcomes('open-inspiring-idea', {
-    open: exit('projects/:slug/ideas/detail/:ideaId'),
+    open: exit('work/ideas/detail/:ideaId'),
   });
   /** The "Made from error issue" link: the issue's page. */
   protected readonly erroring = outcomes('open-work-form-error-issue', {
@@ -305,7 +305,7 @@ export class WorkCreatePage {
     const slug = this.slug();
     const ideaId = this.inspiredBy();
     void (ideaId
-      ? this.cancelling.toIdea.go({ slug, ideaId })
+      ? this.cancelling.toIdea.go({ ideaId })
       : this.cancelling.toWork.go(undefined, { queryParams: { [PROJECT_PARAM]: slug } }));
   }
 

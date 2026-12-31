@@ -29,7 +29,10 @@ export function statusesUnder(under: Readonly<Record<string, number>>): Artifact
     'listArtifactVersions',
   );
   const versionAt = new Map(Object.entries(under).map(([version, i]) => [i, version]));
-  return rows.map((row, i) => (versionAt.has(i) ? { ...row, version: versionAt.get(i) } : row));
+  return rows.map((row, i) => {
+    const version = versionAt.get(i);
+    return version !== undefined ? { ...row, version } : row;
+  });
 }
 
 /** The body qits-artifacts recorded for `operationId` in `state`. */

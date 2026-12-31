@@ -2991,7 +2991,7 @@
             "app": "qits-landing-app",
             "interaction": "edit-idea",
             "kind": "ui",
-            "route": "projects/:slug/ideas/detail/:ideaId/edit"
+            "route": "work/ideas/detail/:ideaId/edit"
           }
         }
       },
@@ -3995,8 +3995,102 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "list-ideas",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "list-ideas: listIdeas",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project slug that names no project",
+          "params": {
+            "slug": "contract-00000001"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "query": {
+            "project": {
+              "expression": "${slug}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "project": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^contract-00000001$"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/projects/api/ideas",
+        "query": {
+          "project": [
+            "contract-00000001"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "message": "Project not found: contract-00000001"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "listIdeas"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "list-ideas",
             "kind": "ui",
-            "route": "projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId/edit"
+            "route": "projects/:slug/ideas/create, work/ideas, work/ideas/detail/:ideaId/edit"
           }
         }
       },
@@ -4052,6 +4146,7 @@
                 "archived": false,
                 "enabledByQualifiedId": null,
                 "priority": null,
+                "projectSlug": "contract-00000001",
                 "qualifiedId": "contract-00000001-i-1",
                 "status": "QUEUED",
                 "title": "Faster builds"
@@ -4060,6 +4155,7 @@
                 "archived": false,
                 "enabledByQualifiedId": "contract-00000001-i-1",
                 "priority": null,
+                "projectSlug": "contract-00000001",
                 "qualifiedId": "contract-00000001-i-2",
                 "status": "PLANNED",
                 "title": "Share the build cache"
@@ -4086,6 +4182,14 @@
                       "index": 0,
                       "rules": {
                         "$.archived": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.projectSlug": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -4131,6 +4235,266 @@
                           ]
                         },
                         "$.enabledByQualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.projectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.title": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-projects-goservice",
+            "operationId": "listIdeas"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "list-ideas",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "list-ideas: listIdeas",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "two projects with ideas",
+          "params": {
+            "projectId": "00000000-0000-4000-8000-000000000001",
+            "projectSlug": "contract-00000001",
+            "secondProjectId": "00000000-0000-4000-8000-000000000002",
+            "secondProjectSlug": "contract-00000002"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/projects/api/ideas"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "ideas": [
+              {
+                "archived": false,
+                "enabledByQualifiedId": null,
+                "priority": 2,
+                "projectSlug": "contract-00000002",
+                "qualifiedId": "contract-00000002-i-1",
+                "status": "PLANNED",
+                "title": "Shorter deploys"
+              },
+              {
+                "archived": false,
+                "enabledByQualifiedId": null,
+                "priority": null,
+                "projectSlug": "contract-00000001",
+                "qualifiedId": "contract-00000001-i-1",
+                "status": "QUEUED",
+                "title": "Faster builds"
+              },
+              {
+                "archived": false,
+                "enabledByQualifiedId": "contract-00000001-i-1",
+                "priority": null,
+                "projectSlug": "contract-00000001",
+                "qualifiedId": "contract-00000001-i-2",
+                "status": "PLANNED",
+                "title": "Share the build cache"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.ideas": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.archived": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.priority": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.projectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.title": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 1,
+                      "rules": {
+                        "$.archived": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.projectSlug": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.status": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.title": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "index": 2,
+                      "rules": {
+                        "$.archived": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.enabledByQualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.projectSlug": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -4196,7 +4560,7 @@
             "app": "qits-landing-app",
             "interaction": "list-projects",
             "kind": "ui",
-            "route": "agents/archive, desk, projects/:slug, projects/:slug/**, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/parity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/components/:repo/userflows/traces, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/memory, projects/:slug/observability/metrics, projects/:slug/observability/rules, projects/:slug/observability/rules/:repositoryId/:ruleId, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/create, releases/builds, releases/builds/:stepRunId, releases/flaky-tests, releases/requests, releases/requests/:requestId, work/acceptance, work/archive, work/detail/:id, work/detail/:id/refinement, work/in-progress, work/orphaned, work/refinement, work/schedule"
+            "route": "agents/archive, desk, projects/:slug, projects/:slug/**, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/parity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/components/:repo/userflows/traces, projects/:slug/deployments, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas/create, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/memory, projects/:slug/observability/metrics, projects/:slug/observability/rules, projects/:slug/observability/rules/:repositoryId/:ruleId, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/create, releases/builds, releases/builds/:stepRunId, releases/flaky-tests, releases/requests, releases/requests/:requestId, work/acceptance, work/archive, work/detail/:id, work/detail/:id/refinement, work/ideas, work/ideas/detail/:ideaId, work/ideas/detail/:ideaId/edit, work/in-progress, work/orphaned, work/refinement, work/schedule"
           }
         }
       },
@@ -4351,7 +4715,7 @@
             "app": "qits-landing-app",
             "interaction": "list-projects",
             "kind": "ui",
-            "route": "projects, releases/builds, releases/requests"
+            "route": "projects, releases/builds, releases/requests, work/ideas"
           }
         }
       },
@@ -11326,7 +11690,7 @@
             "app": "qits-landing-app",
             "interaction": "show-idea",
             "kind": "ui",
-            "route": "projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/work/create"
+            "route": "projects/:slug/work/create, work/ideas/detail/:ideaId, work/ideas/detail/:ideaId/edit"
           }
         }
       },
@@ -11388,6 +11752,7 @@
                 "title": "Cache the build dependencies"
               }
             ],
+            "projectSlug": "contract-00000001",
             "qualifiedId": "contract-00000001-i-1",
             "status": "QUEUED",
             "title": "Faster builds"
@@ -11502,6 +11867,14 @@
                 }
               ]
             },
+            "$.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.qualifiedId": {
               "combine": "AND",
               "matchers": [
@@ -11599,6 +11972,7 @@
             "enabledByQualifiedId": null,
             "enables": [],
             "inspired": [],
+            "projectSlug": "contract-00000001",
             "qualifiedId": "contract-00000001-i-3",
             "status": "PLANNED",
             "title": "Smaller images"
@@ -11614,6 +11988,14 @@
         "matchingRules": {
           "body": {
             "$.archived": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.projectSlug": {
               "combine": "AND",
               "matchers": [
                 {
@@ -11673,7 +12055,7 @@
             "app": "qits-landing-app",
             "interaction": "show-idea",
             "kind": "ui",
-            "route": "projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit"
+            "route": "work/ideas/detail/:ideaId, work/ideas/detail/:ideaId/edit"
           }
         }
       },
@@ -11724,6 +12106,7 @@
             "enabledByQualifiedId": "contract-00000001-i-1",
             "enables": [],
             "inspired": [],
+            "projectSlug": "contract-00000001",
             "qualifiedId": "contract-00000001-i-2",
             "status": "PLANNED",
             "title": "Share the build cache"
@@ -11771,6 +12154,14 @@
               ]
             },
             "$.enabledByQualifiedId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.projectSlug": {
               "combine": "AND",
               "matchers": [
                 {
@@ -11987,7 +12378,7 @@
             "app": "qits-landing-app",
             "interaction": "show-open-issue-count",
             "kind": "ui",
-            "route": "agent-configuration, agent-configuration/mcp-catalog, agent-configuration/surfaces/:surface, agent-configuration/surfaces/:surface/skills, agents, agents/:agentId, agents/:agentId/chat, agents/:agentId/files, agents/:agentId/terminal, agents/archive, agents/workers, artifacts/repositories/:store/images/:image, desk, events, idp/clients, idp/devices, idp/users, mirror/repositories, mirror/repositories/:repository, mirror/upstreams, network-access, nodes, nodes/-/add, nodes/-/orphans, nodes/-/services, nodes/-/services/:service, nodes/-/terminals/:terminal, nodes/:node, orchestrator/processes/:kind, people/:userId, projects, projects/:slug, projects/:slug/**, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/parity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/components/:repo/userflows/traces, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas, projects/:slug/ideas/create, projects/:slug/ideas/detail/:ideaId, projects/:slug/ideas/detail/:ideaId/edit, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/memory, projects/:slug/observability/metrics, projects/:slug/observability/rules, projects/:slug/observability/rules/:repositoryId/:ruleId, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/create, public, releases/builds, releases/builds/:stepRunId, releases/flaky-tests, releases/requests, releases/requests/:requestId, system/backups, system/egress/secrets, system/signing-keys, system/targets, toggles, toggles/:slug, work/acceptance, work/archive, work/detail/:id, work/detail/:id/refinement, work/in-progress, work/orphaned, work/refinement, work/schedule, workspaces/:slotId"
+            "route": "agent-configuration, agent-configuration/mcp-catalog, agent-configuration/surfaces/:surface, agent-configuration/surfaces/:surface/skills, agents, agents/:agentId, agents/:agentId/chat, agents/:agentId/files, agents/:agentId/terminal, agents/archive, agents/workers, artifacts/repositories/:store/images/:image, desk, events, idp/clients, idp/devices, idp/users, mirror/repositories, mirror/repositories/:repository, mirror/upstreams, network-access, nodes, nodes/-/add, nodes/-/orphans, nodes/-/services, nodes/-/services/:service, nodes/-/terminals/:terminal, nodes/:node, orchestrator/processes/:kind, people/:userId, projects, projects/:slug, projects/:slug/**, projects/:slug/components, projects/:slug/components/:repo, projects/:slug/components/:repo/adoption/:version, projects/:slug/components/:repo/artifacts, projects/:slug/components/:repo/artifacts/:store/daemons/:daemon, projects/:slug/components/:repo/artifacts/:store/docs/:site, projects/:slug/components/:repo/artifacts/:store/images/:image, projects/:slug/components/:repo/artifacts/:store/maven-packages/:coordinate, projects/:slug/components/:repo/artifacts/:store/packages/:package, projects/:slug/components/:repo/code, projects/:slug/components/:repo/commits, projects/:slug/components/:repo/commits/:sha, projects/:slug/components/:repo/contracts, projects/:slug/components/:repo/contracts/:state, projects/:slug/components/:repo/contracts/excluded, projects/:slug/components/:repo/dependents, projects/:slug/components/:repo/depends-on, projects/:slug/components/:repo/docs, projects/:slug/components/:repo/docs/:site, projects/:slug/components/:repo/docs/:site/-/:version, projects/:slug/components/:repo/entities, projects/:slug/components/:repo/entities/:entity, projects/:slug/components/:repo/parity, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, projects/:slug/components/:repo/ui-builder, projects/:slug/components/:repo/userflows/traces, projects/:slug/deployments, projects/:slug/deployments/requests, projects/:slug/deployments/requests/:requestId, projects/:slug/deployments/requests/by-release/:repoId/:version, projects/:slug/docs/read/**, projects/:slug/docs/read/:site, projects/:slug/events, projects/:slug/events/:id, projects/:slug/ideas/create, projects/:slug/observability/errors, projects/:slug/observability/errors/:fingerprint, projects/:slug/observability/logs, projects/:slug/observability/memory, projects/:slug/observability/metrics, projects/:slug/observability/rules, projects/:slug/observability/rules/:repositoryId/:ruleId, projects/:slug/observability/traces, projects/:slug/observability/traces/:traceId, projects/:slug/setup, projects/:slug/setup/create-repository, projects/:slug/setup/orphaned-repositories, projects/:slug/work/create, public, releases/builds, releases/builds/:stepRunId, releases/flaky-tests, releases/requests, releases/requests/:requestId, system/backups, system/egress/secrets, system/signing-keys, system/targets, toggles, toggles/:slug, work/acceptance, work/archive, work/detail/:id, work/detail/:id/refinement, work/ideas, work/ideas/detail/:ideaId, work/ideas/detail/:ideaId/edit, work/in-progress, work/orphaned, work/refinement, work/schedule, workspaces/:slotId"
           }
         }
       },

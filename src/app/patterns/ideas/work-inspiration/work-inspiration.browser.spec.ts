@@ -53,7 +53,7 @@ describe('WorkInspiration (screenshots)', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'projects/:slug/ideas/detail/:ideaId', children: [] }]),
+        provideRouter([{ path: 'work/ideas/detail/:ideaId', children: [] }]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
@@ -105,9 +105,7 @@ describe('WorkInspiration (screenshots)', () => {
     const { locator, idea } = await shown();
     await userEvent.click(locator.getByRole('link', { name: idea.title }));
     await settle();
-    expect(TestBed.inject(Router).url).toBe(
-      `/projects/contract-00000001/ideas/detail/${idea.qualifiedId}`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/work/ideas/detail/${idea.qualifiedId}`);
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
       'open-work-inspiration:open',
     ]);
