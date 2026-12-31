@@ -448,12 +448,15 @@ where the order is not the page's job (Acceptance, the Archive, the In Progress 
 list is there and `reorderDisabled`, and a spec host drawing one item alone gives itself
 `hostDirectives: [ReorderList]`.
 
-Users today: the lightning menu shows the open project's release requests, read when the project opens
-and again (at most once a second) after `RELEASE_REQUEST_EVENTS` about that project
+Users today: the lightning menu shows the pending release requests across every route under the shell
+(all projects across root navigation, qits-6087; scoped on `/projects/:slug`, `/work`, and `/releases`,
+hidden only when the URL names an unknown project slug), read when the shell opens in the browser
+and again (at most once a second) after `RELEASE_REQUEST_EVENTS` about those projects
 (`core/projects/release-request-events.ts`; `ReleaseRequestStateChanged` is the only event a
 wrapper's READY → RELEASED → FINALIZED sends; deployment events name no project, and count only
 while a request is RELEASED; a rollback is `DeploymentFailed` with `status: ROLLED_BACK`). The
-shell's own copy of the requests of the page's projects (`ProjectScope`: the open one, or those of the Releases list; the sidebar's line, the agents' waits)
+shell's own copy of the requests of the page's projects (`ProjectScope`: the open one, or those of the
+Work/Releases list, falling back to all projects on root pages; the sidebar's line, the agents' waits)
 is `ProjectReleaseRequests` (`core/projects/`, qits-2146), a `qitsResource` over that request with
 those events as its `refreshOn`; the shell hands it to the lightning menu, and the Releases section's Requests
 page reads it too, so the request is made once. The notifications menu reads the newest events through its own `qitsResource` on its first

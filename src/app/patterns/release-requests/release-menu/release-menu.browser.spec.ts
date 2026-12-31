@@ -57,6 +57,7 @@ describe('ReleaseMenu (screenshots)', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
+          { path: 'projects', component: TestPage },
           { path: 'projects/:slug', component: TestPage },
           { path: 'releases/requests/:requestId', component: TestPage },
         ]),
@@ -226,5 +227,50 @@ describe('ReleaseMenu (screenshots)', () => {
     // The empty note is always rendered and hidden by class; on an error it stays hidden.
     await expect.element(page.getByText('No pending release requests')).not.toBeVisible();
     await expect.element(frame).toMatchScreenshot('error', { kind: 'ERROR' });
+  });
+
+  it('shows all projects’ pending requests at root scope, navigates to a request, and closes with no extra fetch (qits-6087)', async () => {
+    await TestBed.inject(Router).navigateByUrl('/projects');
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    await settle();
+    http.expectNone('/projects/api/projects');
+    http
+      .expectOne('/release/api/release-requests')
+      .flush(await projectReleaseRequests('one in each state'));
+    await answered(fixture);
+
+    const button = page.getByRole('button', { name: 'Release requests' });
+    await expect.element(button).toBeVisible();
+    await expect.element(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button.element().textContent?.trim()).toBe('2');
+
+    await open(fixture);
+    http.expectNone('/release/api/release-requests');
+    const panel = page.getByRole('region', { name: 'Pending release requests' });
+    expect(panel.getByRole('listitem').elements()).toHaveLength(5);
+
+    const needing = panel
+      .getByRole('link')
+      .elements()
+      .find((a) => a.getAttribute('href')?.includes('#'))!;
+    const href = needing.getAttribute('href')!;
+    expect(href).toMatch(/^\/releases\/requests\/[^/#]+#.+/);
+    await userEvent.click(page.elementLocator(needing));
+    await settle();
+    await settle();
+    // Navigating to `/releases/requests/...` triggers `SelectedProject` to load the project list.
+    http
+      .expectOne('/projects/api/projects')
+      .flush(await goldenMaster('a project exists', 'listProjects'));
+    await answered(fixture);
+
+    expect(TestBed.inject(Router).url).toBe(href);
+    await expect.element(button).toHaveAttribute('aria-expanded', 'false');
+    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
+      'open-menu-release-request:request',
+    ]);
+    // Root scope and unfiltered release request detail share the same all-projects read.
+    http.expectNone('/release/api/release-requests');
   });
 });

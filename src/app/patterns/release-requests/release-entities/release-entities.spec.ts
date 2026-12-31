@@ -13,6 +13,7 @@ import { githostGoldenMasters } from '../../../../testing/golden-masters';
 import { changedFile, releaseChanges } from '../../../../testing/release-changes';
 import { releaseRequest } from '../../../../testing/release-request';
 import { releaseUrl } from '../../../../testing/release-url';
+import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { ReleaseEntities } from './release-entities';
 
 const FILES = 'a repository with files on main, asked for by its name';
@@ -35,6 +36,7 @@ describe('ReleaseEntities', () => {
         provideHeyApiClient(releaseClient),
         provideHeyApiClient(githostClient),
         { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
+        { provide: ProjectReleaseRequests, useValue: { requests: () => [] } },
       ],
     });
     http = TestBed.inject(HttpTestingController);

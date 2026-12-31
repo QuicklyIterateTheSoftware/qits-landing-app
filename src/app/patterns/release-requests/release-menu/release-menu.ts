@@ -26,10 +26,12 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 
 /**
- * The top bar's lightning menu: the open project's pending release requests, each named by its
- * logical id (`<repository>-rr-<n>`) and shown with its state
- * and its lifecycle as a line (`lifecycleSummary`): a cog for the automations, phase chips, a
- * shield for each group of gates. Shown only while a project is open, like the settings gear.
+ * The top bar's lightning menu: the pending release requests of the page's projects (all projects
+ * across root navigation, qits-6087; the open project or filtered projects in `/projects/:slug`,
+ * `/work`, and `/releases`), each named by its logical id (`<repository>-rr-<n>`) and shown with its
+ * state and its lifecycle as a line (`lifecycleSummary`): a cog for the automations, phase chips, a
+ * shield for each group of gates. Shown across every route under the shell (`qits`, `nodes`, and
+ * `public`), hidden only when the URL names an unknown project slug.
  *
  * The requests keep the answer's order, the order the platform runs them (qits-3953), each with
  * its place in the queue (`running`, `next #2`, `waiting`) beside its state. A request that needs
@@ -39,7 +41,8 @@ export { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
  * pending requests, in amber.
  *
  * The requests are the shell's (`ProjectReleaseRequests`, qits-2146), which hands the menu its
- * `qitsResource` (`requests`): read on a project's pages and those of `/work` and `/releases` (hidden elsewhere), so the button carries their count
+ * `qitsResource` (`requests`): read across root pages (all projects) and scoped on `/projects/:slug`,
+ * `/work`, and `/releases` (never on SSR), so the button carries their count
  * right away (none when nothing is pending), one request for the shell, the menu and the Release
  * Requests page. An opening after a failed read reads them again.
  * Staleness (qits-5566): `ProjectReleaseRequests` keeps the requests by qits-release's live stream,
@@ -188,10 +191,8 @@ export class ReleaseMenu {
   protected readonly title = requestTitle;
   protected readonly marks = MARKS;
 
-  /** Whether the page is of any projects: elsewhere the menu does not show. */
-  protected readonly shown = computed(
-    () => !!this.scope.projects() && !this.scope.unknown().length,
-  );
+  /** Shown across all root and project pages; hidden only when the URL names an unknown project slug. */
+  protected readonly shown = computed(() => !this.scope.unknown().length);
 
   /** A request's row, linked to the request's page (epic qits-2000). */
   protected readonly opening = outcomes('open-menu-release-request', {

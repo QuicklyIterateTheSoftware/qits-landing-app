@@ -93,6 +93,7 @@ describe('AgentLayout', () => {
     await settle();
     TestBed.tick();
     await settle();
+    for (const read of http.match('/release/api/release-requests')) read.flush({ requests: [] });
     harness.fixture.detectChanges();
   }
 

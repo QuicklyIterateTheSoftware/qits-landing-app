@@ -10,6 +10,7 @@ import type { ReleaseRequestContractChangesDto } from '../../../api/release';
 import { releaseGoldenMasters } from '../../../../testing/golden-masters';
 import { releaseRequest } from '../../../../testing/release-request';
 import { releaseUrl } from '../../../../testing/release-url';
+import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { ReleaseContracts } from './release-contracts';
 
 const recorded = releaseGoldenMasters.body<ReleaseRequestContractChangesDto>(
@@ -31,6 +32,7 @@ describe('ReleaseContracts', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(releaseClient),
         { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
+        { provide: ProjectReleaseRequests, useValue: { requests: () => [] } },
       ],
     });
     http = TestBed.inject(HttpTestingController);

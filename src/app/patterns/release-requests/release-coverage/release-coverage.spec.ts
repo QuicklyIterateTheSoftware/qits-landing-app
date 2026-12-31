@@ -13,6 +13,7 @@ import type {
 import { releaseGoldenMasters as masters } from '../../../../testing/golden-masters';
 import { releaseRequest } from '../../../../testing/release-request';
 import { releaseUrl } from '../../../../testing/release-url';
+import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
 import { ReleaseCoverage } from './release-coverage';
 
 type Report = GetReleaseRequestTestReportResponses[200];
@@ -41,6 +42,7 @@ describe('ReleaseCoverage', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(releaseClient),
         { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => events } },
+        { provide: ProjectReleaseRequests, useValue: { requests: () => [] } },
       ],
     });
     http = TestBed.inject(HttpTestingController);

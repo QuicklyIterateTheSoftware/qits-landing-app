@@ -327,16 +327,23 @@ describe('ShellLayout (screenshots)', () => {
   }
 
   /**
-   * The layout at the root, with no project open: only the nodes, the active agents and the open
-   * issues of all projects are read (`SelectedProject` reads the project list once a URL names a project,
-   * qits-2146), the issues as `openIssues` records them.
+   * The layout at the root, with no project open: the nodes, the active agents, the open issues,
+   * and the release requests of all projects (qits-6087) are read (`SelectedProject` reads the
+   * project list once a URL names a project, qits-2146), the issues as `openIssues` records them
+   * and the release requests as `requests` names them.
    */
-  async function render(url = '/', openIssues = NO_OPEN_ISSUE) {
-    const fixture = TestBed.createComponent(ShellLayout);
+  async function render(
+    url = '/',
+    openIssues = NO_OPEN_ISSUE,
+    requests: ReleaseRequestList = 'none',
+  ) {
+    const answer = await projectReleaseRequests(requests);
     await TestBed.inject(Router).navigateByUrl(url);
+    const fixture = TestBed.createComponent(ShellLayout);
     fixture.detectChanges();
     await settle();
     http.expectNone('/projects/api/projects');
+    http.expectOne('/release/api/release-requests').flush(answer);
     refuseAgents();
     await answerNodes();
     await answerOpenIssues(openIssues);
@@ -421,12 +428,11 @@ describe('ShellLayout (screenshots)', () => {
     requests: ReleaseRequestList = 'none',
     openIssues = NO_OPEN_ISSUE,
   ) {
-    const fixture = TestBed.createComponent(ShellLayout);
     const list = await goldenMaster('a project exists', 'listProjects');
     const project = list.entries[0].project;
-    const navigated = TestBed.inject(Router).navigateByUrl(`/projects/${project.slug}${path}`);
+    await TestBed.inject(Router).navigateByUrl(`/projects/${project.slug}${path}`);
+    const fixture = TestBed.createComponent(ShellLayout);
     fixture.detectChanges();
-    await navigated;
     await settle();
     http.expectOne('/projects/api/projects').flush(list);
     await settle();
@@ -466,14 +472,13 @@ describe('ShellLayout (screenshots)', () => {
     path: string | ((slug: string) => string),
     requests: ReleaseRequestList = 'none',
   ) {
-    const fixture = TestBed.createComponent(ShellLayout);
     const list = await goldenMaster('a project exists', 'listProjects');
     const answer = await projectReleaseRequests(requests);
     const slug = list.entries[0].project.slug as string;
     const url = typeof path === 'string' ? path : path(slug);
-    const navigated = TestBed.inject(Router).navigateByUrl(url);
+    await TestBed.inject(Router).navigateByUrl(url);
+    const fixture = TestBed.createComponent(ShellLayout);
     fixture.detectChanges();
-    await navigated;
     const reads: string[] = [];
     for (let round = 0; round < 3; round++) {
       await settle();
@@ -844,6 +849,11 @@ describe('ShellLayout (screenshots)', () => {
   ) {
     await userEvent.click(link);
     await settle();
+    await settle();
+    // Leaving a project for a root page switches `ProjectReleaseRequests` to all projects (qits-6087).
+    for (const read of http.match('/release/api/release-requests')) {
+      read.flush(await projectReleaseRequests('none'));
+    }
     await fixture.whenStable();
     fixture.detectChanges();
     return TestBed.inject(Router).url;
@@ -1431,6 +1441,79 @@ describe('ShellLayout (screenshots)', () => {
       await expect.element(icon).toHaveAttribute('href', '/desk');
     });
   }
+
+  for (const width of [390, 1280]) {
+    it(`keeps all five top-bar menus visible across root qits, nodes, and public pages, ${width}px wide (qits-6087)`, async () => {
+      await page.viewport(width, 844);
+      const { fixture } = await render('/');
+      const router = TestBed.inject(Router);
+      const banner = page.getByRole('banner');
+      for (const url of [
+        '/',
+        '/projects',
+        '/agents',
+        '/desk',
+        '/events',
+        '/system/targets',
+        '/nodes',
+        '/public',
+      ]) {
+        if (url !== '/') {
+          await router.navigateByUrl(url);
+          await settle();
+          // Entering `/desk` triggers `SelectedProject` to load the project list once.
+          for (const read of http.match('/projects/api/projects')) {
+            read.flush(await goldenMaster('a project exists', 'listProjects'));
+          }
+          await settle();
+          await fixture.whenStable();
+          fixture.detectChanges();
+        }
+        for (const name of ['Machines', 'Version bumps', 'Notifications', 'Release requests']) {
+          const button = banner.getByRole('button', { name, exact: true });
+          await expect.element(button).toBeVisible();
+          expect(inWindow(button.element())).toBe(true);
+        }
+        const desk = banner.getByRole('link', { name: 'Desk' });
+        await expect.element(desk).toBeVisible();
+        expect(inWindow(desk.element())).toBe(true);
+      }
+      // All root pages share the single all-projects read without refetching.
+      http.expectNone('/release/api/release-requests');
+    });
+  }
+
+  it('opens the lightning menu at root scope, navigates to a request, and closes without duplicate requests (qits-6087)', async () => {
+    await page.viewport(1280, 800);
+    const { fixture } = await render('/projects', NO_OPEN_ISSUE, 'one in each state');
+    const button = page.getByRole('banner').getByRole('button', { name: 'Release requests' });
+    await expect.element(button).toBeVisible();
+    expect(button.element().textContent?.trim()).toBe('2');
+
+    await userEvent.click(button);
+    fixture.detectChanges();
+    const panel = page.getByRole('region', { name: 'Pending release requests', exact: true });
+    await expect.element(panel).toBeVisible();
+    expect(panel.getByRole('listitem').elements()).toHaveLength(5);
+
+    const link = panel.getByRole('link').first();
+    const href = link.element().getAttribute('href')!;
+    expect(href).toMatch(/^\/releases\/requests\/.+/);
+    await userEvent.click(link);
+    await settle();
+    await settle();
+    // Entering `/releases/requests/...` triggers `SelectedProject` to load the project list.
+    http
+      .expectOne('/projects/api/projects')
+      .flush(await goldenMaster('a project exists', 'listProjects'));
+    await settle();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(TestBed.inject(Router).url).toBe(href);
+    await expect.element(button).toHaveAttribute('aria-expanded', 'false');
+    http.expectNone('/release/api/release-requests');
+  });
 
   for (const url of ['/', '/nodes', '/public']) {
     it(`keeps the agents menu, and no Settings, at the sidebar’s foot with no project open, on ${url} (qits-5418)`, async () => {
@@ -2546,6 +2629,8 @@ describe('ShellLayout (screenshots)', () => {
     expect(target).toMatch(/^\/agents\//);
     await userEvent.click(agent);
     await settle();
+    await settle();
+    http.expectOne('/release/api/release-requests').flush(await projectReleaseRequests('none'));
     await fixture.whenStable();
     fixture.detectChanges();
     expect(TestBed.inject(Router).url).toBe(target);

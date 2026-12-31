@@ -1,5 +1,4 @@
 import type { ReleaseRequestState } from '../../../api/release';
-import { testProjectScope } from '../../../../testing/project-scope';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { computed, Component, inject, PLATFORM_ID, signal } from '@angular/core';
@@ -12,6 +11,7 @@ import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { client as releaseClient } from '../../../api/release/client.gen';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 import { ProjectReleaseRequests } from '$core/projects/project-release-requests';
+import { ProjectScope, type ProjectSet } from '$core/projects/project-scope';
 import { goldenMaster, releaseGoldenMasters } from '../../../../testing/golden-masters';
 import { listedRequest, requestsInEveryState } from '../../../../testing/release-request';
 import { Subject } from 'rxjs';
@@ -40,11 +40,32 @@ describe('ReleaseMenu', () => {
   /** What a fake `DomainEvents` hands the menu. */
   let events: Subject<DomainEvent>;
   const project = signal<{ id: string; name: string; slug: string } | undefined>(undefined);
+  const unknown = signal<ProjectSet>([]);
   const recorded = goldenMaster('a project exists', 'getProject').project;
 
   beforeEach(() => {
     events = new Subject<DomainEvent>();
     project.set(recorded);
+    unknown.set([]);
+    const shown = computed((): ProjectSet | undefined =>
+      project() ? [project()!.slug] : undefined,
+    );
+    const asked = computed((): ProjectSet | undefined => {
+      const current = shown();
+      if (!current) return undefined;
+      return unknown().length ? undefined : current;
+    });
+    const scope: { readonly [K in keyof ProjectScope]: ProjectScope[K] } = {
+      projects: shown,
+      chosen: computed(() => shown() ?? []),
+      query: computed(() => ({ project: shown()?.length ? shown()! : null })),
+      section: signal('work'),
+      isList: signal(true),
+      showsProject: computed(() => shown()?.length !== 1),
+      unknown,
+      asked,
+      state: computed(() => (asked() ? 'loaded' : unknown().length ? 'error' : 'loading')),
+    };
     TestBed.configureTestingModule({
       providers: [
         // The browser: the shell's requests are read there only (the project list is a stub).
@@ -58,7 +79,7 @@ describe('ReleaseMenu', () => {
         provideTestPlatformOrigins(),
         { provide: DomainEvents, useValue: { on: () => events.asObservable() } },
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
-        testProjectScope(computed(() => (project() ? [project()!.slug] : undefined))),
+        { provide: ProjectScope, useValue: scope },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -79,12 +100,61 @@ describe('ReleaseMenu', () => {
     return { fixture, element, button, panel };
   }
 
-  it('is hidden while no project is open, and fetches nothing', async () => {
+  it('is visible at root scope, fetches all projects’ requests, navigates with fragments, closes on click, and updates live (qits-6087)', async () => {
     project.set(undefined);
+    const { fixture, element, button, panel } = render();
+    expect(element.classList.contains('hidden')).toBe(false);
+    expect(element.classList.contains('inline-flex')).toBe(true);
+    await settle();
+    const answer = { requests: requestsInEveryState() };
+    http.expectOne('/release/api/release-requests').flush(answer);
+    await settle();
+    fixture.detectChanges();
+    // Attention badge counts the 2 requests needing a person.
+    expect(button.textContent?.trim()).toBe('2');
+
+    button.click();
+    fixture.detectChanges();
+    expect(panel.classList.contains('hidden')).toBe(false);
+    const links = Array.from(panel.querySelectorAll<HTMLAnchorElement>('li a'));
+    const pending = answer.requests.filter(isPendingRelease);
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(
+      pending.map((r) => {
+        const needs = attentionOf(r);
+        const page = `/releases/requests/${r.qualifiedId}`;
+        return needs.length ? `${page}#${needs[0].anchor}` : page;
+      }),
+    );
+
+    links[0].click();
+    fixture.detectChanges();
+    expect(panel.classList.contains('hidden')).toBe(true);
+
+    // Domain events across any project update the root badge live.
+    vi.useFakeTimers();
+    events.next({
+      id: '1',
+      name: 'ReleaseRequestStateChanged',
+      payload: JSON.stringify({ projectId: 'other-project' }),
+    });
+    vi.advanceTimersByTime(REFRESH_DEBOUNCE_MS);
+    vi.useRealTimers();
+    await settle();
+    http.expectOne('/release/api/release-requests').flush({
+      requests: [listedRequest({ qualifiedId: 'other-rr-1', state: 'QUEUED' })],
+    });
+    await settle();
+    fixture.detectChanges();
+    expect(button.textContent?.trim()).toBe('1');
+  });
+
+  it('is hidden and fetches nothing when the URL names an unknown project slug (qits-6087)', async () => {
+    project.set({ id: 'unknown', name: 'Unknown', slug: 'nowhere' });
+    unknown.set(['nowhere']);
     const { element } = render();
     expect(element.classList.contains('hidden')).toBe(true);
     await settle();
-    http.expectNone(`/release/api/release-requests?project=${recorded.slug}`);
+    http.expectNone(() => true);
   });
 
   it('fetches the requests as soon as a project is open, and counts those needing a person', async () => {
