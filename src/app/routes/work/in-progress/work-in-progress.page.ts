@@ -29,14 +29,13 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
  * epics' subtrees first, then the rest. Both are always rendered and switched by class, so a server
  * render hydrates as is.
  *
- * Work an agent is on (an ACTIVE agent in qits-workspaces, `WorkspaceActivity.agents`, a root `qitsResource`
- * this page wants) is in
- * progress too, whatever its status. On a board status it is on the board already. Before the board
- * ("Agents on earlier work"): such work still REPORTED or REFINED. After it ("Agents on later
- * work"): such work VERIFIED, or DONE or DROPPED as far as the work holds it (the open reads hold
- * the DONE features and tasks only; a closed epic or ticket is read on the Archive alone,
- * qits-5108). Each is drawn like the lists, with its own status, and shown only when it holds
- * something.
+ * Assigned pre-dev work (`REPORTED`, `REFINED`, or unknown status) and unassigned earlier work an
+ * active agent is on (`WorkspaceActivity.agents`, a root `qitsResource` this page wants) appear
+ * above the board ("Before dev", `WorkGraph.preDev`). Work an active agent is on past the board
+ * ("Agents on later work"): VERIFIED, or DONE or DROPPED as far as the work holds it (the open
+ * reads hold the DONE features and tasks only; a closed epic or ticket is read on the Archive
+ * alone, qits-5108). Each is drawn like the lists, with its own status, and shown only when it
+ * holds something.
  */
 @Component({
   selector: 'app-work-in-progress-page',
@@ -49,10 +48,10 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
         <ui-spinner [state]="work.state()" class="min-h-48">
           <section
             class="mb-10 flex flex-col gap-4"
-            aria-label="Agents on earlier work"
+            aria-label="Before dev"
             [class.hidden]="!before().length"
           >
-            <h2 class="m-0 text-base font-semibold text-fg">Agents on earlier work</h2>
+            <h2 class="m-0 text-base font-semibold text-fg">Before dev</h2>
             <app-work-list [tree]="before()" view="mixed" />
           </section>
           @if (epics()) {
@@ -64,14 +63,14 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
                 <app-kanban-board [tree]="rest()" />
               }
             </div>
-            <div class="md:hidden">
+            <div [class]="before().length && !stacked().length ? 'hidden' : 'md:hidden'">
               <app-work-list [tree]="stacked()" view="board" />
             </div>
           } @else {
             <div class="hidden md:block">
               <app-kanban-board [tree]="board()" />
             </div>
-            <div class="md:hidden">
+            <div [class]="before().length && !board().length ? 'hidden' : 'md:hidden'">
               <app-work-list [tree]="board()" view="board" />
             </div>
           }
@@ -111,9 +110,9 @@ export class WorkInProgressPage {
   /** Below `md`, with epic boards: those epics first, then the rest, as the boards are drawn. */
   protected readonly stacked = computed(() => [...this.epicBoards(), ...this.rest()]);
 
-  /** Work an agent is on that has not reached the board. */
+  /** Assigned pre-dev work and unassigned earlier work an active agent is on (qits-6079). */
   protected readonly before = computed(() =>
-    this.filter.graph().treeOf(this.workspaces.agentSet(), ['backlog', 'schedule']),
+    this.filter.graph().preDev(this.workspaces.agentSet()),
   );
 
   /** Work an agent is on that is past the board. */

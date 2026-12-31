@@ -9,6 +9,7 @@ import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { client as workspacesClient } from '../../../api/workspaces/client.gen';
 import { SelectedWork } from '$core/work/selected-work';
 import {
+  assignDevEpics,
   follow,
   nodeOf,
   openRecordedWork,
@@ -92,7 +93,13 @@ describe('EpicBoard (screenshots)', () => {
   });
 
   async function shown(state: string, qualifiedId: string, title: string) {
-    const { element, harness } = await openRecordedWork(http, 'board', qualifiedId, state);
+    const { element, harness } = await openRecordedWork(
+      http,
+      'board',
+      qualifiedId,
+      state,
+      assignDevEpics,
+    );
     const locator = page.elementLocator(element);
     await expect.element(locator).toMatchTextContent(title);
     return { element, locator, harness };

@@ -9,7 +9,7 @@ import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { SelectedWork } from '$core/work/selected-work';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
-import { openRecordedWork } from '../../../../testing/browser/recorded-work';
+import { assignDevEpics, openRecordedWork } from '../../../../testing/browser/recorded-work';
 import { KanbanBoard } from './kanban-board';
 
 /**
@@ -60,7 +60,13 @@ describe('KanbanBoard (screenshots)', () => {
   });
 
   async function shown(state: string) {
-    const { element, harness } = await openRecordedWork(http, 'board', 'all', state);
+    const { element, harness } = await openRecordedWork(
+      http,
+      'board',
+      'all',
+      state,
+      assignDevEpics,
+    );
     return { element, locator: page.elementLocator(element), harness };
   }
 

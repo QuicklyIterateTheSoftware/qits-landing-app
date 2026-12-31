@@ -46,6 +46,10 @@ describe('WorkArchivePage (screenshots)', () => {
     await expect.element(element).toMatchTextContent('Done ticket');
     await expect.element(element).toMatchTextContent('Dropped epic');
     await expect.element(element).not.toMatchTextContent('Reported ticket');
+    // All recorded archived items are unassigned (1 option), so Assigned to is hidden (qits-6079).
+    await expect
+      .element(page.elementLocator(opened.frame.querySelector<HTMLElement>('[data-assigned-to]')!))
+      .not.toBeVisible();
     if (picture === 'archive') {
       await expect
         .element(page.elementLocator(opened.frame))

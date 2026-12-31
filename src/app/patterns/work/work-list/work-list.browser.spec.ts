@@ -13,7 +13,7 @@ import { LEAVE_MS } from '$ui/components/leave/leave';
 import { FinishToasts } from '$patterns/work/finish-toasts/finish-toasts';
 import { ToastStack } from '$ui/components/toast/toast';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
-import { openRecordedWork } from '../../../../testing/browser/recorded-work';
+import { assignDevEpics, openRecordedWork } from '../../../../testing/browser/recorded-work';
 import { WorkList } from './work-list';
 import type { WorkListView } from './work-list-view';
 
@@ -78,7 +78,13 @@ describe('WorkList (screenshots)', () => {
   });
 
   async function shown(view: WorkListView, state: string) {
-    const { element, harness } = await openRecordedWork(http, view, 'all', state);
+    const { element, harness } = await openRecordedWork(
+      http,
+      view,
+      'all',
+      state,
+      view === 'board' ? assignDevEpics : undefined,
+    );
     return { element, locator: page.elementLocator(element), harness };
   }
 

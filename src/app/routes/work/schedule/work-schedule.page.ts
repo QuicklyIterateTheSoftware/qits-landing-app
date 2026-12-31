@@ -54,8 +54,9 @@ const REFINED = 'REFINED';
  *   and tasks along (the service's cascade).
  * - **Scheduled, not started**: every READY_FOR_DEV epic and ticket. "Unschedule" moves one back to
  *   REFINED.
- * - **Started, nobody assigned**: every ticket past READY_FOR_DEV and not verified that nobody holds,
- *   with its status (qits-5519). It is not on In Progress: it waits here for somebody.
+ * - **Started, nobody assigned**: every epic or ticket past READY_FOR_DEV and not verified that
+ *   nobody holds, with its status (qits-5519, qits-6079). It is not on In Progress: it waits here
+ *   for somebody.
  *
  * Each item's title opens its page (the declared exit `open-scheduled-item` `open`, epic
  * qits-2000); its work reference does too (`app-work-ref`'s own).
@@ -179,8 +180,8 @@ const REFINED = 'REFINED';
                 Started, nobody assigned
               </h2>
               <p class="m-0 text-sm text-fg-soft">
-                Tickets somebody started and nobody holds now. Once assigned, one is in progress
-                again.
+                Epics and tickets somebody started and nobody holds now. Once assigned, one is in
+                progress again.
               </p>
               <ul
                 class="m-0 flex list-none flex-col gap-2 p-0"
