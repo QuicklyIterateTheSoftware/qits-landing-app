@@ -1,13 +1,8 @@
-import {
-  AngularNodeAppEngine,
-  createNodeRequestHandler,
-  isMainModule,
-  writeResponseToNodeResponse,
-} from '@angular/ssr/node';
+import { AngularNodeAppEngine, createNodeRequestHandler, isMainModule } from '@angular/ssr/node';
 import express, { type RequestHandler } from 'express';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
-import { SSR_CACHE_CONTROL, staticCacheControl } from './server/cache-control';
+import { staticCacheControl } from './server/cache-control';
 import { idpClient, IdpTokens, NO_AUTH, type AuthHeaders } from './server/idp-token';
 import { HEALTH_PATH, IngressConfigError, ingressSetup } from './server/ingress/config';
 import { ingressGate } from './server/ingress/gate';
@@ -21,8 +16,8 @@ import {
 import { missingAssets } from './server/missing-assets';
 import { noSourceMaps } from './server/no-source-maps';
 import { otelRoutes } from './server/otel-routes';
-import { activeTraceparent, serverSpans, startTelemetry } from './server/otel-sdk';
-import { withTraceparentMeta } from './server/trace-meta';
+import { serverSpans, startTelemetry } from './server/otel-sdk';
+import { ssrHandler } from './server/ssr-handler';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -131,29 +126,7 @@ app.use(serverSpans());
 /**
  * Handle all other requests by rendering the Angular application.
  */
-app.use((req, res, next) => {
-  angularApp
-    .handle(req)
-    .then(async (response) => {
-      if (!response) return next();
-      // A rendered page is asked again every time; a header the render set itself wins.
-      res.setHeader('Cache-Control', SSR_CACHE_CONTROL);
-      return writeResponseToNodeResponse(await withTraceMeta(response), res);
-    })
-    .catch(next);
-});
-
-/** Adds the render's `traceparent` to an html page, so the browser's page load joins its trace. */
-async function withTraceMeta(response: Response): Promise<Response> {
-  const traceparent = activeTraceparent();
-  if (!traceparent || !response.headers.get('Content-Type')?.startsWith('text/html')) {
-    return response;
-  }
-  const html = withTraceparentMeta(await response.text(), traceparent);
-  const headers = new Headers(response.headers);
-  headers.delete('Content-Length');
-  return new Response(html, { status: response.status, statusText: response.statusText, headers });
-}
+app.use(ssrHandler((req) => angularApp.handle(req)));
 
 /**
  * Start the server if this module is the main entry point, or it is ran via PM2.

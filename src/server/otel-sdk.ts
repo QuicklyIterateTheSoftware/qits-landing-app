@@ -160,6 +160,10 @@ export function serverSpans(): RequestHandler {
   const tracer = trace.getTracer(SCOPE);
   let duration: Histogram | undefined;
   return (req, res, next) => {
+    if (res.closed || res.destroyed) {
+      next();
+      return;
+    }
     duration ??= metrics.getMeter(SCOPE).createHistogram('http.server.request.duration', {
       unit: 's',
       description: 'Duration of HTTP server requests.',
