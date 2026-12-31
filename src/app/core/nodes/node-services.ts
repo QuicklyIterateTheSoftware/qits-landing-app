@@ -5,6 +5,7 @@ import type {
   ServiceDetails,
   ServiceEntry,
   ServiceName,
+  ServiceNetworkEntry,
   ServiceResultEntry,
   ServiceStanding,
   ServiceTaskEntry,
@@ -71,6 +72,34 @@ export function runningLabel(service: Pick<ServiceEntry, 'running' | 'replicas'>
 export function memoryLimitLabel(service: Pick<ServiceDetails, 'memoryMb' | 'image'>): string {
   if (service.memoryMb !== null) return `${service.memoryMb} MiB`;
   return service.image === null ? NOTHING : 'no limit';
+}
+
+/** A service’s live networks as reported by Docker, or none when live data is absent. */
+export function serviceNetworks(
+  service: Pick<ServiceDetails, 'live'>,
+): readonly ServiceNetworkEntry[] {
+  return service.live?.networks ?? [];
+}
+
+/**
+ * Compact IP summary for a service row: up to two non-empty virtual addresses joined with `, `,
+ * with ` +<n>` when more exist, or `null` when no address is assigned.
+ */
+export function serviceAddressesLabel(service: Pick<ServiceEntry, 'live'>): string | null {
+  const addresses = serviceNetworks(service)
+    .map(({ address }) => address?.trim())
+    .filter((address): address is string => Boolean(address));
+  if (!addresses.length) return null;
+  if (addresses.length <= 2) return addresses.join(', ');
+  return `${addresses[0]}, ${addresses[1]} +${addresses.length - 2}`;
+}
+
+/** Full `<name>: <address>` hover tooltip for a service’s assigned network addresses. */
+export function serviceNetworksTitle(service: Pick<ServiceEntry, 'live'>): string {
+  return serviceNetworks(service)
+    .filter(({ address }) => Boolean(address?.trim()))
+    .map(({ name, address }) => `${name?.trim() || 'unknown network'}: ${address!.trim()}`)
+    .join(', ');
 }
 
 const OPERATIONS: Readonly<Record<string, string>> = {
@@ -216,6 +245,17 @@ export function swarmBlocks(
 /** Whether a node's Docker is in a swarm. */
 export function isInSwarm(role: string): boolean {
   return role === 'manager' || role === 'worker';
+}
+
+/** Whether `target` is the acting manager or one of the machines of `swarm`. */
+export function swarmHasNode(
+  swarm: Pick<SwarmEntry, 'actingManager' | 'nodes'>,
+  target: string,
+): boolean {
+  return (
+    swarm.actingManager?.target === target ||
+    swarm.nodes.some((machine) => machine.node?.target === target)
+  );
 }
 
 /**

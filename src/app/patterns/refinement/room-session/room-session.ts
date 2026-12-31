@@ -38,6 +38,7 @@ import {
   TerminalSocket,
   type TerminalLink,
 } from '$core/workspaces/terminal-socket';
+import { AgentImageDialog } from '$patterns/agents/agent-image-dialog/agent-image-dialog';
 import { VoiceLiveButton } from '$patterns/agents/voice-live-button/voice-live-button';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
@@ -80,7 +81,15 @@ type SessionWrite = 'start' | 'stop' | 'discard';
 @Component({
   selector: 'app-room-session',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, Chip, QitsEntity, QitsField, TerminalScreen, VoiceLiveButton],
+  imports: [
+    ActionButton,
+    AgentImageDialog,
+    Chip,
+    QitsEntity,
+    QitsField,
+    TerminalScreen,
+    VoiceLiveButton,
+  ],
   host: { class: 'block' },
   template: `
     <section class="flex flex-col gap-4" aria-label="Session">
@@ -168,6 +177,7 @@ type SessionWrite = 'start' | 'stop' | 'discard';
               (resized)="socket()?.resize($event.cols, $event.rows)"
               (openLink)="tui.openLink($event)"
               (activeAgentChange)="tui.setActiveAgent($event)"
+              (openImages)="tui.openImagePreview($event)"
               (imagePaste)="tui.pasteImages($event)"
             />
           } @else {
@@ -185,6 +195,9 @@ type SessionWrite = 'start' | 'stop' | 'discard';
         </div>
       </div>
     </section>
+    @if (tui.imagePreviewAgentId(); as previewAgentId) {
+      <app-agent-image-dialog [agentId]="previewAgentId" (closed)="closeImagePreview()" />
+    }
   `,
 })
 export class RoomSession {
@@ -296,6 +309,11 @@ export class RoomSession {
     this.host.nativeElement
       .querySelector<HTMLTextAreaElement>('ui-terminal-screen textarea')
       ?.focus();
+  }
+
+  protected closeImagePreview(): void {
+    this.tui.closeImagePreview();
+    this.focusTerminal();
   }
 
   private async pressDiscard(): Promise<void> {

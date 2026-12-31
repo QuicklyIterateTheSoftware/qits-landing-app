@@ -1,17 +1,16 @@
 import { isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID } from '@angular/core';
-import { qitsResource } from '@qits/angular';
-import { isPending, swarmBlocks, unreportedNodes } from '$core/nodes/node-services';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { exit, outcomes, QitsExit, qitsResource } from '@qits/angular';
+import { map } from 'rxjs';
+import { ActiveSwarmNodes } from '$core/nodes/active-swarm-nodes';
+import { isPending, swarmBlocks, swarmHasNode, unreportedNodes } from '$core/nodes/node-services';
 import { followChanged, readSettled } from '$core/events/live-changes';
 import { SERVICE_EVENTS } from '$core/nodes/nodes-events';
 import { followNodes, nodesRefresh } from '$core/nodes/nodes-live';
 import { READ_FORBIDDEN, readForbidden } from '$core/nodes/nodes-refusals';
-import {
-  NODE_SWARM_ROLES,
-  ORPHAN_LIST,
-  SERVICE_LIST,
-  SWARM_LIST,
-} from '$core/nodes/nodes.operations';
+import { ORPHAN_LIST, SERVICE_LIST, SWARM_LIST } from '$core/nodes/nodes.operations';
 import { pollServices } from '$core/nodes/poll-services';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
@@ -25,11 +24,12 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 /**
  * The services in the Docker swarms of the nodes, at `/nodes/-/services` (qits-5769; `-` is no node's
  * name; nodes-control's contract §16): one block for each swarm (`app-swarm-services`), with what the
- * control service runs in it and what it does not. A node that says it is in a swarm while no swarm
- * has it is named, as its services are missing here. The page only shows: whoever requested a service
- * changes it.
+ * control service runs in it and what it does not, optionally filtered to a single node via
+ * `?node=<target>` (qits-6098). A node that says it is in a swarm while no swarm has it is named, as
+ * its services are missing here. The page only shows: whoever requested a service changes it.
  *
- * Four reads, all nodes-control's, make the page, so they load and fail as one.
+ * Four reads, all nodes-control's, make the page, so they load and fail as one. The node list is
+ * shared with the Nodes sidebar through `ActiveSwarmNodes`.
  *
  * Staleness (qits-1270): nodes-control announces no change of a service, so the page polls while it is
  * visible: every 15 s, every 5 s while a change is under way (`pollServices`). `SERVICE_EVENTS`
@@ -39,11 +39,19 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 @Component({
   selector: 'app-node-services-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EmptyText, LoadFailure, PageLayoutComponent, Spinner, SwarmServices, UnreportedNode],
+  imports: [
+    EmptyText,
+    LoadFailure,
+    PageLayoutComponent,
+    QitsExit,
+    Spinner,
+    SwarmServices,
+    UnreportedNode,
+  ],
   host: { class: 'block' },
   template: `
     <div class="mx-auto max-w-[72rem] px-4 pt-6 pb-12 md:px-6 md:pt-8">
-      <app-page-layout title="Services" [actions]="actions">
+      <app-page-layout [title]="pageTitle()" [actions]="actions">
         <p class="mt-0 mb-4 max-w-[48rem] text-sm text-fg-soft">
           Programs that run in a Docker swarm: a group of machines that decides itself on which of
           them a program runs. Whoever requested a service changes it, not this page.
@@ -76,6 +84,15 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                   />
                 }
               </div>
+            } @else if (selectedNode(); as target) {
+              @if (!unreported().length) {
+                <p uiEmptyText class="m-0 text-sm text-fg-muted">
+                  No active Docker swarm is known for {{ target }}.
+                  <a class="text-accent" [qitsExit]="clearFilter.all" [exitCurrent]="null"
+                    >See all services</a
+                  >
+                </p>
+              }
             } @else {
               <p uiEmptyText class="m-0 text-sm text-fg-muted">
                 No swarm of the nodes is known here, so there is no service to show.
@@ -89,9 +106,30 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 })
 export class NodeServicesPage {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly route = inject(ActivatedRoute);
+  private readonly activeSwarmNodes = inject(ActiveSwarmNodes);
   private readonly live = followNodes();
   private readonly params = () => (this.browser ? {} : undefined);
   private readonly refresh = { refreshOn: nodesRefresh(this.live, SERVICE_EVENTS, 1_000) };
+
+  protected readonly clearFilter = outcomes('clear-node-services-filter', {
+    all: exit('nodes/-/services'),
+  });
+
+  protected readonly selectedNode = toSignal(
+    this.route.queryParamMap.pipe(
+      map((params) => {
+        const target = params.get('node')?.trim();
+        return target ? target : null;
+      }),
+    ),
+    { initialValue: this.route.snapshot.queryParamMap.get('node')?.trim() || null },
+  );
+
+  protected readonly pageTitle = computed(() => {
+    const target = this.selectedNode();
+    return target ? `Services on ${target}` : 'Services';
+  });
 
   protected readonly swarms = qitsResource(
     readSettled(SWARM_LIST, this.live),
@@ -108,11 +146,7 @@ export class NodeServicesPage {
     this.params,
     this.refresh,
   );
-  protected readonly nodes = qitsResource(
-    readSettled(NODE_SWARM_ROLES, this.live),
-    this.params,
-    this.refresh,
-  );
+  protected readonly nodes = this.activeSwarmNodes.resource;
   private readonly reads = [this.swarms, this.services, this.orphans, this.nodes] as const;
 
   protected readonly readForbiddenText = READ_FORBIDDEN;
@@ -131,23 +165,28 @@ export class NodeServicesPage {
   private readonly swarmRows = computed(() =>
     this.swarms.hasValue() ? (this.swarms.value() ?? []) : [],
   );
-  protected readonly blocks = computed(() =>
-    swarmBlocks(
+  protected readonly blocks = computed(() => {
+    const all = swarmBlocks(
       this.swarmRows(),
       this.serviceRows(),
       this.orphans.hasValue() ? (this.orphans.value() ?? []) : [],
-    ),
-  );
-  protected readonly unreported = computed(() =>
-    unreportedNodes(this.nodes.hasValue() ? (this.nodes.value() ?? []) : [], this.swarmRows()),
-  );
+    );
+    const target = this.selectedNode();
+    if (!target) return all;
+    return all.filter((block) => block.swarm !== undefined && swarmHasNode(block.swarm, target));
+  });
+  protected readonly unreported = computed(() => {
+    const all = unreportedNodes(this.activeSwarmNodes.nodes(), this.swarmRows());
+    const target = this.selectedNode();
+    return target ? all.filter((node) => node.target === target) : all;
+  });
 
   protected readonly actions: readonly Action[] = [
     { label: 'Refresh', variant: 'muted', callback: () => this.reload() },
   ];
 
   constructor() {
-    for (const read of this.reads) followChanged(this.live, read);
+    for (const read of [this.swarms, this.services, this.orphans]) followChanged(this.live, read);
     pollServices(this.reads, () => this.serviceRows().some(isPending));
   }
 

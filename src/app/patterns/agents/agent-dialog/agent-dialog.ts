@@ -53,6 +53,7 @@ import {
   TerminalSocket,
   type TerminalLink,
 } from '$core/workspaces/terminal-socket';
+import { AgentImageDialog } from '$patterns/agents/agent-image-dialog/agent-image-dialog';
 import { VoiceLiveButton } from '$patterns/agents/voice-live-button/voice-live-button';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 import { TerminalScreen } from '$ui/components/terminal-screen/terminal-screen';
@@ -126,7 +127,15 @@ interface ShownAgent {
 @Component({
   selector: 'app-agent-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, QitsEntity, QitsEntityList, QitsField, TerminalScreen, VoiceLiveButton],
+  imports: [
+    AgentImageDialog,
+    Chip,
+    QitsEntity,
+    QitsEntityList,
+    QitsField,
+    TerminalScreen,
+    VoiceLiveButton,
+  ],
   host: { class: 'contents' },
   template: `
     <dialog
@@ -207,6 +216,7 @@ interface ShownAgent {
               (resized)="socket()?.resize($event.cols, $event.rows)"
               (openLink)="tui.openLink($event)"
               (activeAgentChange)="tui.setActiveAgent($event)"
+              (openImages)="tui.openImagePreview($event)"
               (imagePaste)="tui.pasteImages($event)"
             />
           } @else if (listed(); as entry) {
@@ -261,6 +271,9 @@ interface ShownAgent {
         }
       </div>
     </dialog>
+    @if (tui.imagePreviewAgentId(); as previewAgentId) {
+      <app-agent-image-dialog [agentId]="previewAgentId" (closed)="closeImagePreview()" />
+    }
   `,
 })
 export class AgentDialog {
@@ -493,6 +506,11 @@ export class AgentDialog {
 
   protected focusTerminal(): void {
     this.pane().nativeElement.querySelector('textarea')?.focus();
+  }
+
+  protected closeImagePreview(): void {
+    this.tui.closeImagePreview();
+    this.focusTerminal();
   }
 
   /**

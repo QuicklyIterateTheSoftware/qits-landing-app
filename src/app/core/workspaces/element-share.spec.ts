@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
@@ -8,6 +9,7 @@ import {
   QITS_ELEMENT_SHARE,
   type QitsElementScreenshot,
   type QitsElementShareHandler,
+  type QitsElementShareTarget,
 } from '@qits/angular';
 import { NEVER } from 'rxjs';
 import { client as workspacesClient } from '../../api/workspaces/client.gen';
@@ -20,9 +22,12 @@ import type { ListedAgent } from './agents.consumes';
 import {
   ActiveAgentContext,
   agentIdFromRouteUrl,
+  ELEMENT_SHARE_TARGET_KEY,
   formatAgentShareDetail,
   formatElementSharePrompt,
   isShareableAgent,
+  NATIVE_VOICE_AGENT_EVENT,
+  NATIVE_VOICE_AGENT_WINDOW_KEY,
   provideElementShare,
 } from './element-share';
 
@@ -139,7 +144,12 @@ describe('provideElementShare (QITS_ELEMENT_SHARE)', () => {
   let routerUrl: string;
   let navigateCalls: unknown[];
 
-  function configure(options?: { platform?: 'browser' | 'server'; routerUrl?: string }) {
+  function configure(options?: {
+    platform?: 'browser' | 'server';
+    routerUrl?: string;
+    withDomainEvents?: boolean;
+    document?: Document;
+  }) {
     live = new FakeLiveStreams();
     live.exist = false;
     routerUrl = options?.routerUrl ?? '/projects/qits';
@@ -148,12 +158,15 @@ describe('provideElementShare (QITS_ELEMENT_SHARE)', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: PLATFORM_ID, useValue: options?.platform ?? 'browser' },
+        ...(options?.document ? [{ provide: DOCUMENT, useValue: options.document }] : []),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(workspacesClient),
         provideTestPlatformOrigins({ workspaces: 'https://workspaces.qits.example' }),
         live.provider,
-        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
+        ...(options?.withDomainEvents === false
+          ? []
+          : [{ provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } }]),
         {
           provide: Router,
           useValue: {
@@ -177,7 +190,25 @@ describe('provideElementShare (QITS_ELEMENT_SHARE)', () => {
     return TestBed.inject(QITS_ELEMENT_SHARE) as QitsElementShareHandler;
   }
 
+  function makeTargets(...ids: string[]): readonly QitsElementShareTarget[] {
+    return ids.map((id) => ({ id, label: `Agent ${id}` }));
+  }
+
+  function clearNativeWindowHint(): void {
+    delete (window as Window & { [NATIVE_VOICE_AGENT_WINDOW_KEY]?: unknown })[
+      NATIVE_VOICE_AGENT_WINDOW_KEY
+    ];
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+    clearNativeWindowHint();
+  });
+
   afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+    clearNativeWindowHint();
     try {
       http?.verify();
     } finally {
@@ -446,5 +477,313 @@ describe('provideElementShare (QITS_ELEMENT_SHARE)', () => {
     await expect(sendPromise).rejects.toThrow(
       'Could not send prompt to agent: 403 Only the leader can prompt this agent.',
     );
+  });
+
+  it('persists target agent in localStorage across reload simulation, trims values, and clears on null or blank', () => {
+    const handler = configure();
+
+    expect(handler.persistedTargetId?.()).toBeNull();
+
+    handler.setPersistedTargetId?.('  agent-desk  ');
+    expect(localStorage.getItem(ELEMENT_SHARE_TARGET_KEY)).toBe('agent-desk');
+    expect(handler.persistedTargetId?.()).toBe('agent-desk');
+
+    // Simulate a page reload by resetting TestBed and creating a fresh handler.
+    TestBed.resetTestingModule();
+    const reloaded = configure();
+    expect(reloaded.persistedTargetId?.()).toBe('agent-desk');
+    expect(reloaded.preferredTargetId?.(makeTargets('agent-1', 'agent-desk'))).toBe('agent-desk');
+
+    // Clearing with null removes the key from localStorage.
+    reloaded.setPersistedTargetId?.(null);
+    expect(localStorage.getItem(ELEMENT_SHARE_TARGET_KEY)).toBeNull();
+    expect(reloaded.persistedTargetId?.()).toBeNull();
+
+    // Blank strings normalize to null and remove any stored key.
+    reloaded.setPersistedTargetId?.('agent-1');
+    reloaded.setPersistedTargetId?.('   ');
+    expect(localStorage.getItem(ELEMENT_SHARE_TARGET_KEY)).toBeNull();
+    expect(reloaded.persistedTargetId?.()).toBeNull();
+
+    // Whitespace-padded or blank pre-existing storage values are trimmed / cleaned on read.
+    localStorage.setItem(ELEMENT_SHARE_TARGET_KEY, '  agent-padded  ');
+    expect(reloaded.persistedTargetId?.()).toBe('agent-padded');
+    localStorage.setItem(ELEMENT_SHARE_TARGET_KEY, '   ');
+    expect(reloaded.persistedTargetId?.()).toBeNull();
+    expect(localStorage.getItem(ELEMENT_SHARE_TARGET_KEY)).toBeNull();
+  });
+
+  it('never reads or writes localStorage on server platform (SSR)', () => {
+    localStorage.setItem(ELEMENT_SHARE_TARGET_KEY, 'agent-existing');
+    const getSpy = vi.spyOn(Storage.prototype, 'getItem');
+    const setSpy = vi.spyOn(Storage.prototype, 'setItem');
+    const removeSpy = vi.spyOn(Storage.prototype, 'removeItem');
+
+    const handler = configure({ platform: 'server', routerUrl: '/agents/route-agent' });
+
+    expect(handler.persistedTargetId?.()).toBeNull();
+    handler.setPersistedTargetId?.('agent-ssr');
+    handler.setPersistedTargetId?.(null);
+    expect(handler.persistedTargetId?.()).toBeNull();
+    expect(handler.preferredTargetId?.(makeTargets('route-agent', 'agent-existing'))).toBe(
+      'route-agent',
+    );
+    expect(getSpy).not.toHaveBeenCalled();
+    expect(setSpy).not.toHaveBeenCalled();
+    expect(removeSpy).not.toHaveBeenCalled();
+  });
+
+  it('falls back to in-memory persistence when localStorage throws', () => {
+    const throwingStorage = {
+      getItem: () => {
+        throw new Error('SecurityError');
+      },
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+      removeItem: () => {
+        throw new Error('SecurityError');
+      },
+    };
+    const fakeDoc = {
+      defaultView: {
+        localStorage: throwingStorage,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      },
+    } as unknown as Document;
+
+    const handler = configure({ document: fakeDoc });
+
+    expect(handler.persistedTargetId?.()).toBeNull();
+    handler.setPersistedTargetId?.('  agent-mem  ');
+    expect(handler.persistedTargetId?.()).toBe('agent-mem');
+    expect(handler.preferredTargetId?.(makeTargets('agent-1', 'agent-mem'))).toBe('agent-mem');
+
+    // Stale target still prunes the in-memory fallback.
+    expect(handler.preferredTargetId?.(makeTargets('agent-1'))).toBeNull();
+    expect(handler.persistedTargetId?.()).toBeNull();
+  });
+
+  it('falls back to in-memory persistence when accessing document.defaultView.localStorage throws', () => {
+    const fakeView = {
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    };
+    Object.defineProperty(fakeView, 'localStorage', {
+      get() {
+        throw new Error('SecurityError');
+      },
+    });
+    const fakeDoc = { defaultView: fakeView } as unknown as Document;
+
+    const handler = configure({ document: fakeDoc });
+    handler.setPersistedTargetId?.('agent-private');
+    expect(handler.persistedTargetId?.()).toBe('agent-private');
+    handler.setPersistedTargetId?.(null);
+    expect(handler.persistedTargetId?.()).toBeNull();
+  });
+
+  it('evaluates 4-tier priority: in-browser Voice Live > Android native Voice Live > persisted > route > null', () => {
+    const handler = configure({ routerUrl: '/agents/route-agent/terminal' });
+    const ctx = TestBed.inject(ActiveAgentContext);
+    const targets = makeTargets('browser-live', 'native-live', 'saved-agent', 'route-agent');
+
+    handler.setPersistedTargetId?.('saved-agent');
+    window.dispatchEvent(
+      new CustomEvent(NATIVE_VOICE_AGENT_EVENT, { detail: { agentId: 'native-live' } }),
+    );
+    ctx.setLiveAgent('browser-live');
+
+    // Tier 1a: in-browser Voice Live wins over everything.
+    expect(handler.preferredTargetId?.(targets)).toBe('browser-live');
+
+    // Tier 1b: clearing in-browser Voice Live falls through to Android native Voice Live without clobbering it.
+    ctx.clearLiveAgent('browser-live');
+    expect(handler.preferredTargetId?.(targets)).toBe('native-live');
+
+    // Tier 2: clearing Android native Voice Live falls through to persisted target.
+    window.dispatchEvent(new CustomEvent(NATIVE_VOICE_AGENT_EVENT, { detail: { agentId: null } }));
+    expect(handler.preferredTargetId?.(targets)).toBe('saved-agent');
+
+    // Tier 3: clearing persisted target falls through to /agents/:agentId route.
+    handler.setPersistedTargetId?.(null);
+    expect(handler.preferredTargetId?.(targets)).toBe('route-agent');
+
+    // Tier 4: non-agent route (or archive/workers) falls through to null.
+    routerUrl = '/agents/archive';
+    expect(handler.preferredTargetId?.(targets)).toBeNull();
+    routerUrl = '/agents/workers';
+    expect(handler.preferredTargetId?.(targets)).toBeNull();
+    routerUrl = '/projects/qits';
+    expect(handler.preferredTargetId?.(targets)).toBeNull();
+  });
+
+  it('falls back from stale Voice Live to persisted target, and from stale route to null', () => {
+    const handler = configure({ routerUrl: '/agents/stale-route/chat' });
+    const ctx = TestBed.inject(ActiveAgentContext);
+
+    ctx.setLiveAgent('stale-voice');
+    handler.setPersistedTargetId?.('active-saved');
+
+    // Stale Voice Live falls back to active persisted target.
+    expect(handler.preferredTargetId?.(makeTargets('active-saved', 'other'))).toBe('active-saved');
+
+    // Without persisted target, stale Voice Live + stale route fall back to null.
+    handler.setPersistedTargetId?.(null);
+    expect(handler.preferredTargetId?.(makeTargets('other'))).toBeNull();
+  });
+
+  it('auto-clears stale persisted target both on fallback and when Voice Live wins tier 1', () => {
+    const handler = configure({ routerUrl: '/agents/route-agent' });
+    const ctx = TestBed.inject(ActiveAgentContext);
+
+    // Case 1: stale persisted target cleared on fallback to route agent.
+    handler.setPersistedTargetId?.('gone-agent');
+    expect(localStorage.getItem(ELEMENT_SHARE_TARGET_KEY)).toBe('gone-agent');
+    expect(handler.preferredTargetId?.(makeTargets('route-agent'))).toBe('route-agent');
+    expect(handler.persistedTargetId?.()).toBeNull();
+    expect(localStorage.getItem(ELEMENT_SHARE_TARGET_KEY)).toBeNull();
+
+    // Case 2: stale persisted target still pruned even when Voice Live wins tier 1.
+    handler.setPersistedTargetId?.('also-gone');
+    ctx.setLiveAgent('voice-agent');
+    expect(handler.preferredTargetId?.(makeTargets('voice-agent', 'route-agent'))).toBe(
+      'voice-agent',
+    );
+    expect(handler.persistedTargetId?.()).toBeNull();
+    expect(localStorage.getItem(ELEMENT_SHARE_TARGET_KEY)).toBeNull();
+  });
+
+  it('preserves persisted target when listTargets() fails with an HTTP error', async () => {
+    const handler = configure();
+    handler.setPersistedTargetId?.('saved-agent');
+
+    const targetsPromise = handler.listTargets();
+    TestBed.tick();
+    await settle();
+
+    http
+      .expectOne('/workspaces/api/agents?state=ACTIVE')
+      .flush({ message: 'Internal Server Error' }, { status: 500, statusText: 'Server Error' });
+    await settle();
+    TestBed.tick();
+
+    await expect(targetsPromise).rejects.toThrow('Could not load active agents.');
+    expect(handler.persistedTargetId?.()).toBe('saved-agent');
+    expect(localStorage.getItem(ELEMENT_SHARE_TARGET_KEY)).toBe('saved-agent');
+  });
+
+  it('preserves persisted target when fallback listTargets() (without domain events) fails', async () => {
+    const handler = configure({ withDomainEvents: false });
+    handler.setPersistedTargetId?.('saved-agent');
+
+    const targetsPromise = handler.listTargets();
+    await settle();
+
+    http
+      .expectOne('/workspaces/api/agents?state=ACTIVE')
+      .flush({ message: 'Unavailable' }, { status: 503, statusText: 'Service Unavailable' });
+
+    await expect(targetsPromise).rejects.toThrow('Could not load active agents.');
+    expect(handler.persistedTargetId?.()).toBe('saved-agent');
+    expect(localStorage.getItem(ELEMENT_SHARE_TARGET_KEY)).toBe('saved-agent');
+  });
+});
+
+describe('ActiveAgentContext native Android Voice Live hints', () => {
+  function clearNativeWindowHint(): void {
+    delete (window as Window & { [NATIVE_VOICE_AGENT_WINDOW_KEY]?: unknown })[
+      NATIVE_VOICE_AGENT_WINDOW_KEY
+    ];
+  }
+
+  beforeEach(() => {
+    clearNativeWindowHint();
+  });
+
+  afterEach(() => {
+    clearNativeWindowHint();
+    TestBed.resetTestingModule();
+  });
+
+  it('reads initial window.__qitsNativeVoiceAgentId, reacts to events, ignores malformed payloads, and removes listener on destroy', () => {
+    (window as Window & { [NATIVE_VOICE_AGENT_WINDOW_KEY]?: unknown })[
+      NATIVE_VOICE_AGENT_WINDOW_KEY
+    ] = '  native-initial  ';
+
+    TestBed.configureTestingModule({
+      providers: [{ provide: PLATFORM_ID, useValue: 'browser' }],
+    });
+    const ctx = TestBed.inject(ActiveAgentContext);
+    expect(ctx.liveAgentId()).toBe('native-initial');
+
+    // Update via CustomEvent.
+    window.dispatchEvent(
+      new CustomEvent(NATIVE_VOICE_AGENT_EVENT, { detail: { agentId: '  native-2  ' } }),
+    );
+    expect(ctx.liveAgentId()).toBe('native-2');
+
+    // Malformed payloads are ignored and never clobber the current native agent.
+    window.dispatchEvent(new CustomEvent(NATIVE_VOICE_AGENT_EVENT, { detail: null }));
+    window.dispatchEvent(new CustomEvent(NATIVE_VOICE_AGENT_EVENT, { detail: 'native-3' }));
+    window.dispatchEvent(new CustomEvent(NATIVE_VOICE_AGENT_EVENT, { detail: ['native-3'] }));
+    window.dispatchEvent(new CustomEvent(NATIVE_VOICE_AGENT_EVENT, { detail: {} }));
+    window.dispatchEvent(new CustomEvent(NATIVE_VOICE_AGENT_EVENT, { detail: { agentId: 123 } }));
+    window.dispatchEvent(
+      new CustomEvent(NATIVE_VOICE_AGENT_EVENT, { detail: { agentId: { id: 'x' } } }),
+    );
+    window.dispatchEvent(
+      new CustomEvent(NATIVE_VOICE_AGENT_EVENT, { detail: { agentId: undefined } }),
+    );
+    window.dispatchEvent(new Event(NATIVE_VOICE_AGENT_EVENT));
+    expect(ctx.liveAgentId()).toBe('native-2');
+
+    // In-browser live agent overrides native without clobbering it; clearing native preserves browser live.
+    ctx.setLiveAgent('browser-1');
+    expect(ctx.liveAgentId()).toBe('browser-1');
+    window.dispatchEvent(new CustomEvent(NATIVE_VOICE_AGENT_EVENT, { detail: { agentId: null } }));
+    expect(ctx.liveAgentId()).toBe('browser-1');
+    ctx.clearLiveAgent('browser-1');
+    expect(ctx.liveAgentId()).toBeNull();
+
+    // Set again and clear with blank string.
+    window.dispatchEvent(
+      new CustomEvent(NATIVE_VOICE_AGENT_EVENT, { detail: { agentId: 'native-4' } }),
+    );
+    expect(ctx.liveAgentId()).toBe('native-4');
+    window.dispatchEvent(new CustomEvent(NATIVE_VOICE_AGENT_EVENT, { detail: { agentId: '   ' } }));
+    expect(ctx.liveAgentId()).toBeNull();
+
+    // Listener is removed when the injector is destroyed.
+    TestBed.resetTestingModule();
+    window.dispatchEvent(
+      new CustomEvent(NATIVE_VOICE_AGENT_EVENT, { detail: { agentId: 'after-destroy' } }),
+    );
+    expect(ctx.liveAgentId()).toBeNull();
+  });
+
+  it('ignores non-string or blank initial window.__qitsNativeVoiceAgentId and skips window wiring on SSR', () => {
+    (window as Window & { [NATIVE_VOICE_AGENT_WINDOW_KEY]?: unknown })[
+      NATIVE_VOICE_AGENT_WINDOW_KEY
+    ] = 42;
+    TestBed.configureTestingModule({
+      providers: [{ provide: PLATFORM_ID, useValue: 'browser' }],
+    });
+    expect(TestBed.inject(ActiveAgentContext).liveAgentId()).toBeNull();
+    TestBed.resetTestingModule();
+
+    (window as Window & { [NATIVE_VOICE_AGENT_WINDOW_KEY]?: unknown })[
+      NATIVE_VOICE_AGENT_WINDOW_KEY
+    ] = 'native-ssr';
+    TestBed.configureTestingModule({
+      providers: [{ provide: PLATFORM_ID, useValue: 'server' }],
+    });
+    const ssrCtx = TestBed.inject(ActiveAgentContext);
+    expect(ssrCtx.liveAgentId()).toBeNull();
+    window.dispatchEvent(
+      new CustomEvent(NATIVE_VOICE_AGENT_EVENT, { detail: { agentId: 'native-ssr-event' } }),
+    );
+    expect(ssrCtx.liveAgentId()).toBeNull();
   });
 });

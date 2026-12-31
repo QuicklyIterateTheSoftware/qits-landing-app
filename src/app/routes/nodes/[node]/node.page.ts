@@ -487,7 +487,10 @@ const KINDS: Readonly<Record<string, string>> = {
                             data-in-swarm
                           >
                             It is one of the machines of a Docker swarm.
-                            <a class="text-accent" [qitsExit]="leaving.services"
+                            <a
+                              class="text-accent"
+                              [qitsExit]="leaving.services"
+                              [exitQueryParams]="{ node: name() }"
                               >See the services of the swarms</a
                             >
                           </p>

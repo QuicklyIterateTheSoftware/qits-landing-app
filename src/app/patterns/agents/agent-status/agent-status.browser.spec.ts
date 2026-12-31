@@ -8,11 +8,15 @@ import { outcomeRecords } from '@qits/angular/testing/browser';
 import { commands, page, userEvent } from 'vitest/browser';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
+import { client as releaseClient } from '../../../api/release/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { provideQitsWorkBriefs, workLink } from '$core/work/work-briefs';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
-import { projectReleaseRequests } from '../../../../testing/browser/release-requests';
+import {
+  projectReleaseRequests,
+  releaseRequestAnswer,
+} from '../../../../testing/browser/release-requests';
 import type { ListedAgent } from '$core/workspaces/agents.consumes';
 import { AgentStatus } from './agent-status';
 
@@ -73,6 +77,7 @@ describe('AgentStatus (screenshots)', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(releaseClient),
         provideTestPlatformOrigins(),
         workLink,
         provideQitsWorkBriefs(async () => []),
@@ -107,7 +112,9 @@ describe('AgentStatus (screenshots)', () => {
     await settle();
     TestBed.tick();
     await settle();
-    for (const request of http.match((req) => req.url.endsWith('/release-requests'))) {
+    for (const request of http.match((req) =>
+      req.url.split('?')[0].endsWith('/release-requests'),
+    )) {
       request.flush(await projectReleaseRequests('none'));
     }
     await settle();
@@ -124,6 +131,12 @@ describe('AgentStatus (screenshots)', () => {
     await userEvent.click(link);
     await settle();
     await settle();
+    // Leaving `/projects/:slug` widens `ProjectReleaseRequests` to all projects (`ALL_PROJECTS`).
+    for (const request of http.match((req) =>
+      req.url.split('?')[0].endsWith('/release-requests'),
+    )) {
+      request.flush(await projectReleaseRequests('none'));
+    }
     return {
       url: TestBed.inject(Router).url,
       reached: outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`),
@@ -133,8 +146,8 @@ describe('AgentStatus (screenshots)', () => {
   it('needing-attention', async () => {
     const { locator, agent } = await shown(NEEDING_ATTENTION);
     await expect
-      .element(agent('contract-00000001-9').getByRole('link', { name: 'contract-qits-rr-368' }))
-      .toHaveAttribute('href', '/releases/requests/contract-qits-rr-368');
+      .element(agent('contract-00000001-9').getByRole('button', { name: 'contract-qits-rr-368' }))
+      .toBeVisible();
     await expect
       .element(agent('contract-00000001-4'))
       .toMatchTextContent('Step run 00000000-0000-4000-8000-0000000000c2');
@@ -170,10 +183,24 @@ describe('AgentStatus (screenshots)', () => {
     await expect.element(locator).toMatchScreenshot('request-project-unknown', { kind: 'DATA' });
   });
 
-  it('open-agent-wait releaseRequest: a request wait opens the request', async () => {
-    const { agent } = await shown(NEEDING_ATTENTION);
+  it('open-agent-wait releaseRequest: a request wait opens the request from its popover', async () => {
+    const { locator, agent } = await shown(NEEDING_ATTENTION);
+    const recorded = await releaseRequestAnswer('awaitingApproval');
+    const row = agent('contract-00000001-9');
+    await userEvent.click(row.getByRole('button', { name: 'contract-qits-rr-368' }));
+    await expect
+      .poll(() =>
+        http
+          .match('/release/api/release-requests/contract-qits-rr-368')
+          .map((call) => call.flush(recorded)),
+      )
+      .toHaveLength(1);
+    const tooltip = row.getByRole('tooltip');
+    await expect.element(tooltip).toMatchTextContent('awaiting approval');
+    await commands.parkPointer();
+    await expect.element(locator).toMatchScreenshot('rr-wait-open', { kind: 'DATA' });
     const { url, reached } = await follow(
-      agent('contract-00000001-9').getByRole('link', { name: 'contract-qits-rr-368' }),
+      tooltip.getByRole('link', { name: 'contract-qits-rr-368' }),
     );
     expect(url).toBe('/releases/requests/contract-qits-rr-368');
     expect(reached).toEqual(['open-agent-wait:releaseRequest']);

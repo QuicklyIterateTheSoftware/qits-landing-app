@@ -2,8 +2,10 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 import { WEB_SOCKET, WEB_SOCKET_OPEN, type WebSocketLike } from '$core/platform/web-socket';
+import { AUDIO_FRAME_OPEN, encodeOuterFrame } from '$core/workspaces/audio-bridge-protocol';
+import { AUDIO_WEB_SOCKET, type AudioWebSocketLike } from '$core/workspaces/audio-socket';
 import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
 import { goldenMaster } from '../../../../../testing/browser/golden-master';
 import { answerItemNeeds } from '../../../../../testing/browser/item-needs';
@@ -68,6 +70,32 @@ class FakeSocket implements WebSocketLike {
   }
 }
 
+/** A voice audio socket the spec drives by hand without touching the network. */
+class FakeAudioSocket implements AudioWebSocketLike {
+  binaryType: BinaryType = 'blob';
+  onopen: ((event: Event) => void) | null = null;
+  onmessage: ((event: MessageEvent) => void) | null = null;
+  onclose: ((event: CloseEvent) => void) | null = null;
+  onerror: ((event: Event) => void) | null = null;
+  readyState = 0;
+  constructor(readonly url: string) {}
+  send() {
+    // Discarded in screenshot tests.
+  }
+  close() {
+    this.readyState = 3;
+  }
+  open() {
+    this.readyState = WEB_SOCKET_OPEN;
+    this.onopen?.(new Event('open'));
+  }
+  deliver(frame: Uint8Array) {
+    const copy = new Uint8Array(frame.byteLength);
+    copy.set(frame);
+    this.onmessage?.(new MessageEvent('message', { data: copy.buffer }));
+  }
+}
+
 /** The Terminal tab's status line (the layout above has a status line of its own). */
 const statusLine = (element: HTMLElement) =>
   page.elementLocator(element.querySelector('app-agent-terminal-page [role="status"]')!);
@@ -75,10 +103,16 @@ const statusLine = (element: HTMLElement) =>
 describe('AgentTerminalPage (screenshots)', () => {
   let http: HttpTestingController;
   let sockets: FakeSocket[];
+  let audioSockets: FakeAudioSocket[];
+  let sourceCtx: AudioContext | null;
+  let origMediaDevices: MediaDevices | undefined;
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     sockets = [];
+    audioSockets = [];
+    sourceCtx = null;
+    origMediaDevices = navigator.mediaDevices;
     TestBed.configureTestingModule({
       providers: [
         provideAppRoute(),
@@ -91,6 +125,14 @@ describe('AgentTerminalPage (screenshots)', () => {
             return socket;
           },
         },
+        {
+          provide: AUDIO_WEB_SOCKET,
+          useValue: (url: string) => {
+            const socket = new FakeAudioSocket(url);
+            audioSockets.push(socket);
+            return socket;
+          },
+        },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -99,8 +141,33 @@ describe('AgentTerminalPage (screenshots)', () => {
   afterEach(async () => {
     http.verify();
     vi.useRealTimers();
+    if (origMediaDevices !== undefined) {
+      Object.defineProperty(navigator, 'mediaDevices', {
+        value: origMediaDevices,
+        configurable: true,
+      });
+    }
+    if (sourceCtx && sourceCtx.state !== 'closed') {
+      await sourceCtx.close();
+    }
     await page.viewport(800, 600);
   });
+
+  /** Synthesizes an in-process Chromium microphone stream so getUserMedia never prompts. */
+  function installSynthesizedMic(): void {
+    const ctx = new AudioContext();
+    sourceCtx = ctx;
+    const dest = ctx.createMediaStreamDestination();
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: {
+        getUserMedia: async () => {
+          await ctx.resume();
+          return dest.stream;
+        },
+      },
+    });
+  }
 
   /** Opens the Terminal tab and answers the agent, the ACTIVE agents and the agent's start. */
   async function render() {
@@ -163,6 +230,38 @@ describe('AgentTerminalPage (screenshots)', () => {
       }
     },
   );
+
+  it('shows Voice Live active while the voice audio socket is open', async () => {
+    installSynthesizedMic();
+    const { opened, element, agentId } = await render();
+    sockets[0].open();
+    sockets[0].deliver(
+      '\x1b[1;32magent@workspace\x1b[0m:\x1b[1;34m~/wrapper\x1b[0m$ git status\r\n' +
+        'On branch ticket/contract-00000001-9\r\n' +
+        'nothing to commit, working tree clean\r\n' +
+        '\x1b[1;32magent@workspace\x1b[0m:\x1b[1;34m~/wrapper\x1b[0m$ ',
+    );
+    await opened.settled();
+    const view = page.elementLocator(element);
+    const voice = view.getByRole('button', { name: 'Voice Live' });
+    await expect.element(voice).toHaveAttribute('aria-pressed', 'false');
+    await voice.click();
+    await expect.poll(() => audioSockets.length).toBe(1);
+    expect(audioSockets[0].url).toBe(`wss://workspaces.test/workspaces/agent/${agentId}/audio`);
+    audioSockets[0].open();
+    // An opened audio stream cancels the 5 s "waiting for audio" hint timer before screenshotting.
+    audioSockets[0].deliver(encodeOuterFrame(AUDIO_FRAME_OPEN, 1));
+    await commands.parkPointer();
+    // Blur xterm's textarea so its blinking cursor stays static across screenshot runs.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    await opened.settled();
+    const stop = view.getByRole('button', { name: 'Stop Voice' });
+    await expect.element(stop).toHaveAttribute('aria-pressed', 'true');
+    expect(sockets[0].sent).toContain(JSON.stringify({ type: 'data', data: '/voice call\r' }));
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('voice-live', { kind: 'DATA' });
+  });
 
   it('shows a socket that cannot attach as closed, with a way to try again', async () => {
     const { opened, element } = await render();

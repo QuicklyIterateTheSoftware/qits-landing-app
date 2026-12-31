@@ -120,13 +120,17 @@ describe('VoiceLiveButton', () => {
     });
   });
 
-  it('renders only for AGY harness agents and hides on CLAUDE or unknown harness', () => {
+  it('renders for AGY and CLAUDE harness agents and hides on unknown harness or missing agentId', () => {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('button.voice-live')?.textContent?.trim()).toBe('Voice Live');
 
     fixture.componentInstance.harness.set('CLAUDE');
+    fixture.detectChanges();
+    expect(el.querySelector('button.voice-live')?.textContent?.trim()).toBe('Voice Live');
+
+    fixture.componentInstance.harness.set('UNKNOWN');
     fixture.detectChanges();
     expect(el.querySelector('button.voice-live')).toBeNull();
 
@@ -138,6 +142,52 @@ describe('VoiceLiveButton', () => {
     fixture.componentInstance.agentId.set(null);
     fixture.detectChanges();
     expect(el.querySelector('button.voice-live')).toBeNull();
+
+    fixture.componentInstance.harness.set('CLAUDE');
+    fixture.detectChanges();
+    expect(el.querySelector('button.voice-live')).toBeNull();
+  });
+
+  it('sends /voice call and /voice hangup for CLAUDE agents and tears down on harness change (qits-6089)', async () => {
+    const fixture = TestBed.createComponent(Host);
+    const activeCtx = TestBed.inject(ActiveAgentContext);
+    fixture.componentInstance.harness.set('CLAUDE');
+    fixture.detectChanges();
+    const btn = () =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button.voice-live')!;
+
+    btn().click();
+    await settle();
+    sockets[0].open();
+    fixture.detectChanges();
+
+    expect(btn().textContent?.trim()).toBe('Stop Voice');
+    expect(btn().getAttribute('aria-pressed')).toBe('true');
+    expect(fixture.componentInstance.sent).toEqual(['/voice call\r']);
+    expect(activeCtx.liveAgentId()).toBe('agent-1');
+
+    // Explicit stop sends /voice hangup\r and clears ActiveAgentContext.
+    btn().click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.sent).toEqual(['/voice call\r', '/voice hangup\r']);
+    expect(sockets[0].closed).toBe(true);
+    expect(engines[0].disposed).toBe(true);
+    expect(activeCtx.liveAgentId()).toBeNull();
+
+    // Switching harness while live tears down without sending /voice hangup\r to the new harness.
+    fixture.componentInstance.sent.length = 0;
+    btn().click();
+    await settle();
+    sockets[1].open();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.sent).toEqual(['/voice call\r']);
+
+    fixture.componentInstance.harness.set('AGY');
+    fixture.detectChanges();
+    expect(sockets[1].closed).toBe(true);
+    expect(engines[1].disposed).toBe(true);
+    expect(fixture.componentInstance.sent).toEqual(['/voice call\r']);
+    expect(activeCtx.liveAgentId()).toBeNull();
   });
 
   it('disables when detached and toggles live/stopped with aria-pressed and focus return', async () => {

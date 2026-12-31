@@ -17,13 +17,14 @@ import type { IDisposable, Terminal } from '@xterm/xterm';
 import { pastedImages } from '$core/images/image-paste';
 import { scrollPane } from '$ui/dom/scroll-pane';
 
-/** Private OSC code emitted by `qits agents open --web` (qits-6045): `open;<url>` and `agent;<id>`. */
+/** Private OSC code emitted by `qits agents open --web` (qits-6045, qits-6094): `open;<url>`, `agent;<id>`, `images;<id>`. */
 const QITS_WEB_OSC = 5113;
 
 /**
  * Keys that xterm.js 6.0 skips cancelling when `screenReaderMode: true` and neither `Ctrl` nor
- * `Alt` is held, letting browser defaults (F5 reload, F12 DevTools, F1/F3/F6) or native `<dialog>`
- * `Escape` close hijack them instead of reaching the TUI (qits-6045).
+ * `Alt` is held, letting browser defaults (F5 reload, F7 caret browsing, F10 context menu, F11
+ * fullscreen, F12 DevTools, F1/F3/F6) or native `<dialog>` `Escape` close hijack them instead of
+ * reaching the TUI (qits-6045, qits-6094, qits-6108).
  */
 const CAPTURED_KEYS: ReadonlySet<string> = new Set([
   'F1',
@@ -32,6 +33,11 @@ const CAPTURED_KEYS: ReadonlySet<string> = new Set([
   'F4',
   'F5',
   'F6',
+  'F7',
+  'F8',
+  'F9',
+  'F10',
+  'F11',
   'F12',
   'Escape',
 ]);
@@ -98,6 +104,8 @@ export class TerminalScreen {
   readonly openLink = output<string>();
   /** Emitted on private `OSC 5113;agent;<agentId>` from `qits agents open --web`. */
   readonly activeAgentChange = output<string>();
+  /** Emitted on private `OSC 5113;images;<agentId>` from `qits agents open --web`. */
+  readonly openImages = output<string>();
   /** Emitted on a DOM `paste` carrying image files while `attached` and `acceptImagePaste` are true. */
   readonly imagePaste = output<readonly File[]>();
 
@@ -175,15 +183,16 @@ export class TerminalScreen {
     terminal.loadAddon(fitAddon);
     terminal.open(host);
     terminal.textarea?.setAttribute('aria-label', `${this.label()} input`);
-    // In xterm.js 6.0 with `screenReaderMode: true`, bare F-keys and Escape skip `this.cancel(e, true)`
-    // in `_keyDown`; cancel them here while returning `true` so xterm still sends them to the PTY.
+    // In xterm.js 6.0 with `screenReaderMode: true`, bare and Shift-modified F-keys and Escape
+    // skip `this.cancel(e, true)` in `_keyDown`; cancel them here while returning `true` so xterm
+    // still sends them to the PTY (including Shift+F1..F12 for qits-6108). Return `false` for
+    // Alt/Meta/Ctrl+Shift chords on those keys so xterm's own `_keyDown` does not cancel browser
+    // or OS shortcuts such as Alt+F4, Meta+F12, or Ctrl+Shift+F12.
     terminal.attachCustomKeyEventHandler((event) => {
-      if (
-        event.type === 'keydown' &&
-        this.attached() &&
-        !event.metaKey &&
-        CAPTURED_KEYS.has(event.key)
-      ) {
+      if (event.type === 'keydown' && this.attached() && CAPTURED_KEYS.has(event.key)) {
+        if (event.metaKey || event.altKey || (event.ctrlKey && event.shiftKey)) {
+          return false;
+        }
         event.preventDefault();
         event.stopPropagation();
       }
@@ -201,6 +210,7 @@ export class TerminalScreen {
           const value = payload.slice(sep + 1);
           if (verb === 'open' && value) this.openLink.emit(value);
           else if (verb === 'agent' && value) this.activeAgentChange.emit(value);
+          else if (verb === 'images' && value) this.openImages.emit(value);
         }
         return true;
       }),

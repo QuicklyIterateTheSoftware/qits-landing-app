@@ -31,6 +31,7 @@ import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import { Chip, chipClass } from '$ui/components/chip/chip';
 import { LifecycleLine } from '$ui/components/lifecycle-line/lifecycle-line';
 import { TestCountView } from '$ui/components/test-count/test-count';
+import { QitsReleaseRequestRef } from '$ui/components/work-refs/release-request-ref';
 import { QitsWorkRef } from '$ui/components/work-refs/work-ref';
 import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
 
@@ -72,6 +73,7 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
     QitsEntity,
     QitsExit,
     QitsField,
+    QitsReleaseRequestRef,
     QitsWorkRef,
     ReleaseWithdraw,
     TestCountView,
@@ -129,16 +131,17 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
           />
         }
         @if (behind(row); as ahead) {
-          <a
-            class="shrink-0 rounded px-1.5 text-[0.6875rem] leading-4 font-semibold whitespace-nowrap no-underline hover:underline"
+          <span
+            class="shrink-0 rounded px-1.5 text-[0.6875rem] leading-4 font-semibold whitespace-nowrap"
             [class]="queuedTone"
-            [qitsExit]="opening.queuedBehind"
-            [exitParams]="{ requestId: ahead }"
             title="Held back by the feature freeze: this request folds and gates nothing until the one ahead of it has released or been withdrawn"
             [fieldOf]="row"
             [qitsField]="{ derived: ['queuedBehindQualifiedId'] }"
-            >queued behind {{ ahead }}</a
-          >
+            >queued behind
+            <qits-rr-ref
+              [qualifiedId]="ahead"
+              [link]="{ exit: opening.queuedBehind, params: { requestId: ahead } }"
+          /></span>
         }
         <a
           class="font-semibold break-all text-accent no-underline hover:underline"

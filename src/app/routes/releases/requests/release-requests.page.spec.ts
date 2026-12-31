@@ -151,11 +151,18 @@ describe('ReleaseRequestsPage', () => {
       Array.from(row.querySelectorAll('ui-chip')).map((chip) => chip.textContent?.trim());
     expect(chips(frozenRow)).toContain('frozen 3/3');
     expect(chips(queuedRow)).not.toContain('frozen 3/3');
-    const behind = Array.from(queuedRow.querySelectorAll('a')).find((link) =>
-      link.textContent?.includes('queued behind'),
+    const behind = Array.from(queuedRow.querySelectorAll('span')).find((span) =>
+      span.textContent?.includes('queued behind'),
     )!;
-    expect(behind.textContent?.trim()).toBe(`queued behind ${frozen.qualifiedId}`);
-    expect(behind.getAttribute('href')).toBe(`/releases/requests/${frozen.qualifiedId}`);
+    expect(behind.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      `queued behind ${frozen.qualifiedId}`,
+    );
+    const trigger = behind.querySelector<HTMLButtonElement>('qits-rr-ref button.qits-rr-ref')!;
+    expect(trigger.textContent).toBe(frozen.qualifiedId);
+    trigger.click();
+    await answered();
+    const behindLink = behind.querySelector<HTMLAnchorElement>('qits-rr-ref a.qits-rr-ref-link')!;
+    expect(behindLink.getAttribute('href')).toBe(`/releases/requests/${frozen.qualifiedId}`);
     expect(frozenRow.textContent).not.toContain('queued behind');
     // Neither shows the quiet count: one is frozen (its chip says it), the other queued.
     expect(frozenRow.textContent).not.toContain('1/3');
