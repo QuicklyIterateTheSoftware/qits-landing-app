@@ -139,7 +139,7 @@ function participantsSummaryOf(request: ReleaseRequestPreview): string | null {
       [attr.aria-describedby]="open() ? panelId : null"
       (click)="onTriggerClick($event)"
     >
-      {{ triggerText() }}
+      <ng-container>{{ triggerText() }}</ng-container>
     </button>
     @if (open()) {
       <span #panel class="qits-rr-ref-panel" popover="manual" (click)="$event.stopPropagation()">

@@ -93,11 +93,21 @@ describe('AgentStatus', () => {
   it('opens the request and the step of another project in that project (qits-5404)', () => {
     // The desk is an agent of `qits`, the open project, and waits on a request of `nodes`.
     const hrefs = (wait: object) => {
-      const element = render({
+      const fixture = TestBed.createComponent(Host);
+      fixture.componentInstance.agent.set({
         agentId: 'desk',
         waits: [{ id: 'w-1', ...wait }],
         attention: { code: 'WAIT_OVERDUE', reason: 'Overdue', since: null, waitId: 'w-1' },
       } as unknown as ListedAgent);
+      fixture.detectChanges();
+      const element = fixture.nativeElement as HTMLElement;
+      const trigger = element.querySelector<HTMLButtonElement>(
+        '[data-wait] qits-rr-ref button.qits-rr-ref',
+      );
+      if (trigger) {
+        trigger.click();
+        fixture.detectChanges();
+      }
       return ['[data-wait] a', 'a[data-action]'].map((link) =>
         element.querySelector(link)?.getAttribute('href'),
       );

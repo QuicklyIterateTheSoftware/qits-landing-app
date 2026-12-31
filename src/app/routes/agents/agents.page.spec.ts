@@ -93,7 +93,7 @@ describe('AgentsPage', () => {
   it('lists the agents and the workspaces of all projects, each wait linked into its own', async () => {
     const { agents } = workspacesGoldenMaster(TWO_PROJECTS, 'listAgents');
     const slots = workspacesGoldenMaster(SLOTS_OF_TWO, 'listWorkspaces');
-    const { element, row, link } = await render({ agents }, slots);
+    const { harness, element, row, link } = await render({ agents }, slots);
 
     const headings = [...element.querySelectorAll('h2')].map((h) => h.textContent?.trim());
     expect(headings).toEqual(['Active agents', 'Workspaces']);
@@ -104,8 +104,20 @@ describe('AgentsPage', () => {
     for (const agent of agents) {
       expect(link(agent.entityId)?.getAttribute('href')).toBe(`/agents/${agent.agentId}`);
       const [wait] = agent.waits;
-      const waits = row(`agentId=${agent.agentId}`)?.querySelector('[data-wait] a');
+      const waitLine = row(`agentId=${agent.agentId}`)?.querySelector('[data-wait]');
+      const trigger = waitLine?.querySelector<HTMLButtonElement>('qits-rr-ref button.qits-rr-ref');
+      expect(trigger).not.toBeNull();
+      trigger!.click();
+      harness.fixture.detectChanges();
+      const waits = waitLine?.querySelector<HTMLAnchorElement>('qits-rr-ref a.qits-rr-ref-link');
       expect(waits?.getAttribute('href')).toBe(`/releases/requests/${wait.subjectQualifiedId}`);
+    }
+    await settle();
+    for (const agent of agents) {
+      const [wait] = agent.waits;
+      for (const read of http.match(`/release/api/release-requests/${wait.subjectQualifiedId}`)) {
+        read.flush({ request: { qualifiedId: wait.subjectQualifiedId } });
+      }
     }
     for (const { workspace } of slots.entries) {
       const slot = row(`id=${workspace.id}`);
