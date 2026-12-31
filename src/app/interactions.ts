@@ -789,9 +789,9 @@ export const INTERACTIONS = {
   'open-rr-ref': 'A release request reference popover opens the release request’s page',
   /**
    * `core/refs/ref-kinds.ts` (`RefKinds`, for `<qits-commit-message>` and the `[qitsWorkRefs]`
-   * markdown): a release request, an idea, a repository, a workspace, a machine, a toggle, an
-   * ad-hoc agent or `@desk` named in a text opens its page. Navigates only, and names no pact
-   * (qits-3668, qits-5272).
+   * markdown): a release request, an idea, a repository, a workspace (via `<app-workspace-ref>`'s
+   * popover link, qits-6106), a machine, a toggle, an ad-hoc agent or `@desk` named in a text
+   * opens its page. Navigates only, and names no pact (qits-3668, qits-5272).
    */
   'open-text-ref':
     'A thing named in a text or commit subject, such as a release request, opens its page',
@@ -1580,10 +1580,17 @@ export const INTERACTIONS = {
   'show-adhoc-leader':
     'An ad-hoc agent or workspace of somebody else names the person who leads it',
   /**
-   * `agents.page.ts`: a slot's row under the Agents page's Workspaces heading opens the
-   * slot's page. Navigates only, and names no pact (epic qits-2000).
+   * `agents.page.ts`: a slot's workspace reference (`<app-workspace-ref>`, qits-6106) under the
+   * Agents page's Workspaces heading opens the slot's page from its popover. Navigates only, and
+   * names no pact (epic qits-2000).
    */
   'open-agents-slot': 'A slot on the Agents page opens the slot’s page',
+  /**
+   * `workspace-ref.ts` (`<app-workspace-ref>`, qits-6106): the link inside a workspace reference's
+   * InfoCard popover opens the slot's page (`workspaces/:slotId`) when no caller exit override is
+   * passed. Navigates only, and names no pact.
+   */
+  'open-workspace-ref': 'A workspace reference popover opens the workspace’s page',
   /**
    * `agent-row.ts`: an agent's name in a row (the Agents page, a slot's page) opens the agent's
    * page. Navigates only, and names no pact (epic qits-2000).
@@ -1608,8 +1615,8 @@ export const INTERACTIONS = {
    */
   'open-agent-item': 'The item on an agent’s page opens the work item',
   /**
-   * `agent.layout.ts`: the agent page's `ws-<slot>` link opens the slot's page. Navigates only, and
-   * names no pact (epic qits-2000).
+   * `agent.layout.ts`: the agent page's `ws-<slot>` reference (`<app-workspace-ref>`, qits-6106)
+   * opens the slot's page from its popover. Navigates only, and names no pact (epic qits-2000).
    */
   'open-agent-workspace': 'The workspace on an agent’s page opens the slot’s page',
   /**

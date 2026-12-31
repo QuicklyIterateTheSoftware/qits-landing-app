@@ -127,7 +127,10 @@ describe('WorkspaceSlotPage (screenshots)', () => {
       await expect
         .element(view.getByRole('heading', { name: 'Workspace ws-contract' }))
         .toBeVisible();
-      await expect.element(view).toMatchTextContent('placed on a runner');
+      // Nodes-home since qits-5398; recordings older than that say placed on a runner.
+      await expect
+        .element(view)
+        .toMatchTextContent(/no node yet: its next start chooses one|placed on a runner/);
       await expect.element(view).toMatchTextContent('2 agents');
       await expect.element(view.getByRole('region', { name: 'Starting' })).not.toBeInTheDocument();
       const hosted = await goldenMaster(SLOT, 'listWorkspaceAgents', 'qits-workspaces');

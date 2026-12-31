@@ -1,5 +1,12 @@
 import { isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  PLATFORM_ID,
+} from '@angular/core';
 import {
   exit,
   itemMark,
@@ -16,10 +23,12 @@ import { ActiveAgents } from '$core/workspaces/active-agents';
 import { placementNote, runtimeLabel } from '$core/workspaces/agent-labels';
 import { ACTIVE_AGENTS, ACTIVE_SLOTS } from '$core/workspaces/agents.operations';
 import { SLOT_EVENTS, WORKSPACE_REFRESH_DEBOUNCE_MS } from '$core/workspaces/workspace-events';
+import { WorkspacePreviews } from '$core/workspaces/workspace-previews';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { AgentStatus } from '$patterns/agents/agent-status/agent-status';
 import { AdhocLead } from '$patterns/workspaces/adhoc-lead/adhoc-lead';
 import { AgentRow } from '$patterns/workspaces/agent-row/agent-row';
+import { WorkspaceRef } from '$patterns/workspaces/workspace-ref/workspace-ref';
 import { AdminMark } from '$ui/components/admin-mark/admin-mark';
 import { Chip } from '$ui/components/chip/chip';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
@@ -67,6 +76,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
     QitsExit,
     QitsField,
     Spinner,
+    WorkspaceRef,
   ],
   host: { class: 'block' },
   template: `
@@ -117,17 +127,18 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
               <ul class="m-0 flex list-none flex-col gap-2 p-0" [qitsEntityList]="slots">
                 @for (slot of slotRows(); track slot.id) {
                   <li [qitsEntity]="slot" entityKey="id">
-                    <a
-                      class="flex flex-wrap items-center gap-3 rounded-md border border-line px-4 py-2.5 text-sm text-fg no-underline transition-shadow duration-150 hover:shadow-md"
-                      [qitsExit]="opening.slot"
-                      [exitParams]="{ slotId: slot.id ?? '' }"
+                    <div
+                      class="flex flex-wrap items-center gap-3 rounded-md border border-line px-4 py-2.5 text-sm text-fg"
                     >
-                      <span
-                        class="font-mono font-semibold"
+                      <app-workspace-ref
+                        class="font-semibold"
+                        [slotId]="slot.id"
+                        [label]="slot.workspaceId"
+                        [slot]="slot"
+                        [link]="{ exit: opening.slot, params: { slotId: slot.id ?? '' } }"
                         [fieldOf]="slot"
                         qitsField="workspaceId"
-                        >{{ slot.workspaceId }}</span
-                      >
+                      />
                       @if (slot.projectSlug; as project) {
                         <span class="text-fg-soft" [fieldOf]="slot" qitsField="projectSlug">{{
                           project
@@ -160,7 +171,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                         [qitsField]="{ derived: ['id'] }"
                         >{{ hosted(slot.id) }}</span
                       >
-                    </a>
+                    </div>
                   </li>
                 }
               </ul>
@@ -175,6 +186,7 @@ export class AgentsPage {
   /** No read in the server render: it has no session to send. */
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly active = inject(ActiveAgents);
+  private readonly previews = inject(WorkspacePreviews);
 
   /** A slot's row opens the slot's page (epic qits-2000). */
   protected readonly opening = outcomes('open-agents-slot', {
@@ -207,6 +219,13 @@ export class AgentsPage {
 
   /** The slots' read; how many agents each hosts shows once the agents are known. */
   protected readonly state = computed((): LoadState => loadState(this.slots));
+
+  constructor() {
+    effect(() => {
+      const rows = this.slotRows();
+      if (rows.length) this.previews.seed(rows);
+    });
+  }
 
   protected runtime(status: string | undefined): string {
     return runtimeLabel(status);

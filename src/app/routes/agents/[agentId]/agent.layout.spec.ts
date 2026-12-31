@@ -144,7 +144,20 @@ describe('AgentLayout', () => {
     expect(link('Prompt agent')?.getAttribute('href')).toBe(`/agents/${AGENT_ID}/chat`);
     const workspace = element.querySelector('#agent-workspace');
     expect(workspace?.textContent?.trim()).toBe('Workspace');
-    expect(link('ws-1')?.getAttribute('href')).toBe(`/workspaces/1`);
+    const wsTrigger = element.querySelector<HTMLButtonElement>('app-workspace-ref button');
+    expect(wsTrigger?.textContent?.trim()).toBe('ws-1');
+    wsTrigger?.click();
+    harness.fixture.detectChanges();
+    await settle();
+    http
+      .expectOne('/workspaces/api/workspaces/1')
+      .flush(workspacesGoldenMaster('a workspace slot hosting agents', 'getWorkspace'));
+    await answered(harness);
+    const wsLink = element.querySelector<HTMLAnchorElement>('app-workspace-ref [popover] a');
+    expect(wsLink?.getAttribute('href')).toBe('/workspaces/1');
+    expect(wsLink?.getAttribute('data-qits-outcome')).toBe('open-agent-workspace:open');
+    wsTrigger?.click();
+    harness.fixture.detectChanges();
     // The agent's own verbs, for a RUNNING agent; the container's are the workspace page's.
     expect(
       [...element.querySelectorAll('[role=group][aria-label=Agent] button')].map((b) =>
