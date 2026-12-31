@@ -4486,31 +4486,31 @@
         "body": {
           "content": [
             {
-              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps and per-directory file snapshots into restic (with qits-githost repack-pause leases), runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
               "kind": "backup",
               "name": "Backup"
             },
             {
-              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps and per-directory file snapshots into restic (with qits-githost repack-pause leases), runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
               "kind": "backup",
               "name": "Backup"
             },
             {
-              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps and per-directory file snapshots into restic (with qits-githost repack-pause leases), runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
               "kind": "backup",
               "name": "Backup"
             },
             {
-              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps and per-directory file snapshots into restic (with qits-githost repack-pause leases), runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
               "kind": "backup",
               "name": "Backup"
             },
             {
-              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps and per-directory file snapshots into restic (with qits-githost repack-pause leases), runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
               "kind": "backup",
               "name": "Backup"
@@ -4665,31 +4665,31 @@
         "body": {
           "content": [
             {
-              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps and per-directory file snapshots into restic (with qits-githost repack-pause leases), runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
               "kind": "backup",
               "name": "Backup"
             },
             {
-              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps and per-directory file snapshots into restic (with qits-githost repack-pause leases), runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
               "kind": "backup",
               "name": "Backup"
             },
             {
-              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps and per-directory file snapshots into restic (with qits-githost repack-pause leases), runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
               "kind": "backup",
               "name": "Backup"
             },
             {
-              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps and per-directory file snapshots into restic (with qits-githost repack-pause leases), runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
               "kind": "backup",
               "name": "Backup"
             },
             {
-              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps and per-directory file snapshots into restic (with qits-githost repack-pause leases), runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
               "kind": "backup",
               "name": "Backup"
@@ -4844,31 +4844,31 @@
         "body": {
           "content": [
             {
-              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps and per-directory file snapshots into restic (with qits-githost repack-pause leases), runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
               "kind": "backup",
               "name": "Backup"
             },
             {
-              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps and per-directory file snapshots into restic (with qits-githost repack-pause leases), runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
               "kind": "backup",
               "name": "Backup"
             },
             {
-              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps and per-directory file snapshots into restic (with qits-githost repack-pause leases), runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
               "kind": "backup",
               "name": "Backup"
             },
             {
-              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps and per-directory file snapshots into restic (with qits-githost repack-pause leases), runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
               "kind": "backup",
               "name": "Backup"
             },
             {
-              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps into restic, runs safe retention clean-up, and records backup sizes.",
+              "description": "Resolves deployed backup declarations, streams uncompressed PostgreSQL dumps and per-directory file snapshots into restic (with qits-githost repack-pause leases), runs safe retention clean-up, and records backup sizes.",
               "dryRunnable": true,
               "kind": "backup",
               "name": "Backup"

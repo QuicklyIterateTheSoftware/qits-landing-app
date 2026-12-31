@@ -10251,6 +10251,199 @@
         "references": {
           "qits-call": {
             "app": "qits-release-service",
+            "operationId": "listReleaseRequests"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-person-release-requests",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-person-release-requests: listReleaseRequests",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "release requests of two projects a person takes part in",
+          "params": {
+            "participant": "another-person"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "query": {
+            "participant": {
+              "expression": "${participant}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "participant": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^another-person$"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/release/api/release-requests",
+        "query": {
+          "limit": [
+            "21"
+          ],
+          "participant": [
+            "another-person"
+          ],
+          "state": [
+            "all"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "requests": [
+              {
+                "detail": "",
+                "projectSlug": "contract",
+                "qualifiedId": "csa-rr-2",
+                "repoName": "contract-suite-app",
+                "state": "PENDING",
+                "updatedAt": "2026-01-01T00:00:00Z",
+                "version": ""
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.requests": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "arrayContains",
+                  "variants": [
+                    {
+                      "index": 0,
+                      "rules": {
+                        "$.qualifiedId": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "regex",
+                              "regex": "^.+-rr-[0-9]+$"
+                            }
+                          ]
+                        },
+                        "$.projectSlug": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.repoName": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.state": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.version": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.detail": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        },
+                        "$.updatedAt": {
+                          "combine": "OR",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            },
+                            {
+                              "match": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "generators": {}
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-release-service",
             "operationId": "listReleaseSteps"
           },
           "qits-trigger": {

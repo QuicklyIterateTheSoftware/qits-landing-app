@@ -2004,7 +2004,8 @@
           "qits-trigger": {
             "app": "qits-landing-app",
             "interaction": "add-public-endpoint",
-            "kind": "ui"
+            "kind": "ui",
+            "route": "nodes/-/add, nodes/:node"
           }
         }
       },
