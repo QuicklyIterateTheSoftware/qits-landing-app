@@ -43,10 +43,10 @@ describe('package-releases', () => {
 
   it('keeps only the inventory entries that are the package', () => {
     const entries: DependencyEntry[] = [
-      { ecosystem: 'npm', name: '@types/node', pins: [] },
-      { ecosystem: 'docker', name: 'node', pins: [] },
-      { ecosystem: 'docker', name: 'hub/library/node', pins: [] },
-      { ecosystem: 'docker', name: 'my-node', pins: [] },
+      { ecosystem: 'npm', name: '@types/node', latest: null, error: null, pins: [] },
+      { ecosystem: 'docker', name: 'node', latest: null, error: null, pins: [] },
+      { ecosystem: 'docker', name: 'hub/library/node', latest: null, error: null, pins: [] },
+      { ecosystem: 'docker', name: 'my-node', latest: null, error: null, pins: [] },
     ];
     expect(pinsOf(entries, 'hub', 'oci-mirror', 'library/node').map((e) => e.name)).toEqual([
       'node',
@@ -58,8 +58,14 @@ describe('package-releases', () => {
 
   it('groups the dependents by the version they embed, each where it first appears', () => {
     const at = (embeddedVersion: string, artifactName: string): PackageDependent => ({
-      embeddedVersion,
+      artifactEcosystem: 'docker',
       artifactName,
+      artifactVersion: '1.0.0',
+      repository: null,
+      embeddedVersion,
+      direct: true,
+      occurredAt: '2026-01-01T00:00:00Z',
+      sbomStatus: 'INGESTED',
     });
     const groups = byEmbeddedVersion([at('1.2.0', 'a'), at('1.3.0', 'b'), at('1.2.0', 'c')]);
     expect(groups.map((g) => [g.version, g.dependents.map((d) => d.artifactName)])).toEqual([
@@ -69,26 +75,36 @@ describe('package-releases', () => {
   });
 
   it('addresses each artifact’s page in the store by its ecosystem', () => {
-    expect(artifactPage({ artifactEcosystem: 'docker', artifactName: 'qits/svc' })).toEqual({
+    const dep = (artifactEcosystem: string, artifactName: string): PackageDependent => ({
+      artifactEcosystem,
+      artifactName,
+      artifactVersion: '1.0.0',
+      repository: null,
+      embeddedVersion: '1.0.0',
+      direct: true,
+      occurredAt: '2026-01-01T00:00:00Z',
+      sbomStatus: 'INGESTED',
+    });
+    expect(artifactPage(dep('docker', 'qits/svc'))).toEqual({
       kind: 'image',
       repo: 'qits',
       image: 'svc',
     });
-    expect(artifactPage({ artifactEcosystem: 'npm', artifactName: '@qits/ui' })).toEqual({
+    expect(artifactPage(dep('npm', '@qits/ui'))).toEqual({
       kind: 'npmPackage',
       repo: 'npm',
       package: '@qits/ui',
     });
-    expect(artifactPage({ artifactEcosystem: 'maven', artifactName: 'g:a' })).toEqual({
+    expect(artifactPage(dep('maven', 'g:a'))).toEqual({
       kind: 'mavenPackage',
       repo: 'maven',
       coordinate: 'g:a',
     });
-    expect(artifactPage({ artifactEcosystem: 'daemon', artifactName: 'd' })).toEqual({
+    expect(artifactPage(dep('daemon', 'd'))).toEqual({
       kind: 'daemon',
       repo: 'daemons',
       daemon: 'd',
     });
-    expect(artifactPage({ artifactEcosystem: 'other', artifactName: 'x' })).toBeUndefined();
+    expect(artifactPage(dep('other', 'x'))).toBeUndefined();
   });
 });

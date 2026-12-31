@@ -83,7 +83,7 @@ export class RefKinds {
 
   private readonly pages = outcomes('open-text-ref', {
     releaseRequest: exit('releases/requests/:requestId'),
-    idea: exit('projects/:slug/ideas/detail/:ideaId'),
+    idea: exit('work/ideas/detail/:ideaId'),
     desk: exit('desk'),
     repository: exit('projects/:slug/components/:repo'),
     workspace: exit('workspaces/:slotId'),
@@ -129,7 +129,7 @@ export class RefKinds {
         const slug = text.startsWith('idea:')
           ? project
           : this.projectOf(text.replace(/-i-\d+$/, ''), project);
-        return slug ? link(this.pages.idea, { slug, ideaId: value }) : undefined;
+        return slug ? link(this.pages.idea, { ideaId: value }) : undefined;
       },
     },
     // `<project slug>-<n>`.

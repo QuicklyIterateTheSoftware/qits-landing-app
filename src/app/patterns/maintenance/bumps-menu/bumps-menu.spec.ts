@@ -22,7 +22,7 @@ class Stub {}
 describe('bumpState', () => {
   it('says how each bump stands, and does not call pact states owed', () => {
     const labels = ['HELD', 'BLOCKED', 'READY', 'NEXT_RELEASE'].map(
-      (reason) => bumpState({ reason }).label,
+      (reason) => bumpState({ repository: 'r', reason, blockedBy: [], changes: [] }).label,
     );
     expect(labels).toEqual(['IN FLIGHT', 'WAITING', 'OWED', 'NEXT RELEASE']);
   });

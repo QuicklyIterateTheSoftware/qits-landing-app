@@ -5,13 +5,13 @@ import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { filter, Subject } from 'rxjs';
-import { client as projectsClient } from '../../../../api/projects/client.gen';
-import { provideHeyApiClient } from '../../../../api/projects/client/client.gen';
+import { client as projectsClient } from '../../../api/projects/client.gen';
+import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import { IDEAS_VIEW_KEY, IdeasViewStore } from '$core/ideas/ideas-view';
-import { goldenMaster } from '../../../../../testing/golden-masters';
-import { ProjectIdeasPage } from './project-ideas.page';
+import { goldenMaster } from '../../../../testing/golden-masters';
+import { WorkIdeasPage } from './work-ideas.page';
 
 /** The generated client builds its request after a few awaits; let them run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -25,7 +25,7 @@ const API = '/projects/api/ideas';
  * The list with the archived ones has no recording of its own: it is answered with the same list,
  * one idea marked archived, as the service marks it.
  */
-describe('ProjectIdeasPage', () => {
+describe('WorkIdeasPage', () => {
   let http: HttpTestingController;
   let events: Subject<DomainEvent>;
 
@@ -33,7 +33,7 @@ describe('ProjectIdeasPage', () => {
     events = new Subject<DomainEvent>();
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'projects/:slug/ideas', component: ProjectIdeasPage }]),
+        provideRouter([{ path: 'work/ideas', component: WorkIdeasPage }]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
@@ -66,17 +66,23 @@ describe('ProjectIdeasPage', () => {
   async function shown(
     answer: unknown = goldenMaster(IDEAS, 'listIdeas'),
     archived: 'true' | null = null,
+    url?: string,
+    projectsList: unknown = goldenMaster('a project exists', 'listProjects'),
   ) {
-    const list = goldenMaster('a project exists', 'listProjects');
+    const list = projectsList as { entries: { project: { slug: string } }[] };
     const project = list.entries[0].project;
+    const target = url ?? `/work/ideas?project=${project.slug}`;
     const harness = await RouterTestingHarness.create();
-    const navigated = harness.navigateByUrl(`/projects/${project.slug}/ideas`);
+    const navigated = harness.navigateByUrl(target);
     await settle();
-    http.expectOne('/projects/api/projects').flush(list);
+    for (const req of http.match('/projects/api/projects')) req.flush(list);
     await navigated;
     await ticked();
     const [read] = listReads();
-    expect(queryOf(read, 'project')).toBe(project.slug);
+    const askedProjects = new URL(target, 'http://localhost').searchParams.getAll('project').sort();
+    expect(
+      new URL(read.request.urlWithParams, 'http://localhost').searchParams.getAll('project'),
+    ).toEqual(askedProjects);
     expect(queryOf(read, 'archived')).toBe(archived);
     read.flush(answer as object);
     await settle();
@@ -96,19 +102,34 @@ describe('ProjectIdeasPage', () => {
     [...element.querySelectorAll('ul[aria-label=Ideas] a')].map((a) => a.textContent?.trim());
 
   it('lists the project’s ideas, each showing its logical id and linking its page by it', async () => {
-    const { element, project } = await shown();
+    const { element } = await shown();
     expect(titles(element)).toEqual(['Faster builds', 'Share the build cache']);
     const link = element.querySelector('ul[aria-label=Ideas] a') as HTMLAnchorElement;
     const ideas = goldenMaster(IDEAS, 'listIdeas').ideas;
     const logical = ideas[0].qualifiedId;
     expect(logical).toMatch(/-i-\d+$/);
-    expect(link.getAttribute('href')).toBe(`/projects/${project.slug}/ideas/detail/${logical}`);
+    expect(link.getAttribute('href')).toBe(`/work/ideas/detail/${logical}`);
     expect(
       [...element.querySelectorAll('ul[aria-label=Ideas] [data-idea-id]')].map((e) =>
         e.textContent?.trim(),
       ),
     ).toEqual(ideas.map((idea: { qualifiedId: string }) => idea.qualifiedId));
     expect(element.textContent).toContain('queued');
+  });
+
+  it('lists all projects’ ideas in one request with no project param, and shows project tags', async () => {
+    const two = goldenMaster('two projects exist', 'listProjects');
+    const { element } = await shown(
+      goldenMaster('two projects with ideas', 'listIdeas'),
+      null,
+      '/work/ideas',
+      two,
+    );
+    expect(titles(element)).toContain('Shorter deploys');
+    expect(titles(element)).toContain('Faster builds');
+    expect(element.querySelectorAll('ul[aria-label=Ideas] app-project-tag').length).toBeGreaterThan(
+      0,
+    );
   });
 
   it('narrows the list by status in the page, reading nothing again', async () => {
@@ -187,7 +208,7 @@ describe('ProjectIdeasPage', () => {
     const list = goldenMaster('a project exists', 'listProjects');
     const project = list.entries[0].project;
     const harness = await RouterTestingHarness.create();
-    const navigated = harness.navigateByUrl(`/projects/${project.slug}/ideas`);
+    const navigated = harness.navigateByUrl(`/work/ideas?project=${project.slug}`);
     await settle();
     http.expectOne('/projects/api/projects').flush(list);
     await navigated;
@@ -196,7 +217,7 @@ describe('ProjectIdeasPage', () => {
     await settle();
     await harness.fixture.whenStable();
     const element = harness.routeNativeElement as HTMLElement;
-    expect(element.textContent).toContain('This project’s ideas could not be read.');
+    expect(element.textContent).toContain('Ideas could not be read.');
     (
       [...element.querySelectorAll('button')].find(
         (b) => b.textContent?.trim() === 'Retry',
@@ -307,14 +328,32 @@ describe('ProjectIdeasPage', () => {
       await settle();
     });
 
-    it('sends nothing for a cancelled drag, a drop in place, or one past a DONE idea only', async () => {
+    it('sends nothing for a cancelled drag or a drop in place, and skips cross-project gaps', async () => {
       const { element } = await shown(ranked());
       const handle = handles(element).find((h) => h.label === 'Move Newer')!.button;
       key(handle, ' ');
       key(handle, 'ArrowUp');
       key(handle, 'Escape');
       await dragged(element, 'Newer', ['ArrowUp', 'ArrowDown']);
-      await dragged(element, 'Newer', ['ArrowUp']);
+      expect(drops()).toHaveLength(0);
+    });
+
+    it('never sends a cross-project anchor when dragging across another project’s ideas', async () => {
+      const two = goldenMaster('two projects exist', 'listProjects');
+      const other = (title: string, priority: number | null) => ({
+        ...idea(title, 'PLANNED', priority),
+        projectSlug: 'other-project',
+        qualifiedId: `other-project-i-${title.toLowerCase()}`,
+      });
+      const { element } = await shown(
+        {
+          ideas: [other('First', 5), other('Second', 4), idea('Only', 'PLANNED', 1)],
+        },
+        null,
+        '/work/ideas',
+        two,
+      );
+      await dragged(element, 'Only', ['Home']);
       expect(drops()).toHaveLength(0);
     });
 
@@ -361,16 +400,14 @@ describe('ProjectIdeasPage', () => {
       element.querySelector(`button[aria-label="${label}"]`) as HTMLButtonElement | null;
 
     it('nests the enabled idea under its enabler, with no drag handles', async () => {
-      const { element, project } = await treeShown();
+      const { element } = await treeShown();
       expect(roots(element)).toEqual([{ title: 'Faster builds', dimmed: false }]);
       expect(children(element, 'Faster builds')).toEqual(['Share the build cache']);
       const child = goldenMaster(IDEAS, 'listIdeas').ideas[1];
       const link = element.querySelector(
         'ul[aria-label="Enabled by Faster builds"] a',
       ) as HTMLAnchorElement;
-      expect(link.getAttribute('href')).toBe(
-        `/projects/${project.slug}/ideas/detail/${child.qualifiedId}`,
-      );
+      expect(link.getAttribute('href')).toBe(`/work/ideas/detail/${child.qualifiedId}`);
       expect(element.querySelectorAll('button[uiReorderHandle]')).toHaveLength(0);
     });
 

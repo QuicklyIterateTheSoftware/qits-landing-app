@@ -153,8 +153,8 @@ describe('Markdown', () => {
       ]);
       expect(refs.map((ref) => ref.querySelector('a')?.getAttribute('href'))).toEqual([
         '/desk',
-        '/projects/nodes/ideas/detail/nodes-i-1',
-        '/projects/qits/ideas/detail/qits-i-12',
+        '/work/ideas/detail/nodes-i-1',
+        '/work/ideas/detail/qits-i-12',
         undefined,
       ]);
       expect(source).not.toHaveBeenCalled();

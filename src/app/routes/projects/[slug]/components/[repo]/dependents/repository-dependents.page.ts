@@ -479,12 +479,12 @@ export class RepositoryDependentsPage {
   );
 
   protected readonly groups = computed((): readonly ArtifactGroup[] =>
-    this.dependents.hasValue() ? artifactGroups(this.dependents.value() ?? {}) : [],
+    this.dependents.hasValue() ? artifactGroups(this.dependents.value() ?? { artifacts: [] }) : [],
   );
 
   protected readonly downstreamAnswer = computed(
     (): RepositoryDownstream =>
-      (this.downstream.hasValue() ? this.downstream.value() : undefined) ?? {},
+      (this.downstream.hasValue() ? this.downstream.value() : undefined) ?? { downstream: [] },
   );
 
   protected readonly downstreamRows = computed(() => this.downstreamAnswer().downstream ?? []);

@@ -1754,9 +1754,10 @@ export const INTERACTIONS = {
   'agents-menu':
     'The sidebar’s agents menu lists the agents of all projects with what they wait on and what needs attention',
   /**
-   * The Ideas page (`routes/projects/[slug]/ideas/`) via `IDEA_LIST` (qits-2146): the open
-   * project's ideas, filtered by status, with or without the archived ones (epic qits-888). The
-   * idea forms' "Enabled by" choice and the work item page's inspiration picker read the same list.
+   * The Ideas page (`routes/work/ideas/`) via `IDEA_LIST` (qits-2146, qits-6072): the ideas of the
+   * chosen projects or of all, filtered by status, with or without the archived ones (epic
+   * qits-888). The idea forms' "Enabled by" choice and the work item page's inspiration picker read
+   * one project's ideas via the same operation.
    */
   'list-ideas': 'The Ideas page lists the project’s ideas',
   /** An idea's page via `IDEA`: the idea, what enables it, what it enables and inspired. */
@@ -1775,13 +1776,13 @@ export const INTERACTIONS = {
    */
   'reprioritize-idea': 'Dragging an idea among the project’s ideas ranks it',
   /**
-   * `project-ideas.page.ts`: an idea's title on the Ideas page opens the idea's page. Navigates only,
+   * `work-ideas.page.ts`: an idea's title on the Ideas page opens the idea's page. Navigates only,
    * and names no pact (epic qits-2000).
    */
   'open-listed-idea': 'An idea’s title on the Ideas page opens the idea',
   /**
-   * `project-ideas.page.ts`: New idea on the Ideas page opens the idea form. Navigates only, and
-   * names no pact (epic qits-2000).
+   * `new-idea.ts` (qits-6072): New idea above the Ideas page opens the idea form of the one chosen
+   * project, or of the one picked in its menu. Navigates only, and names no pact (epic qits-2000).
    */
   'open-idea-create': 'New idea on the Ideas page opens the idea form',
   /**
@@ -2982,6 +2983,27 @@ export const INTERACTIONS = {
    * session transcripts.
    */
   'show-agent-archived-chat': 'An ended agent’s Chat tab shows its archived session transcripts',
+  /**
+   * `project-deployments.page.ts` via `DEPLOYED_APPLICATIONS`, `PROJECT_TIER_DEPLOYMENTS`,
+   * `SERVICE_HOMES`, `SERVICE_LIST` and `PROJECT_PACT_EDGES` (qits-6077): the Deployments page
+   * shows one status tile per deployed application of the project and draws Pact dependency edges
+   * when a tile is selected.
+   */
+  'show-project-deployments':
+    'The Deployments page shows the project’s deployment status tiles and Pact dependency edges',
+  /**
+   * `project-deployments.page.ts` (qits-6077): the header Requests action opens the project's
+   * Deployment requests page. Navigates only, and names no pact.
+   */
+  'open-project-deployment-requests':
+    'Requests on the Deployments page opens the project’s deployment requests',
+  /**
+   * `deployment-graph.ts` (qits-6077): a deployment tile opens its repository's overview, its
+   * active release's deployment requests, or its swarm service's detail page. Navigates only, and
+   * names no pact.
+   */
+  'open-deployment-tile-link':
+    'A deployment tile opens its component, its active release’s deployment requests or its swarm service',
 } as const;
 
 /** A slug from {@link INTERACTIONS}. A slug that is not in the catalog does not compile. */

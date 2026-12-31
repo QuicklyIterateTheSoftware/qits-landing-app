@@ -23,6 +23,7 @@ import type { Consumed } from '@qits/angular';
  */
 export const LIST_IDEAS = [
   'ideas[].qualifiedId',
+  'ideas[].projectSlug',
   'ideas[].title',
   'ideas[].status',
   'ideas[].archived',
@@ -44,6 +45,7 @@ export type IdeaEntry = NonNullable<
  */
 export const GET_IDEA = [
   'qualifiedId',
+  'projectSlug',
   'title',
   'description',
   'status',

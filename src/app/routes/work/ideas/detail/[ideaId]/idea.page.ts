@@ -21,6 +21,7 @@ import {
 } from '@qits/angular';
 import { map } from 'rxjs';
 import { aboutProjectIdeas, IDEA_EVENTS } from '$core/ideas/idea-events';
+import { projectOfIdea } from '$core/ideas/idea-ids';
 import { ideaStatusTone } from '$core/ideas/idea-path';
 import {
   archiveIdeaParams,
@@ -32,7 +33,6 @@ import type { WrittenIdea } from '$core/ideas/ideas.consumes';
 import { ARCHIVE_IDEA, IDEA, UNARCHIVE_IDEA } from '$core/ideas/ideas.operations';
 import { valueMarks } from '$core/marks/value-marks';
 import { loadState } from '$core/resources/load-state';
-import { SelectedProject } from '$core/projects/selected-project';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
@@ -94,7 +94,7 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
       <app-page-layout
         [title]="title()"
         [titleMarks]="titleMarks()"
-        [titleProject]="slug()"
+        [titleProject]="ideaSlug()"
         [actions]="actions()"
       >
         @if (archiving()) {
@@ -175,7 +175,7 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
                   <a
                     class="text-accent no-underline hover:underline"
                     [qitsExit]="enabling.open"
-                    [exitParams]="{ slug: slug(), ideaId: enabler.qualifiedId ?? '' }"
+                    [exitParams]="{ ideaId: enabler.qualifiedId ?? '' }"
                     [qitsEntity]="enabler"
                     entityKey="qualifiedId"
                     [fieldOf]="enabler"
@@ -222,7 +222,7 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
                       <a
                         class="text-accent no-underline hover:underline"
                         [qitsExit]="enabledIdeas.open"
-                        [exitParams]="{ slug: slug(), ideaId: enabled.qualifiedId ?? '' }"
+                        [exitParams]="{ ideaId: enabled.qualifiedId ?? '' }"
                         [fieldOf]="enabled"
                         qitsField="title"
                         >{{ enabled.title }}</a
@@ -260,7 +260,7 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
                       >
                       <qits-commit-message
                         [message]="work.title ?? ''"
-                        [project]="slug()"
+                        [project]="ideaSlug()"
                         [fieldOf]="work"
                         qitsField="title"
                       />
@@ -278,16 +278,15 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
   `,
 })
 export class IdeaPage {
-  private readonly selected = inject(SelectedProject);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   /** The "Enabled by" link: the idea enabling this one. */
   protected readonly enabling = outcomes('open-enabling-idea', {
-    open: exit('projects/:slug/ideas/detail/:ideaId'),
+    open: exit('work/ideas/detail/:ideaId'),
   });
   /** An idea under "Enables": that idea's page. */
   protected readonly enabledIdeas = outcomes('open-enabled-idea', {
-    open: exit('projects/:slug/ideas/detail/:ideaId'),
+    open: exit('work/ideas/detail/:ideaId'),
   });
   /** A work item under "Inspired work": the item's page. */
   protected readonly inspiredWork = outcomes('open-inspired-work', {
@@ -295,7 +294,7 @@ export class IdeaPage {
   });
   /** Edit: the idea's edit form. */
   private readonly editing = outcomes('open-idea-edit', {
-    open: exit('projects/:slug/ideas/detail/:ideaId/edit'),
+    open: exit('work/ideas/detail/:ideaId/edit'),
   });
   /** Create epic, Create ticket: the work create form, filled with the idea. */
   private readonly creatingWork = outcomes('create-work-from-idea', {
@@ -319,7 +318,7 @@ export class IdeaPage {
     {
       refreshOn: {
         names: IDEA_EVENTS,
-        when: (event) => aboutProjectIdeas(event, this.selected.project()?.slug),
+        when: (event): boolean => aboutProjectIdeas(event, this.ideaSlug()),
       },
     },
   );
@@ -328,6 +327,11 @@ export class IdeaPage {
   private readonly unarchiving = qitsMutation(UNARCHIVE_IDEA, { affects: () => [this.read] });
 
   protected readonly idea = computed(() => (this.read.hasValue() ? this.read.value() : undefined));
+
+  /** The slug of the project this idea belongs to: from the read, else from its logical id. */
+  protected readonly ideaSlug = computed(
+    (): string | undefined => this.idea()?.projectSlug ?? projectOfIdea(this.id()),
+  );
 
   protected readonly state = computed((): LoadState => loadState(this.read));
 
@@ -344,24 +348,23 @@ export class IdeaPage {
   protected readonly writing = signal(false);
   protected readonly failure = signal<string | null>(null);
 
-  protected readonly slug = computed(() => this.selected.slug() ?? '');
-
   protected readonly actions = computed((): readonly Action[] => {
     const idea = this.idea();
     if (!idea) return [];
     const busy = this.writing();
+    const noProject = !this.ideaSlug();
     return [
       {
         label: 'Create epic',
         variant: 'muted',
-        disabled: busy,
+        disabled: busy || noProject,
         callback: () => this.createWork('EPIC'),
         outcomes: [this.creatingWork.epic],
       },
       {
         label: 'Create ticket',
         variant: 'muted',
-        disabled: busy,
+        disabled: busy || noProject,
         callback: () => this.createWork('TICKET'),
         outcomes: [this.creatingWork.ticket],
       },
@@ -369,8 +372,7 @@ export class IdeaPage {
         label: 'Edit',
         variant: 'muted',
         disabled: busy,
-        callback: () =>
-          void this.editing.open.go({ slug: this.slug(), ideaId: idea.qualifiedId || this.id() }),
+        callback: () => void this.editing.open.go({ ideaId: idea.qualifiedId || this.id() }),
         outcomes: [this.editing.open],
       },
       idea.archived
@@ -414,10 +416,11 @@ export class IdeaPage {
   /** The work create form, filled with the idea and naming it as the inspiration. */
   private createWork(archetype: 'EPIC' | 'TICKET'): void {
     const idea = this.idea();
-    if (!idea) return;
+    const slug = this.ideaSlug();
+    if (!idea || !slug) return;
     const exit = archetype === 'EPIC' ? this.creatingWork.epic : this.creatingWork.ticket;
     void exit.go(
-      { slug: this.slug() },
+      { slug },
       {
         queryParams: {
           archetype,

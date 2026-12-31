@@ -8,6 +8,7 @@ import type {
   ListArtifactVersionsResponses,
   ListDependencyDependentsResponses,
   ListDependenciesResponses,
+  ListPactEdgesResponses,
   ListRepositoryDependentsResponses,
   ListUserflowTracesResponses,
 } from '../../api/maintenance';
@@ -348,3 +349,24 @@ export type MemoryLimits = Consumed<GetMemoryLimitsResponses[200], typeof MEMORY
 
 /** One application's decision, as the Memory card shows it. */
 export type MemoryLimitDecision = NonNullable<MemoryLimits['decisions']>[number];
+
+/**
+ * `PROJECT_PACT_EDGES` (`listPactEdges?project=`, qits-6077): every resolved Pact consumer →
+ * provider repository edge touching the project, read strictly from `mt_pact_edge` +
+ * `mt_provider_claim`. Used by the Deployments graph page to draw directed dependency edges when a
+ * deployment tile is selected.
+ */
+export const LIST_PACT_EDGES = [
+  'project',
+  'edges[].consumerRepository',
+  'edges[].consumerProject',
+  'edges[].providerRepository',
+  'edges[].providerProject',
+  'edges[].providerName',
+] as const;
+
+/** A project's Pact edges, cut to what the Deployments graph page reads. */
+export type ProjectPactEdges = Consumed<ListPactEdgesResponses[200], typeof LIST_PACT_EDGES>;
+
+/** One resolved Pact consumer → provider edge. */
+export type PactEdge = NonNullable<ProjectPactEdges['edges']>[number];

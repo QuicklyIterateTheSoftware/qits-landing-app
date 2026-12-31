@@ -80,10 +80,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
               <a
                 class="font-semibold text-accent no-underline hover:underline"
                 [qitsExit]="inspiring.open"
-                [exitParams]="{
-                  slug: slug(),
-                  ideaId: read.qualifiedId || ideaId,
-                }"
+                [exitParams]="{ ideaId: read.qualifiedId || ideaId }"
                 [qitsEntity]="read"
                 entityKey="qualifiedId"
                 [entitySource]="idea"
@@ -95,7 +92,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
               <a
                 class="font-semibold text-accent no-underline hover:underline"
                 [qitsExit]="inspiring.open"
-                [exitParams]="{ slug: slug(), ideaId }"
+                [exitParams]="{ ideaId }"
                 data-idea-id
                 >{{ ideaId }}</a
               >
@@ -157,7 +154,7 @@ export class WorkInspiration {
   readonly changed = output<void>();
 
   protected readonly inspiring = outcomes('open-work-inspiration', {
-    open: exit('projects/:slug/ideas/detail/:ideaId'),
+    open: exit('work/ideas/detail/:ideaId'),
   });
 
   protected readonly editable = computed(() => inspirable(this.archetype()));
@@ -192,7 +189,7 @@ export class WorkInspiration {
     IDEA_LIST,
     () => {
       const project = this.slug();
-      return this.opened() && project ? { query: { project } } : undefined;
+      return this.opened() && project ? { query: { project: [project] } } : undefined;
     },
     { refreshOn: this.ideaEvents },
   );

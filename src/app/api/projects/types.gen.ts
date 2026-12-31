@@ -3650,15 +3650,15 @@ export type ListDevelopmentGuideVariantsResponse = ListDevelopmentGuideVariantsR
 export type ListIdeasData = {
     body?: never;
     path?: never;
-    query: {
+    query?: {
         /**
          * Show the archived ideas too, beside the others.
          */
         archived?: boolean;
         /**
-         * The project: its slug, its name or its id.
+         * Only the ideas of these projects, each its slug, its name or its id; repeat the parameter for more than one. Without it, of all.
          */
-        project: string;
+        project?: Array<string>;
         /**
          * Only ideas at this status: PLANNED, QUEUED or DONE, in any case.
          */
@@ -3669,7 +3669,7 @@ export type ListIdeasData = {
 
 export type ListIdeasErrors = {
     /**
-     * No project named, or a status naming none
+     * A blank project, or a status naming none
      */
     400: Refusal;
     /**

@@ -3,13 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
 import { page } from 'vitest/browser';
-import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
+import { goldenMaster } from '../../../../../../testing/browser/golden-master';
 import {
   openRoute,
   provideAppRoute,
   type OpenedRoute,
-} from '../../../../../../../testing/browser/app-route';
-import { shootShellMenus } from '../../../../../../../testing/browser/shell-menus';
+} from '../../../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../../../testing/browser/shell-menus';
 
 const IDEAS = 'a project with ideas';
 const ENABLED = 'an idea enabled by another idea';
@@ -40,17 +40,17 @@ describe('IdeaPage (screenshots)', () => {
     await page.viewport(800, 600);
   });
 
-  /** The page at `path` below the recorded project ("a project exists"). */
-  async function open(path: string) {
+  /** The page at `/work/ideas/detail/<ideaId>`. */
+  async function open(ideaId: string) {
     await page.viewport(1140, 900);
-    return openRoute((project) => `/projects/${project.slug}/${path}`);
+    return openRoute(`/work/ideas/detail/${ideaId}`);
   }
 
   it.each(['idea', 'shell menus'])(
     'shows the idea, what it enables and the work it inspired (%s)',
     async (picture) => {
       const idea = await goldenMaster(IDEAS, 'getIdea');
-      const opened = await open(`ideas/detail/${idea.qualifiedId}`);
+      const opened = await open(idea.qualifiedId);
       http.expectOne(`/projects/api/ideas/${idea.qualifiedId}`).flush(idea);
       await opened.settled();
       const view = page.elementLocator(opened.page);
@@ -86,7 +86,7 @@ describe('IdeaPage (screenshots)', () => {
   /** The page of `state`'s recorded idea. */
   async function shown(state: string) {
     const idea = await goldenMaster(state, 'getIdea');
-    const opened = await open(`ideas/detail/${idea.qualifiedId}`);
+    const opened = await open(idea.qualifiedId);
     http.expectOne(`/projects/api/ideas/${idea.qualifiedId}`).flush(idea);
     await opened.settled();
     const view = page.elementLocator(opened.page);
@@ -112,9 +112,7 @@ describe('IdeaPage (screenshots)', () => {
       .click();
     await leftFor(opened);
     expect(reached()).toEqual(['open-enabling-idea:open']);
-    expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/ideas/detail/${idea.enabledByIdea.qualifiedId}`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/work/ideas/detail/${idea.enabledByIdea.qualifiedId}`);
   });
 
   it('open-enabled-idea open: an idea it enables opens that idea', async () => {
@@ -126,9 +124,7 @@ describe('IdeaPage (screenshots)', () => {
       .click();
     await leftFor(opened);
     expect(reached()).toEqual(['open-enabled-idea:open']);
-    expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/ideas/detail/${enabled.qualifiedId}`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/work/ideas/detail/${enabled.qualifiedId}`);
   });
 
   it('open-inspired-work open: a work item it inspired opens the item', async () => {
@@ -148,9 +144,7 @@ describe('IdeaPage (screenshots)', () => {
     await view.getByRole('button', { name: 'Edit', exact: true }).click();
     await leftFor(opened);
     expect(reached()).toEqual(['open-idea-edit:open']);
-    expect(TestBed.inject(Router).url).toBe(
-      `/projects/${opened.project.slug}/ideas/detail/${idea.qualifiedId}/edit`,
-    );
+    expect(TestBed.inject(Router).url).toBe(`/work/ideas/detail/${idea.qualifiedId}/edit`);
   });
 
   it.each([
@@ -164,7 +158,7 @@ describe('IdeaPage (screenshots)', () => {
       await leftFor(opened);
       expect(reached()).toEqual([`create-work-from-idea:${outcome}`]);
       const url = new URL(TestBed.inject(Router).url, 'http://localhost');
-      expect(url.pathname).toBe(`/projects/${opened.project.slug}/work/create`);
+      expect(url.pathname).toBe(`/projects/${idea.projectSlug}/work/create`);
       expect(Object.fromEntries(url.searchParams)).toEqual({
         archetype,
         title: idea.title,
@@ -176,7 +170,7 @@ describe('IdeaPage (screenshots)', () => {
 
   it('asks for a reason before it archives', async () => {
     const idea = await goldenMaster(IDEAS, 'getIdea');
-    const opened = await open(`ideas/detail/${idea.qualifiedId}`);
+    const opened = await open(idea.qualifiedId);
     http.expectOne(`/projects/api/ideas/${idea.qualifiedId}`).flush(idea);
     await opened.settled();
     const view = page.elementLocator(opened.page);

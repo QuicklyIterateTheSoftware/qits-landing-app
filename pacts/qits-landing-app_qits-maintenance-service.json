@@ -3371,6 +3371,321 @@
         "references": {
           "qits-call": {
             "app": "qits-maintenance-service",
+            "operationId": "listPactEdges"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-project-deployments",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "show-project-deployments: listPactEdges",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project with no pact edges",
+          "params": {
+            "projectSlug": "contract"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "query": {
+            "project": {
+              "expression": "${projectSlug}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "project": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^contract$"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/maintenance/api/pact-edges",
+        "query": {
+          "project": [
+            "contract"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "edges": [],
+            "project": "contract"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.project": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-maintenance-service",
+            "operationId": "listPactEdges"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "show-project-deployments",
+            "kind": "ui",
+            "route": "projects/:slug/deployments"
+          }
+        }
+      },
+      "description": "show-project-deployments: listPactEdges",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a project with pact edges",
+          "params": {
+            "projectSlug": "contract"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "query": {
+            "project": {
+              "expression": "${projectSlug}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "matchingRules": {
+          "query": {
+            "project": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^contract$"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/maintenance/api/pact-edges",
+        "query": {
+          "project": [
+            "contract"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "edges": [
+              {
+                "consumerProject": "contract",
+                "consumerRepository": "contract-app",
+                "providerName": "contract-idp-service",
+                "providerProject": "contract",
+                "providerRepository": "contract-idp-goservice"
+              },
+              {
+                "consumerProject": "contract",
+                "consumerRepository": "contract-app",
+                "providerName": "contract-idp-service",
+                "providerProject": "contract",
+                "providerRepository": "contract-idp-goservice"
+              },
+              {
+                "consumerProject": "contract",
+                "consumerRepository": "contract-app",
+                "providerName": "contract-idp-service",
+                "providerProject": "contract",
+                "providerRepository": "contract-idp-goservice"
+              },
+              {
+                "consumerProject": "contract",
+                "consumerRepository": "contract-app",
+                "providerName": "contract-idp-service",
+                "providerProject": "contract",
+                "providerRepository": "contract-idp-goservice"
+              }
+            ],
+            "project": "contract"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.edges": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "max": 4,
+                  "min": 4
+                }
+              ]
+            },
+            "$.edges[*].consumerProject": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.edges[*].consumerRepository": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.edges[*].providerName": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.edges[*].providerProject": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.edges[*].providerRepository": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.project": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-maintenance-service",
             "operationId": "getAdoptionByRelease"
           },
           "qits-trigger": {

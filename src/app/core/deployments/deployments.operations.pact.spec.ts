@@ -32,9 +32,11 @@ import {
   DEPLOYED_APPLICATIONS,
   MOVE_SERVICE,
   PROJECT_DEPLOYMENT_REQUESTS,
+  PROJECT_TIER_DEPLOYMENTS,
   PUBLIC_EDGE,
   RELEASE_DEPLOYMENT_REQUESTS,
   REMOVE_AUTO_RESOLVE,
+  SERVICE_HOMES,
   SERVICE_MOVES,
   SET_AUTO_RESOLVE,
   TIER_DEPLOYMENTS,
@@ -115,6 +117,7 @@ const CAN_MOVE = 'a service that can move to another node asked for by its name'
 const CAN_MOVE_ASKED = 'a service that can move to another node, only asked, asked for by its name';
 const KEEPS_DATA = 'a service that keeps data on its node asked for by its name';
 const MOVED = 'services that were moved';
+const HOMES = 'services at home in Docker and at nodes-control';
 const LIST = PROJECT_DEPLOYMENT_REQUESTS.operationId;
 /** Whether the pinned golden masters record any state; until then the spec writes no pact. */
 const RECORDED =
@@ -481,7 +484,7 @@ describe('qits-landing-app → qits-deployments-goservice pact: the Deployments 
       }),
   );
 
-  it.each(['show-component-facts', 'link-metric-application'] as const)(
+  it.each(['show-component-facts', 'link-metric-application', 'show-project-deployments'] as const)(
     '%s: every application, with the repository it is built from',
     (interaction) =>
       given(DEPLOYED_APPLICATIONS, RUNNING, interaction).executeTest(async (server) => {
@@ -509,6 +512,40 @@ describe('qits-landing-app → qits-deployments-goservice pact: the Deployments 
       expect(deployment?.environmentName).toBe(environmentId);
       expect(deployment?.containerName).toBeTruthy();
     }));
+
+  it('show-project-deployments: the tier’s deployments, with version, status, service and timestamps', () =>
+    given(PROJECT_TIER_DEPLOYMENTS, IN_TIER, 'show-project-deployments').executeTest(
+      async (server) => {
+        const environmentId = masters.operation(IN_TIER, PROJECT_TIER_DEPLOYMENTS.operationId)
+          .params['environmentName'];
+        const { data, error } = await at(server.url, () =>
+          PROJECT_TIER_DEPLOYMENTS.fetch({ query: { environmentId } }),
+        );
+        expect(error).toBeUndefined();
+        const [deployment] = data?.deployments ?? [];
+        expect(deployment?.id).toBeTruthy();
+        expect(deployment?.applicationName).toBeTruthy();
+        expect(deployment?.environmentName).toBe(environmentId);
+        expect(deployment?.version).toBeTruthy();
+        expect(deployment?.status).toBe('ACTIVE');
+        expect(deployment?.containerName).toBeTruthy();
+        expect(deployment?.createdAt).toBeTruthy();
+      },
+    ));
+
+  it.skipIf(!isRecorded(HOMES, SERVICE_HOMES.operationId, masters))(
+    'show-project-deployments: where each deployed service runs, on Docker or at nodes-control',
+    () =>
+      given(SERVICE_HOMES, HOMES, 'show-project-deployments').executeTest(async (server) => {
+        const { data, error } = await at(server.url, () => SERVICE_HOMES.fetch({}));
+        expect(error).toBeUndefined();
+        const services = data?.services ?? [];
+        expect(services.length).toBeGreaterThan(0);
+        expect(services.every((row) => !!row.service && !!row.applicationName && !!row.home)).toBe(
+          true,
+        );
+      }),
+  );
 
   it.skipIf(!isRecorded(PUBLIC_INGRESS, PUBLIC_EDGE.operationId, masters))(
     'show-public-edge: a path that is live, down, undeclared and not public',

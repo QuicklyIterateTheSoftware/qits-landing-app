@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { GetAdoptionByReleaseData, GetAdoptionByReleaseResponse, GetBumpData, GetBumpResponse, GetBumpStandingData, GetBumpStandingResponse, GetMemoryLimitsData, GetMemoryLimitsResponse, GetRepositoryArchiveBlockersData, GetRepositoryArchiveBlockersResponse, GetRepositoryData, GetRepositoryDownstreamData, GetRepositoryDownstreamResponse, GetRepositoryResponse, GetSbomCheckReportData, GetSbomCheckReportResponse, GetScanData, GetScanResponse, IngestArtifactSbomData, ListArtifactsData, ListArtifactsResponse, ListArtifactVersionsData, ListArtifactVersionsResponse, ListBumpsData, ListBumpsResponse, ListDependenciesData, ListDependenciesResponse, ListDependencyChangesData, ListDependencyChangesResponse, ListDependencyDependentsData, ListDependencyDependentsResponse, ListDependencyPinsData, ListDependencyPinsResponse, ListDeployedPactInteractionsData, ListDeployedPactInteractionsResponse, ListDeployedPactsData, ListDeployedPactsResponse, ListImagePinsData, ListImagePinsResponse, ListLatestAdoptionData, ListLatestAdoptionResponse, ListPendingBumpsData, ListPendingBumpsResponse, ListRepositoriesData, ListRepositoriesResponse, ListRepositoryDependentsData, ListRepositoryDependentsResponse, ListUserflowTracesData, ListUserflowTracesResponse, RequestScanData, RunSbomCheckData } from '../types.gen';
+import type { GetAdoptionByReleaseData, GetAdoptionByReleaseResponse, GetBumpStandingData, GetBumpStandingResponse, GetMemoryLimitsData, GetMemoryLimitsResponse, GetRepositoryArchiveBlockersData, GetRepositoryArchiveBlockersResponse, GetRepositoryData, GetRepositoryDownstreamData, GetRepositoryDownstreamResponse, GetRepositoryResponse, GetSbomCheckReportData, GetSbomCheckReportResponse, GetScanData, GetScanResponse, IngestArtifactSbomData, IngestArtifactSbomResponse, ListArtifactsData, ListArtifactsResponse, ListArtifactVersionsData, ListArtifactVersionsResponse, ListDependenciesData, ListDependenciesResponse, ListDependencyDependentsData, ListDependencyDependentsResponse, ListDependencyPinsData, ListDependencyPinsResponse, ListDeployedPactInteractionsData, ListDeployedPactInteractionsResponse, ListDeployedPactsData, ListDeployedPactsResponse, ListImagePinsData, ListImagePinsResponse, ListLatestAdoptionData, ListLatestAdoptionResponse, ListPactEdgesData, ListPactEdgesResponse, ListRepositoriesData, ListRepositoriesResponse, ListRepositoryDependentsData, ListRepositoryDependentsResponse, ListUserflowTracesData, ListUserflowTracesResponse, RequestScanData, RequestScanResponse, RunSbomCheckData, RunSbomCheckResponse } from '../types.gen';
 
 /**
  * How far one released repository and version got
@@ -39,7 +39,7 @@ export const listArtifactsRequest = <ThrowOnError extends boolean = false>(optio
 /**
  * Read one released artifact's sbom now
  */
-export const ingestArtifactSbomRequest = <ThrowOnError extends boolean = false>(options: Options<IngestArtifactSbomData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const ingestArtifactSbomRequest = <ThrowOnError extends boolean = false>(options: Options<IngestArtifactSbomData, ThrowOnError>): HttpRequest<IngestArtifactSbomResponse> => (options?.client ?? client).requestOptions<IngestArtifactSbomResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/maintenance/api/artifacts/ingest',
@@ -57,42 +57,14 @@ export const listArtifactVersionsRequest = <ThrowOnError extends boolean = false
 });
 
 /**
- * The newest bumps, of one repository or of all of them
- */
-export const listBumpsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListBumpsData, ThrowOnError>): HttpRequest<ListBumpsResponse> => (options?.client ?? client).requestOptions<ListBumpsResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/maintenance/api/bumps',
-    ...options
-});
-
-/**
- * The newest bumps still on their way
- */
-export const listPendingBumpsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListPendingBumpsData, ThrowOnError>): HttpRequest<ListPendingBumpsResponse> => (options?.client ?? client).requestOptions<ListPendingBumpsResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/maintenance/api/bumps/pending',
-    ...options
-});
-
-/**
  * Where every owed bump stands, and what the dispatcher would send now
+ *
+ * project and repository leave only the matching rows in standing, picks and refused, and owed and held count those rows. outcome, summary, capacity, free and ciQueued stay platform-wide, and blockedBy still names every repository a bump waits on. A project or repository nobody knows answers empty lists.
  */
 export const getBumpStandingRequest = <ThrowOnError extends boolean = false>(options?: Options<GetBumpStandingData, ThrowOnError>): HttpRequest<GetBumpStandingResponse> => (options?.client ?? client).requestOptions<GetBumpStandingResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'GET',
     url: '/maintenance/api/bumps/standing',
-    ...options
-});
-
-/**
- * One bump with the changes it sent
- */
-export const getBumpRequest = <ThrowOnError extends boolean = false>(options: Options<GetBumpData, ThrowOnError>): HttpRequest<GetBumpResponse> => (options?.client ?? client).requestOptions<GetBumpResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/maintenance/api/bumps/{id}',
     ...options
 });
 
@@ -117,17 +89,9 @@ export const listDependencyDependentsRequest = <ThrowOnError extends boolean = f
 });
 
 /**
- * What each bump commit moved, with the releases, requests and tickets it pulled in
- */
-export const listDependencyChangesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListDependencyChangesData, ThrowOnError>): HttpRequest<ListDependencyChangesResponse> => (options?.client ?? client).requestOptions<ListDependencyChangesResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/maintenance/api/dependency-changes',
-    ...options
-});
-
-/**
  * The consumer pact versions a provider's deployed consumers were built against
+ *
+ * Deployed are the versions qits-deployments runs, the runners qits-system lists, and the agents the nodes control service lists. While that last one does not answer, the versions of its last answer keep counting.
  */
 export const listDeployedPactsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListDeployedPactsData, ThrowOnError>): HttpRequest<ListDeployedPactsResponse> => (options?.client ?? client).requestOptions<ListDeployedPactsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -157,7 +121,19 @@ export const getMemoryLimitsRequest = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
+ * Pact-only consumer-to-provider repository edges resolved through live provider claims
+ */
+export const listPactEdgesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListPactEdgesData, ThrowOnError>): HttpRequest<ListPactEdgesResponse> => (options?.client ?? client).requestOptions<ListPactEdgesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/maintenance/api/pact-edges',
+    ...options
+});
+
+/**
  * Every internal artifact version the platform's manifests still pin
+ *
+ * What a clean-up must keep: the pins of every repository's main, of every release not on main yet, of every deployed or rollback release, and of the commit every open release request would release (qits-5370), with the images and daemons a pinned package carries and the pacts of what is deployed. A request is open until it is FINALIZED, WITHDRAWN or OBSOLETE; one that has not folded yet pins nothing. via says what holds a pin that is not main's own, such as 'the open release request qprgs-rr-248'.
  */
 export const listDependencyPinsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListDependencyPinsData, ThrowOnError>): HttpRequest<ListDependencyPinsResponse> => (options?.client ?? client).requestOptions<ListDependencyPinsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -168,6 +144,8 @@ export const listDependencyPinsRequest = <ThrowOnError extends boolean = false>(
 
 /**
  * Every external docker image tag the platform's manifests still pin
+ *
+ * The external images the manifests of every repository's main name, and those of the commit every open release request would release (qits-5370).
  */
 export const listImagePinsRequest = <ThrowOnError extends boolean = false>(options?: Options<ListImagePinsData, ThrowOnError>): HttpRequest<ListImagePinsResponse> => (options?.client ?? client).requestOptions<ListImagePinsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -239,7 +217,7 @@ export const getSbomCheckReportRequest = <ThrowOnError extends boolean = false>(
 /**
  * Run the SBOM check now
  */
-export const runSbomCheckRequest = <ThrowOnError extends boolean = false>(options?: Options<RunSbomCheckData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const runSbomCheckRequest = <ThrowOnError extends boolean = false>(options?: Options<RunSbomCheckData, ThrowOnError>): HttpRequest<RunSbomCheckResponse> => (options?.client ?? client).requestOptions<RunSbomCheckResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/maintenance/api/sbom-check/runs',
@@ -249,7 +227,7 @@ export const runSbomCheckRequest = <ThrowOnError extends boolean = false>(option
 /**
  * Re-scan the manifests and refresh the latest versions
  */
-export const requestScanRequest = <ThrowOnError extends boolean = false>(options: Options<RequestScanData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+export const requestScanRequest = <ThrowOnError extends boolean = false>(options?: Options<RequestScanData, ThrowOnError>): HttpRequest<RequestScanResponse> => (options?.client ?? client).requestOptions<RequestScanResponse, ThrowOnError>({
     responseStyle: 'data',
     method: 'POST',
     url: '/maintenance/api/scans',
@@ -303,7 +281,7 @@ export const listArtifactsResource = <ThrowOnError extends boolean = false>(opti
 /**
  * Read one released artifact's sbom now
  */
-export const ingestArtifactSbomResource = <ThrowOnError extends boolean = false>(options: () => Options<IngestArtifactSbomData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const ingestArtifactSbomResource = <ThrowOnError extends boolean = false>(options: () => Options<IngestArtifactSbomData, ThrowOnError> | undefined) => httpResource<IngestArtifactSbomResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? ingestArtifactSbomRequest(opts) : undefined;
 });
@@ -317,35 +295,13 @@ export const listArtifactVersionsResource = <ThrowOnError extends boolean = fals
 });
 
 /**
- * The newest bumps, of one repository or of all of them
- */
-export const listBumpsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListBumpsData, ThrowOnError> | undefined) => httpResource<ListBumpsResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? listBumpsRequest(opts) : undefined;
-});
-
-/**
- * The newest bumps still on their way
- */
-export const listPendingBumpsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListPendingBumpsData, ThrowOnError> | undefined) => httpResource<ListPendingBumpsResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? listPendingBumpsRequest(opts) : undefined;
-});
-
-/**
  * Where every owed bump stands, and what the dispatcher would send now
+ *
+ * project and repository leave only the matching rows in standing, picks and refused, and owed and held count those rows. outcome, summary, capacity, free and ciQueued stay platform-wide, and blockedBy still names every repository a bump waits on. A project or repository nobody knows answers empty lists.
  */
 export const getBumpStandingResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetBumpStandingData, ThrowOnError> | undefined) => httpResource<GetBumpStandingResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? getBumpStandingRequest(opts) : undefined;
-});
-
-/**
- * One bump with the changes it sent
- */
-export const getBumpResource = <ThrowOnError extends boolean = false>(options: () => Options<GetBumpData, ThrowOnError> | undefined) => httpResource<GetBumpResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? getBumpRequest(opts) : undefined;
 });
 
 /**
@@ -365,15 +321,9 @@ export const listDependencyDependentsResource = <ThrowOnError extends boolean = 
 });
 
 /**
- * What each bump commit moved, with the releases, requests and tickets it pulled in
- */
-export const listDependencyChangesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListDependencyChangesData, ThrowOnError> | undefined) => httpResource<ListDependencyChangesResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? listDependencyChangesRequest(opts) : undefined;
-});
-
-/**
  * The consumer pact versions a provider's deployed consumers were built against
+ *
+ * Deployed are the versions qits-deployments runs, the runners qits-system lists, and the agents the nodes control service lists. While that last one does not answer, the versions of its last answer keep counting.
  */
 export const listDeployedPactsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListDeployedPactsData, ThrowOnError> | undefined) => httpResource<ListDeployedPactsResponse>(() => {
     const opts = options ? options() : undefined;
@@ -397,7 +347,17 @@ export const getMemoryLimitsResource = <ThrowOnError extends boolean = false>(op
 });
 
 /**
+ * Pact-only consumer-to-provider repository edges resolved through live provider claims
+ */
+export const listPactEdgesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListPactEdgesData, ThrowOnError> | undefined) => httpResource<ListPactEdgesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listPactEdgesRequest(opts) : undefined;
+});
+
+/**
  * Every internal artifact version the platform's manifests still pin
+ *
+ * What a clean-up must keep: the pins of every repository's main, of every release not on main yet, of every deployed or rollback release, and of the commit every open release request would release (qits-5370), with the images and daemons a pinned package carries and the pacts of what is deployed. A request is open until it is FINALIZED, WITHDRAWN or OBSOLETE; one that has not folded yet pins nothing. via says what holds a pin that is not main's own, such as 'the open release request qprgs-rr-248'.
  */
 export const listDependencyPinsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListDependencyPinsData, ThrowOnError> | undefined) => httpResource<ListDependencyPinsResponse>(() => {
     const opts = options ? options() : undefined;
@@ -406,6 +366,8 @@ export const listDependencyPinsResource = <ThrowOnError extends boolean = false>
 
 /**
  * Every external docker image tag the platform's manifests still pin
+ *
+ * The external images the manifests of every repository's main name, and those of the commit every open release request would release (qits-5370).
  */
 export const listImagePinsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListImagePinsData, ThrowOnError> | undefined) => httpResource<ListImagePinsResponse>(() => {
     const opts = options ? options() : undefined;
@@ -463,7 +425,7 @@ export const getSbomCheckReportResource = <ThrowOnError extends boolean = false>
 /**
  * Run the SBOM check now
  */
-export const runSbomCheckResource = <ThrowOnError extends boolean = false>(options?: () => Options<RunSbomCheckData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const runSbomCheckResource = <ThrowOnError extends boolean = false>(options?: () => Options<RunSbomCheckData, ThrowOnError> | undefined) => httpResource<RunSbomCheckResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? runSbomCheckRequest(opts) : undefined;
 });
@@ -471,7 +433,7 @@ export const runSbomCheckResource = <ThrowOnError extends boolean = false>(optio
 /**
  * Re-scan the manifests and refresh the latest versions
  */
-export const requestScanResource = <ThrowOnError extends boolean = false>(options: () => Options<RequestScanData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+export const requestScanResource = <ThrowOnError extends boolean = false>(options?: () => Options<RequestScanData, ThrowOnError> | undefined) => httpResource<RequestScanResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? requestScanRequest(opts) : undefined;
 });

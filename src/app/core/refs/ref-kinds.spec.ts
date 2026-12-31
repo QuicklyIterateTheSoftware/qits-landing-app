@@ -153,8 +153,8 @@ describe('RefKinds', () => {
     it('links an idea of another project there', async () => {
       const { refs } = await render('From nodes-i-3 and qits-i-4, not other-i-5');
       expect(refs()).toEqual([
-        'nodes-i-3 → /projects/nodes/ideas/detail/nodes-i-3',
-        'qits-i-4 → /projects/qits/ideas/detail/qits-i-4',
+        'nodes-i-3 → /work/ideas/detail/nodes-i-3',
+        'qits-i-4 → /work/ideas/detail/qits-i-4',
       ]);
     });
 
@@ -167,7 +167,7 @@ describe('RefKinds', () => {
     it("knows the text's own project without the list, and the others when it arrives", async () => {
       projects.set(undefined);
       const { draw, refs } = await render('nodes-4 after qits-1 and qits-i-2');
-      const own = ['qits-1 → work item', 'qits-i-2 → /projects/qits/ideas/detail/qits-i-2'];
+      const own = ['qits-1 → work item', 'qits-i-2 → /work/ideas/detail/qits-i-2'];
       expect(refs()).toEqual(own);
       expect(asked).toEqual([['qits', ['qits-1']]]);
       projects.set(listOf('nodes'));

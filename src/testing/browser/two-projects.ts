@@ -51,6 +51,21 @@ export async function mergedWorkAnswer(
   );
 }
 
+/** The merged ideas list of `projects` (all for none), from the recorded `state` of one project. */
+export async function mergedIdeasAnswer(
+  projects: readonly string[],
+  state = 'a project with ideas',
+) {
+  const { ideas } = await goldenMaster<{ ideas: { projectSlug: string }[] }>(state, 'listIdeas');
+  const from = ideas[0].projectSlug;
+  return recorded(
+    {
+      ideas: shown(projects).flatMap((slug) => renamed(ideas, { [from]: slug })),
+    },
+    { provider: 'qits-projects-goservice', state, operationId: 'listIdeas' },
+  );
+}
+
 /** The merged requests of `projects`, one in each state per project, numbered in its own key. */
 export async function mergedRequestsAnswer(projects: readonly string[]) {
   const list = (await projectReleaseRequests(

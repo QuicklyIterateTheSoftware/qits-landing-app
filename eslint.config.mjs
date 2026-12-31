@@ -75,7 +75,12 @@ const USAGE_ANSWERS = ['usageAnswer'];
  * The answers of `src/testing/browser/two-projects.ts` (qits-5892): one project's recorded rows, and
  * the same once more as another project's, until the pins hold the recordings of two projects.
  */
-const TWO_PROJECTS_ANSWERS = ['mergedRequestsAnswer', 'mergedStepsAnswer', 'mergedWorkAnswer'];
+const TWO_PROJECTS_ANSWERS = [
+  'mergedIdeasAnswer',
+  'mergedRequestsAnswer',
+  'mergedStepsAnswer',
+  'mergedWorkAnswer',
+];
 
 /**
  * The answers of `src/testing/browser/service-moves.ts` (qits-5941): recorded ones of qits-deployments
@@ -89,6 +94,20 @@ const SERVICE_MOVE_ANSWERS = ['deployedAsAnswer', 'movesOfAnswer', 'newCopyAnswe
  * `assignee: null` on epics and unassigned epics wait on Schedule rather than In Progress.
  */
 const ASSIGNED_WORK_ANSWERS = ['assignedWorkAnswer'];
+
+/**
+ * The answers of `src/testing/browser/deployment-graph.ts` (qits-6077): recorded answers of
+ * qits-deployments, nodes-control and qits-maintenance aligned onto the recorded project's slug and
+ * repository names so the Project Deployments graph joins tiles, runtime data and Pact edges.
+ */
+const DEPLOYMENT_GRAPH_ANSWERS = [
+  'deploymentGraphAppsAnswer',
+  'deploymentGraphEmptyAppsAnswer',
+  'deploymentGraphHomesAnswer',
+  'deploymentGraphPactEdgesAnswer',
+  'deploymentGraphServicesAnswer',
+  'deploymentGraphTierAnswer',
+];
 
 export default tseslint.config(
   { ignores: ['dist/', '.angular/', 'src/app/api/', '.baselines/'] },
@@ -125,7 +144,7 @@ export default tseslint.config(
             'WEB_SOCKET',
             'WIREGUARD_KEYS',
           ],
-          goldenMaster: `[gG]olden_?[mM]aster|^(${[...RELEASE_REQUEST_ANSWERS, ...CHANGED_SCREENSHOT_ANSWERS, ...DATABASE_FILE_ANSWERS, ...PUBLIC_EDGE_ANSWERS, ...RELEASE_REPORT_ANSWERS, ...TEST_REPORT_ANSWERS, ...USAGE_ANSWERS, ...TWO_PROJECTS_ANSWERS, ...SERVICE_MOVE_ANSWERS, ...ASSIGNED_WORK_ANSWERS].join('|')})$`,
+          goldenMaster: `[gG]olden_?[mM]aster|^(${[...RELEASE_REQUEST_ANSWERS, ...CHANGED_SCREENSHOT_ANSWERS, ...DATABASE_FILE_ANSWERS, ...PUBLIC_EDGE_ANSWERS, ...RELEASE_REPORT_ANSWERS, ...TEST_REPORT_ANSWERS, ...USAGE_ANSWERS, ...TWO_PROJECTS_ANSWERS, ...SERVICE_MOVE_ANSWERS, ...ASSIGNED_WORK_ANSWERS, ...DEPLOYMENT_GRAPH_ANSWERS].join('|')})$`,
         },
       ],
       // The screenshot specs' app route helper sets every client up, as `app.config.ts` does

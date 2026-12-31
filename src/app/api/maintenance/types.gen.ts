@@ -5,528 +5,512 @@ export type ClientOptions = {
 };
 
 export type AdopterDto = {
-    repository?: string;
-    catalogId?: string;
-    repositoryStatus?: string;
-    archetype?: string;
-    depth?: number;
-    via?: Array<string>;
-    state?: string;
-    adoptedVersion?: string;
-    adoptedAt?: Instant;
+    repository: string;
+    repositoryStatus: string | null;
+    archetype: string | null;
+    depth: number;
+    via: Array<string>;
+    state: string;
+    adoptedVersion: string | null;
+    adoptedAt: string | null;
 };
 
 export type AdoptionJourneyDto = {
-    repository?: string;
-    catalogId?: string;
-    version?: string;
-    packages?: Array<PackageDto>;
-    adopters?: Array<AdopterDto>;
+    repository: string;
+    version: string;
+    packages: Array<PackageDto>;
+    adopters: Array<AdopterDto>;
 };
 
 export type ArchiveBlockersDto = {
-    repository?: string;
-    blocked?: boolean;
-    blockers?: Array<BlockerDto>;
+    repository: string;
+    blocked: boolean;
+    blockers: Array<BlockerDto>;
 };
 
 export type ArtifactDependentsDto = {
-    ecosystem?: string;
-    name?: string;
-    latest?: string;
-    dependents?: Array<DependentDto>;
+    ecosystem: string;
+    name: string;
+    latest: string | null;
+    dependents: Array<DependentDto>;
 };
 
 export type ArtifactDto = {
-    ecosystem?: string;
-    name?: string;
-    repository?: string;
-    latest?: string;
-    version?: string;
-    occurredAt?: Instant;
-    sbomStatus?: string;
-    dependentCount?: number;
-    behindCount?: number;
+    ecosystem: string;
+    name: string;
+    repository: string | null;
+    latest: string | null;
+    version: string;
+    occurredAt: Instant;
+    sbomStatus: string;
+    dependentCount: number;
+    behindCount: number;
 };
 
 export type ArtifactPinDto = {
-    ecosystem?: string;
-    name?: string;
-    version?: string;
-    repository?: string;
-    manifestPath?: string;
-    via?: string;
+    ecosystem: string;
+    name: string;
+    version: string;
+    repository: string;
+    manifestPath: string;
+    via: string | null;
 };
 
 export type ArtifactVersionDto = {
-    version?: string;
-    repository?: string;
-    occurredAt?: Instant;
-    sbomStatus?: string;
-    sbomError?: string;
-    ingestedAt?: Instant;
+    version: string;
+    repository: string | null;
+    occurredAt: Instant;
+    sbomStatus: string;
+    sbomError: string | null;
+    ingestedAt: string | null;
 };
 
 export type BlockerDto = {
-    repository?: string;
-    pacts?: boolean;
-    pins?: Array<string>;
-};
-
-export type BumpDto = {
-    id?: Uuid;
-    repository?: string;
-    group?: string;
-    mode?: string;
-    branch?: string;
-    environment?: string;
-    trigger?: string;
-    status?: string;
-    ciEventId?: string;
-    ciRunId?: string;
-    ciRunIds?: Array<string>;
-    configPath?: string;
-    ciRunStatus?: string;
-    startedAt?: Instant;
-    finishedAt?: Instant;
-    message?: string;
-    resultSha?: string;
-    releaseRequestId?: string;
-    releaseState?: string;
-    releaseDetail?: string;
-    releaseStateAt?: Instant;
-    baseRef?: string;
-    replaceHead?: string;
-    changes?: Array<Change>;
-    failure?: FailureDto;
+    repository: string;
+    pacts: boolean;
+    pins: Array<string>;
 };
 
 export type BumpStandingDto = {
-    outcome?: string;
-    summary?: string;
-    capacity?: number;
-    free?: number;
-    ciQueued?: number;
-    owed?: number;
-    held?: number;
-    picks?: Array<StandingPickDto>;
-    standing?: Array<StandingEntryDto>;
-    refused?: Array<string>;
+    outcome: string;
+    summary: string;
+    capacity: number | null;
+    free: number | null;
+    ciQueued: number | null;
+    owed: number;
+    held: number;
+    picks: Array<StandingPickDto>;
+    standing: Array<StandingEntryDto>;
+    refused: Array<string>;
 };
 
 export type CallDto = {
-    consumer?: string;
-    provider?: string;
-    operationId?: string;
-    method?: string;
-    path?: string;
-    states?: Array<string>;
-    pactVersion?: string;
-    via?: string;
-    eventsRecorded?: boolean;
-    publishes?: Array<PublishedEventDto>;
-    calls?: Array<CallDto>;
-    unresolved?: string;
-    cycle?: boolean;
-};
-
-export type Change = {
-    ecosystem?: string;
-    manifestPath?: string;
-    name?: string;
-    from?: string;
-    to?: string;
-    location?: string;
+    consumer: string;
+    provider: string;
+    operationId: string | null;
+    method: string;
+    path: string;
+    states: Array<string>;
+    pactVersion: string;
+    via: string | null;
+    eventsRecorded: boolean;
+    publishes: Array<PublishedEventDto>;
+    calls: Array<CallDto>;
+    unresolved: string | null;
+    cycle: boolean;
 };
 
 export type ConsumerPactDto = {
-    consumerRepository?: string;
-    pactVersion?: string;
-    deployedVersions?: Array<string>;
-    interactions?: Array<InteractionDto>;
-};
-
-export type DependencyChangeDto = {
-    ecosystem?: string;
-    manifestPath?: string;
-    name?: string;
-    from?: string;
-    to?: string;
-    upstreamRepository?: string;
-    versions?: Array<SkippedVersionDto>;
-};
-
-export type DependencyChangesDto = {
-    commits?: Array<DependencyCommitDto>;
-};
-
-export type DependencyCommitDto = {
-    sha?: string;
-    bumpId?: string;
-    repository?: string;
-    branch?: string;
-    dependencies?: Array<DependencyChangeDto>;
+    consumerRepository: string;
+    pactVersion: string;
+    deployedVersions: Array<string>;
+    interactions: Array<InteractionDto>;
 };
 
 export type DependencyDto = {
-    ecosystem?: string;
-    name?: string;
-    latest?: string;
-    checkedAt?: Instant;
-    error?: string;
-    pins?: Array<DependencyPinDto>;
+    ecosystem: string;
+    name: string;
+    latest: string | null;
+    checkedAt: string | null;
+    error: string | null;
+    pins: Array<DependencyPinDto>;
 };
 
 export type DependencyPinDto = {
-    repository?: string;
-    version?: string;
-    manifestPath?: string;
-    pending?: boolean;
+    repository: string;
+    version: string;
+    manifestPath: string;
+    pending: boolean;
 };
 
 export type DependentDto = {
-    artifactEcosystem?: string;
-    artifactName?: string;
-    artifactVersion?: string;
-    repository?: string;
-    embeddedVersion?: string;
-    direct?: boolean;
-    occurredAt?: Instant;
-    sbomStatus?: string;
+    artifactEcosystem: string;
+    artifactName: string;
+    artifactVersion: string;
+    repository: string | null;
+    embeddedVersion: string | null;
+    direct: boolean;
+    occurredAt: Instant;
+    sbomStatus: string;
 };
 
 export type DependentsDto = {
-    ecosystem?: string;
-    name?: string;
-    latest?: string;
-    dependents?: Array<DependentDto>;
+    ecosystem: string;
+    name: string;
+    latest: string | null;
+    dependents: Array<DependentDto>;
 };
 
 export type DeployedPactDto = {
-    consumerRepository?: string;
-    groupId?: string;
-    artifactId?: string;
-    pactVersion?: string;
-    deployedVersions?: Array<string>;
+    consumerRepository: string;
+    groupId: string;
+    artifactId: string;
+    pactVersion: string;
+    deployedVersions: Array<string>;
 };
 
 export type DeployedPactInteractionsDto = {
-    provider?: string;
-    pacts?: Array<ConsumerPactDto>;
+    provider: string;
+    pacts: Array<ConsumerPactDto>;
 };
 
 export type DeployedPactsDto = {
-    provider?: string;
-    pacts?: Array<DeployedPactDto>;
+    provider: string;
+    pacts: Array<DeployedPactDto>;
 };
 
 export type DownstreamDto = {
-    repository?: string;
-    catalogId?: string;
-    downstream?: Array<EntryDto1>;
+    repository: string;
+    downstream: Array<EntryDto1>;
+    /**
+     * true when the closure was cut at its bound on repositories, so farther ones are missing from downstream. Left out when the closure is complete.
+     */
+    truncated?: boolean;
 };
 
 export type EntryDto = {
-    repository?: string;
-    catalogId?: string;
-    version?: string;
-    adopted?: number;
-    adopters?: number;
+    repository: string;
+    version: string;
+    adopted: number;
+    adopters: number;
 };
 
 export type EntryDto1 = {
-    repository?: string;
-    catalogId?: string;
-    archetype?: string;
-    depth?: number;
-    via?: Array<string>;
+    repository: string;
+    archetype: string | null;
+    depth: number;
+    via: Array<string>;
 };
 
 export type EntryDto2 = {
-    project?: string;
-    repository?: string;
-    ecosystem?: string;
-    name?: string;
-    version?: string;
-    reason?: string;
-};
-
-export type FailureDto = {
-    stepIndex?: number;
-    image?: string;
-    exitCode?: number;
-    excerpt?: string;
+    /**
+     * The project's slug. Null until the first scan that hears of the project from qits-githost; a stored report then answers with it too.
+     */
+    projectSlug: string | null;
+    repository: string | null;
+    ecosystem: string;
+    name: string;
+    version: string;
+    reason: string;
 };
 
 export type GroupDto = {
-    name?: string;
-    source?: string;
-    kind?: string;
-    branch?: string;
-    state?: string;
-    headSha?: string;
-    pending?: number;
+    name: string;
+    source: string;
+    kind: string | null;
+    branch: string;
+    state: string;
+    headSha: string | null;
+    pending: number;
 };
 
 export type ImagePinDto = {
-    name?: string;
-    version?: string;
+    name: string;
+    version: string;
 };
 
 export type IngestRequest = {
-    ecosystem?: string;
-    name?: string;
-    version?: string;
+    /**
+     * The package ecosystem, in any case.
+     */
+    ecosystem: 'maven' | 'npm' | 'docker' | 'go' | 'daemon';
+    /**
+     * The artifact's name, as the ecosystem spells it (eu.wohlben.qits:qits-eventstream).
+     */
+    name: string;
+    /**
+     * The released version to read again.
+     */
+    version: string;
 };
 
 export type Instant = string;
 
 export type InteractionDto = {
-    method?: string;
-    path?: string;
-    operationId?: string;
-    providerStates?: Array<ProviderStateDto>;
+    method: string;
+    path: string;
+    operationId: string | null;
+    providerStates: Array<ProviderStateDto>;
 };
 
 export type LatestAdoptionDto = {
-    repositories?: Array<EntryDto>;
+    repositories: Array<EntryDto>;
+};
+
+export type Message = {
+    message: string;
 };
 
 /**
  * The bounds on a raise: the summed declared limits may not pass budgetBytes (percent of nodeBytes), nor one limit maxLimitBytes
  */
 export type MemoryLimitBudgetDto = {
-    nodeBytes?: number;
-    percent?: number;
-    budgetBytes?: number;
-    maxLimitBytes?: number;
-    declaredBytes?: number;
-    afterRaisesBytes?: number;
+    nodeBytes: number;
+    percent: number;
+    budgetBytes: number;
+    maxLimitBytes: number;
+    declaredBytes: number;
+    afterRaisesBytes: number;
 };
 
 /**
  * What the memory-limit rule decides for one application: the declared limit, the step its working set asks for, and why
  */
 export type MemoryLimitDecisionDto = {
-    repository?: string;
-    file?: string;
-    application?: string;
-    current?: string | null;
-    currentBytes?: number | null;
-    proposed?: string | null;
-    proposedBytes?: number | null;
-    step?: string | null;
-    reason?: 'RAISE_OOM' | 'RAISE_SQUEEZED' | 'RAISE_PEAK' | 'RAISE_FLOOR' | 'LOWER' | 'KEEP' | 'HELD_GATE' | 'HELD_BUDGET' | 'NO_LIMIT' | 'NO_HISTORY' | 'DISABLED';
-    heldBecause?: string | null;
-    explanation?: string;
-    peakBytes?: number | null;
-    workingSetPeakBytes?: number | null;
-    effectivePeakBytes?: number | null;
-    headroomBytes?: number | null;
-    oomKills?: number;
-    limitHits?: number;
-    squeezedDays?: number;
-    window?: MemoryLimitWindowDto;
-    version?: string | null;
-    versionFirstSeenAt?: string | null;
-    firstSeenEstimated?: boolean;
-    gateOpensAt?: string | null;
-    floor?: string | null;
-    problem?: string | null;
+    repository: string;
+    file: string;
+    application: string;
+    current: string | null;
+    currentBytes: number | null;
+    proposed: string | null;
+    proposedBytes: number | null;
+    step: string | null;
+    reason: 'RAISE_OOM' | 'RAISE_SQUEEZED' | 'RAISE_PEAK' | 'RAISE_FLOOR' | 'LOWER' | 'KEEP' | 'HELD_GATE' | 'HELD_BUDGET' | 'NO_LIMIT' | 'NO_HISTORY' | 'DISABLED';
+    heldBecause: string | null;
+    explanation: string;
+    peakBytes: number | null;
+    workingSetPeakBytes: number | null;
+    effectivePeakBytes: number | null;
+    headroomBytes: number | null;
+    oomKills: number;
+    limitHits: number;
+    squeezedDays: number;
+    window: MemoryLimitWindowDto;
+    version: string | null;
+    versionFirstSeenAt: string | null;
+    firstSeenEstimated: boolean;
+    gateOpensAt: string | null;
+    floor: string | null;
+    problem: string | null;
 };
 
 /**
  * A service qits-observability measures that no deployment file declares
  */
 export type MemoryLimitUnclaimedDto = {
-    service?: string;
-    limitBytes?: number | null;
-    peakBytes?: number | null;
-    workingSetPeakBytes?: number | null;
-    lastDay?: string;
+    service: string;
+    limitBytes: number | null;
+    peakBytes: number | null;
+    workingSetPeakBytes: number | null;
+    lastDay: string;
 };
 
 export type MemoryLimitWindowDto = {
-    from?: string;
-    until?: string;
+    from: string;
+    until: string;
 };
 
 export type MemoryLimitsDto = {
-    evaluatedAt?: string;
-    window?: MemoryLimitWindowDto;
-    budget?: MemoryLimitBudgetDto;
-    decisions?: Array<MemoryLimitDecisionDto>;
-    unclaimed?: Array<MemoryLimitUnclaimedDto>;
+    evaluatedAt: string;
+    window: MemoryLimitWindowDto;
+    budget: MemoryLimitBudgetDto;
+    decisions: Array<MemoryLimitDecisionDto>;
+    unclaimed: Array<MemoryLimitUnclaimedDto>;
 };
 
 export type PackageDto = {
-    ecosystem?: string;
-    name?: string;
+    ecosystem: string;
+    name: string;
 };
 
-export type PendingBumpsDto = {
-    bumps?: Array<BumpDto>;
+export type PactEdgeDto = {
+    consumerRepository: string;
+    consumerProject: string | null;
+    providerRepository: string;
+    providerProject: string | null;
+    providerName: string;
+};
+
+export type PactEdgesDto = {
+    project: string | null;
+    edges: Array<PactEdgeDto>;
 };
 
 export type PinDto = {
-    manifestPath?: string;
-    ecosystem?: string;
-    name?: string;
-    version?: string;
-    range?: string;
-    kind?: string;
-    latest?: string;
-    latestError?: string;
-    pending?: boolean;
-    group?: string;
-    location?: string;
-    scope?: string;
+    manifestPath: string;
+    ecosystem: string;
+    name: string;
+    version: string;
+    range: string | null;
+    kind: string;
+    latest: string | null;
+    latestError: string | null;
+    pending: boolean;
+    /**
+     * The pin is behind and maintenance.yml's hold list matches its name, so no bump moves it.
+     */
+    held: boolean;
+    group: string | null;
+    location: string | null;
+    scope: string;
 };
 
 export type PinSourceDto = {
-    generatedAt?: Instant;
-    repositories?: Array<RepositoryStateDto>;
-    pins?: Array<ArtifactPinDto>;
+    generatedAt: Instant;
+    repositories: Array<RepositoryStateDto>;
+    pins: Array<ArtifactPinDto>;
 };
 
 export type ProviderStateDto = {
-    name?: string;
-    params?: {
+    name: string | null;
+    params: {
         [key: string]: string;
     };
 };
 
 export type PublishedEventDto = {
-    event?: string;
-    reactions?: Array<CallDto>;
-    cycle?: boolean;
+    event: string;
+    reactions: Array<CallDto>;
+    cycle: boolean;
+};
+
+/**
+ * What was queued
+ */
+export type QueuedDto = {
+    id: string;
 };
 
 export type RepositoryDependentsDto = {
-    repository?: string;
-    artifacts?: Array<ArtifactDependentsDto>;
+    repository: string;
+    artifacts: Array<ArtifactDependentsDto>;
 };
 
 export type RepositoryDetailDto = {
-    name?: string;
-    project?: string;
-    archetype?: string;
-    lastScanAt?: Instant;
-    headSha?: string;
-    status?: string;
-    message?: string;
-    pending?: number;
-    groups?: Array<GroupDto>;
-    pins?: Array<PinDto>;
-    transitives?: Array<TransitiveDto>;
+    name: string;
+    /**
+     * The project's slug. Null for a repository of no project, or until the first scan that hears of its project from qits-githost.
+     */
+    projectSlug: string | null;
+    archetype: string | null;
+    lastScanAt: string | null;
+    headSha: string | null;
+    status: string;
+    message: string | null;
+    pending: number;
+    groups: Array<GroupDto>;
+    pins: Array<PinDto>;
+    transitives: Array<TransitiveDto>;
 };
 
 export type RepositoryDto = {
-    name?: string;
-    project?: string;
-    archetype?: string;
-    lastScanAt?: Instant;
-    headSha?: string;
-    status?: string;
-    message?: string;
-    pending?: number;
-    groups?: Array<GroupDto>;
+    name: string;
+    /**
+     * The project's slug. Null for a repository of no project, or until the first scan that hears of its project from qits-githost.
+     */
+    projectSlug: string | null;
+    archetype: string | null;
+    lastScanAt: string | null;
+    headSha: string | null;
+    status: string;
+    message: string | null;
+    pending: number;
+    groups: Array<GroupDto>;
 };
 
 export type RepositoryStateDto = {
-    name?: string;
-    status?: string;
-    lastScanAt?: Instant;
-    headSha?: string;
+    name: string;
+    status: string;
+    lastScanAt: string | null;
+    headSha: string | null;
 };
 
 export type SbomCheckReportDto = {
-    ranAt?: Instant;
-    filed?: boolean;
-    entries?: Array<EntryDto2>;
-    warnings?: Array<string>;
-    tickets?: Array<TicketDto>;
+    ranAt: Instant;
+    filed: boolean;
+    entries: Array<EntryDto2>;
+    warnings: Array<string>;
+    tickets: Array<TicketDto>;
 };
 
 export type ScanDto = {
-    id?: Uuid;
-    scope?: string;
-    repository?: string;
-    trigger?: string;
-    status?: string;
-    startedAt?: Instant;
-    finishedAt?: Instant;
-    message?: string;
-};
-
-export type SkippedVersionDto = {
-    version?: string;
-    releaseRequestQualifiedId?: string;
-    tickets?: Array<string>;
-    ticketsRead?: boolean;
+    id: Uuid;
+    scope: string;
+    repository: string | null;
+    trigger: string;
+    status: string;
+    startedAt: Instant;
+    finishedAt: string | null;
+    message: string | null;
 };
 
 export type StandingChangeDto = {
-    ecosystem?: string;
-    name?: string;
-    from?: string;
-    to?: string;
+    ecosystem: string;
+    name: string;
+    from: string | null;
+    to: string;
 };
 
 export type StandingEntryDto = {
-    repository?: string;
-    reason?: string;
-    blockedBy?: Array<string>;
-    changes?: Array<StandingChangeDto>;
-    owedSince?: Instant;
+    repository: string;
+    reason: string;
+    blockedBy: Array<string>;
+    changes: Array<StandingChangeDto>;
+    owedSince: string | null;
 };
 
 export type StandingPickDto = {
-    repository?: string;
-    cycleBroken?: boolean;
-    blockedBy?: Array<string>;
+    repository: string;
+    cycleBroken: boolean;
+    blockedBy: Array<string>;
 };
 
 export type StartScanRequest = {
+    /**
+     * INTERNAL, EXTERNAL or ALL, in any case. Default: ALL.
+     */
     scope?: string;
+    /**
+     * Only this repository. Default: every one.
+     */
     repository?: string;
 };
 
 export type TicketDto = {
-    project?: string;
-    ecosystem?: string;
-    name?: string;
-    ticketSlug?: string;
-    versions?: Array<string>;
+    /**
+     * The project's slug. Null until the first scan that hears of the project from qits-githost; a stored report then answers with it too.
+     */
+    projectSlug: string | null;
+    ecosystem: string;
+    name: string;
+    ticketSlug: string | null;
+    openedAt: Instant;
+    versions: Array<string>;
 };
 
 export type TraceDto = {
-    interaction?: string;
-    routes?: Array<string>;
-    calls?: Array<CallDto>;
+    interaction: string;
+    routes: Array<string>;
+    calls: Array<CallDto>;
 };
 
 export type TransitiveDto = {
-    ecosystem?: string;
-    name?: string;
-    version?: string;
-    via?: string;
-    behind?: boolean;
+    ecosystem: string | null;
+    name: string | null;
+    version: string | null;
+    via: string | null;
+    behind: boolean;
 };
 
 export type Uuid = string;
 
 export type UserflowTracesDto = {
-    consumer?: string;
-    traces?: Array<TraceDto>;
-    unresolved?: Array<string>;
+    consumer: string;
+    traces: Array<TraceDto>;
+    unresolved: Array<string>;
 };
 
 export type GetAdoptionByReleaseData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * The repository that released it, by name (qits-eventstream-javalib).
+         */
         repository?: string;
+        /**
+         * The released version.
+         */
         version?: string;
     };
     url: '/maintenance/api/adoption/by-release';
@@ -536,7 +520,7 @@ export type GetAdoptionByReleaseErrors = {
     /**
      * Both repository and version are required
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -546,6 +530,8 @@ export type GetAdoptionByReleaseErrors = {
      */
     403: unknown;
 };
+
+export type GetAdoptionByReleaseError = GetAdoptionByReleaseErrors[keyof GetAdoptionByReleaseErrors];
 
 export type GetAdoptionByReleaseResponses = {
     /**
@@ -560,6 +546,9 @@ export type ListLatestAdoptionData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * Only this project's libraries: its slug or name.
+         */
         project?: string;
     };
     url: '/maintenance/api/adoption/latest';
@@ -574,7 +563,21 @@ export type ListLatestAdoptionErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * No such project
+     */
+    404: Message;
+    /**
+     * Several projects have the name
+     */
+    409: Message;
+    /**
+     * The project could not be looked up in qits-projects
+     */
+    503: Message;
 };
+
+export type ListLatestAdoptionError = ListLatestAdoptionErrors[keyof ListLatestAdoptionErrors];
 
 export type ListLatestAdoptionResponses = {
     /**
@@ -588,7 +591,12 @@ export type ListLatestAdoptionResponse = ListLatestAdoptionResponses[keyof ListL
 export type ListArtifactsData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Only the artifacts this repository releases: its name; a former name or its id works too. A repository nobody knows answers an empty list.
+         */
+        repository?: string;
+    };
     url: '/maintenance/api/artifacts';
 };
 
@@ -623,7 +631,7 @@ export type IngestArtifactSbomErrors = {
     /**
      * Unknown ecosystem, or no name or version
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -634,19 +642,33 @@ export type IngestArtifactSbomErrors = {
     403: unknown;
 };
 
+export type IngestArtifactSbomError = IngestArtifactSbomErrors[keyof IngestArtifactSbomErrors];
+
 export type IngestArtifactSbomResponses = {
     /**
      * Queued; the id is the artifact row
      */
-    202: unknown;
+    202: QueuedDto;
 };
+
+export type IngestArtifactSbomResponse = IngestArtifactSbomResponses[keyof IngestArtifactSbomResponses];
 
 export type ListArtifactVersionsData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * The package ecosystem: maven, npm, docker, go or daemon.
+         */
         ecosystem?: string;
+        /**
+         * The artifact's name, as the ecosystem spells it (eu.wohlben.qits:qits-eventstream).
+         */
         name?: string;
+        /**
+         * Another name for ecosystem. It wins when both are given.
+         */
+        type?: string;
     };
     url: '/maintenance/api/artifacts/versions';
 };
@@ -655,7 +677,7 @@ export type ListArtifactVersionsErrors = {
     /**
      * Unknown ecosystem, or no name
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -665,6 +687,8 @@ export type ListArtifactVersionsErrors = {
      */
     403: unknown;
 };
+
+export type ListArtifactVersionsError = ListArtifactVersionsErrors[keyof ListArtifactVersionsErrors];
 
 export type ListArtifactVersionsResponses = {
     /**
@@ -675,69 +699,19 @@ export type ListArtifactVersionsResponses = {
 
 export type ListArtifactVersionsResponse = ListArtifactVersionsResponses[keyof ListArtifactVersionsResponses];
 
-export type ListBumpsData = {
-    body?: never;
-    path?: never;
-    query?: {
-        limit?: number;
-        repository?: string;
-    };
-    url: '/maintenance/api/bumps';
-};
-
-export type ListBumpsErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ListBumpsResponses = {
-    /**
-     * The bumps
-     */
-    200: Array<BumpDto>;
-};
-
-export type ListBumpsResponse = ListBumpsResponses[keyof ListBumpsResponses];
-
-export type ListPendingBumpsData = {
-    body?: never;
-    path?: never;
-    query?: {
-        limit?: number;
-    };
-    url: '/maintenance/api/bumps/pending';
-};
-
-export type ListPendingBumpsErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ListPendingBumpsResponses = {
-    /**
-     * The pending bumps
-     */
-    200: PendingBumpsDto;
-};
-
-export type ListPendingBumpsResponse = ListPendingBumpsResponses[keyof ListPendingBumpsResponses];
-
 export type GetBumpStandingData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * The project: its slug or name.
+         */
+        project?: string;
+        /**
+         * The repository: its id or name.
+         */
+        repository?: string;
+    };
     url: '/maintenance/api/bumps/standing';
 };
 
@@ -750,7 +724,13 @@ export type GetBumpStandingErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * The project's name could not be looked up in qits-projects
+     */
+    503: Message;
 };
+
+export type GetBumpStandingError = GetBumpStandingErrors[keyof GetBumpStandingErrors];
 
 export type GetBumpStandingResponses = {
     /**
@@ -761,44 +741,17 @@ export type GetBumpStandingResponses = {
 
 export type GetBumpStandingResponse = GetBumpStandingResponses[keyof GetBumpStandingResponses];
 
-export type GetBumpData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/maintenance/api/bumps/{id}';
-};
-
-export type GetBumpErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-    /**
-     * No such bump
-     */
-    404: unknown;
-};
-
-export type GetBumpResponses = {
-    /**
-     * The bump
-     */
-    200: BumpDto;
-};
-
-export type GetBumpResponse = GetBumpResponses[keyof GetBumpResponses];
-
 export type ListDependenciesData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * INTERNAL for what the platform releases itself, EXTERNAL for everything else. Default: both.
+         */
         kind?: string;
+        /**
+         * Only dependencies whose name matches this glob; * stands for any text, ? for one character. Default: all.
+         */
         name?: string;
     };
     url: '/maintenance/api/dependencies';
@@ -808,7 +761,7 @@ export type ListDependenciesErrors = {
     /**
      * kind is neither INTERNAL nor EXTERNAL
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -818,6 +771,8 @@ export type ListDependenciesErrors = {
      */
     403: unknown;
 };
+
+export type ListDependenciesError = ListDependenciesErrors[keyof ListDependenciesErrors];
 
 export type ListDependenciesResponses = {
     /**
@@ -832,8 +787,17 @@ export type ListDependencyDependentsData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * Every released version that embeds it, not only the newest of each artifact.
+         */
         all?: boolean;
+        /**
+         * The package ecosystem: maven, npm, docker, go, daemon or gitlink.
+         */
         ecosystem?: string;
+        /**
+         * The dependency's name, as the ecosystem spells it (eu.wohlben.qits:qits-eventstream).
+         */
         name?: string;
     };
     url: '/maintenance/api/dependencies/dependents';
@@ -843,7 +807,7 @@ export type ListDependencyDependentsErrors = {
     /**
      * Unknown ecosystem, or no name
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -853,6 +817,8 @@ export type ListDependencyDependentsErrors = {
      */
     403: unknown;
 };
+
+export type ListDependencyDependentsError = ListDependencyDependentsErrors[keyof ListDependencyDependentsErrors];
 
 export type ListDependencyDependentsResponses = {
     /**
@@ -862,39 +828,6 @@ export type ListDependencyDependentsResponses = {
 };
 
 export type ListDependencyDependentsResponse = ListDependencyDependentsResponses[keyof ListDependencyDependentsResponses];
-
-export type ListDependencyChangesData = {
-    body?: never;
-    path?: never;
-    query?: {
-        sha?: Array<string>;
-    };
-    url: '/maintenance/api/dependency-changes';
-};
-
-export type ListDependencyChangesErrors = {
-    /**
-     * No sha, more than 50, or one that is not a full 40-hex sha
-     */
-    400: unknown;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ListDependencyChangesResponses = {
-    /**
-     * The bump commits found among the shas
-     */
-    200: DependencyChangesDto;
-};
-
-export type ListDependencyChangesResponse = ListDependencyChangesResponses[keyof ListDependencyChangesResponses];
 
 export type ListDeployedPactsData = {
     body?: never;
@@ -909,7 +842,7 @@ export type ListDeployedPactsErrors = {
     /**
      * No provider named
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -919,10 +852,12 @@ export type ListDeployedPactsErrors = {
      */
     403: unknown;
     /**
-     * The deployed versions could not be read from qits-deployments
+     * The deployed versions could not be read from qits-deployments or qits-system
      */
-    503: unknown;
+    503: Message;
 };
+
+export type ListDeployedPactsError = ListDeployedPactsErrors[keyof ListDeployedPactsErrors];
 
 export type ListDeployedPactsResponses = {
     /**
@@ -946,7 +881,7 @@ export type ListDeployedPactInteractionsErrors = {
     /**
      * No provider named
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -958,12 +893,14 @@ export type ListDeployedPactInteractionsErrors = {
     /**
      * A deployed consumer's pact jar could not be read
      */
-    502: unknown;
+    502: Message;
     /**
-     * The deployed versions could not be read from qits-deployments
+     * The deployed versions could not be read from qits-deployments or qits-system
      */
-    503: unknown;
+    503: Message;
 };
+
+export type ListDeployedPactInteractionsError = ListDeployedPactInteractionsErrors[keyof ListDeployedPactInteractionsErrors];
 
 export type ListDeployedPactInteractionsResponses = {
     /**
@@ -978,6 +915,13 @@ export type GetMemoryLimitsData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * Only this application, such as qits-artifacts. unclaimed then has this service alone.
+         */
+        application?: string;
+        /**
+         * Only the applications this repository deploys, by its name, such as qits-artifacts-goservice. unclaimed is then empty.
+         */
         repository?: string;
     };
     url: '/maintenance/api/memory-limits';
@@ -995,8 +939,10 @@ export type GetMemoryLimitsErrors = {
     /**
      * The memory report could not be read from qits-observability
      */
-    503: unknown;
+    503: Message;
 };
+
+export type GetMemoryLimitsError = GetMemoryLimitsErrors[keyof GetMemoryLimitsErrors];
 
 export type GetMemoryLimitsResponses = {
     /**
@@ -1006,6 +952,52 @@ export type GetMemoryLimitsResponses = {
 };
 
 export type GetMemoryLimitsResponse = GetMemoryLimitsResponses[keyof GetMemoryLimitsResponses];
+
+export type ListPactEdgesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only Pact edges touching this project (consumer or provider): its slug or name.
+         */
+        project?: string;
+    };
+    url: '/maintenance/api/pact-edges';
+};
+
+export type ListPactEdgesErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * No such project
+     */
+    404: Message;
+    /**
+     * Several projects have the name
+     */
+    409: Message;
+    /**
+     * The project could not be looked up in qits-projects
+     */
+    503: Message;
+};
+
+export type ListPactEdgesError = ListPactEdgesErrors[keyof ListPactEdgesErrors];
+
+export type ListPactEdgesResponses = {
+    /**
+     * The resolved Pact edges, sorted by consumerRepository then providerRepository
+     */
+    200: PactEdgesDto;
+};
+
+export type ListPactEdgesResponse = ListPactEdgesResponses[keyof ListPactEdgesResponses];
 
 export type ListDependencyPinsData = {
     body?: never;
@@ -1024,10 +1016,12 @@ export type ListDependencyPinsErrors = {
      */
     403: unknown;
     /**
-     * The answer would not be complete: the inventory holds no repository at all, the deployed versions could not be read, or a deployed or rollback release of a repository this inventory holds is not in the release ledger
+     * The answer would not be complete: the inventory holds no repository at all, the deployed versions could not be read, a deployed or rollback release of a repository this inventory holds is not in the release ledger, qits-release did not list the open release requests, or the manifests of an open request's fold could not be read (the message names the request); a fold still being read is there on a later call
      */
-    503: unknown;
+    503: Message;
 };
+
+export type ListDependencyPinsError = ListDependencyPinsErrors[keyof ListDependencyPinsErrors];
 
 export type ListDependencyPinsResponses = {
     /**
@@ -1057,8 +1051,10 @@ export type ListImagePinsErrors = {
     /**
      * The answer would not be complete: every case listDependencyPins refuses, and an empty set, which would evict every mirrored tag
      */
-    503: unknown;
+    503: Message;
 };
+
+export type ListImagePinsError = ListImagePinsErrors[keyof ListImagePinsErrors];
 
 export type ListImagePinsResponses = {
     /**
@@ -1099,6 +1095,9 @@ export type ListRepositoriesResponse = ListRepositoriesResponses[keyof ListRepos
 export type GetRepositoryData = {
     body?: never;
     path: {
+        /**
+         * The repository, by name (qits-eventstream-javalib).
+         */
         name: string;
     };
     query?: never;
@@ -1117,8 +1116,10 @@ export type GetRepositoryErrors = {
     /**
      * No such repository in the inventory
      */
-    404: unknown;
+    404: Message;
 };
+
+export type GetRepositoryError = GetRepositoryErrors[keyof GetRepositoryErrors];
 
 export type GetRepositoryResponses = {
     /**
@@ -1161,6 +1162,9 @@ export type GetRepositoryArchiveBlockersResponse = GetRepositoryArchiveBlockersR
 export type ListRepositoryDependentsData = {
     body?: never;
     path: {
+        /**
+         * The repository, by name (qits-eventstream-javalib).
+         */
         name: string;
     };
     query?: never;
@@ -1190,6 +1194,9 @@ export type ListRepositoryDependentsResponse = ListRepositoryDependentsResponses
 export type GetRepositoryDownstreamData = {
     body?: never;
     path: {
+        /**
+         * The repository, by name (qits-eventstream-javalib).
+         */
         name: string;
     };
     query?: never;
@@ -1235,8 +1242,10 @@ export type GetSbomCheckReportErrors = {
     /**
      * No check has run yet
      */
-    404: unknown;
+    404: Message;
 };
+
+export type GetSbomCheckReportError = GetSbomCheckReportErrors[keyof GetSbomCheckReportErrors];
 
 export type GetSbomCheckReportResponses = {
     /**
@@ -1266,18 +1275,22 @@ export type RunSbomCheckErrors = {
     /**
      * qits-artifacts could not be asked; nothing stored
      */
-    502: unknown;
+    502: Message;
 };
+
+export type RunSbomCheckError = RunSbomCheckErrors[keyof RunSbomCheckErrors];
 
 export type RunSbomCheckResponses = {
     /**
      * Ran; the body is the report it stored
      */
-    202: unknown;
+    202: SbomCheckReportDto;
 };
 
+export type RunSbomCheckResponse = RunSbomCheckResponses[keyof RunSbomCheckResponses];
+
 export type RequestScanData = {
-    body: StartScanRequest;
+    body?: StartScanRequest;
     path?: never;
     query?: never;
     url: '/maintenance/api/scans';
@@ -1287,7 +1300,7 @@ export type RequestScanErrors = {
     /**
      * Unknown scope
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -1296,14 +1309,22 @@ export type RequestScanErrors = {
      * Not Allowed
      */
     403: unknown;
+    /**
+     * The work queue is full; the scan was recorded and closed FAILED
+     */
+    503: Message;
 };
+
+export type RequestScanError = RequestScanErrors[keyof RequestScanErrors];
 
 export type RequestScanResponses = {
     /**
      * Queued
      */
-    202: unknown;
+    202: QueuedDto;
 };
+
+export type RequestScanResponse = RequestScanResponses[keyof RequestScanResponses];
 
 export type GetScanData = {
     body?: never;
@@ -1326,8 +1347,10 @@ export type GetScanErrors = {
     /**
      * No such scan
      */
-    404: unknown;
+    404: Message;
 };
+
+export type GetScanError = GetScanErrors[keyof GetScanErrors];
 
 export type GetScanResponses = {
     /**
@@ -1352,7 +1375,7 @@ export type ListUserflowTracesErrors = {
     /**
      * No consumer named
      */
-    400: unknown;
+    400: Message;
     /**
      * Not Authorized
      */
@@ -1362,10 +1385,12 @@ export type ListUserflowTracesErrors = {
      */
     403: unknown;
     /**
-     * The deployed versions could not be read from qits-deployments
+     * The deployed versions could not be read from qits-deployments or qits-system
      */
-    503: unknown;
+    503: Message;
 };
+
+export type ListUserflowTracesError = ListUserflowTracesErrors[keyof ListUserflowTracesErrors];
 
 export type ListUserflowTracesResponses = {
     /**
