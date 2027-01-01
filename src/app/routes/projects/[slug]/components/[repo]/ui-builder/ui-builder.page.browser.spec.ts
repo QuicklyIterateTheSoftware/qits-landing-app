@@ -591,12 +591,6 @@ describe('UiBuilderPage (screenshots)', () => {
       .expectOne(`/projects/api/projects/${opened.project.slug}/agents`)
       .flush(await goldenMaster('a project whose agents qits-workspaces runs', 'listAgents'));
     await opened.settled();
-    // AgentDialog looks up the named agent's harness (qits-6046) when absent from ActiveAgents.
-    const notFound = await goldenMaster('no agent with that id', 'getAgent', 'qits-workspaces');
-    for (const req of http.match((r) => r.url.startsWith('/workspaces/api/agents/'))) {
-      req.flush(notFound, { status: 404, statusText: 'Not Found' });
-    }
-    await opened.settled();
     await commands.parkPointer();
     const dialog = view.getByRole('dialog', { name: 'UI builder agent' });
     await expect.element(dialog).toBeVisible();

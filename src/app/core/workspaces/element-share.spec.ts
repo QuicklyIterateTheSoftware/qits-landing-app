@@ -5,12 +5,16 @@ import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import {
+  QITS_AGENT_AUDIO_ENGINE_FACTORY,
+  QITS_AUDIO_WEB_SOCKET,
   QITS_DOMAIN_EVENTS,
   QITS_ELEMENT_SHARE,
   QitsAgentVoiceService,
   WEB_SOCKET_CLOSED,
   WEB_SOCKET_CONNECTING,
   WEB_SOCKET_OPEN,
+  type AgentAudioEngine,
+  type AudioWebSocketLike,
   type QitsElementScreenshot,
   type QitsElementShareHandler,
   type QitsElementShareTarget,
@@ -24,9 +28,7 @@ import { adhocAgent, stopped, waiting } from '../../../testing/adhoc';
 import { FakeLiveStreams } from '../../../testing/live-release';
 import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
 import { ActiveAgents } from './active-agents';
-import { AGENT_AUDIO_ENGINE_FACTORY, type AgentAudioEngine } from './agent-audio-engine';
 import type { ListedAgent } from './agents.consumes';
-import { AUDIO_WEB_SOCKET, type AudioWebSocketLike } from './audio-socket';
 import {
   ActiveAgentContext,
   agentIdFromRouteUrl,
@@ -1040,7 +1042,7 @@ describe('ActiveAgentContext native Android Voice Live hints', () => {
           }),
         },
         {
-          provide: AUDIO_WEB_SOCKET,
+          provide: QITS_AUDIO_WEB_SOCKET,
           useValue: (url: string): TestAudioSocket => {
             let state = WEB_SOCKET_CONNECTING;
             const ws: TestAudioSocket = {
@@ -1071,7 +1073,7 @@ describe('ActiveAgentContext native Android Voice Live hints', () => {
           },
         },
         {
-          provide: AGENT_AUDIO_ENGINE_FACTORY,
+          provide: QITS_AGENT_AUDIO_ENGINE_FACTORY,
           useValue: (): AgentAudioEngine => ({
             unlock: () => undefined,
             startCapture: async () => undefined,

@@ -2,18 +2,10 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { QITS_DOMAIN_EVENTS } from '@qits/angular';
-import { NEVER } from 'rxjs';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { WEB_SOCKET, WEB_SOCKET_OPEN, type WebSocketLike } from '$core/platform/web-socket';
 import type { RefinementRoom } from '$core/refinement/refinement.consumes';
-import { ActiveAgents } from '$core/workspaces/active-agents';
-import {
-  AGENT_AUDIO_ENGINE_FACTORY,
-  type AgentAudioEngine,
-} from '$core/workspaces/agent-audio-engine';
-import { AUDIO_WEB_SOCKET, type AudioWebSocketLike } from '$core/workspaces/audio-socket';
 import { goldenMaster } from '../../../../testing/golden-masters';
 import { pngFile } from '../../../../testing/image-paste';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
@@ -246,157 +238,6 @@ describe('RoomSession', () => {
         data: '\x1b[200~/var/tmp/qits-agent-images/agent-1/room.png\x1b[201~',
       }),
     );
-  });
-
-  it('shows Voice Live for CLAUDE and AGY refinement agents, hides it for unknown harnesses, and tears down when the session stops (qits-6046, qits-6089)', async () => {
-    const audioSockets: { url: string; closed: boolean; open: () => void }[] = [];
-    const disposed: boolean[] = [];
-    const activeList = signal<{ agentId: string; harness: string }[]>([
-      { agentId: 'agy-room-agent', harness: 'AGY' },
-      { agentId: 'claude-room-agent', harness: 'CLAUDE' },
-      { agentId: 'unknown-room-agent', harness: 'UNKNOWN' },
-    ]);
-
-    TestBed.resetTestingModule();
-    sockets = [];
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: PLATFORM_ID, useValue: 'browser' },
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        provideHeyApiClient(projectsClient),
-        provideTestPlatformOrigins({
-          projects: 'https://projects.qits.example',
-          workspaces: 'https://workspaces.qits.example',
-        }),
-        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
-        {
-          provide: ActiveAgents,
-          useValue: { agents: activeList, resource: { isLoading: () => false } },
-        },
-        {
-          provide: WEB_SOCKET,
-          useValue: (url: string) => {
-            const socket = new FakeSocket(url);
-            sockets.push(socket);
-            return socket;
-          },
-        },
-        {
-          provide: AUDIO_WEB_SOCKET,
-          useValue: (url: string): AudioWebSocketLike => {
-            let state = 0;
-            const sock: AudioWebSocketLike & { closed: boolean; open: () => void } = {
-              url,
-              binaryType: 'arraybuffer',
-              onopen: null,
-              onmessage: null,
-              onclose: null,
-              onerror: null,
-              get readyState() {
-                return state;
-              },
-              closed: false,
-              send: () => undefined,
-              close() {
-                this.closed = true;
-                state = 3;
-              },
-              open() {
-                state = WEB_SOCKET_OPEN;
-                this.onopen?.(new Event('open'));
-              },
-            };
-            audioSockets.push(sock);
-            return sock;
-          },
-        },
-        {
-          provide: AGENT_AUDIO_ENGINE_FACTORY,
-          useValue: (): AgentAudioEngine => ({
-            unlock: () => undefined,
-            startCapture: async () => undefined,
-            playPcm: () => undefined,
-            clearPlayback: () => undefined,
-            dispose: () => {
-              disposed.push(true);
-            },
-          }),
-        },
-      ],
-    });
-    http = TestBed.inject(HttpTestingController);
-    fixture = TestBed.createComponent(Host);
-
-    // Unknown-harness refinement agent -> no Voice Live button.
-    fixture.componentInstance.room.set({
-      ...recorded('getRefinement'),
-      runtimeStatus: 'RUNNING',
-      commandId: 'cmd-0',
-      agentId: 'unknown-room-agent',
-    });
-    fixture.detectChanges();
-    sockets[0].open();
-    fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelector('button.voice-live')).toBeNull();
-
-    // CLAUDE refinement agent -> Voice Live button shown, sends /voice call\r, tears down on room change.
-    fixture.componentInstance.room.set({
-      ...recorded('getRefinement'),
-      runtimeStatus: 'RUNNING',
-      commandId: 'cmd-1',
-      agentId: 'claude-room-agent',
-    });
-    fixture.detectChanges();
-    sockets[1].open();
-    fixture.detectChanges();
-
-    const claudeBtn = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
-      'button.voice-live',
-    );
-    expect(claudeBtn).not.toBeNull();
-    claudeBtn!.click();
-    await settle();
-    fixture.detectChanges();
-    expect(audioSockets.map((s) => s.url)).toEqual([
-      'wss://workspaces.qits.example/workspaces/agent/claude-room-agent/audio',
-    ]);
-    audioSockets[0].open();
-    fixture.detectChanges();
-    expect(sockets[1].sent).toContain(JSON.stringify({ type: 'data', data: '/voice call\r' }));
-
-    // AGY refinement agent -> tears down CLAUDE session, connects AGY audio socket, tears down on stop.
-    fixture.componentInstance.room.set({
-      ...recorded('getRefinement'),
-      runtimeStatus: 'RUNNING',
-      commandId: 'cmd-2',
-      agentId: 'agy-room-agent',
-    });
-    fixture.detectChanges();
-    expect(audioSockets[0].closed).toBe(true);
-    expect(disposed).toEqual([true]);
-    sockets[2].open();
-    fixture.detectChanges();
-
-    const voiceBtn = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
-      'button.voice-live',
-    );
-    expect(voiceBtn).not.toBeNull();
-    voiceBtn!.click();
-    await settle();
-    fixture.detectChanges();
-    expect(audioSockets.map((s) => s.url)).toEqual([
-      'wss://workspaces.qits.example/workspaces/agent/claude-room-agent/audio',
-      'wss://workspaces.qits.example/workspaces/agent/agy-room-agent/audio',
-    ]);
-    audioSockets[1].open();
-    fixture.detectChanges();
-    expect(sockets[2].sent).toContain(JSON.stringify({ type: 'data', data: '/voice live\r' }));
-
-    fixture.componentInstance.room.set(recorded('stopRefinementSession'));
-    fixture.detectChanges();
-    expect(audioSockets[1].closed).toBe(true);
-    expect(disposed).toEqual([true, true]);
   });
 
   it('mounts the image preview dialog for a running refinement session and unmounts on close (qits-6094)', async () => {

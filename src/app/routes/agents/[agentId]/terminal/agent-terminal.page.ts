@@ -16,7 +16,6 @@ import { refreshOn } from '$core/events/refresh-on';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { WEB_SOCKET } from '$core/platform/web-socket';
 import { adhocAsleep, restoreCommand } from '$core/workspaces/adhoc';
-import { useAgentHarness } from '$core/workspaces/agent-harnesses';
 import { useAgentTui } from '$core/workspaces/agent-tui';
 import { OPEN_AGENT } from '$core/workspaces/open-agent';
 import { concerns, WORKSPACE_REFRESH_DEBOUNCE_MS } from '$core/workspaces/workspace-events';
@@ -27,7 +26,6 @@ import {
   type TerminalLink,
 } from '$core/workspaces/terminal-socket';
 import { AgentImageDialog } from '$patterns/agents/agent-image-dialog/agent-image-dialog';
-import { VoiceLiveButton } from '$patterns/agents/voice-live-button/voice-live-button';
 import { TerminalScreen } from '$ui/components/terminal-screen/terminal-screen';
 
 /** What the status line says about the socket. */
@@ -67,7 +65,7 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
 @Component({
   selector: 'app-agent-terminal-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AgentImageDialog, QitsExit, TerminalScreen, VoiceLiveButton],
+  imports: [AgentImageDialog, QitsExit, TerminalScreen],
   host: { class: 'block' },
   template: `
     <section class="flex flex-col gap-2 text-sm" aria-label="Terminal">
@@ -76,35 +74,26 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
           <p class="m-0 text-fg-soft">This agent has no workspace yet, so there is no terminal.</p>
         } @else {
           @if (running()) {
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <p
-                class="m-0 flex items-center gap-3"
-                [class.text-fg-soft]="link() === 'open' || link() === 'connecting'"
-                [class.text-danger]="link() !== 'open' && link() !== 'connecting'"
-                role="status"
-              >
-                {{ linkLabel() }}
-                @if (link() === 'lost') {
-                  <button
-                    type="button"
-                    class="cursor-pointer border-0 bg-transparent p-0 text-sm text-accent underline"
-                    (click)="rearm()"
-                  >
-                    Try to attach again
-                  </button>
-                }
-                @if (tui.pasteError(); as failure) {
-                  <span class="paste-failure text-danger">{{ failure }}</span>
-                }
-              </p>
-              <app-voice-live-button
-                [agentId]="tui.activeAgentId()"
-                [harness]="activeHarness()"
-                [socket]="socket()"
-                [attached]="link() === 'open'"
-                (focusTerminal)="focusTerminal()"
-              />
-            </div>
+            <p
+              class="m-0 flex items-center gap-3"
+              [class.text-fg-soft]="link() === 'open' || link() === 'connecting'"
+              [class.text-danger]="link() !== 'open' && link() !== 'connecting'"
+              role="status"
+            >
+              {{ linkLabel() }}
+              @if (link() === 'lost') {
+                <button
+                  type="button"
+                  class="cursor-pointer border-0 bg-transparent p-0 text-sm text-accent underline"
+                  (click)="rearm()"
+                >
+                  Try to attach again
+                </button>
+              }
+              @if (tui.pasteError(); as failure) {
+                <span class="paste-failure text-danger">{{ failure }}</span>
+              }
+            </p>
             <ui-terminal-screen
               [frames]="frames()"
               [attached]="link() === 'open'"
@@ -191,13 +180,6 @@ export class AgentTerminalPage {
   protected readonly tui = useAgentTui({
     socket: () => this.socket(),
     initialAgentId: () => this.agentId() || null,
-  });
-  protected readonly activeHarness = useAgentHarness({
-    activeAgentId: () => (this.socket() ? this.tui.activeAgentId() : null),
-    knownHarness: () => {
-      const active = this.tui.activeAgentId();
-      return active && active === this.agentId() ? this.agent()?.harness : null;
-    },
   });
   protected readonly frames = computed(() => this.socket()?.frames() ?? EMPTY_TERMINAL_FRAMES);
   protected readonly link = computed<TerminalLink>(() => this.socket()?.status() ?? 'connecting');

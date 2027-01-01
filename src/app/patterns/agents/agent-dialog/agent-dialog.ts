@@ -45,7 +45,6 @@ import { NAMED_AGENTS, START_NAMED_AGENT } from '$core/named-agents/named-agents
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { WEB_SOCKET } from '$core/platform/web-socket';
 import { openedContext, type OpenedContextFields } from '$core/ui-builder/opened-context';
-import { useAgentHarness } from '$core/workspaces/agent-harnesses';
 import { useAgentTui } from '$core/workspaces/agent-tui';
 import {
   agentTerminalSocketUrl,
@@ -54,7 +53,6 @@ import {
   type TerminalLink,
 } from '$core/workspaces/terminal-socket';
 import { AgentImageDialog } from '$patterns/agents/agent-image-dialog/agent-image-dialog';
-import { VoiceLiveButton } from '$patterns/agents/voice-live-button/voice-live-button';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
 import { TerminalScreen } from '$ui/components/terminal-screen/terminal-screen';
 
@@ -127,15 +125,7 @@ interface ShownAgent {
 @Component({
   selector: 'app-agent-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    AgentImageDialog,
-    Chip,
-    QitsEntity,
-    QitsEntityList,
-    QitsField,
-    TerminalScreen,
-    VoiceLiveButton,
-  ],
+  imports: [AgentImageDialog, Chip, QitsEntity, QitsEntityList, QitsField, TerminalScreen],
   host: { class: 'contents' },
   template: `
     <dialog
@@ -179,14 +169,6 @@ interface ShownAgent {
                 Try to attach again
               </button>
             }
-            <app-voice-live-button
-              [agentId]="tui.activeAgentId()"
-              [agentLabel]="tui.activeAgentId() === shown()?.agentId ? title() : null"
-              [harness]="activeHarness()"
-              [socket]="socket()"
-              [attached]="link() === 'open'"
-              (focusTerminal)="focusTerminal()"
-            />
           }
           @if (startFailure(); as failure) {
             <span class="start-failure text-sm text-danger" role="status">{{ failure }}</span>
@@ -387,9 +369,6 @@ export class AgentDialog {
   protected readonly tui = useAgentTui({
     socket: () => this.socket(),
     initialAgentId: () => this.shown()?.agentId ?? null,
-  });
-  protected readonly activeHarness = useAgentHarness({
-    activeAgentId: () => (this.socket() ? this.tui.activeAgentId() : null),
   });
   protected readonly frames = computed(() => this.socket()?.frames() ?? EMPTY_TERMINAL_FRAMES);
   protected readonly link = computed<TerminalLink>(() => this.socket()?.status() ?? 'connecting');

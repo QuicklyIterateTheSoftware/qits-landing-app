@@ -118,7 +118,7 @@ export class AgentPreviews {
     if (!entry) {
       entry = signal<AgentPreviewState>({ status: 'loading' });
       this.fallback.set(agentId, entry);
-      // Defer the fetch out of template/computed evaluation, matching `AgentNames` & `AgentHarnesses`.
+      // Defer the fetch out of template/computed evaluation, matching `AgentNames`.
       queueMicrotask(() => void this.fetchDetail(agentId, entry!));
     }
     return entry.asReadonly();
