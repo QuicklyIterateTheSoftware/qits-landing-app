@@ -56,7 +56,7 @@ describe('WorkInProgressPage (screenshots)', () => {
       work: 'unanswered',
       agents: 'a project with agents bound to work items',
     });
-    const work = workListReads(http, opened.project.slug);
+    const work = workListReads(http, null);
     if (answerWork) {
       if (workState === 'a project with no work') {
         work.flush(await goldenMaster(workState, 'listWork'));
