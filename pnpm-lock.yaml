@@ -165,11 +165,11 @@ importers:
         specifier: 2026.1230.12652
         version: 2026.1230.12652
       '@qits/workspace-daemon-golden-masters':
-        specifier: ^2026.1231.210652
-        version: 2026.1231.210652
+        specifier: ^2027.101.14105
+        version: 2027.101.14105
       '@qits/workspaces-golden-masters':
-        specifier: 2026.1231.232701
-        version: 2026.1231.232701
+        specifier: 2027.101.15520
+        version: 2027.101.15520
       '@tailwindcss/postcss':
         specifier: ^4.3.3
         version: 4.3.3
@@ -1670,11 +1670,11 @@ packages:
   '@qits/toggles-golden-masters@2026.1230.12652':
     resolution: {integrity: sha512-WPgAgoNbom6iRGPlr3peOEx58UwBVBIvqYq07pj43YuYx5TFXUUOfs8ki9EXcNbsrV1qn34xXc+XfBELNynFTA==}
 
-  '@qits/workspace-daemon-golden-masters@2026.1231.210652':
-    resolution: {integrity: sha512-yBNzVXQrSKnFpQiV1MOvyO/CrQWtnwLMGzgGAocw/hyrbORfWWUjQiiC4r14U2Yi7R3kPiPHgY0ZX+bFqvCH/w==}
+  '@qits/workspace-daemon-golden-masters@2027.101.14105':
+    resolution: {integrity: sha512-Sa4cYEd7nCGtrMOYNlQ8dFnc+eHYTtdXKJFvmhQ2223Co5dYlS3YfM2kBvJt4CVFiSz2XDnJRW0QzUvIvFvQmw==}
 
-  '@qits/workspaces-golden-masters@2026.1231.232701':
-    resolution: {integrity: sha512-tsdafYicdeytIGM4KcORb8Dg0Da4TIXd0RRkGugDgfJxEM6Xw9Q+BZOItGLdmjzvGuRjFRWBFH2Gac6eU6AFbg==}
+  '@qits/workspaces-golden-masters@2027.101.15520':
+    resolution: {integrity: sha512-k/FPVXz6mjR7FYnuLLqyJVUAQktAXZ5kYgeTN8fije4Xiwli3RM36qEE6vOFMSStngTADma2WsOGuKWgvj9u2w==}
 
   '@rolldown/binding-android-arm-eabi@1.2.8':
     resolution: {integrity: sha512-tN5aztYkKCte4i5SIrrz5yK/HMjEuCqCSCJa418jOV8tZ1cBY3YF2otxB1ktPxzsLA1BeTqwapK0bfjxNvHJVw==}
@@ -5635,9 +5635,9 @@ snapshots:
 
   '@qits/toggles-golden-masters@2026.1230.12652': {}
 
-  '@qits/workspace-daemon-golden-masters@2026.1231.210652': {}
+  '@qits/workspace-daemon-golden-masters@2027.101.14105': {}
 
-  '@qits/workspaces-golden-masters@2026.1231.232701': {}
+  '@qits/workspaces-golden-masters@2027.101.15520': {}
 
   '@rolldown/binding-android-arm-eabi@1.2.8':
     optional: true
