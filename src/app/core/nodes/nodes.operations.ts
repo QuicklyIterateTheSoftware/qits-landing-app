@@ -377,7 +377,7 @@ export const NODE_DELETE = qitsOperation({
 /**
  * Makes a join token for a target (201), in the place of an unused one. The token is answered this
  * once. `outside` asks for a line that needs no way to the private network. 400, 404, 409
- * `outside-unavailable`, 503 `system-unavailable` (qits-system could not say whether the target exists).
+ * `outside-unavailable`.
  */
 export const JOIN_TOKEN_CREATE = qitsOperation({
   provider: 'nodes-control-goservice',

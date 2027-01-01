@@ -249,20 +249,6 @@ describe('AgentsPage (screenshots)', () => {
     expect(TestBed.inject(Router).url).toBe(`/workspaces/1`);
   });
 
-  it('open-system-targets open: Targets beside Workspaces opens the Targets page', async () => {
-    const opened = await render();
-    await answerSlots(opened);
-    const view = page.elementLocator(opened.page);
-    const targets = view.getByRole('link', { name: 'Targets', exact: true });
-    await expect.element(targets).toHaveAttribute('href', '/system/targets');
-    await targets.click();
-    await leftFor(opened);
-    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
-      'open-system-targets:open',
-    ]);
-    expect(TestBed.inject(Router).url).toBe('/system/targets');
-  });
-
   it.each(['loading', 'error'])(
     'marks the page as loading, then as failed to load (%s)',
     async (picture) => {

@@ -33,8 +33,6 @@ describe('HostPlatformOrigins', () => {
   it("answers the nodes project's control service beside the qits domain, not under it", () => {
     const host = origins('browser');
     expect(host.api('nodes')).toBe('https://nodes.wohlben.eu');
-    // The top bar's nodes menu is qits-system's: another host.
-    expect(host.api('system')).toBe('https://system.qits.wohlben.eu');
   });
 
   it('answers nothing on the server', () => {

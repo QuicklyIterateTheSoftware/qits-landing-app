@@ -131,12 +131,6 @@ export const workspaceDaemonGoldenMasters = goldenMasters(
   'qits-workspace-daemon',
 );
 
-/**
- * qits-system's golden masters (epic qits-112), from its npm package (`@qits/system-golden-masters`),
- * published by qits-system-goservice.
- */
-export const systemGoldenMasters = goldenMasters('@qits/system-golden-masters', 'qits-system');
-
 /** qits-artifacts' golden masters (qits-1951: the docs store), from its npm package. */
 export const artifactsGoldenMasters = goldenMasters(
   '@qits/artifacts-goservice-golden-masters',
@@ -280,10 +274,6 @@ export const workspacesGoldenMaster = <T = any>(state: string, operationId: stri
 /** The body qits-workspace-daemon recorded for `operationId` in `state`, for a spec to `flush(...)`. */
 export const workspaceDaemonGoldenMaster = <T = any>(state: string, operationId: string): T =>
   workspaceDaemonGoldenMasters.body<T>(state, operationId);
-
-/** The body qits-system recorded for `operationId` in `state`, for a spec to `flush(...)`. */
-export const systemGoldenMaster = <T = any>(state: string, operationId: string): T =>
-  systemGoldenMasters.body<T>(state, operationId);
 
 /** The body qits-artifacts recorded for `operationId` in `state`, for a spec to `flush(...)`. */
 export const artifactsGoldenMaster = <T = any>(state: string, operationId: string): T =>

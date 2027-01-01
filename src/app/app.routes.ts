@@ -136,9 +136,7 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * `workspaces/…`) redirect. A work item's old agent
  * address, `work/detail/<qualified id>/agent[/<tab>]`, where the Workspace links on cards and on the
  * item's page still lead, is `WorkAgentLayout`: it finds the item's ACTIVE agent and goes to its
- * page on the same tab, or to the item. This app has no runners page of its own (epic qits-1481):
- * the execution targets a slot is placed on are qits-system's, listed on the System section's
- * Targets page (`system/targets`, qits-2351), which the Agents page's Targets link opens.
+ * page on the same tab, or to the item.
  *
  * The Network access page (epic qits-1977) is at `network-access` (`NetworkAccessPage`): the
  * platform's peers, nodes and private edge, and Add device, with no project open. qits-2361 moved
@@ -166,17 +164,15 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * `artifacts/…` address opens the front door.
  *
  * The System section (qits-2344) is reached from the root sidebar with no project open; `system`
- * redirects to `system/targets` by a relative `redirectTo`. Its swarm and terminal pages were
- * removed in qits-5352 (moved to the Nodes section under nodes-control).
- * `system/targets` (`SystemTargetsPage`, qits-2351) is qits-system's execution targets, each with
- * its slots, health and leases, and the writes that declare, edit, commission and delete them; an
- * entry point too, where the old `targets` hands off. `system/signing-keys`
+ * redirects to `system/signing-keys` by a relative `redirectTo`. Its swarm and terminal pages were
+ * removed in qits-5352 (moved to the Nodes section under nodes-control), and `system/targets` was
+ * removed with `qits-system` in qits-5346. `system/signing-keys`
  * (`SystemSigningKeysPage`, qits-4182) is qits-release's Android signing key: its fingerprint,
  * Generate while none exists, Export with a confirmation. `system/egress/secrets`
  * (`SystemEgressSecretsPage`, qits-5777) is qits-egress's declared secrets: live status, open
  * issue, prefilled token link, single-statement CLI command, and admin stored-secret probe, with
  * `#<SECRET>` highlighting its entry. Below the root sidebar's System, its pages are listed while
- * the section is open (Targets, Signing keys, Egress secrets).
+ * the section is open (Signing keys, Egress secrets, Backups).
  *
  * The Mirror section (qits-2357) is reached from the root sidebar with no project open; `mirror`
  * redirects by a relative `redirectTo` to its Caches page (qits-2479, below). `mirror/upstreams`
@@ -1092,22 +1088,12 @@ export const routes: Routes = [
       // Absolute: the server renderer resolves a relative target here to `/artifacts` (qits-2567).
       { path: 'artifacts/**', redirectTo: '/' },
       {
-        // The System section: execution targets, signing keys and egress secrets, bound to no
-        // project. `/system` opens Targets (qits-5352 removed the generic swarm and terminal pages).
+        // The System section: signing keys, egress secrets and backups, bound to no
+        // project. `/system` opens Signing keys (qits-5352 removed the generic swarm and terminal
+        // pages; qits-5346 removed Targets with qits-system).
         path: 'system',
         children: [
-          { path: '', pathMatch: 'full', redirectTo: 'targets' },
-          {
-            path: 'targets',
-            // An entry point (qits-2049, qits-2351): qits-system-frontend's old `targets` hands off
-            // here with a full-document load, and its bookmarks follow; Targets below the sidebar's
-            // System and the Agents page's Targets link lead here too.
-            data: { qitsEntry: true },
-            loadComponent: () =>
-              import('./routes/system/targets/system-targets.page').then(
-                (m) => m.SystemTargetsPage,
-              ),
-          },
+          { path: '', pathMatch: 'full', redirectTo: 'signing-keys' },
           {
             path: 'signing-keys',
             // The platform's Android signing key (qits-4182): its fingerprint, generated once,

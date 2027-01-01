@@ -13,7 +13,6 @@ import {
   outcomes,
   QitsEntity,
   QitsEntityList,
-  QitsExit,
   QitsField,
   qitsResource,
   sourceMark,
@@ -41,9 +40,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * (`workspaces/<slot id>`, the declared exit `open-agents-slot` `slot`, epic qits-2000) —
  * with its project, container state, placement and how many ACTIVE agents it hosts. An ad-hoc agent
  * and its workspace (qits-4758) are marked with who leads them and on which machine
- * (`app-adhoc-lead`). Beside that heading, Targets opens the System section's Targets page
- * (`system/targets`, the declared exit `open-system-targets` `open`, qits-2351), where the execution
- * targets slots are placed on are managed.
+ * (`app-adhoc-lead`).
  *
  * The agents are the app's one read of them (`ActiveAgents`, which the agents menu shows too), the
  * slots the page's own `qitsResource` (`ACTIVE_SLOTS`, qits-2143). In the browser only: the server
@@ -73,7 +70,6 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
     PageLayoutComponent,
     QitsEntity,
     QitsEntityList,
-    QitsExit,
     QitsField,
     Spinner,
     WorkspaceRef,
@@ -113,10 +109,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
           </section>
 
           <section class="flex flex-col gap-3" aria-labelledby="active-workspaces">
-            <div class="flex flex-wrap items-baseline gap-3">
-              <h2 id="active-workspaces" class="m-0 text-base font-semibold text-fg">Workspaces</h2>
-              <a class="text-sm text-accent" [qitsExit]="targets.open">Targets</a>
-            </div>
+            <h2 id="active-workspaces" class="m-0 text-base font-semibold text-fg">Workspaces</h2>
             <ui-spinner [state]="state()" class="min-h-16">
               <p
                 class="m-0 text-sm text-fg-muted"
@@ -192,9 +185,6 @@ export class AgentsPage {
   protected readonly opening = outcomes('open-agents-slot', {
     slot: exit('workspaces/:slotId'),
   });
-
-  /** The Targets page, where the slots' execution targets are managed (qits-2351). */
-  protected readonly targets = outcomes('open-system-targets', { open: exit('system/targets') });
 
   /** The ACTIVE agents, with their waits and attention. */
   protected readonly agents = this.active.agents;

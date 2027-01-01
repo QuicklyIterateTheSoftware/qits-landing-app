@@ -8,7 +8,6 @@ import { client as githostClient } from '../../../api/githost/client.gen';
 import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { client as releaseClient } from '../../../api/release/client.gen';
-import { client as systemClient } from '../../../api/system/client.gen';
 import {
   DomainEvents,
   EVENT_SOURCE,
@@ -79,7 +78,6 @@ describe('ReleaseRequestView', () => {
         provideHeyApiClient(projectsClient),
         provideHeyApiClient(githostClient),
         provideHeyApiClient(releaseClient),
-        provideHeyApiClient(systemClient),
         streams.provider,
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
         {

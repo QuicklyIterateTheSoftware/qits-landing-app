@@ -185,7 +185,6 @@ describe('ShellLayout (screenshots)', () => {
         provideRouter([
           { path: '', component: TestPage },
           { path: 'system', component: TestPage },
-          { path: 'system/targets', component: TestPage },
           { path: 'system/signing-keys', component: TestPage },
           { path: 'system/egress/secrets', component: TestPage },
           { path: 'system/backups', component: TestPage },
@@ -1469,7 +1468,7 @@ describe('ShellLayout (screenshots)', () => {
         '/agents',
         '/desk',
         '/events',
-        '/system/targets',
+        '/system/signing-keys',
         '/nodes',
         '/public',
       ]) {
@@ -1800,7 +1799,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('open-sidebar-projects open: the sidebar’s Projects opens the project picker, marked current there', async () => {
     await page.viewport(1280, 800);
-    const { fixture } = await render('/system/targets');
+    const { fixture } = await render('/system/signing-keys');
     const entry = page
       .getByRole('navigation', { name: 'qits' })
       .getByRole('link', { name: 'Projects', exact: true });
@@ -1953,7 +1952,7 @@ describe('ShellLayout (screenshots)', () => {
 
   it('lists the System section’s pages below System while it is open, and marks the current one', async () => {
     await page.viewport(1280, 800);
-    await render('/system/targets');
+    await render('/system/signing-keys');
     const navigation = page.getByRole('navigation', { name: 'qits' });
     const labels = navigation
       .getByRole('link')
@@ -1966,7 +1965,6 @@ describe('ShellLayout (screenshots)', () => {
       'Events',
       'Agents',
       'System',
-      'Targets',
       'Signing keys',
       'Egress secrets',
       'Backups',
@@ -1981,9 +1979,9 @@ describe('ShellLayout (screenshots)', () => {
       .element(navigation.getByRole('link', { name: 'System', exact: true }))
       .toHaveAttribute('aria-current', 'true');
     await expect
-      .element(navigation.getByRole('link', { name: 'Targets', exact: true }))
+      .element(navigation.getByRole('link', { name: 'Signing keys', exact: true }))
       .toHaveAttribute('aria-current', 'page');
-    for (const label of ['Signing keys', 'Egress secrets', 'Backups']) {
+    for (const label of ['Egress secrets', 'Backups']) {
       await expect
         .element(navigation.getByRole('link', { name: label, exact: true }))
         .not.toHaveAttribute('aria-current');
@@ -1996,15 +1994,9 @@ describe('ShellLayout (screenshots)', () => {
   /** The System section's pages below System in the sidebar, each from another. */
   const SYSTEM_PAGES = [
     {
-      label: 'Targets',
-      path: '/system/targets',
-      from: '/system/signing-keys',
-      outcome: 'targets',
-    },
-    {
       label: 'Signing keys',
       path: '/system/signing-keys',
-      from: '/system/targets',
+      from: '/system/backups',
       outcome: 'signingKeys',
     },
     {
@@ -2016,7 +2008,7 @@ describe('ShellLayout (screenshots)', () => {
     {
       label: 'Backups',
       path: '/system/backups',
-      from: '/system/targets',
+      from: '/system/signing-keys',
       outcome: 'backups',
     },
   ] as const;
@@ -2278,7 +2270,6 @@ describe('ShellLayout (screenshots)', () => {
    */
   const ROOT_LAYER = [
     { url: '/projects', marked: 'Projects', current: 'page' },
-    { url: '/system/targets', marked: 'Targets', current: 'location' },
     { url: '/system/signing-keys', marked: 'Signing keys', current: 'location' },
     { url: '/system/egress/secrets', marked: 'Egress secrets', current: 'location' },
     { url: '/system/backups', marked: 'Backups', current: 'location' },

@@ -112,7 +112,6 @@ export type GlobalPath =
   | 'projects'
   | 'events'
   | 'system'
-  | 'system/targets'
   | 'system/signing-keys'
   | 'system/egress/secrets'
   | 'system/backups'
@@ -911,10 +910,9 @@ export class ShellLayout {
 
   /**
    * The System section's pages below the sidebar's System, one exit per page, listed while the
-   * section is open: Targets (qits-2351), Signing keys (qits-4182) and Egress secrets (qits-5777).
+   * section is open: Signing keys (qits-4182), Egress secrets (qits-5777) and Backups (qits-6000).
    */
   private readonly systemPages = outcomes('open-sidebar-system-page', {
-    targets: exit('system/targets'),
     signingKeys: exit('system/signing-keys'),
     egressSecrets: exit('system/egress/secrets'),
     backups: exit('system/backups'),
@@ -1117,7 +1115,6 @@ export class ShellLayout {
         label: 'System',
         exit: this.system.open,
         children: [
-          { label: 'Targets', exit: system.targets, path: system.targets.url() },
           {
             label: 'Signing keys',
             exit: system.signingKeys,

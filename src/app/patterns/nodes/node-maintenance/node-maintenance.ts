@@ -33,7 +33,7 @@ import {
   NODE_MAINTENANCE_PUT,
 } from '$core/nodes/nodes.operations';
 import { loadState } from '$core/resources/load-state';
-import { browserZone, scheduleDays, scheduleWindow } from '$core/system/target-maintenance';
+import { browserZone, scheduleDays, scheduleWindow } from '$core/time/schedule';
 import { MaintenanceForm } from '$patterns/nodes/maintenance-form/maintenance-form';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';

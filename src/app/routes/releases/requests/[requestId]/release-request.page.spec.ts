@@ -14,7 +14,6 @@ import type {
   OverrideReleaseRequestUpstreamResponse,
   ReleaseRequestDto,
 } from '../../../../api/release/types.gen';
-import { client as systemClient } from '../../../../api/system/client.gen';
 import {
   DomainEvents,
   EVENT_SOURCE,
@@ -117,7 +116,6 @@ describe('ReleaseRequestPage', () => {
         provideHeyApiClient(projectsClient),
         provideHeyApiClient(githostClient),
         provideHeyApiClient(releaseClient),
-        provideHeyApiClient(systemClient),
         provideHeyApiClient(workspacesClient),
         // The page's resources (qits-2146) follow the one stream through their `refreshOn`.
         { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },

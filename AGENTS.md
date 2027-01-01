@@ -893,7 +893,7 @@ by default. A window that stops them is confirmed only below the list `running`,
 While a container of qits-workspaces runs there (a workspace or the desk, `holdsWorkspace`), and for a window
 that starts later, the question says that workspaces and agents pause and go on by themselves (qits-5833), and
 that commands running in them are lost (`data-pause`). The live stream tells of all of it, also a window that starts or ends by
-the clock, so nothing polls. The days and times of the form are still `core/system/target-maintenance.ts`'s,
+the clock, so nothing polls. The days and times of the form are shared in `core/time/schedule.ts`,
 the windows of targets: whoever removes those (qits-5346) moves these helpers.
 
 Containers and orphans (qits-5341, nodes-control's contract §14). A node's page says what its machine can
@@ -1144,104 +1144,8 @@ specs join a derived answer (`src/testing/package-page-statuses.ts`, the recorde
 store's versions). A provider state recording the versions of a stored artifact
 (`eu.wohlben.qits:contract-maven` 2100.1.0/2100.2.0) would let the pages' screenshots show them.
 
-The System section (qits-2344) is `system/targets`, `system/signing-keys` and `system/egress/secrets`, which
-no project joins; `system` redirects to Targets. Its pages of a swarm and its terminals are gone (qits-5352):
-the Nodes pages show both from nodes-control.
-
-`system/targets` (`SystemTargetsPage`, qits-2351, replacing qits-system-frontend's `targets`, an
-entry point too) is qits-system's execution targets. One read, `TARGET_ROWS` (`listTargets` with
-its own consumes, `LIST_TARGET_ROWS`; never `credentialVolume` or `engineId`), one card per target
-in the server's order (`li[app-target-card]`, `patterns/system/target-card/`, the row as its
-input): name, description and hostname; Connected / Disconnected, since when or last seen
-(`formatRelativeTime`), the runner's version; a Quarantined chip with its reason and time and
-Greenlight, only while quarantined; slots used of the total, and per type used, reserved and
-maximum (`—`: no ceiling; `core/system/target-rows.ts`); the last health check and
-Run health check, Details reading `TARGET_HEALTH` (`getTargetHealth`, its body typed `unknown`,
-read by `target-health.ts`; a 204 is "No health check has settled yet.") on opening; the node's
-memory, only while reported; whether it keeps a git mirror on its node (`gitMirror`, qits-3019:
-`Git mirror: on` / `off`, `gitMirrorLine`) and Reset cache… (qits-3248, offered whether it is on or
-off: asked first, saying the next clone starts from scratch, then `TARGET_MIRROR_RESET` with
-`{"mirror":"git"}`); whether that mirror caches artifacts (`artifactsMirror`, qits-3004:
-`Artifacts mirror: on` / `off`, `artifactsMirrorLine`) and Reset artifacts cache… beside Reset
-cache… (offered whether it is on or off: asked first, saying the node's artifacts cache is deleted
-and the next builds there fetch everything again, then `TARGET_MIRROR_RESET` with
-`{"mirror":"artifacts"}`); whether that mirror caches container images (`imageMirror`, qits-3005:
-`Image mirror: on` / `off`, `imageMirrorLine`) and Reset image cache… beside the other two (offered
-whether it is on or off: asked first, saying the next build on this target pulls its base images
-from the platform again, then `TARGET_MIRROR_RESET` with `{"mirror":"images"}`); Leases reading
-`TARGET_LEASES` (`listLeases?targetId=`, `core/system/leases.operations.ts`) on opening ("This
-target holds no leases." when none; a RELEASE lease is not listed, qits-6002, `slotLeases` in
-`core/system/target-leases.ts`; the lease with `role` `PREPARER` is a block above them, `app-target-preparer`, qits-4253: qits-release's
-`RELEASE_PREPARERS`, `getReleasePreparers`, cut to the target by its name, read when Leases open and again
-every 5 s while it is on a visible page (`PREPARERS_EVERY_MS`, qits-5566); state, memory, the steps that run or
-wait there and the last that ended, in the words of `core/release/preparers.ts`; one that holds
-memory without a step is never called idle, as an image push runs there unlisted; a 503 says so and
-leaves the leases; a preparer whose target is gone has no card and is shown nowhere; on a phone
-the leases table scrolls sideways in its own box, qits-4374); Edit (description, reservations, slots
-ceiling, node memory reserve, the Git mirror checkbox, `{"gitMirror": true|false}`, the Artifacts mirror checkbox,
-`{"artifactsMirror": true|false}`, and the Image mirror checkbox, `{"imageMirror": true|false}`,
-in the same PATCH; Save sends only what changed, `targetPatch`), Rotate registration
-token (an optional slots total 0..1024, then the new one-time install line), and Delete, asked on
-the first press and sent on the second, never queued (`online-only`), a `TARGET_BUSY` refusal
-opening its leases. Maintenance (qits-3705, `app-target-maintenance`,
-`patterns/system/target-maintenance/`, `core/system/target-maintenance.ts`): an In maintenance chip
-in the card's header while a window holds the target (`[].maintenance`, read whole), the headline
-(`In maintenance until 18:00Z (kernel upgrade)`, or `until cleared`), the window's kind, who started
-it and when, and whether leases drain or were ended; an ad hoc window still to start
-(`[].maintenanceWindow`, read whole) said as such; Start maintenance… (no ad hoc window held: Until,
-optional, in the browser's time; Reason; End running leases, unticked DRAIN) sending
-`TARGET_MAINTENANCE_SET` (`setTargetMaintenance`), End maintenance (an ad hoc window held)
-`TARGET_MAINTENANCE_CLEAR` (`clearTargetMaintenance`), and Schedules, read on opening
-(`TARGET_MAINTENANCE_SCHEDULES`, `listTargetMaintenanceSchedules`: days, start–end and zone, next
-start, reason, who added it), each with Remove (`removeTargetMaintenanceSchedule`), and Add schedule…
-(days, none for every day; start and end HH:mm; zone, the browser's to begin with; reason;
-`addTargetMaintenanceSchedule`). Nothing is hidden by role; a 403 says it needs an admin role. Below
-the cards, Declare a target (`patterns/system/declare-target/`: name,
-description, reservations, an optional slots total; on 201 the one-time install line once, with
-Copy, and the note that the token works once, for 24 hours, and is lost when the page is left, that rotating
-gives a new one, and that the node has to reach the private network first, as a node whose use of the shared
-network is on when it is outside, qits-5481), and View install script (`TARGET_INSTALL_SCRIPT`, read on opening into a
-`<pre>`). Every write is an outcome of its own (`declare-target`, `edit-target`, `rotate-target-token`,
-`greenlight-target`, `ask-delete-target`, `delete-target`, `request-target-health-check`),
-and a refusal stays on the card in the page's words
-(`core/system/target-refusals.ts`: `TARGET_NAME_TAKEN`, `RESERVATIONS_EXCEED_TOTAL`,
-`MAXIMUM_BELOW_RESERVATION`, `TARGET_BUSY`, `TARGET_UNAVAILABLE`,
-a 403's admin role, a 503's commissioning).
-`[]` is "No targets are declared yet." with the form still shown; a 403 names the read roles; any
-other failure says the targets could not be read, with Retry. Staleness: the list's `refreshOn`,
-`TARGET_EVENTS`, `TargetDeleted`, `TargetOomKilled`, `TargetMaintenanceStarted` and
-`TargetMaintenanceEnded` → the whole list, debounced 1 s; what the
-leases move is told by no event (qits-5566), so the list and an open Leases
-are read again every 5 s while the tab is shown (`pollRead`, `TARGETS_POLL_MS`). A
-created, patched or greenlit target, a rotated token and a health check's result publish no event:
-the page reads the list again after each of its own writes, and Refresh covers a change made
-elsewhere (the CLI, another person). The pact (`targets.operations.pact.spec.ts`;
-`leases.operations.pact.spec.ts` for the leases) reads the list in "a
-connected target with leases", "a declared target", "a quarantined target" and, empty, "no target";
-declaring and the install script (status and media type: the recording holds the script as a JSON
-string, so no screenshot shows it) in "no target"; patch, delete (204) and health in "a declared
-target", the git mirror switched on in "a target without a node mirror" and off in "a target
-keeping a node mirror" (no recording lists a target keeping one, so the browser spec shows only the
-switch turned on), the git mirror cache reset (202) in both of those, the artifacts mirror switched
-on in "a target without an artifacts mirror" and off in "a target keeping an artifacts mirror" and
-its cache reset (202, `reset-target-artifacts`) in both, `[].artifactsMirror` bound only where the
-list's recording holds it (those interactions skip themselves until the `@qits/system-golden-masters`
-pin records qits-3004's states), with the two checks' 409 TARGET_UNAVAILABLE as refusal rows, and their 202s in "a connected
-target"; no pinned state lists a RELEASE lease by `targetId`, so that none is shown is the plain
-spec's (`target-card.spec.ts`); greenlight in "a quarantined target"; a rotation in "a registered runner"; a sign-in
-started in "a connected target", and followed, given its code and cancelled in "a connected target
-with a claude sign-in awaiting its code"; a target's leases, `listLeases` with `targetId` as a
-query, in "a connected target with leases" (recorded as the index's `query` from
-`@qits/system-golden-masters` 2026.1121.45745 on; the earlier recording wrote it into `path`, which
-no request matches, so the row waits for one with no `?` in it). Maintenance
-(`target-maintenance.operations.pact.spec.ts`): a target in maintenance listed in "a target with a
-maintenance schedule" (`[].maintenance` and `[].maintenanceWindow` bound in every list), Start
-maintenance in "a connected target", End maintenance, Add schedule and an empty Schedules list in "a
-target in maintenance", the Schedules and Remove (204) in "a target with a maintenance schedule". The
-recordings are qits-system-goservice's (`@qits/system-goservice-golden-masters`, which replaced the
-retired Java service's `@qits/system-golden-masters` with the same states and more); the pact keeps
-the provider name `qits-system-service`, as the CLI's does, until both move. The provider states are
-named once, in `src/testing/system-states.ts`.
+The System section (qits-2344) is `system/signing-keys`, `system/egress/secrets` and `system/backups`, which
+no project joins; `system` redirects to Signing keys (qits-5346 removed `system/targets`, `api/system`, `core/system`, `patterns/system/{declare-target,target-card,target-maintenance,target-preparer}`, and the `qits-system-goservice` pact with the retirement of `qits-system`; qits-5352 removed the generic swarm and terminal pages in favour of the Nodes pages).
 `system/signing-keys` (`SystemSigningKeysPage`, qits-4182) is the platform's Android signing key,
 which qits-release keeps sealed and signs every release APK with (qits-4180). One read, `SIGNING_KEY`
 (`getSigningKey`, `core/release/signing-key.operations.ts`, its consumes in
@@ -2484,7 +2388,6 @@ file in a folder of that provider's, and published as a jar the provider verifie
 | qits-githost-goservice       | `core/loc/loc.operations*.ts`, `core/githost/raw-images.operations*.ts`, `core/code/code.operations*.ts` | `pacts/qits-landing-app_qits-githost-goservice.json`       | `@qits/githost-golden-masters`            |
 | qits-workspaces-goservice    | `core/workspaces/{workspaces,agents,agent-prompt,agent-actions,container-actions}.store*.ts`             | `pacts/qits-landing-app_qits-workspaces-goservice.json`    | `@qits/workspaces-golden-masters`         |
 | qits-workspace-daemon        | `core/workspaces/{agent-chat,agent-files,agent-sign-in,agent-plugins}.store*.ts`                         | `pacts/qits-landing-app_qits-workspace-daemon.json`        | `@qits/workspace-daemon-golden-masters`   |
-| qits-system-goservice        | `core/system/{targets,target-maintenance,leases}.operations*.ts`                                         | `pacts/qits-landing-app_qits-system-goservice.json`        | `@qits/system-golden-masters`             |
 | qits-artifacts-goservice     | `core/ui-builder/docs.operations*.ts`, `core/artifacts/artifacts.operations*.ts`                         | `pacts/qits-landing-app_qits-artifacts-goservice.json`     | `@qits/artifacts-golden-masters`          |
 | qits-network-access-service  | `core/network-access/peers.operations*.ts`                                                               | `pacts/qits-landing-app_qits-network-access-service.json`  | `@qits/network-access-golden-masters`     |
 | qits-observability-goservice | `core/observability/observability.operations*.ts`                                                        | `pacts/qits-landing-app_qits-observability-goservice.json` | `@qits/observability-golden-masters`      |

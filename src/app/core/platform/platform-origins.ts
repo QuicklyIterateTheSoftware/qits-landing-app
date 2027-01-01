@@ -13,7 +13,6 @@ export type PlatformApp =
   | 'deployments'
   | 'egress'
   | 'artifacts'
-  | 'system'
   | 'observability'
   | 'orchestrator'
   | 'toggles'
@@ -35,7 +34,6 @@ export const HOST_LABELS: Readonly<Record<PlatformApp, string>> = {
   deployments: 'deployments',
   egress: 'egress',
   artifacts: 'registry',
-  system: 'system',
   observability: 'observability',
   orchestrator: 'orchestrator',
   toggles: 'toggles',

@@ -50,7 +50,6 @@ import { client as projectsClient } from '../../app/api/projects/client.gen';
 import { client as releaseClient } from '../../app/api/release/client.gen';
 import { client as togglesClient } from '../../app/api/toggles/client.gen';
 import { provideHeyApiClient } from '../../app/api/projects/client/client.gen';
-import { client as systemClient } from '../../app/api/system/client.gen';
 import { client as workspaceDaemonClient } from '../../app/api/workspace-daemon/client.gen';
 import { client as workspacesClient } from '../../app/api/workspaces/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
@@ -123,7 +122,6 @@ export function provideAppRoute(): (Provider | EnvironmentProviders)[] {
     provideHeyApiClient(maintenanceClient),
     provideHeyApiClient(workspacesClient),
     provideHeyApiClient(workspaceDaemonClient),
-    provideHeyApiClient(systemClient),
     provideHeyApiClient(artifactsClient),
     provideHeyApiClient(observabilityClient),
     provideHeyApiClient(deploymentsClient),

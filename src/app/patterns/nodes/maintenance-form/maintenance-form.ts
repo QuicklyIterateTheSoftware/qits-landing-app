@@ -17,13 +17,7 @@ import {
   windowProblem,
 } from '$core/nodes/node-maintenance';
 import type { MaintainedContainer } from '$core/nodes/nodes.consumes';
-import {
-  browserZone,
-  scheduleValid,
-  shortDay,
-  WEEK_DAYS,
-  type WeekDay,
-} from '$core/system/target-maintenance';
+import { browserZone, scheduleValid, shortDay, WEEK_DAYS, type WeekDay } from '$core/time/schedule';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 

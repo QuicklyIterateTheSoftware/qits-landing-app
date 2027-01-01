@@ -27,7 +27,6 @@ import { client as observabilityClient } from './api/observability/client.gen';
 import { client as orchestratorClient } from './api/orchestrator/client.gen';
 import { client as projectsClient } from './api/projects/client.gen';
 import { client as releaseClient } from './api/release/client.gen';
-import { client as systemClient } from './api/system/client.gen';
 import { client as togglesClient } from './api/toggles/client.gen';
 import { client as workspacesClient } from './api/workspaces/client.gen';
 import { client as workspaceDaemonClient } from './api/workspace-daemon/client.gen';
@@ -56,7 +55,6 @@ const CLIENTS = [
   [eventsClient, 'events'],
   [maintenanceClient, 'maintenance'],
   [workspacesClient, 'workspaces'],
-  [systemClient, 'system'],
   [artifactsClient, 'artifacts'],
   [observabilityClient, 'observability'],
   [deploymentsClient, 'deployments'],
@@ -120,7 +118,6 @@ export const appConfig: ApplicationConfig = {
     provideHeyApiClient(maintenanceClient),
     provideHeyApiClient(workspacesClient),
     provideHeyApiClient(workspaceDaemonClient),
-    provideHeyApiClient(systemClient),
     provideHeyApiClient(artifactsClient),
     provideHeyApiClient(observabilityClient),
     provideHeyApiClient(deploymentsClient),

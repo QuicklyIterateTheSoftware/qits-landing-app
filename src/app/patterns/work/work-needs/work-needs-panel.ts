@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { instantOf } from '$core/system/target-maintenance';
+import { instantOf } from '$core/time/schedule';
 import {
   isImpossible,
   NEED_KINDS,

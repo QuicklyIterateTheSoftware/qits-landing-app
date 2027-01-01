@@ -22,7 +22,6 @@ const services = [
   // The agent daemon (qits-4214, qits-4783): its paths are the full container-proxy paths, so a call
   // names qits-workspaces' origin as its `baseUrl`.
   'qits-workspaces/qits-workspace-godaemon',
-  'qits-system/qits-system-goservice',
   // The docs store (qits-1951): the UI builder reads a frontend's frozen routes, `@routes/<app>`.
   'qits-artifacts/qits-artifacts-goservice',
   // The Observability section (qits-2313): the telemetry buffer's sources and logs.

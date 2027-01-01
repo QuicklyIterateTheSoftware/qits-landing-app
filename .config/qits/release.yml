@@ -62,7 +62,6 @@ contracts:
     qits-maintenance-service: { packages: [maven] }
     qits-workspaces-goservice: { packages: [maven] }
     qits-workspace-daemon: { packages: [maven] }
-    qits-system-goservice: { packages: [maven] }
     qits-artifacts-goservice: { packages: [maven] }
     qits-observability-goservice: { packages: [maven] }
     qits-deployments-goservice: { packages: [maven] }
@@ -188,29 +187,10 @@ contracts:
         createReleaseRequest: "qits release-request create (qits-3381); qits-landing-app has no page for opening a release request yet"
         editReleaseRequestThreadComment: "qits release-request comments update (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
         getBranchDeliveries: "qits wait branch (qits-3381); qits-landing-app has no page for branch deliveries yet"
+        getReleasePreparers: "qits release-request preparers; removed with the retired Targets page (qits-5346)"
         listReleaseRequestThreads: "qits release-request comments (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
         setReleaseRequestThreadResolved: "qits release-request comments resolve, qits release-request comments unresolve (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
         startReleaseRequestThread: "qits release-request comments create (qits-3639, qits-3669); qits-landing-app has no page for review threads yet"
-      qits-system-goservice:
-        endLease: "qits targets leases end; qits-landing-app has no page for it yet"
-        execInTargetContainer: "qits targets docker exec; qits-landing-app has no page for it yet"
-        gcTargetBuildCache: "qits targets docker gc build-cache (qits-3745); qits-landing-app has no page for it yet"
-        gcTargetImages: "qits targets docker gc images (qits-3745); qits-landing-app has no page for it yet"
-        getLease: "qits targets leases show; qits-landing-app has no page for it yet"
-        getTarget: "qits targets show, qits targets sign-in; qits-landing-app has no page for it yet"
-        inspectTargetContainer: "qits targets docker inspect; qits-landing-app has no page for it yet"
-        inspectTargetVolume: "qits targets docker volume; qits-landing-app has no page for it yet"
-        leaseLogs: "qits targets docker logs --lease; qits-landing-app has no page for it yet"
-        listTargetContainers: "qits targets docker ps; qits-landing-app has no page for it yet"
-        listTargetVolumes: "qits targets docker volumes; qits-landing-app has no page for it yet"
-        listWorkVolumes: "qits targets work-volumes list; qits-landing-app has no page for it yet"
-        purgeWorkVolumeAsOperator: "qits targets work-volumes purge; qits-landing-app has no page for it yet"
-        removeTargetContainer: "qits targets docker rm; qits-landing-app has no page for it yet"
-        stopTargetContainer: "qits targets docker stop; qits-landing-app has no page for it yet"
-        targetAudit: "qits targets docker audit; qits-landing-app has no page for it yet"
-        targetContainerLogs: "qits targets docker logs; qits-landing-app has no page for it yet"
-        targetDiskUsage: "qits targets docker df; qits-landing-app has no page for it yet"
-        targetVolumeSizes: "qits targets docker volumes --size; qits-landing-app has no page for it yet"
       qits-workspaces-goservice:
         cancelAgentWait: "qits wait cancel; qits-landing-app has no page for it yet"
         cancelProjectAgentWait: "qits wait cancel, as a project's long-running agent (qits-2520); qits-landing-app has no page for it yet"

@@ -26,7 +26,7 @@ const NEEDS = 'a ticket that needs another';
 
 /**
  * `AgentsPage` with no project open: the ACTIVE agents of all projects, then the slots of all
- * projects under "Workspaces" (qits-workspaces' recordings), with the Targets link and the data
+ * projects under "Workspaces" (qits-workspaces' recordings), and the data
  * marks (qits-2141); and both read again after the domain events of any project (qits-5418).
  */
 describe('AgentsPage', () => {
@@ -44,7 +44,7 @@ describe('AgentsPage', () => {
         provideHeyApiClient(projectsClient),
         provideHeyApiClient(releaseClient),
         provideHeyApiClient(workspacesClient),
-        provideTestPlatformOrigins({}, { system: 'https://system.qits.example' }),
+        provideTestPlatformOrigins(),
         {
           provide: DomainEvents,
           useValue: {
@@ -133,10 +133,6 @@ describe('AgentsPage', () => {
       trigger?.click();
       harness.fixture.detectChanges();
     }
-
-    // The System section's Targets page, in this app (qits-2351): the old cross-origin link 404ed.
-    expect(link('Targets')?.getAttribute('href')).toBe('/system/targets');
-    expect(link('Targets')?.getAttribute('data-qits-outcome')).toBe('open-system-targets:open');
 
     // The data marks (qits-2141): each list names its read.
     const sources = [...element.querySelectorAll('[data-qits-source]')].map((e) =>

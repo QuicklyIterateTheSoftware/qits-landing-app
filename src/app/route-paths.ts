@@ -103,7 +103,6 @@ export type RoutePath =
   | 'system/backups'
   | 'system/egress/secrets'
   | 'system/signing-keys'
-  | 'system/targets'
   | 'toggles'
   | 'toggles/:slug'
   | 'work'

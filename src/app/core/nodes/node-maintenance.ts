@@ -1,11 +1,11 @@
-import { instantOf, WEEK_DAYS, type WeekDay } from '$core/system/target-maintenance';
+import { instantOf, WEEK_DAYS, type WeekDay } from '$core/time/schedule';
 import { mib } from './node-allotments';
 import type { MaintainedContainer, NodeMaintenanceAnswer } from './nodes.consumes';
 
 /**
  * The maintenance windows of a node (qits-5349, nodes-control's contract §14.13) in words, and the
  * bodies its two forms send. Pure, so the plain specs read them without a component. The days and the
- * times of the forms are those of a target's windows (`core/system/target-maintenance.ts`).
+ * times of the forms are shared in `core/time/schedule.ts`.
  */
 
 /** What becomes of the containers that run when a window starts. */

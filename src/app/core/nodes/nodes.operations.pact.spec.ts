@@ -154,7 +154,6 @@ const NO_OUTSIDE = 'a service without a public address, asked by an admin for a 
 const UNKNOWN = 'no such target, asked by an admin';
 const WRONG = 'nodes, asked by an admin with wrong values';
 const GATEWAYS = 'as many gateways as there can be, asked by an admin';
-const AWAY = 'a target that is not known here while qits-system is away, asked by an admin';
 const NO_DIRECT = 'nodes without a direct connection, asked by an admin';
 const AGENT = 'nodes, asked by an agent of the platform';
 const RESOURCES = 'the resources of nodes, asked by an agent of the platform';
@@ -698,12 +697,6 @@ const CASES: readonly Case[] = [
     state: UNKNOWN,
     interaction: 'invite-node',
     refused: [404, 'unknown-node'],
-  },
-  {
-    op: JOIN_TOKEN_CREATE,
-    state: AWAY,
-    interaction: 'invite-node',
-    refused: [503, 'system-unavailable'],
   },
   { op: JOIN_TOKEN_CREATE, state: AGENT, interaction: 'invite-node', refused: [403, null] },
   {

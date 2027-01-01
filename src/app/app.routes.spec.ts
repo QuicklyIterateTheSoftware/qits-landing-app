@@ -54,7 +54,6 @@ import { IdpClientsPage } from './routes/idp/clients/idp-clients.page';
 import { IdpUsersPage } from './routes/idp/users/idp-users.page';
 import { IdpDevicesPage } from './routes/idp/devices/idp-devices.page';
 import { NodeTerminalPage } from './routes/nodes/-/terminals/[terminal]/node-terminal.page';
-import { SystemTargetsPage } from './routes/system/targets/system-targets.page';
 import { SystemSigningKeysPage } from './routes/system/signing-keys/system-signing-keys.page';
 import { SystemEgressSecretsPage } from './routes/system/egress/secrets/system-egress-secrets.page';
 import { SystemBackupsPage } from './routes/system/backups/system-backups.page';
@@ -491,14 +490,9 @@ describe('system routes (qits-2344)', () => {
   /** The routed components below the section's parent, which has none of its own. */
   const pages = async (url: string) => (await opened(url)).filter(Boolean);
 
-  it('redirects /system to system/targets (qits-5352)', async () => {
-    expect(await pages('/system')).toEqual([SystemTargetsPage]);
-    expect(TestBed.inject(Router).url).toBe('/system/targets');
-  });
-
-  it('opens the execution targets at system/targets (qits-2351)', async () => {
-    expect(await pages('/system/targets')).toEqual([SystemTargetsPage]);
-    expect(TestBed.inject(Router).url).toBe('/system/targets');
+  it('redirects /system to system/signing-keys (qits-5346)', async () => {
+    expect(await pages('/system')).toEqual([SystemSigningKeysPage]);
+    expect(TestBed.inject(Router).url).toBe('/system/signing-keys');
   });
 
   it('opens the signing keys at system/signing-keys (qits-4182)', async () => {
@@ -691,7 +685,6 @@ describe('entry points (qits-2049)', () => {
       'artifacts/repositories/:store/maven-packages/:coordinate',
       'artifacts/repositories/:store/docs/:site',
       'artifacts/repositories/:store/packages/:package',
-      'system/targets',
       'system/egress/secrets',
       'mirror/upstreams',
       'mirror/repositories',
