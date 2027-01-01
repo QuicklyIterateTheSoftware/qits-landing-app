@@ -3,7 +3,12 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
-import { AgentImageDialog, agentImagesRefusal, type AgentImageEntry } from './agent-image-dialog';
+import {
+  AgentImageDialog,
+  agentImagesRefusal,
+  type AgentImageEntry,
+  type AgentImagePitchEntry,
+} from './agent-image-dialog';
 
 const ORIGIN = 'https://workspaces.qits.example';
 const AGENT_ID = 'agent-42';
@@ -17,6 +22,43 @@ const IMAGE_NEW: AgentImageEntry = {
   width: 800,
   height: 120,
   path: `/var/tmp/qits-agent-images/${AGENT_ID}/0195a000-0000-7000-8000-000000000002.png`,
+};
+
+const PITCH_V1: AgentImagePitchEntry = {
+  version: 1,
+  note: 'PNG-only quick sketch',
+  hasHtml: false,
+  width: 800,
+  height: 120,
+  imageSize: 4096,
+  createdAt: '2026-12-31T19:06:00Z',
+  imagePath: `/var/tmp/qits-agent-images/${AGENT_ID}/0195a000-0000-7000-8000-000000000002.pitches/v1.png`,
+};
+
+const PITCH_V2: AgentImagePitchEntry = {
+  version: 2,
+  note: 'Aligned primary action button with rounded pill style',
+  hasHtml: true,
+  width: 800,
+  height: 140,
+  imageSize: 6144,
+  htmlBytes: 512,
+  createdAt: '2026-12-31T19:08:00Z',
+  imagePath: `/var/tmp/qits-agent-images/${AGENT_ID}/0195a000-0000-7000-8000-000000000002.pitches/v2.png`,
+  htmlPath: `/var/tmp/qits-agent-images/${AGENT_ID}/0195a000-0000-7000-8000-000000000002.pitches/v2.html`,
+};
+
+const IMAGE_WITH_PITCHES: AgentImageEntry = {
+  ...IMAGE_NEW,
+  hasHtml: true,
+  htmlPath: `/var/tmp/qits-agent-images/${AGENT_ID}/0195a000-0000-7000-8000-000000000002.html`,
+  cssWidth: 400,
+  cssHeight: 60,
+  backdropColor: '#ffffff',
+  colorScheme: 'light',
+  pitches: [PITCH_V1, PITCH_V2],
+  latestPitchVersion: 2,
+  latestPitchAt: PITCH_V2.createdAt,
 };
 
 const IMAGE_OLD: AgentImageEntry = {
@@ -316,5 +358,225 @@ describe('AgentImageDialog', () => {
     await settle();
     expect(createdUrls).toEqual([]);
     expect(revokedUrls).toEqual([]);
+  });
+
+  it('renders Original above Proposed pitch, steps versions via buttons and ArrowUp/ArrowDown/[/], toggles Sandboxed HTML with sandbox="", and revokes all object URLs (qits-6095)', async () => {
+    const fixture = TestBed.createComponent(Host);
+    await flush(fixture);
+    const element = fixture.nativeElement as HTMLElement;
+    const dialog = element.querySelector<HTMLDialogElement>('dialog')!;
+
+    http
+      .expectOne(`${ORIGIN}/workspaces/agent/${AGENT_ID}/images`)
+      .flush({ images: [IMAGE_WITH_PITCHES, IMAGE_OLD] });
+    await flush(fixture);
+
+    // Fetches both original PNG and latest pitch (v2) PNG.
+    const origReq = http.expectOne(
+      `${ORIGIN}/workspaces/agent/${AGENT_ID}/images/${IMAGE_WITH_PITCHES.id}`,
+    );
+    const pitchReqV2 = http.expectOne(
+      `${ORIGIN}/workspaces/agent/${AGENT_ID}/images/${IMAGE_WITH_PITCHES.id}/pitches/2/image`,
+    );
+    expect(pitchReqV2.request.responseType).toBe('blob');
+    origReq.flush(new Blob([new Uint8Array([137, 80, 78, 71])], { type: 'image/png' }));
+    pitchReqV2.flush(new Blob([new Uint8Array([137, 80, 78, 71, 2])], { type: 'image/png' }));
+    await flush(fixture);
+
+    const origSection = element.querySelector('.original-section');
+    const pitchSection = element.querySelector('.pitch-section');
+    expect(origSection).not.toBeNull();
+    expect(pitchSection).not.toBeNull();
+    // Original section precedes Proposed section in DOM order.
+    expect(
+      origSection!.compareDocumentPosition(pitchSection!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    expect(element.querySelector('.pitch-version')?.textContent?.trim()).toBe('v2/2');
+    expect(element.querySelector('.pitch-note')?.textContent?.trim()).toBe(PITCH_V2.note);
+    expect(element.querySelector<HTMLImageElement>('img.preview-image')?.getAttribute('src')).toBe(
+      'blob:agent-image-1',
+    );
+    expect(
+      element.querySelector<HTMLImageElement>('img.pitch-preview-image')?.getAttribute('src'),
+    ).toBe('blob:agent-image-2');
+    expect(element.querySelector<HTMLButtonElement>('button.prev-pitch')!.disabled).toBe(false);
+    expect(element.querySelector<HTMLButtonElement>('button.next-pitch')!.disabled).toBe(true);
+
+    // Both Image and Sandboxed HTML toggle buttons are shown when hasHtml is true.
+    const imgModeBtn = element.querySelector<HTMLButtonElement>('button.pitch-mode-image')!;
+    const htmlModeBtn = element.querySelector<HTMLButtonElement>('button.pitch-mode-html')!;
+    expect(imgModeBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(htmlModeBtn.getAttribute('aria-pressed')).toBe('false');
+
+    // Switch to Sandboxed HTML: revokes pitch PNG object URL and renders <iframe sandbox="" srcdoc>.
+    htmlModeBtn.click();
+    await flush(fixture);
+    expect(revokedUrls).toEqual(['blob:agent-image-2']);
+    const htmlReq = http.expectOne(
+      `${ORIGIN}/workspaces/agent/${AGENT_ID}/images/${IMAGE_WITH_PITCHES.id}/pitches/2/html`,
+    );
+    expect(htmlReq.request.responseType).toBe('text');
+    htmlReq.flush('<!doctype html><html><body><button>Proposed v2</button></body></html>');
+    await flush(fixture);
+
+    expect(htmlModeBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(imgModeBtn.getAttribute('aria-pressed')).toBe('false');
+    const iframe = element.querySelector<HTMLIFrameElement>('iframe.pitch-preview-frame');
+    expect(iframe).not.toBeNull();
+    expect(iframe!.getAttribute('sandbox')).toBe('');
+    expect(iframe!.getAttribute('srcdoc')).toContain('Proposed v2');
+    expect(element.querySelector('img.pitch-preview-image')).toBeNull();
+
+    // Step to v1 (PNG-only, hasHtml: false) via ArrowUp: hides HTML toggle and loads v1 PNG.
+    const upEvent = new KeyboardEvent('keydown', {
+      key: 'ArrowUp',
+      bubbles: true,
+      cancelable: true,
+    });
+    dialog.dispatchEvent(upEvent);
+    expect(upEvent.defaultPrevented).toBe(true);
+    await flush(fixture);
+
+    const pitchReqV1 = http.expectOne(
+      `${ORIGIN}/workspaces/agent/${AGENT_ID}/images/${IMAGE_WITH_PITCHES.id}/pitches/1/image`,
+    );
+    pitchReqV1.flush(new Blob([new Uint8Array([137, 80, 78, 71, 1])], { type: 'image/png' }));
+    await flush(fixture);
+
+    expect(element.querySelector('.pitch-version')?.textContent?.trim()).toBe('v1/2');
+    expect(element.querySelector('.pitch-note')?.textContent?.trim()).toBe(PITCH_V1.note);
+    expect(element.querySelector('button.pitch-mode-html')).toBeNull();
+    expect(element.querySelector('iframe.pitch-preview-frame')).toBeNull();
+    expect(
+      element.querySelector<HTMLImageElement>('img.pitch-preview-image')?.getAttribute('src'),
+    ).toBe('blob:agent-image-3');
+    expect(element.querySelector<HTMLButtonElement>('button.prev-pitch')!.disabled).toBe(true);
+    expect(element.querySelector<HTMLButtonElement>('button.next-pitch')!.disabled).toBe(false);
+
+    // Step back to v2 via `]` key: revokes v1 pitch URL and fetches v2 PNG.
+    dialog.dispatchEvent(
+      new KeyboardEvent('keydown', { key: ']', bubbles: true, cancelable: true }),
+    );
+    await flush(fixture);
+    expect(revokedUrls).toEqual(['blob:agent-image-2', 'blob:agent-image-3']);
+    http
+      .expectOne(
+        `${ORIGIN}/workspaces/agent/${AGENT_ID}/images/${IMAGE_WITH_PITCHES.id}/pitches/2/image`,
+      )
+      .flush(new Blob([new Uint8Array([137, 80, 78, 71, 2])], { type: 'image/png' }));
+    await flush(fixture);
+    expect(element.querySelector('.pitch-version')?.textContent?.trim()).toBe('v2/2');
+
+    // Step back to v1 via `[` key, then forward via ArrowDown.
+    dialog.dispatchEvent(
+      new KeyboardEvent('keydown', { key: '[', bubbles: true, cancelable: true }),
+    );
+    await flush(fixture);
+    expect(revokedUrls).toEqual(['blob:agent-image-2', 'blob:agent-image-3', 'blob:agent-image-4']);
+    http
+      .expectOne(
+        `${ORIGIN}/workspaces/agent/${AGENT_ID}/images/${IMAGE_WITH_PITCHES.id}/pitches/1/image`,
+      )
+      .flush(new Blob([new Uint8Array([137, 80, 78, 71, 1])], { type: 'image/png' }));
+    await flush(fixture);
+    expect(element.querySelector('.pitch-version')?.textContent?.trim()).toBe('v1/2');
+
+    dialog.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
+    );
+    await flush(fixture);
+    http
+      .expectOne(
+        `${ORIGIN}/workspaces/agent/${AGENT_ID}/images/${IMAGE_WITH_PITCHES.id}/pitches/2/image`,
+      )
+      .flush(new Blob([new Uint8Array([137, 80, 78, 71, 2])], { type: 'image/png' }));
+    await flush(fixture);
+    expect(element.querySelector('.pitch-version')?.textContent?.trim()).toBe('v2/2');
+
+    // ArrowRight to older unpitched image revokes BOTH original and pitch object URLs and shows single-image view.
+    dialog.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }),
+    );
+    await flush(fixture);
+    expect(revokedUrls).toContain('blob:agent-image-1');
+    expect(revokedUrls).toContain('blob:agent-image-6');
+    http
+      .expectOne(`${ORIGIN}/workspaces/agent/${AGENT_ID}/images/${IMAGE_OLD.id}`)
+      .flush(new Blob([new Uint8Array([255, 216, 255])], { type: 'image/jpeg' }));
+    await flush(fixture);
+
+    expect(element.querySelector('.pitch-section')).toBeNull();
+    expect(element.querySelector('.original-section')).toBeNull();
+    expect(element.querySelector<HTMLImageElement>('img.preview-image')?.getAttribute('src')).toBe(
+      'blob:agent-image-7',
+    );
+
+    // `r` refreshes list and revokes prior object URL.
+    const rEvent = new KeyboardEvent('keydown', { key: 'r', bubbles: true, cancelable: true });
+    dialog.dispatchEvent(rEvent);
+    expect(rEvent.defaultPrevented).toBe(true);
+    await flush(fixture);
+    expect(revokedUrls).toContain('blob:agent-image-7');
+    http
+      .expectOne(`${ORIGIN}/workspaces/agent/${AGENT_ID}/images`)
+      .flush({ images: [IMAGE_WITH_PITCHES] });
+    await flush(fixture);
+    http
+      .expectOne(`${ORIGIN}/workspaces/agent/${AGENT_ID}/images/${IMAGE_WITH_PITCHES.id}`)
+      .flush(new Blob([new Uint8Array([137, 80, 78, 71])], { type: 'image/png' }));
+    http
+      .expectOne(
+        `${ORIGIN}/workspaces/agent/${AGENT_ID}/images/${IMAGE_WITH_PITCHES.id}/pitches/2/image`,
+      )
+      .flush(new Blob([new Uint8Array([137, 80, 78, 71, 2])], { type: 'image/png' }));
+    await flush(fixture);
+
+    // Closing revokes BOTH active object URLs (original + pitch).
+    element.querySelector<HTMLButtonElement>('button.close-images')!.click();
+    await flush(fixture);
+    expect(revokedUrls).toContain('blob:agent-image-8');
+    expect(revokedUrls).toContain('blob:agent-image-9');
+    expect(revokedUrls.length).toBe(createdUrls.length);
+  });
+
+  it('shows pitch fetch errors without breaking the Original image and discards stale in-flight pitch blobs on destroy', async () => {
+    const fixture = TestBed.createComponent(Host);
+    await flush(fixture);
+    http
+      .expectOne(`${ORIGIN}/workspaces/agent/${AGENT_ID}/images`)
+      .flush({ images: [IMAGE_WITH_PITCHES] });
+    await flush(fixture);
+
+    http
+      .expectOne(`${ORIGIN}/workspaces/agent/${AGENT_ID}/images/${IMAGE_WITH_PITCHES.id}`)
+      .flush(new Blob([new Uint8Array([137, 80, 78, 71])], { type: 'image/png' }));
+    http
+      .expectOne(
+        `${ORIGIN}/workspaces/agent/${AGENT_ID}/images/${IMAGE_WITH_PITCHES.id}/pitches/2/image`,
+      )
+      .flush(new Blob(), { status: 500, statusText: 'Server Error' });
+    await flush(fixture);
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector<HTMLImageElement>('img.preview-image')?.getAttribute('src')).toBe(
+      'blob:agent-image-1',
+    );
+    expect(element.querySelector('.pitch-error')?.textContent?.trim()).toBe(
+      'Could not load images (500).',
+    );
+
+    // Step to v1, then destroy before v1 pitch blob resolves: original revoked, no leaked pitch URL.
+    element.querySelector<HTMLButtonElement>('button.prev-pitch')!.click();
+    await flush(fixture);
+    const pendingPitch = http.expectOne(
+      `${ORIGIN}/workspaces/agent/${AGENT_ID}/images/${IMAGE_WITH_PITCHES.id}/pitches/1/image`,
+    );
+    fixture.destroy();
+    pendingPitch.flush(new Blob([new Uint8Array([137, 80, 78, 71])], { type: 'image/png' }));
+    await settle();
+
+    expect(createdUrls).toEqual(['blob:agent-image-1']);
+    expect(revokedUrls).toEqual(['blob:agent-image-1']);
   });
 });

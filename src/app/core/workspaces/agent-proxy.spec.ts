@@ -1,6 +1,9 @@
 import {
   agentAudioSocketUrl,
   agentImageContentUrl,
+  agentImageHtmlUrl,
+  agentImagePitchHtmlUrl,
+  agentImagePitchImageUrl,
   agentImagesListUrl,
   agentImageUploadUrl,
   agentSocketUrl,
@@ -47,5 +50,29 @@ describe('agent-proxy', () => {
     expect(
       agentImageContentUrl('https://workspaces.qits.example', 'agent/1', '../bad name.png'),
     ).toBe('https://workspaces.qits.example/workspaces/agent/agent%2F1/images/..%2Fbad%20name.png');
+  });
+
+  it('formats capture HTML and pitch image/HTML URLs and escapes segments (qits-6095)', () => {
+    const id = '0195a000-0000-7000-8000-000000000001.png';
+    expect(agentImageHtmlUrl('https://workspaces.qits.example', 'agent-1', id)).toBe(
+      `https://workspaces.qits.example/workspaces/agent/agent-1/images/${id}/html`,
+    );
+    expect(agentImageHtmlUrl('https://workspaces.qits.example', 'agent/1', '../bad name.png')).toBe(
+      'https://workspaces.qits.example/workspaces/agent/agent%2F1/images/..%2Fbad%20name.png/html',
+    );
+    expect(agentImagePitchImageUrl('https://workspaces.qits.example', 'agent-1', id, 2)).toBe(
+      `https://workspaces.qits.example/workspaces/agent/agent-1/images/${id}/pitches/2/image`,
+    );
+    expect(
+      agentImagePitchImageUrl('https://workspaces.qits.example', 'agent/1', id, 'latest'),
+    ).toBe(
+      `https://workspaces.qits.example/workspaces/agent/agent%2F1/images/${id}/pitches/latest/image`,
+    );
+    expect(agentImagePitchHtmlUrl('https://workspaces.qits.example', 'agent-1', id, 3)).toBe(
+      `https://workspaces.qits.example/workspaces/agent/agent-1/images/${id}/pitches/3/html`,
+    );
+    expect(agentImagePitchHtmlUrl('https://workspaces.qits.example', 'agent-1', id, 'latest')).toBe(
+      `https://workspaces.qits.example/workspaces/agent/agent-1/images/${id}/pitches/latest/html`,
+    );
   });
 });

@@ -29,7 +29,12 @@ import { adhocAsleep } from './adhoc';
 import { activityLabel, agentTitle } from './agent-labels';
 import { projectOfAgent } from './agent-lists';
 import { AGENT_PROMPT } from './agent-prompt.operations';
-import { agentImageUploadUrl } from './agent-proxy';
+import {
+  agentImageHtmlUrl,
+  agentImageUploadUrl,
+  type AgentImageHtmlPut,
+  type AgentImageHtmlStored,
+} from './agent-proxy';
 import { agentImagePasteRefusal } from './agent-tui';
 import type { ListedAgent } from './agents.consumes';
 import { ACTIVE_AGENTS } from './agents.operations';
@@ -159,17 +164,34 @@ export function agentIdFromRouteUrl(url: string): string | null {
   return segment;
 }
 
-/** Formats the prompt sent to the chosen agent referencing the uploaded PNG path in its container. */
+/** Extracts the `<uuidv7>.(png|jpg)` basename from a container image path. */
+export function imageIdFromPath(path: string): string {
+  const segments = path.trim().split('/').filter(Boolean);
+  return segments.at(-1) ?? '';
+}
+
+/**
+ * Formats the prompt sent to the chosen agent referencing the uploaded PNG path in its container
+ * and, when capture HTML was also stored (qits-6095), the frozen HTML path and pitch CLI hint.
+ */
 export function formatElementSharePrompt(
   screenshot: Pick<QitsElementScreenshot, 'url' | 'tag' | 'width' | 'height'>,
   path: string,
   note: string,
+  htmlPath?: string,
 ): string {
   const pathname = pathnameOf(screenshot.url);
-  const base =
-    `UI element screenshot from ${pathname} ` +
-    `(${screenshot.tag}, ${screenshot.width}x${screenshot.height}px): ${path}\n` +
-    'Please inspect this image.';
+  const trimmedHtmlPath = htmlPath?.trim();
+  const imageId = imageIdFromPath(path);
+  const base = trimmedHtmlPath
+    ? `UI element screenshot from ${pathname} ` +
+      `(${screenshot.tag}, ${screenshot.width}x${screenshot.height}px): ${path}\n` +
+      `Frozen HTML snapshot: ${trimmedHtmlPath}\n` +
+      `Please inspect this image. To pitch a modified revision in F7, run: ` +
+      `qits agents images pitch --image ${imageId || path} --html <file> --note "..."`
+    : `UI element screenshot from ${pathname} ` +
+      `(${screenshot.tag}, ${screenshot.width}x${screenshot.height}px): ${path}\n` +
+      'Please inspect this image.';
   const trimmedNote = note.trim();
   return trimmedNote ? `${trimmedNote}\n\n${base}` : base;
 }
@@ -359,7 +381,34 @@ function createElementShareHandler(): QitsElementShareHandler {
         throw new Error('Could not paste image: the service returned no path.');
       }
 
-      const text = formatElementSharePrompt(screenshot, uploadedPath, note);
+      const imageId = imageIdFromPath(uploadedPath);
+      let uploadedHtmlPath: string | undefined;
+      if (screenshot.html?.trim() && imageId) {
+        const htmlBody: AgentImageHtmlPut = {
+          html: screenshot.html,
+          ...(screenshot.width > 0 ? { width: Math.round(screenshot.width) } : {}),
+          ...(screenshot.height > 0 ? { height: Math.round(screenshot.height) } : {}),
+          ...(screenshot.backdropColor?.trim()
+            ? { backdropColor: screenshot.backdropColor.trim() }
+            : {}),
+          ...(screenshot.colorScheme ? { colorScheme: screenshot.colorScheme } : {}),
+        };
+        try {
+          const stored = await firstValueFrom(
+            http.put<AgentImageHtmlStored>(
+              agentImageHtmlUrl(origins.api('workspaces'), targetId, imageId),
+              htmlBody,
+            ),
+          );
+          const candidate = typeof stored?.htmlPath === 'string' ? stored.htmlPath.trim() : '';
+          if (candidate) uploadedHtmlPath = candidate;
+        } catch {
+          // Best-effort enrichment (qits-6095): older workspace daemons return 404/405 for `/html`
+          // and oversized/rejected captures should still deliver the uploaded PNG cleanly.
+        }
+      }
+
+      const text = formatElementSharePrompt(screenshot, uploadedPath, note, uploadedHtmlPath);
       const { data, error, response } = await AGENT_PROMPT.fetch(promptParams(targetId, text));
       if (error !== undefined || !data) {
         const refusal = refusalOf(error, response);

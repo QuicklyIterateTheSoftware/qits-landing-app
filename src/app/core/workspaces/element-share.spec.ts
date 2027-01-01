@@ -25,6 +25,7 @@ import {
   ELEMENT_SHARE_TARGET_KEY,
   formatAgentShareDetail,
   formatElementSharePrompt,
+  imageIdFromPath,
   isShareableAgent,
   NATIVE_VOICE_AGENT_EVENT,
   NATIVE_VOICE_AGENT_WINDOW_KEY,
@@ -122,7 +123,16 @@ describe('element-share pure helpers', () => {
     expect(agentIdFromRouteUrl('/projects/qits')).toBeNull();
   });
 
-  it('formats prompts with and without a user note', () => {
+  it('extracts imageId basename from uploaded container paths (qits-6095)', () => {
+    expect(
+      imageIdFromPath('/var/tmp/qits-agent-images/a1/0195a000-0000-7000-8000-000000000001.png'),
+    ).toBe('0195a000-0000-7000-8000-000000000001.png');
+    expect(imageIdFromPath('  /var/tmp/qits-agent-images/a1/shot.png/  ')).toBe('shot.png');
+    expect(imageIdFromPath('shot.jpg')).toBe('shot.jpg');
+    expect(imageIdFromPath('   ')).toBe('');
+  });
+
+  it('formats prompts with and without a user note or frozen HTML path', () => {
     const shot = makeScreenshot();
     expect(formatElementSharePrompt(shot, '/var/tmp/qits-agent-images/a1/1.png', '')).toBe(
       'UI element screenshot from /projects/qits/work (button, 320x180px): /var/tmp/qits-agent-images/a1/1.png\n' +
@@ -133,6 +143,23 @@ describe('element-share pure helpers', () => {
     ).toBe(
       'Fix this padding\n\n' +
         'UI element screenshot from /projects/qits/work (button, 320x180px): /var/tmp/qits-agent-images/a1/1.png\n' +
+        'Please inspect this image.',
+    );
+    expect(
+      formatElementSharePrompt(
+        shot,
+        '/var/tmp/qits-agent-images/a1/0195a000-0000-7000-8000-000000000001.png',
+        'Try a pill button',
+        '/var/tmp/qits-agent-images/a1/0195a000-0000-7000-8000-000000000001.html',
+      ),
+    ).toBe(
+      'Try a pill button\n\n' +
+        'UI element screenshot from /projects/qits/work (button, 320x180px): /var/tmp/qits-agent-images/a1/0195a000-0000-7000-8000-000000000001.png\n' +
+        'Frozen HTML snapshot: /var/tmp/qits-agent-images/a1/0195a000-0000-7000-8000-000000000001.html\n' +
+        'Please inspect this image. To pitch a modified revision in F7, run: qits agents images pitch --image 0195a000-0000-7000-8000-000000000001.png --html <file> --note "..."',
+    );
+    expect(formatElementSharePrompt(shot, '/var/tmp/qits-agent-images/a1/1.png', '', '   ')).toBe(
+      'UI element screenshot from /projects/qits/work (button, 320x180px): /var/tmp/qits-agent-images/a1/1.png\n' +
         'Please inspect this image.',
     );
   });
@@ -407,6 +434,106 @@ describe('provideElementShare (QITS_ELEMENT_SHARE)', () => {
     await expect(sendPromise).resolves.toEqual({
       summary: 'Sent screenshot to agent-2',
     });
+  });
+
+  it('uploads frozen capture HTML alongside PNG and includes both paths and pitch CLI hint in prompt (qits-6095)', async () => {
+    const handler = configure();
+    const imageId = '0195a000-0000-7000-8000-000000000001.png';
+    const pngPath = `/var/tmp/qits-agent-images/agent-1/${imageId}`;
+    const htmlPath = '/var/tmp/qits-agent-images/agent-1/0195a000-0000-7000-8000-000000000001.html';
+    const htmlDoc = '<!doctype html><html><body><button>Save</button></body></html>';
+    const shot = makeScreenshot({
+      width: 320,
+      height: 180,
+      html: htmlDoc,
+      backdropColor: '#0f172a',
+      colorScheme: 'dark',
+    });
+
+    const sendPromise = handler.send({
+      targetId: 'agent-1',
+      screenshot: shot,
+      note: 'Tighten spacing',
+    });
+    await settle();
+
+    http
+      .expectOne('https://workspaces.qits.example/workspaces/agent/agent-1/images')
+      .flush({ path: pngPath }, { status: 201, statusText: 'Created' });
+    await settle();
+
+    const htmlReq = http.expectOne(
+      `https://workspaces.qits.example/workspaces/agent/agent-1/images/${imageId}/html`,
+    );
+    expect(htmlReq.request.method).toBe('PUT');
+    expect(htmlReq.request.body).toEqual({
+      html: htmlDoc,
+      width: 320,
+      height: 180,
+      backdropColor: '#0f172a',
+      colorScheme: 'dark',
+    });
+    htmlReq.flush({ id: imageId, htmlPath, htmlBytes: htmlDoc.length });
+    await settle();
+
+    const promptReq = http.expectOne('/workspaces/api/agents/agent-1/prompt');
+    expect(promptReq.request.body).toEqual({
+      compactFirst: false,
+      text:
+        'Tighten spacing\n\n' +
+        `UI element screenshot from /projects/qits/work (button, 320x180px): ${pngPath}\n` +
+        `Frozen HTML snapshot: ${htmlPath}\n` +
+        `Please inspect this image. To pitch a modified revision in F7, run: qits agents images pitch --image ${imageId} --html <file> --note "..."`,
+    });
+    promptReq.flush({ agentId: 'agent-1', delivered: true });
+
+    await expect(sendPromise).resolves.toEqual({ summary: 'Sent screenshot to agent-1' });
+  });
+
+  it('gracefully tolerates 404 and 405 from older daemons on PUT /html so PNG delivery still succeeds (qits-6095)', async () => {
+    for (const status of [404, 405] as const) {
+      const handler = configure();
+      const imageId = `0195a000-0000-7000-8000-000000000${status}.png`;
+      const pngPath = `/var/tmp/qits-agent-images/agent-old/${imageId}`;
+      const shot = makeScreenshot({
+        html: '<!doctype html><html><body><div>Old daemon</div></body></html>',
+        backdropColor: '#ffffff',
+        colorScheme: 'light',
+      });
+
+      const sendPromise = handler.send({
+        targetId: 'agent-old',
+        screenshot: shot,
+        note: 'Inspect spacing',
+      });
+      await settle();
+
+      http
+        .expectOne('https://workspaces.qits.example/workspaces/agent/agent-old/images')
+        .flush({ path: pngPath }, { status: 201, statusText: 'Created' });
+      await settle();
+
+      const htmlReq = http.expectOne(
+        `https://workspaces.qits.example/workspaces/agent/agent-old/images/${imageId}/html`,
+      );
+      expect(htmlReq.request.method).toBe('PUT');
+      htmlReq.flush({ message: 'Unsupported' }, { status, statusText: 'Unsupported' });
+      await settle();
+
+      const promptReq = http.expectOne('/workspaces/api/agents/agent-old/prompt');
+      expect(promptReq.request.body).toEqual({
+        compactFirst: false,
+        text:
+          'Inspect spacing\n\n' +
+          `UI element screenshot from /projects/qits/work (button, 320x180px): ${pngPath}\n` +
+          'Please inspect this image.',
+      });
+      promptReq.flush({ agentId: 'agent-old', delivered: true });
+
+      await expect(sendPromise).resolves.toEqual({ summary: 'Sent screenshot to agent-old' });
+      http.verify();
+      TestBed.resetTestingModule();
+    }
   });
 
   it('throws readable upload refusal and never calls AGENT_PROMPT when image upload fails', async () => {
