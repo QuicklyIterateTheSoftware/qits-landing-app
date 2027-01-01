@@ -156,6 +156,9 @@ describe('AgentNames', () => {
     // of() resolves synchronously from ActiveAgents without scheduling NAMED_AGENT.
     expect(names.of('a-live-1')()).toEqual({ name: 'Ad hoc 4', identifier: 'adhoc-red-fox' });
     expect(names.activeById('a-live-2')).toEqual({ name: 'worker-40', identifier: undefined });
+    // Case-insensitive lookup by agentId (qits-6147: AssigneeFilter lowercases assigneeId).
+    expect(names.activeById('A-LIVE-1')).toEqual({ name: 'Ad hoc 4', identifier: 'adhoc-red-fox' });
+    expect(names.activeById('A-Live-2')).toEqual({ name: 'worker-40', identifier: undefined });
     expect(names.findActiveByName('adhoc-red-fox')).toEqual({
       agentId: 'a-live-1',
       known: { name: 'Ad hoc 4', identifier: 'adhoc-red-fox' },

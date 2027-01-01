@@ -8,7 +8,8 @@ import { Component, DestroyRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { filter, Subject } from 'rxjs';
+import { QITS_DOMAIN_EVENTS } from '@qits/angular';
+import { filter, NEVER, Subject } from 'rxjs';
 import { client as projectsClient } from '../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import { client as workspacesClient } from '../../api/workspaces/client.gen';
@@ -16,7 +17,9 @@ import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
 import { IN_PROGRESS_VIEW_KEY, InProgressViewStore } from '$core/work/in-progress-view';
 import { SelectedWork, WORK_REFRESH_DEBOUNCE_MS } from '$core/work/selected-work';
 import type { WorkEntry } from '$core/work/work.consumes';
+import { ActiveAgents } from '$core/workspaces/active-agents';
 import { goldenMaster, workspacesGoldenMaster } from '../../../testing/golden-masters';
+import { FakeLiveStreams } from '../../../testing/live-release';
 import { WorkLayout } from './work.layout';
 import { expectNoProjectWorkRead, flushProjectWork } from '../../../testing/project-work';
 
@@ -49,6 +52,8 @@ describe('WorkLayout', () => {
 
   beforeEach(() => {
     events = new Subject<DomainEvent>();
+    const live = new FakeLiveStreams();
+    live.exist = false;
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
@@ -73,6 +78,8 @@ describe('WorkLayout', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
         provideHeyApiClient(workspacesClient),
+        live.provider,
+        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
         {
           provide: DomainEvents,
           // By name, as the service subscribes: each store hears only the names it asks for.
@@ -559,6 +566,121 @@ describe('WorkLayout', () => {
       expect(hidden()).toBe(false);
       expect(labels()).toEqual(['All', 'dana.weber', 'nora.berg', 'red-fox']);
       expect(pressed()).toEqual(['red-fox']);
+    });
+
+    it('shows live agent display names in toggles with raw-name tooltip and filters accurately (qits-6147)', async () => {
+      const adhocHeld = {
+        entities: entities.map((e): WorkEntry => {
+          if (e.qualifiedId === epic)
+            return { ...e, assignee: 'dana.weber', assigneeType: 'USER', assigneeId: 'u-1' };
+          if (e.qualifiedId === ticket)
+            return {
+              ...e,
+              assignee: 'adhoc-coral-ferret',
+              assigneeType: 'AGENT',
+              assigneeId: 'A-ADHOC-1',
+            };
+          return e;
+        }),
+      };
+      const { harness, counts } = await shown('in-progress');
+      await answer(harness, adhocHeld);
+
+      // Instantiate ActiveAgents (as ShellLayout does) and answer the single ACTIVE agents read.
+      TestBed.inject(ActiveAgents);
+      TestBed.tick();
+      await settle();
+      http.expectOne('/workspaces/api/agents?state=ACTIVE').flush({
+        agents: [
+          {
+            agentId: 'A-ADHOC-1',
+            name: 'adhoc-coral-ferret',
+            displayName: 'Ad hoc 2',
+            entityId: null,
+          },
+        ],
+      });
+      await settle();
+      TestBed.tick();
+      await harness.fixture.whenStable();
+
+      const { bar, labels, pressed, click } = parts(harness);
+      // Sorted alphabetically by visible label: Ad hoc 2 before dana.weber.
+      expect(labels()).toEqual(['All', 'Ad hoc 2', 'dana.weber']);
+      const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button')];
+      expect(buttons[1].getAttribute('title')).toBe('Ad hoc 2 (adhoc-coral-ferret)');
+      expect(buttons[2].getAttribute('title')).toBe('dana.weber');
+
+      // Filtering still matches the item via stable key.
+      await click('Ad hoc 2');
+      expect(pressed()).toEqual(['Ad hoc 2']);
+      expect(counts()).toEqual([undefined, 0, 0, 1, 0, undefined, undefined]);
+    });
+
+    it('matches Archive assignee search against both display name and raw agent name (qits-6147)', async () => {
+      const adhocClosed = {
+        entities: entities.map((e): WorkEntry => {
+          if (e.status !== 'DONE') return e;
+          if (e.archetype === 'EPIC')
+            return { ...e, assignee: 'dana.weber', assigneeType: 'USER', assigneeId: 'u-1' };
+          return e.archetype === 'TICKET'
+            ? {
+                ...e,
+                assignee: 'adhoc-coral-ferret',
+                assigneeType: 'AGENT',
+                assigneeId: 'A-ADHOC-1',
+              }
+            : e;
+        }),
+      };
+      const harness = await archive(adhocClosed);
+      TestBed.inject(ActiveAgents);
+      TestBed.tick();
+      await settle();
+      http.expectOne('/workspaces/api/agents?state=ACTIVE').flush({
+        agents: [
+          {
+            agentId: 'A-ADHOC-1',
+            name: 'adhoc-coral-ferret',
+            displayName: 'Ad hoc 2',
+            entityId: null,
+          },
+        ],
+      });
+      await settle();
+      TestBed.tick();
+      await harness.fixture.whenStable();
+
+      const { bar, labels, pressed, click } = parts(harness);
+      const field = bar.querySelector('input')!;
+      const type = async (text: string) => {
+        field.value = text;
+        field.dispatchEvent(new Event('input'));
+        await harness.fixture.whenStable();
+      };
+      const optionLabels = () =>
+        [...bar.querySelectorAll('[role=option]')].map((one) => {
+          const span = one.querySelector('.truncate')!;
+          return [span.textContent?.trim(), span.getAttribute('title')];
+        });
+
+      // Search by resolved display name.
+      await type('ad hoc 2');
+      expect(optionLabels()).toEqual([['Ad hoc 2', 'Ad hoc 2 (adhoc-coral-ferret)']]);
+
+      // Search by raw identifier.
+      await type('coral-ferret');
+      expect(optionLabels()).toEqual([['Ad hoc 2', 'Ad hoc 2 (adhoc-coral-ferret)']]);
+
+      // Selecting and deselecting keeps the display name and tooltip on the button (including extra).
+      bar.querySelector<HTMLElement>('[role=option]')!.click();
+      await harness.fixture.whenStable();
+      expect(pressed()).toEqual(['Ad hoc 2']);
+      await click('Ad hoc 2');
+      expect(pressed()).toEqual([]);
+      expect(labels()).toEqual(['All', 'Ad hoc 2']);
+      const extraBtn = [...bar.querySelectorAll<HTMLButtonElement>('button')][1];
+      expect(extraBtn.getAttribute('title')).toBe('Ad hoc 2 (adhoc-coral-ferret)');
     });
   });
 

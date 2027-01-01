@@ -18,9 +18,6 @@ import { WorkspaceActivity } from '$core/workspaces/workspace-activity';
 /** At most this many holders show in the list at once: the Archive has over a thousand. */
 export const HOLDER_MATCHES = 50;
 
-/** What a holder is called: "(Orphan)" behind one that is gone. */
-const labelOf = (holder: WorkHolder) => `${holder.name}${holder.orphaned ? ' (Orphan)' : ''}`;
-
 /**
  * "Assigned to" above the work pages (qits-5519, over `AssigneeFilter`): one toggle button for
  * each holder of what the tab shows, Unassigned first where nobody holds some of it. Any number can
@@ -89,7 +86,7 @@ const labelOf = (holder: WorkHolder) => `${holder.name}${holder.orphaned ? ' (Or
                     aria-hidden="true"
                     >✓</span
                   >
-                  <span class="min-w-0 truncate" [title]="label(holder)">{{ label(holder) }}</span>
+                  <span class="min-w-0 truncate" [title]="title(holder)">{{ label(holder) }}</span>
                 </li>
               }
             </ul>
@@ -123,7 +120,7 @@ const labelOf = (holder: WorkHolder) => `${holder.name}${holder.orphaned ? ' (Or
             class="h-7 max-w-64 shrink-0 cursor-pointer truncate rounded-md border px-2 text-xs font-semibold"
             [class]="look(holder.key)"
             [attr.aria-pressed]="filter.choices().has(holder.key)"
-            [title]="label(holder)"
+            [title]="title(holder)"
             (click)="filter.toggle(holder)"
           >
             {{ label(holder) }}
@@ -138,7 +135,6 @@ const labelOf = (holder: WorkHolder) => `${holder.name}${holder.orphaned ? ' (Or
 })
 export class AssigneeToggles {
   protected readonly filter = inject(AssigneeFilter);
-  protected readonly label = labelOf;
 
   /** The open tab, by its segment. */
   readonly tab = input<string>();
@@ -202,7 +198,11 @@ export class AssigneeToggles {
 
   private readonly matches = computed(() => {
     const wanted = this.text().trim().toLowerCase();
-    return this.listed().filter((holder) => labelOf(holder).toLowerCase().includes(wanted));
+    return this.listed().filter(
+      (holder) =>
+        this.label(holder).toLowerCase().includes(wanted) ||
+        (holder.name !== 'No name' && holder.name.toLowerCase().includes(wanted)),
+    );
   });
   protected readonly shown = computed(() => this.matches().slice(0, HOLDER_MATCHES));
   /** How many matches the list leaves out. */
@@ -214,6 +214,22 @@ export class AssigneeToggles {
 
   private readonly row = viewChild.required<ElementRef<HTMLElement>>('row');
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
+
+  private baseName(holder: WorkHolder): string {
+    return this.filter.displayNameOf(holder) ?? holder.displayName ?? holder.name;
+  }
+
+  /** What a holder is called: its resolved display name, with "(Orphan)" behind one that is gone. */
+  protected label(holder: WorkHolder): string {
+    return `${this.baseName(holder)}${holder.orphaned ? ' (Orphan)' : ''}`;
+  }
+
+  /** Hover tooltip: reveals raw `holder.name` alongside display name when they differ (qits-6147). */
+  protected title(holder: WorkHolder): string {
+    const label = this.label(holder);
+    const name = this.baseName(holder);
+    return name !== holder.name && holder.name !== 'No name' ? `${label} (${holder.name})` : label;
+  }
 
   protected look(key: string): string {
     return this.filter.choices().has(key)

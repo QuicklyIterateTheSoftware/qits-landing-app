@@ -55,13 +55,14 @@ export class AgentNames {
   private readonly waiting: (() => Promise<void>)[] = [];
   private reading = 0;
 
-  /** Looks up an ACTIVE agent in memory by `agentId` with zero HTTP calls. */
+  /** Looks up an ACTIVE agent in memory by `agentId` (case-insensitive) with zero HTTP calls. */
   activeById(agentId: string): KnownAgent | undefined {
-    if (!this.browser || !agentId) return undefined;
+    const target = agentId.toLowerCase();
+    if (!this.browser || !target) return undefined;
     const listed = this.activeAgents
       .current()
       ?.agents()
-      .find((agent) => agent.agentId === agentId);
+      .find((agent) => agent.agentId?.toLowerCase() === target);
     return listed ? known(listed) : undefined;
   }
 

@@ -3,6 +3,7 @@ import { qitsResource } from '@qits/angular';
 import { injectRefreshOn } from '$core/events/refresh-on';
 import { projectQuery } from '$core/projects/project-scope';
 import { owedReload } from '$core/resources/owed-reload';
+import { AgentNames } from '$core/workspaces/agent-names';
 import { changesOrphanedWork, ORPHANED_WORK_EVENTS } from './orphaned-work';
 import { ORPHANED_WORK } from './orphaned-work.operations';
 import { SelectedWork } from './selected-work';
@@ -24,8 +25,27 @@ export interface WorkHolder {
   /** Who it is: its type and id, or the name of a holder from before the ids. */
   readonly key: string;
   readonly name: string;
+  /** Resolved live display name when distinct from raw `name` (or when `name === 'No name'`). */
+  readonly displayName?: string;
   /** qits-projects says that this user or agent is gone (`listAllOrphanedWork`). */
   readonly orphaned: boolean;
+}
+
+/** The visible label of `holder`: its resolved display name when present, otherwise raw `name`. */
+export function holderLabel(holder: Pick<WorkHolder, 'name' | 'displayName'>): string {
+  return holder.displayName?.trim() || holder.name;
+}
+
+/** Optional resolver returning a live display name for a holder (e.g. from `ActiveAgents`). */
+export type HolderDisplayName = (holder: Pick<WorkHolder, 'key' | 'name'>) => string | undefined;
+
+function resolvedDisplayName(
+  holder: Pick<WorkHolder, 'key' | 'name'>,
+  displayNameOf?: HolderDisplayName,
+): string | undefined {
+  const resolved = displayNameOf?.(holder)?.trim();
+  if (!resolved) return undefined;
+  return resolved !== holder.name || holder.name === 'No name' ? resolved : undefined;
 }
 
 /** Who holds `entry` itself, as it says; {@link UNASSIGNED} for nobody. */
@@ -86,13 +106,14 @@ export function assignedTo(
 }
 
 /**
- * Every holder of the entries once, by name, those that are gone last. `orphaned` are the
+ * Every holder of the entries once, by visible label, those that are gone last. `orphaned` are the
  * qualified ids of the items whose holder is gone.
  */
 export function holdersOf(
   entries: readonly WorkEntry[],
   orphaned: ReadonlySet<string>,
   keyOf = holderKeys(entries),
+  displayNameOf?: HolderDisplayName,
 ): readonly WorkHolder[] {
   const holders = new Map<string, WorkHolder>();
   for (const entry of entries) {
@@ -107,9 +128,17 @@ export function holdersOf(
       orphaned: !!known?.orphaned || orphaned.has(entry.qualifiedId ?? ''),
     });
   }
-  return [...holders.values()].sort(
-    (a, b) => Number(a.orphaned) - Number(b.orphaned) || a.name.localeCompare(b.name),
-  );
+  return [...holders.values()]
+    .map((holder) => {
+      const displayName = resolvedDisplayName(holder, displayNameOf);
+      return displayName ? { ...holder, displayName } : holder;
+    })
+    .sort(
+      (a, b) =>
+        Number(a.orphaned) - Number(b.orphaned) ||
+        holderLabel(a).localeCompare(holderLabel(b)) ||
+        a.name.localeCompare(b.name),
+    );
 }
 
 /**
@@ -120,8 +149,9 @@ export function optionsOf(
   entries: readonly WorkEntry[],
   orphaned: ReadonlySet<string>,
   keyOf = holderKeys(entries),
+  displayNameOf?: HolderDisplayName,
 ): readonly WorkHolder[] {
-  const holders = holdersOf(entries, orphaned, keyOf);
+  const holders = holdersOf(entries, orphaned, keyOf, displayNameOf);
   const hasUnassigned = entries.some(
     (entry) => entry.archetype !== 'ISSUE' && holderKey(entry) === UNASSIGNED,
   );
@@ -146,7 +176,9 @@ export function optionsOf(
 @Injectable({ providedIn: 'root' })
 export class AssigneeFilter {
   private readonly work = inject(SelectedWork);
+  private readonly agentNames = inject(AgentNames);
   private readonly refreshOn = injectRefreshOn();
+  private readonly resolveDisplayName: HolderDisplayName = (holder) => this.displayNameOf(holder);
   /** Whether an open page offers the filter: who is gone is read only then. */
   private readonly offered = signal<() => boolean>(() => false);
   /** Whether the active tab currently applies the chosen filter (hidden when <= 1 option). */
@@ -191,7 +223,14 @@ export class AssigneeFilter {
    * listed any more is not marked: whether it is gone is not known then. */
   readonly chosenHolders = computed((): readonly WorkHolder[] => {
     const listed = new Map(this.listed().map((holder) => [holder.key, holder]));
-    return this.current().map((holder) => listed.get(holder.key) ?? { ...holder, orphaned: false });
+    return this.current().map((holder) => {
+      const known = listed.get(holder.key);
+      if (known) return known;
+      const displayName = resolvedDisplayName(holder, this.resolveDisplayName);
+      return displayName
+        ? { key: holder.key, name: holder.name, displayName, orphaned: false }
+        : { key: holder.key, name: holder.name, orphaned: false };
+    });
   });
 
   /** The work read that the choices keep, when the filter is active on the open tab. */
@@ -201,14 +240,30 @@ export class AssigneeFilter {
       : this.work.graph(),
   );
 
+  /**
+   * Resolves a live agent display name from in-memory `ActiveAgents` (zero HTTP calls), or
+   * `undefined` for users, unassigned/unnamed placeholders, and inactive agents (qits-6147).
+   */
+  displayNameOf(holder: Pick<WorkHolder, 'key' | 'name'>): string | undefined {
+    let resolved: string | undefined;
+    if (holder.key.startsWith('AGENT ')) {
+      resolved = this.agentNames.activeById(holder.key.slice('AGENT '.length))?.name?.trim();
+    } else if (holder.key.startsWith('NAME ')) {
+      resolved = this.agentNames
+        .findActiveByName(holder.key.slice('NAME '.length))
+        ?.known.name?.trim();
+    }
+    return resolved || undefined;
+  }
+
   /** The holders of `entries`, some of the work read. */
   holdersAmong(entries: readonly WorkEntry[]): readonly WorkHolder[] {
-    return holdersOf(entries, this.orphaned(), this.keyOf());
+    return holdersOf(entries, this.orphaned(), this.keyOf(), this.resolveDisplayName);
   }
 
   /** Every filter option among `entries`: {@link NOBODY} when any is unassigned, then holders. */
   optionsAmong(entries: readonly WorkEntry[]): readonly WorkHolder[] {
-    return optionsOf(entries, this.orphaned(), this.keyOf());
+    return optionsOf(entries, this.orphaned(), this.keyOf(), this.resolveDisplayName);
   }
 
   /** Chooses `holder` (or {@link NOBODY}) too, or no longer. */
