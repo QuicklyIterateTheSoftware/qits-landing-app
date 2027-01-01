@@ -919,9 +919,9 @@ describe('ReleaseRequestPage (screenshots)', () => {
   it('pre-approves a folded request without open requirements from the header', async () => {
     const { request } = await releaseRequestAnswer('folded');
     const { opened, view } = await shown('folded');
-    const foldBtn = view
-      .getByRole('group', { name: 'Approve' })
-      .getByRole('button', { name: 'Commit' });
+    const approveGroup = view.getByRole('group', { name: 'Approve' });
+    const foldBtn = approveGroup.getByRole('button', { name: 'Commit' });
+    const reqBtn = approveGroup.getByRole('button', { name: 'Request' });
     await expect.element(foldBtn).toHaveAttribute('aria-pressed', 'false');
     await foldBtn.click();
     await commands.parkPointer();
@@ -931,16 +931,17 @@ describe('ReleaseRequestPage (screenshots)', () => {
     call.flush(await releaseRequestAnswer('preApproved', 'approveReleaseRequest'));
     await opened.settled();
     await expect.element(foldBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(reqBtn.elements()).toHaveLength(0);
   });
 
-  it('toggles fold approval, upgrades to whole request hiding Commit, and revokes on second click', async () => {
+  it('toggles fold approval hiding Request, revokes to restore both, approves whole request hiding Commit, and revokes', async () => {
     const { request } = await releaseRequestAnswer('awaitingApproval');
     const { opened, view } = await shown('awaitingApproval');
     const approveGroup = view.getByRole('group', { name: 'Approve' });
     const foldBtn = approveGroup.getByRole('button', { name: 'Commit' });
     const reqBtn = approveGroup.getByRole('button', { name: 'Request' });
 
-    // Approve commit
+    // Approve commit: hides Request
     await foldBtn.click();
     await commands.parkPointer();
     const shaCall = http.expectOne(releaseUrl(request, '/approve'));
@@ -949,12 +950,24 @@ describe('ReleaseRequestPage (screenshots)', () => {
     shaCall.flush(await releaseRequestAnswer('foldApproved', 'approveReleaseRequest'));
     await opened.settled();
     await expect.element(foldBtn).toHaveAttribute('aria-pressed', 'true');
-    await expect.element(reqBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(reqBtn.elements()).toHaveLength(0);
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('fold-approved', { kind: 'DATA' });
 
-    // Upgrade SHA -> REQUEST: hides Commit
+    // Single-click revoke Commit restores both buttons unapproved
+    await foldBtn.click();
+    await commands.parkPointer();
+    const revokeFoldCall = http.expectOne(releaseUrl(request, '/approve'));
+    expect(revokeFoldCall.request.method).toBe('DELETE');
+    revokeFoldCall.flush(
+      await releaseRequestAnswer('approvalRevoked', 'revokeReleaseRequestApproval'),
+    );
+    await opened.settled();
+    await expect.element(foldBtn).toHaveAttribute('aria-pressed', 'false');
+    await expect.element(reqBtn).toHaveAttribute('aria-pressed', 'false');
+
+    // Approve whole request: hides Commit
     await reqBtn.click();
     await commands.parkPointer();
     const reqCall = http.expectOne(releaseUrl(request, '/approve'));
@@ -968,12 +981,14 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('request-approved', { kind: 'DATA' });
 
-    // Single-click revoke restores both buttons unapproved
+    // Single-click revoke Request restores both buttons unapproved
     await reqBtn.click();
     await commands.parkPointer();
-    const revokeCall = http.expectOne(releaseUrl(request, '/approve'));
-    expect(revokeCall.request.method).toBe('DELETE');
-    revokeCall.flush(await releaseRequestAnswer('approvalRevoked', 'revokeReleaseRequestApproval'));
+    const revokeReqCall = http.expectOne(releaseUrl(request, '/approve'));
+    expect(revokeReqCall.request.method).toBe('DELETE');
+    revokeReqCall.flush(
+      await releaseRequestAnswer('approvalRevoked', 'revokeReleaseRequestApproval'),
+    );
     await opened.settled();
     await expect.element(foldBtn).toHaveAttribute('aria-pressed', 'false');
     await expect.element(reqBtn).toHaveAttribute('aria-pressed', 'false');

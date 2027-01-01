@@ -192,7 +192,9 @@ export interface ApprovalActionsState {
   readonly activeKind: ApprovalKind | null;
   /** Whether the Commit button is shown (hidden when whole-request approval is active). */
   readonly showFold: boolean;
-  /** Why approving (new approval or upgrade) is disabled; `null` when allowed. */
+  /** Whether the Request button is shown (hidden when fold approval is active). */
+  readonly showRequest: boolean;
+  /** Why approving is disabled; `null` when allowed. */
   readonly approveDisabledReason: string | null;
 }
 
@@ -200,6 +202,7 @@ const HIDDEN_ACTIONS: ApprovalActionsState = {
   visible: false,
   activeKind: null,
   showFold: false,
+  showRequest: false,
   approveDisabledReason: null,
 };
 
@@ -235,7 +238,8 @@ export function activeApprovalKind(
  *   failed).
  * - Hidden while eligibility is loading or on concluded/released/tagged requests.
  * - `showFold` is false while whole-request approval (`REQUEST`) is active.
- * - `approveDisabledReason` disables new/upgraded approvals when no fold SHA exists or review
+ * - `showRequest` is false while fold approval (`SHA`) is active.
+ * - `approveDisabledReason` disables new approvals when no fold SHA exists or review
  *   threads remain unresolved, while leaving revocation of an active approval enabled.
  */
 export function approvalActionsState(
@@ -270,6 +274,7 @@ export function approvalActionsState(
     visible: true,
     activeKind,
     showFold: activeKind !== 'REQUEST',
+    showRequest: activeKind !== 'SHA',
     approveDisabledReason,
   };
 }
