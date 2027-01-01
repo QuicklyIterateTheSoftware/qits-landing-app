@@ -20,33 +20,30 @@ import { SURFACE_NAMES, surfaceName } from '$core/agent-configuration/surface-na
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { HarnessLogins } from '$patterns/agent-configuration/harness-logins/harness-logins';
-import { Chip } from '$ui/components/chip/chip';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 
 /**
  * The agent configuration, at `/agent-configuration` (qits-3054, from qits-projects-frontend):
  * every place on the platform a coding-agent session starts from (a session surface) and what it
- * runs as. One configuration per surface for the whole platform, so no project is open; the root
- * sidebar's Agent configuration opens it.
+ * runs as. One read-only configuration per surface for the whole platform, defined in code, so no
+ * project is open; the root sidebar's Agent configuration opens it.
  *
  * Reads `AGENT_SURFACES` in the browser only. Each row names the surface by where it is
- * (`surfaceName`), shows its key, a Shipped default or Edited chip and a one-line summary, and opens
- * the surface's page (`open-agent-surface`). External MCP servers opens the catalog
- * (`open-agent-mcp-catalog`).
+ * (`surfaceName`), shows its key and a one-line summary, and opens the surface's read-only page
+ * (`open-agent-surface`). External MCP servers opens the catalog (`open-agent-mcp-catalog`).
  *
  * Reading takes `qits:admin`, `qits:admin-agent`, `qits:desk-admin` or `qits:agent`; a 401 or 403
  * says so, as only the service can decide, and any other failure offers Retry. Either way the
  * surfaces this build names (`SURFACE_NAMES`) are still listed by name, each opening its page.
  *
- * Staleness (qits-1270): none. qits-projects sends no event for a surface edit; the page reads the
- * list once per visit.
+ * Staleness (qits-1270): none. Surface configurations are defined in code; the page reads the list
+ * once per visit.
  */
 @Component({
   selector: 'app-agent-configuration-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    Chip,
     HarnessLogins,
     LoadFailure,
     PageLayoutComponent,
@@ -63,8 +60,8 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
         <p class="mt-0 mb-2 max-w-3xl text-sm text-fg-soft">
           Every place on this platform a coding-agent session starts from, and what it runs as: the
           harness, the model, the prompts, the MCP servers it may call and whether it asks before it
-          acts. One configuration per surface, for the whole platform. A container keeps the
-          configuration it was created with; an edit applies to the next one.
+          acts. One configuration per surface, for the whole platform, defined in code and read-only
+          here.
         </p>
         <p class="mt-0 mb-4 text-sm">
           <a
@@ -123,12 +120,6 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                     <code class="text-xs text-fg-muted" [fieldOf]="surface" qitsField="surface">{{
                       surface.surface
                     }}</code>
-                    <ui-chip
-                      [label]="surface.shipped ? 'Shipped default' : 'Edited'"
-                      [tone]="surface.shipped ? 'neutral' : 'ok'"
-                      [fieldOf]="surface"
-                      [qitsField]="marks.shipped"
-                    />
                   </div>
                   <p
                     class="mt-1 mb-0 text-sm text-fg-soft"
@@ -163,7 +154,6 @@ export class AgentConfigurationPage {
   /** The data marks of what the page derives from a surface (qits-2141). */
   protected readonly marks = {
     title: { derived: ['surface'] },
-    shipped: { derived: ['shipped'] },
     summary: {
       derived: ['harness', 'model', 'permissionMode', 'mcpServers', 'externalMcpServers'],
     },

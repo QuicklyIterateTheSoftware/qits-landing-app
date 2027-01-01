@@ -5,7 +5,6 @@ import {
   listAgentMcpCatalog,
   listAgentSurfaces,
   saveAgentMcpCatalogEntry,
-  updateAgentSurface,
 } from '../../api/projects';
 import {
   AGENT_CONFIGURATION_REFUSAL,
@@ -14,14 +13,13 @@ import {
   LIST_AGENT_MCP_CATALOG,
   LIST_AGENT_SURFACES,
   SAVE_AGENT_MCP_CATALOG_ENTRY,
-  UPDATE_AGENT_SURFACE,
 } from './agent-configuration.consumes';
 
 /**
  * qits-projects' agent configuration store, declared as operations for the agent configuration
- * pages (qits-3054): one configuration per session surface for the whole platform, and the catalog
- * of external MCP servers. The doors take `qits:admin` (or a desk or agent admin role); a refused
- * reader sees the page say so.
+ * pages (qits-3054): one read-only configuration per session surface for the whole platform, and
+ * the catalog of external MCP servers. The doors take `qits:admin` (or a desk or agent admin role);
+ * a refused reader sees the page say so.
  *
  * `agent-configuration.operations.pact.spec.ts` binds `getAgentCapabilities`, the one of these
  * qits-projects records. The others have no recording yet (no provider state lists the surfaces or
@@ -38,17 +36,7 @@ export const AGENT_SURFACES = qitsOperation({
   consumes: LIST_AGENT_SURFACES,
 });
 
-/** Replaces one surface's configuration (`PUT /agent-surfaces/{surface}`). */
-export const UPDATE_SURFACE = qitsOperation({
-  provider: 'qits-projects-goservice',
-  operationId: 'updateAgentSurface',
-  method: 'PUT',
-  call: updateAgentSurface,
-  consumes: UPDATE_AGENT_SURFACE,
-  errorConsumes: AGENT_CONFIGURATION_REFUSAL,
-});
-
-/** What the harnesses reported (`GET /agent-capabilities`), for the model and effort controls. */
+/** What the harnesses reported (`GET /agent-capabilities`), for display names and sign-in status. */
 export const AGENT_CAPABILITIES = qitsOperation({
   provider: 'qits-projects-goservice',
   operationId: 'getAgentCapabilities',

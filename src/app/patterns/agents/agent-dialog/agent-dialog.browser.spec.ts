@@ -61,7 +61,7 @@ interface FakeStream {
 
 /**
  * Screenshots of the agent dialog (qits-2157, qits-2499, qits-2495) on qits-projects' "a project
- * whose agents qits-workspaces runs": the `ui-builder` agent IDLE on its command, its start answering
+ * whose agents qits-workspaces runs": the `refiner` agent IDLE on its command, its start answering
  * its entry of that list. The terminal's socket is a fake (`WEB_SOCKET`) that opens when told and
  * delivers a few lines of the Claude TUI, raw terminal text no golden master records; the event
  * stream (`EVENT_SOURCE`, the transport seam) is fed a `NamedAgentStateChanged` by hand.
@@ -125,17 +125,14 @@ describe('AgentDialog (screenshots)', () => {
   });
 
   /** The dialog open on the recorded project, started, its agents answered. */
-  async function shown(agent = 'ui-builder', contextLoading = false) {
+  async function shown(agent = 'refiner', contextLoading = false) {
     const agents: { agents: { name: string }[] } = await goldenMaster(STATE, 'listAgents');
     const started = agents.agents.find((entry) => entry.name === agent)!;
     const fixture = TestBed.createComponent(AgentDialog);
     const projectId = 'contract-00000001';
     fixture.componentRef.setInput('projectId', projectId);
     fixture.componentRef.setInput('agent', agent);
-    fixture.componentRef.setInput(
-      'title',
-      agent === 'desk' ? 'Front desk agent' : 'UI builder agent',
-    );
+    fixture.componentRef.setInput('title', agent === 'desk' ? 'Front desk agent' : 'Refiner agent');
     fixture.componentRef.setInput('context', agent === 'desk' ? null : CONTEXT);
     fixture.componentRef.setInput('contextLoading', contextLoading);
     fixture.detectChanges();
@@ -143,7 +140,7 @@ describe('AgentDialog (screenshots)', () => {
       await settle();
       TestBed.tick();
     }
-    // The recorded start is the ui-builder's: the desk's dialog sets it aside and waits for the list.
+    // The recorded start is the refiner's: the desk's dialog sets it aside and waits for the list.
     http.expectOne(`/projects/api/projects/${projectId}/agents/${agent}/start`).flush(started);
     for (let i = 0; i < 3; i++) {
       await settle();
@@ -168,7 +165,7 @@ describe('AgentDialog (screenshots)', () => {
   }
 
   /** The socket open, with a few lines of the Claude TUI on it. */
-  async function attach(run: () => Promise<void>, agent = 'ui-builder') {
+  async function attach(run: () => Promise<void>, agent = 'refiner') {
     const { agents } = await goldenMaster(STATE, 'listAgents');
     const { agentId } = agents.find((entry: { name: string }) => entry.name === agent);
     expect(sockets.map((socket) => socket.url)).toEqual([
@@ -189,7 +186,7 @@ describe('AgentDialog (screenshots)', () => {
     await expect.element(dialog.getByText('Idle', { exact: true })).toBeVisible();
     await expect.element(dialog.getByRole('status').first()).toHaveTextContent('Attached');
     await expect
-      .element(dialog.getByRole('group', { name: 'UI builder agent terminal' }))
+      .element(dialog.getByRole('group', { name: 'Refiner agent terminal' }))
       .toMatchTextContent(/Pitched one snapshot/);
     await expect.element(dialog.getByRole('button', { name: 'Insert page context' })).toBeEnabled();
     await commands.parkPointer();
@@ -197,7 +194,7 @@ describe('AgentDialog (screenshots)', () => {
   });
 
   it('disables Insert page context while the page’s own context is still loading (qits-2545)', async () => {
-    const { dialog, run } = await shown('ui-builder', true);
+    const { dialog, run } = await shown('refiner', true);
     await attach(run);
     await expect.element(dialog.getByText('Idle', { exact: true })).toBeVisible();
     await expect
@@ -220,7 +217,7 @@ describe('AgentDialog (screenshots)', () => {
         name: 'NamedAgentStateChanged',
         payload: JSON.stringify({
           projectId: 'qits',
-          agentName: 'ui-builder',
+          agentName: 'refiner',
           state: 'STARTING',
           commandId: null,
         }),

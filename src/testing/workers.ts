@@ -199,6 +199,7 @@ const off: WorkQueue = {
   open: 0,
   settings: {
     workersPerWorkspace: 1,
+    maxWorkerWorkspaces: 2,
     changedBy: null,
     changedAt: null,
     perWorker: 10,

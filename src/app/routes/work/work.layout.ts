@@ -66,9 +66,10 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
  * show, all projects' by default: the address's repeated `project` parameter, which the tabs' links
  * keep. Beside it, "New work item" (`app-new-work-item`).
  *
- * The pages share the work read (`SelectedWork`, root `qitsResource`s, one request per list however
- * many projects are chosen), so moving between them fetches nothing. The layout keeps that work current while
- * any of them is open. It also wants the platform's open workspaces (`WorkspaceActivity`, a root
+ * The pages share the work read (`SelectedWork`, root `qitsResource`s, one request per list for all
+ * projects via `wantAllProjects`), so moving between them or changing the Project filter fetches
+ * nothing. The layout keeps that work current while any of them is open. It also wants the
+ * platform's open workspaces (`WorkspaceActivity`, a root
  * `qitsResource` read once), for the cards' Workspace links, and keeps them current the same way.
  * The VERIFIED tickets' lines read the wrapper closings (`app-wrapper-closing`,
  * qits-1873); the layout keeps those current too, once read (`WrapperClosings.follow`).
@@ -82,7 +83,8 @@ const VIEW_CHOICES: readonly { readonly view: InProgressView; readonly label: st
  *
  * Above the page, "Assigned to" filters the work by who holds it (qits-5498, `AssigneeFilter`;
  * `app-assignee-toggles`): a toggle button each, and a searchable list on the Archive (qits-5519).
- * It counts for every tab but Orphaned, the tabs' counts included; Orphaned shows them unfiltered.
+ * It filters every tab's page except Ideas and Orphaned; the tabs' count badges sit above the
+ * filters and always show unfiltered totals across all projects (qits-6172).
  */
 @Component({
   selector: 'app-work-layout',
@@ -289,25 +291,23 @@ export class WorkLayout {
   };
 
   /**
-   * The tabs, each with its exit and its count (0 until the work is loaded, and hidden until then);
-   * the Archive's only while the work holds the closed items (on the Archive, qits-5108); In
-   * Progress with its view settings (`viewSettings`).
+   * The tabs, each with its exit and its unfiltered count across all projects (0 until the work is
+   * loaded, and hidden until then, qits-6172); the Archive's only while the work holds the closed
+   * items (on the Archive, qits-5108); In Progress with its view settings (`viewSettings`).
    */
   protected readonly tabs = computed(() => {
-    const all = this.work.graph();
-    const graph = this.showAssigneeFilter() ? this.assignees.graph() : all;
+    const all = this.work.allGraph();
     const holdsClosed = this.work.holdsClosed();
     return WORK_TABS.flatMap((tab) => {
       const exit = this.exits[tab.segment];
+      const count = tab.countsClosed && !holdsClosed ? undefined : tab.count?.(all);
       return exit
         ? [
             {
               segment: tab.segment,
               label: tab.label,
               exit,
-              count: tab.countsClosed && !holdsClosed ? undefined : tab.count?.(graph),
-              // The row keeps each count as wide as unfiltered: narrower ones could unwrap the row,
-              // and move the page below it (qits-5519).
+              count,
               digits: String(tab.count?.(all) ?? 0).length,
               viewSettings: tab.segment === 'in-progress',
             },
@@ -344,7 +344,7 @@ export class WorkLayout {
     );
   });
 
-  /** The distinct assignee options on the open tab (from unfiltered work, so selection never hides options). */
+  /** The distinct assignee options on the open tab (project-filtered, assignee-unfiltered, so selection never hides options). */
   protected readonly assigneeOptions = computed(() =>
     this.filterable()
       ? this.assignees.optionsAmong(
@@ -376,6 +376,7 @@ export class WorkLayout {
       observer.observe(tabs);
       destroy.onDestroy(() => observer.disconnect());
     });
+    this.work.wantAllProjects(destroy);
     this.work.followTransitions(destroy);
     this.assignees.follow(destroy, this.filterable, this.showAssigneeFilter);
     inject(WrapperClosings).follow(destroy);

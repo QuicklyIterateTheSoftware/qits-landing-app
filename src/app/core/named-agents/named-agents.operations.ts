@@ -4,7 +4,7 @@ import { AGENT_REFUSAL, LIST_AGENTS, START_AGENT } from './named-agents.consumes
 
 /**
  * qits-projects' named agents (qits-2154: tied to no work item, keeping its session across
- * visits; one desk and one UI builder for all projects, which the doors of every project answer,
+ * visits; one desk and one Refiner for all projects, which the doors of every project answer,
  * qits-5404) declared as operations (qits-2145), for the agent dialog (qits-2157,
  * qits-2499), which reads the list through `qitsResource` and starts the agent through
  * `qitsMutation`; `named-agents.operations.pact.spec.ts` binds each with the same provider,

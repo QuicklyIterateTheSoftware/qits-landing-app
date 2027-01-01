@@ -172,22 +172,6 @@ export type AgentUpdate = {
     reason: string | null;
 };
 
-export type AgentUpdateAsk = {
-    platform: AgentPlatform;
-    /**
-     * The build that the installed program names, or its SHA-256 when it names none.
-     */
-    installed: string;
-    /**
-     * The runner is on the platform's own machine. It is the last one to update.
-     */
-    platformHost: boolean;
-    /**
-     * The offer that the runner could not carry out, as long as it has no other
-     */
-    failed: AgentUpdateFailure | null;
-};
-
 export type OwnAgentUpdateAsk = {
     platform: AgentPlatform;
     /**
@@ -375,7 +359,7 @@ export type ImagePinTarget = {
 };
 
 /**
- * PINNED: the node is to run it, also when it has not pulled it yet. RUNNING: its agent last said that it does. ROLLBACK: a service can go back to it, also after a rollback that fails. REMOVED: the machine had it when its node was removed, deleted or joined again, less than 24 hours ago.
+ * PINNED: the node is to run it, also when it has not pulled it yet; for containers, only while wanted running and waiting, pulling or starting at the current generation (excluded once running, stopped, exited or failed). RUNNING: its agent last said that it does (mirrors and services). ROLLBACK: a service can go back to it, also after a rollback that fails. REMOVED: the machine had it when its node was removed, deleted or joined again, less than 24 hours ago.
  */
 export type ImagePinReason = 'PINNED' | 'RUNNING' | 'ROLLBACK' | 'REMOVED';
 
@@ -1244,6 +1228,28 @@ export type ContainerMemory = {
      * In MiB.
      */
     memoryMb: number;
+};
+
+/**
+ * How much memory one consumer's containers reserve and currently use on a node.
+ */
+export type ContainerMemoryConsumer = {
+    /**
+     * Who requested the containers (the container request's consumer, for example qits-release or qits-workspaces).
+     */
+    consumer: string;
+    /**
+     * Sum of the counted memory limits of this consumer's containers taking memory on the node.
+     */
+    limitsBytes: number;
+    /**
+     * Sum of the last reported memoryUsedBytes of this consumer's busy containers on the node; 0 when none are running or measured yet.
+     */
+    usedBytes: number;
+    /**
+     * Allotted share in bytes when all taking containers of this consumer share one service owner that has an allotment on this node; null otherwise.
+     */
+    allottedBytes: number | null;
 };
 
 export type ContainerMount = {
@@ -2369,6 +2375,10 @@ export type MemoryForContainers = {
      * The largest limit that a new container can have there, if the node can take one at all.
      */
     freeBytes: number;
+    /**
+     * Per-consumer breakdown of limitsBytes, sorted by limitsBytes descending then consumer ascending. Empty when no containers take memory on the node.
+     */
+    consumers: Array<ContainerMemoryConsumer>;
 };
 
 export type MemoryLimit = {
@@ -6700,52 +6710,6 @@ export type PutAllowedPortsResponses = {
 
 export type PutAllowedPortsResponse = PutAllowedPortsResponses[keyof PutAllowedPortsResponses];
 
-export type AskAgentUpdateData = {
-    body: AgentUpdateAsk;
-    path: {
-        /**
-         * The id of the node's target.
-         */
-        node: string;
-    };
-    query?: never;
-    url: '/nodes/api/nodes/{node}/agent-update';
-};
-
-export type AskAgentUpdateErrors = {
-    /**
-     * invalid-request: the message says what is wrong
-     */
-    400: Problem;
-    /**
-     * Not signed in
-     */
-    401: unknown;
-    /**
-     * The caller has none of the roles
-     */
-    403: unknown;
-    /**
-     * unknown-node: the target has not joined, or the caller is not its runner
-     */
-    404: Problem;
-    /**
-     * unavailable: the service has not found the agent that was built with it
-     */
-    503: Problem;
-};
-
-export type AskAgentUpdateError = AskAgentUpdateErrors[keyof AskAgentUpdateErrors];
-
-export type AskAgentUpdateResponses = {
-    /**
-     * What to do
-     */
-    200: AgentUpdate;
-};
-
-export type AskAgentUpdateResponse = AskAgentUpdateResponses[keyof AskAgentUpdateResponses];
-
 export type GetAgentRolloutData = {
     body?: never;
     path?: never;
@@ -8662,7 +8626,7 @@ export type CreateJoinTokenErrors = {
      */
     403: unknown;
     /**
-     * unknown-node: there is no such node, and qits-system has no such target
+     * unknown-node: there is no such node
      */
     404: Problem;
     /**
@@ -8670,7 +8634,7 @@ export type CreateJoinTokenErrors = {
      */
     409: Problem;
     /**
-     * system-unavailable: the node is not known here, and qits-system cannot be asked whether it has a new target of this name (with create it is not needed); unavailable: no release of the agent has been read yet (Retry-After: 60)
+     * unavailable: no release of the agent has been read yet (Retry-After: 60)
      */
     503: Problem;
 };

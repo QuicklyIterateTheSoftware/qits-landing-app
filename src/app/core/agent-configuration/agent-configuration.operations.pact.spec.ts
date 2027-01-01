@@ -16,7 +16,6 @@ import {
   DELETE_MCP_ENTRY,
   MCP_CATALOG,
   SAVE_MCP_ENTRY,
-  UPDATE_SURFACE,
 } from './agent-configuration.operations';
 import { choicesFor } from './harness-choices';
 
@@ -27,10 +26,10 @@ import { choicesFor } from './harness-choices';
  * - "a container reported its harness capabilities": `getAgentCapabilities`, the surface page's
  *   model and effort controls (Claude Code reported, Kimi Code still the shipped fallback).
  *
- * qits-projects records no answer of `listAgentSurfaces`, `updateAgentSurface`,
- * `listAgentMcpCatalog`, `saveAgentMcpCatalogEntry` or `deleteAgentMcpCatalogEntry` yet, so they
- * have no interaction: a pact interaction answers from a recording, never a hand-written body.
- * Each gets one once qits-projects records a provider state for it.
+ * qits-projects records no answer of `listAgentSurfaces`, `listAgentMcpCatalog`,
+ * `saveAgentMcpCatalogEntry` or `deleteAgentMcpCatalogEntry` yet, so they have no interaction: a
+ * pact interaction answers from a recording, never a hand-written body. Each gets one once
+ * qits-projects records a provider state for it.
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-projects-goservice';
@@ -71,7 +70,7 @@ describe('qits-landing-app → qits-projects-goservice pact: agent configuration
   });
 
   it('declares the provider this spec binds', () => {
-    for (const op of [AGENT_SURFACES, UPDATE_SURFACE, AGENT_CAPABILITIES]) {
+    for (const op of [AGENT_SURFACES, AGENT_CAPABILITIES]) {
       expect(op.provider).toBe(PROVIDER);
     }
     for (const op of [MCP_CATALOG, SAVE_MCP_ENTRY, DELETE_MCP_ENTRY]) {

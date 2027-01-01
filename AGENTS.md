@@ -2705,7 +2705,7 @@ the frame. While Pick data is on, a mouse move marks the one element a click wou
 `data-qits-builder`.
 
 The builder's Agent action (qits-2157) opens `app-agent-dialog` (`patterns/agents/agent-dialog/`),
-a native `<dialog>` for the `ui-builder` named agent (qits-2154; one for all projects, as the desk is,
+a native `<dialog>` for the `refiner` named agent (qits-2154, qits-6153; one for all projects, as the desk is,
 qits-5404: every project's doors answer it): its state from
 `NAMED_AGENTS` (`core/named-agents/`, qits-projects' `listAgents`, read again after a
 `NamedAgentStateChanged` of that `agentName`, whose own state and command show at once; the event's
@@ -2718,7 +2718,7 @@ by its spec). Typing in the terminal carries no context: only the prompt door ca
 The legacy static-screenshot pitching UI (`Original | Pitched` tabs, `Diff` toggle, and
 `core/ui-builder/pitches*` / `pitch-diff*`, backed by `/projects/api/pitches`) and its pacts were
 retired in `2027.101.31108` (`qits-6096`): UI Builder pitches now use the unified floating element
-picker (`core/workspaces/element-share.ts`, targeting the running `ui-builder` agent) and
+picker (`core/workspaces/element-share.ts`, targeting the running `refiner` agent) and
 `<app-agent-image-dialog>` (`F7` inside `<app-agent-dialog>`, `qits-6094` / `qits-6095`).
 
 A service's contracts bundle has pages of its own (qits-1994): `projects/<slug>/components/<repo>/contracts`

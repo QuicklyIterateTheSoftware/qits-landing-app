@@ -12,9 +12,23 @@
     },
     "containerMemory": {
       "usableBytes": 6183632896,
-      "limitsBytes": 0,
-      "othersBytes": 2962407424,
-      "freeBytes": 3221225472
+      "limitsBytes": 3221225472,
+      "othersBytes": 1351794688,
+      "freeBytes": 1610612736,
+      "consumers": [
+        {
+          "consumer": "qits-release",
+          "limitsBytes": 2147483648,
+          "usedBytes": 1073741824,
+          "allottedBytes": 2473453158
+        },
+        {
+          "consumer": "qits-workspaces",
+          "limitsBytes": 1073741824,
+          "usedBytes": 536870912,
+          "allottedBytes": null
+        }
+      ]
     },
     "cpu": {
       "cores": 4,
@@ -72,7 +86,8 @@
       "usableBytes": 6183632896,
       "limitsBytes": 0,
       "othersBytes": 2962407424,
-      "freeBytes": 3221225472
+      "freeBytes": 3221225472,
+      "consumers": []
     },
     "cpu": {
       "cores": 4,

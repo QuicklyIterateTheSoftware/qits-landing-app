@@ -7,6 +7,7 @@ import {
   type QitsResourceRef,
 } from '@qits/angular';
 import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
+import { outputSegments, type AnsiSegment } from '$core/release/ansi';
 import { requestTitle } from '$core/projects/release-requests';
 import type {
   ReleaseAutomation,
@@ -115,10 +116,10 @@ export const ASKED =
               </p>
               @if (failure.excerpt) {
                 <pre
-                  class="mt-1 mb-0 max-h-48 overflow-auto rounded bg-surface-inverse p-2 text-xs whitespace-pre-wrap text-fg-on-inverse"
+                  class="mt-1 mb-0 max-h-48 overflow-auto rounded bg-surface-muted p-2 font-mono text-xs wrap-anywhere whitespace-pre-wrap text-fg"
                   [fieldOf]="row"
-                  [qitsField]="{ derived: ['state', 'failure'] }"
-                  >{{ failure.excerpt }}</pre>
+                  [qitsField]="failureMark"
+                >@for (segment of excerptSegments()[row.kind]; track $index) {<span [class]="segment.classes">{{ segment.text }}</span>}</pre>
               }
             }
           </li>
@@ -178,6 +179,18 @@ export class ReleaseAutomations {
     const read = this.automations();
     return automationsOf(this.request(), read.hasValue() ? read.value() : undefined) ?? [];
   });
+  /** Parsed ANSI segments of each failed automation's excerpt, keyed by kind. */
+  protected readonly excerptSegments = computed<Readonly<Record<string, readonly AnsiSegment[]>>>(
+    () => {
+      const result: Record<string, readonly AnsiSegment[]> = {};
+      for (const row of this.rows()) {
+        if (row.state === 'FAILED' && row.failure?.excerpt) {
+          result[row.kind] = outputSegments(row.failure.excerpt);
+        }
+      }
+      return result;
+    },
+  );
   protected readonly fold = computed(() => shortShaOrNone(this.request().mergedSha));
   /** What the request carries, naming it in the reason's label (qits-1673). */
   protected readonly title = computed(() => requestTitle(this.request()));
@@ -185,6 +198,8 @@ export class ReleaseAutomations {
   protected readonly rerunnable = automationRerunnable;
   protected readonly setAside = automationSetAside;
   protected readonly failed = failureLine;
+  /** A failed automation's parsed excerpt is derived from its state and failure payload. */
+  protected readonly failureMark = { derived: ['state', 'failure'] } as const;
 
   /** Shown until a waiver is refused 403: this viewer may not waive. */
   protected readonly admin = signal(true);

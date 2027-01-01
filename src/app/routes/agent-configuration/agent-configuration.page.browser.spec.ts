@@ -60,6 +60,13 @@ describe('AgentConfigurationPage (screenshots)', () => {
       await expect.element(view.getByRole('status')).toMatchTextContent('qits:admin');
       const list = view.getByRole('list', { name: 'Session surfaces' });
       await expect.element(list.getByRole('link', { name: 'Front desk agent' })).toBeVisible();
+      await expect.element(list.getByRole('link', { name: 'Delivery desk' })).toBeVisible();
+      await expect.element(list.getByRole('link', { name: 'Refiner' })).toBeVisible();
+      await expect.element(list.getByRole('link', { name: 'Worker agent' })).toBeVisible();
+      await expect
+        .element(view)
+        .not.toMatchTextContent('This build has no sentence for this surface yet');
+      await expect.element(view).not.toMatchTextContent('Edited');
       // The root sidebar's Agent configuration is current on its page.
       const navigation = page
         .elementLocator(opened.frame)
@@ -143,7 +150,6 @@ describe('AgentConfigurationPage (screenshots)', () => {
       .flush(
         await goldenMaster('a container reported its harness capabilities', 'getAgentCapabilities'),
       );
-    http.expectOne(CATALOG).flush(null, FORBIDDEN);
     await opened.settled();
     expect(TestBed.inject(Router).url).toBe('/agent-configuration/surfaces/project.work');
   });

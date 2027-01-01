@@ -18,7 +18,7 @@ import { NAMED_AGENTS, START_NAMED_AGENT } from './named-agents.operations';
  * `desk.operations.pact.spec.ts` and the other projects specs own other operations of
  * (`assertPactPart` below is what lets several specs share one committed pact).
  *
- * One state, `a project whose named agent is running` (qits-2154): the project's `ui-builder` agent
+ * One state, `a project whose named agent is running` (qits-2154): the project's `refiner` agent
  * IDLE on its command, beside the desk. The agent dialog, opened from the UI builder
  * (`open-ui-builder-agent`) or the Desk page (`open-desk-agent`), starts the agent (which the
  * recording leaves running) and lists the agents. Each test runs the operation's own `fetch`; the

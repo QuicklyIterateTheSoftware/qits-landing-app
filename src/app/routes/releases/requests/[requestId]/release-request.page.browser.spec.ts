@@ -1228,6 +1228,16 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect.element(row).toMatchTextContent('CLI tapes');
     await expect.element(row).toMatchTextContent('record the tapes');
     await expect.element(row.getByRole('button', { name: 'Re-run' })).toBeVisible();
+    const pre = row.element().querySelector('pre')!;
+    expect(pre.textContent).toBe(
+      'record help.tape\nFAIL help.tape: the recorded screen differs at line 12',
+    );
+    expect(pre.textContent).not.toContain('\u001b');
+    expect(pre.textContent).not.toContain('[31m');
+    expect(pre.textContent).not.toContain('[36m');
+    expect(pre.querySelector('.text-accent-muted')?.textContent).toBe('record');
+    expect(pre.querySelector('.text-fg-muted')?.textContent).toBe('help.tape');
+    expect(pre.querySelector('.text-danger.font-semibold')?.textContent).toBe('FAIL');
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('automation-failed', { kind: 'DATA' });

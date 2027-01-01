@@ -2,6 +2,7 @@ import { formatBytes } from '$core/artifacts/artifact-listings';
 import type {
   SizeReportAnswer,
   SizeReportBaseline,
+  SizeReportBaselineEntry,
   SizeReportEntry,
   SizeReportInput,
 } from './size-report.consumes';
@@ -40,8 +41,8 @@ export interface CategorySummary {
   readonly count: number;
   readonly rawBytes: number;
   readonly compressedBytes: number | null;
-  readonly value: number;
-  readonly share: number;
+  readonly value: number | null;
+  readonly share: number | null;
   readonly shareText: string;
   readonly delta: SizeDelta | null;
   readonly tone: TreemapTone;
@@ -57,8 +58,8 @@ export interface SizeEntryRow {
   readonly categoryLabel: string;
   readonly rawBytes: number;
   readonly compressedBytes: number | null;
-  readonly value: number;
-  readonly share: number;
+  readonly value: number | null;
+  readonly share: number | null;
   readonly shareText: string;
   readonly delta: SizeDelta | null;
   readonly tone: TreemapTone;
@@ -198,19 +199,35 @@ export function effectiveMetric(
   return requested === 'compressed' && hasCompressedSizes(answer) ? 'compressed' : 'raw';
 }
 
-/** Byte count for `item` under `metric`, falling back to `rawBytes` if `compressedBytes` is null. */
+/**
+ * Byte count for `item` under `metric`, or `null` when `'compressed'` is requested and
+ * `compressedBytes` is unavailable (never silently falls back to `rawBytes`).
+ */
 export function metricBytes(
   item: { readonly rawBytes: number; readonly compressedBytes?: number | null },
   metric: SizeMetric,
-): number {
-  if (
-    metric === 'compressed' &&
-    item.compressedBytes !== null &&
-    item.compressedBytes !== undefined
-  ) {
-    return item.compressedBytes;
+): number | null {
+  if (metric === 'compressed') {
+    return item.compressedBytes ?? null;
   }
   return item.rawBytes;
+}
+
+function exactTotalBytes(
+  totals: SizeReportAnswer['totals'],
+  items: readonly { readonly rawBytes: number; readonly compressedBytes?: number | null }[],
+  metric: SizeMetric,
+): number | null {
+  if (totals) {
+    return metricBytes(totals, metric);
+  }
+  let sum = 0;
+  for (const item of items) {
+    const value = metricBytes(item, metric);
+    if (value === null) return null;
+    sum += value;
+  }
+  return sum;
 }
 
 /** The released baseline to compare against; null when it is this request's own release. */
@@ -298,9 +315,7 @@ export function categorySummaries(
   metric: SizeMetric,
 ): readonly CategorySummary[] {
   if (!answer) return [];
-  const total = answer.totals
-    ? metricBytes(answer.totals, metric)
-    : answer.categories.reduce((sum, cat) => sum + metricBytes(cat, metric), 0);
+  const total = exactTotalBytes(answer.totals, answer.categories, metric);
   const baseByCategory = new Map(
     (baseline?.categories ?? []).map((cat) => [cat.category, cat] as const),
   );
@@ -312,13 +327,18 @@ export function categorySummaries(
       if (metric === 'compressed') {
         const nowVal = cat.compressedBytes;
         const baseVal = baseCat?.compressedBytes;
-        if (nowVal !== null && nowVal !== undefined) {
+        if (
+          nowVal !== null &&
+          nowVal !== undefined &&
+          (!baseCat || (baseVal !== null && baseVal !== undefined))
+        ) {
           delta = sizeDelta(nowVal, baseVal, true);
         }
       } else {
         delta = sizeDelta(cat.rawBytes, baseCat?.rawBytes, true);
       }
     }
+    const share = value !== null && total !== null ? (total > 0 ? value / total : 0) : null;
     return {
       category: cat.category,
       label: categoryLabel(cat.category),
@@ -326,8 +346,8 @@ export function categorySummaries(
       rawBytes: cat.rawBytes,
       compressedBytes: cat.compressedBytes,
       value,
-      share: total > 0 ? value / total : 0,
-      shareText: shareText(value, total),
+      share,
+      shareText: value !== null && total !== null ? shareText(value, total) : '—',
       delta,
       tone: categoryTone(cat.category),
     };
@@ -341,37 +361,56 @@ export function entryRows(
   metric: SizeMetric,
 ): readonly SizeEntryRow[] {
   if (!answer) return [];
-  const total = answer.totals
-    ? metricBytes(answer.totals, metric)
-    : answer.entries.reduce((sum, entry) => sum + metricBytes(entry, metric), 0);
+  const total = exactTotalBytes(answer.totals, answer.entries, metric);
 
-  const byCatAndName = new Map<
-    string,
-    typeof baseline extends null ? never : NonNullable<typeof baseline>['entries'][number]
-  >();
+  const currentCatAndNameCount = new Map<string, number>();
+  const currentNameCount = new Map<string, number>();
+  for (const entry of answer.entries) {
+    const catNameKey = `${entry.category}\0${entry.name}`;
+    currentCatAndNameCount.set(catNameKey, (currentCatAndNameCount.get(catNameKey) ?? 0) + 1);
+    currentNameCount.set(entry.name, (currentNameCount.get(entry.name) ?? 0) + 1);
+  }
+
+  const baseCatAndNameCount = new Map<string, number>();
+  const byCatAndName = new Map<string, SizeReportBaselineEntry>();
   const byNameCount = new Map<string, number>();
-  const byName = new Map<string, NonNullable<SizeReportBaseline['entries']>[number]>();
+  const byName = new Map<string, SizeReportBaselineEntry>();
   for (const baseEntry of baseline?.entries ?? []) {
-    byCatAndName.set(`${baseEntry.category}\0${baseEntry.name}`, baseEntry);
+    const catNameKey = `${baseEntry.category}\0${baseEntry.name}`;
+    baseCatAndNameCount.set(catNameKey, (baseCatAndNameCount.get(catNameKey) ?? 0) + 1);
+    byCatAndName.set(catNameKey, baseEntry);
     byNameCount.set(baseEntry.name, (byNameCount.get(baseEntry.name) ?? 0) + 1);
     byName.set(baseEntry.name, baseEntry);
   }
 
   return answer.entries.map((entry) => {
     const value = metricBytes(entry, metric);
-    const baseEntry =
-      byCatAndName.get(`${entry.category}\0${entry.name}`) ??
-      (byNameCount.get(entry.name) === 1 ? byName.get(entry.name) : undefined);
+    const catNameKey = `${entry.category}\0${entry.name}`;
+    const isAmbiguous =
+      (currentCatAndNameCount.get(catNameKey) ?? 0) > 1 ||
+      (baseCatAndNameCount.get(catNameKey) ?? 0) > 1;
+    const baseEntry = isAmbiguous
+      ? undefined
+      : (byCatAndName.get(catNameKey) ??
+        (currentNameCount.get(entry.name) === 1 && byNameCount.get(entry.name) === 1
+          ? byName.get(entry.name)
+          : undefined));
     let delta: SizeDelta | null = null;
-    if (baseline) {
+    if (baseline && !isAmbiguous) {
       if (metric === 'compressed') {
-        if (entry.compressedBytes !== null && entry.compressedBytes !== undefined) {
+        if (
+          entry.compressedBytes !== null &&
+          entry.compressedBytes !== undefined &&
+          (!baseEntry ||
+            (baseEntry.compressedBytes !== null && baseEntry.compressedBytes !== undefined))
+        ) {
           delta = sizeDelta(entry.compressedBytes, baseEntry?.compressedBytes, true);
         }
       } else {
         delta = sizeDelta(entry.rawBytes, baseEntry?.rawBytes, true);
       }
     }
+    const share = value !== null && total !== null ? (total > 0 ? value / total : 0) : null;
     return {
       entry,
       key: entryKey(entry),
@@ -382,8 +421,8 @@ export function entryRows(
       rawBytes: entry.rawBytes,
       compressedBytes: entry.compressedBytes,
       value,
-      share: total > 0 ? value / total : 0,
-      shareText: shareText(value, total),
+      share,
+      shareText: value !== null && total !== null ? shareText(value, total) : '—',
       delta,
       tone: categoryTone(entry.category),
       hasInputs: entry.inputs.length > 0,
@@ -434,7 +473,7 @@ export function filterAndSortEntries(
         cmp = (a.compressedBytes ?? -1) - (b.compressedBytes ?? -1);
         break;
       case 'share':
-        cmp = a.share - b.share;
+        cmp = (a.share ?? -1) - (b.share ?? -1);
         break;
       case 'delta': {
         const da = a.delta?.bytes ?? Number.NEGATIVE_INFINITY;
@@ -485,10 +524,13 @@ export function groupEntryInputs(entry: SizeReportEntry): readonly InputGroupSum
   return groups.sort((a, b) => b.bytes - a.bytes || a.group.localeCompare(b.group, 'en'));
 }
 
-/** Converts entry rows into top-level treemap items. */
+/** Converts entry rows with a known active metric value into top-level treemap items. */
 export function entriesToTreemapItems(rows: readonly SizeEntryRow[]): readonly TreemapItem[] {
-  const total = rows.reduce((sum, row) => sum + Math.max(0, row.value), 0);
-  return rows.map((row) => ({
+  const sized = rows.filter(
+    (row): row is SizeEntryRow & { readonly value: number } => row.value !== null,
+  );
+  const total = sized.reduce((sum, row) => sum + Math.max(0, row.value), 0);
+  return sized.map((row) => ({
     id: row.key,
     label: row.name,
     sublabel: row.file !== row.name ? row.file : undefined,

@@ -62,7 +62,7 @@ describe('WorkLayout (screenshots)', () => {
       work: 'unanswered',
       ...(tab === 'in-progress' ? { agents: 'a project with agents bound to work items' } : {}),
     });
-    const work = workListReads(http, opened.project.slug);
+    const work = workListReads(http, null);
     const layout = opened.frame.querySelector<HTMLElement>('app-work-layout')!;
     // A locator finds the element by what it shows when made, so make it once the page is drawn.
     return {
@@ -129,8 +129,9 @@ describe('WorkLayout (screenshots)', () => {
       .toBeVisible();
   });
 
-  // qits-5498, qits-6079: the filter by holder shows when the open tab has >= 2 distinct options.
-  it('filters the page and the counts by who holds the work', async () => {
+  // qits-5498, qits-6079, qits-6172: the filter by holder shows when the open tab has >= 2 distinct
+  // options, filters the page, and leaves all tab count badges unchanged.
+  it('filters the page by who holds the work without changing tab counts', async () => {
     const { opened, locate, frame, work } = await shown('in-progress');
     // Assign the implementing epic to a second holder beside dana.weber's ticket so In Progress has 2 options.
     work.flush(
@@ -141,6 +142,13 @@ describe('WorkLayout (screenshots)', () => {
       ),
     );
     await opened.settled();
+    const tabTexts = () =>
+      locate()
+        .getByRole('navigation', { name: 'Work' })
+        .getByRole('link')
+        .elements()
+        .map((a) => a.textContent?.replace(/\s+/g, ' ').trim());
+    const unfilteredTabs = tabTexts();
     const group = locate().getByRole('group', { name: 'Assigned to' });
     const buttons = [...group.element().querySelectorAll('button')];
     const places = () =>
@@ -152,14 +160,18 @@ describe('WorkLayout (screenshots)', () => {
     const all = page.elementLocator(buttons[0]);
     await expect.element(all).not.toBeVisible();
     await group.getByRole('button', { name: 'dana.weber' }).click();
+    await opened.settled();
+    expect(tabTexts()).toEqual(unfilteredTabs);
     await group.getByRole('button', { name: 'red-fox' }).click();
     await opened.settled();
+    expect(tabTexts()).toEqual(unfilteredTabs);
     await expect.element(all).toBeVisible();
     // All came without moving anything.
     expect(places()).toEqual(before);
     await expect.element(frame).toMatchScreenshot('assigned-to', { kind: 'DATA' });
     await all.click();
     await expect.element(all).not.toBeVisible();
+    expect(tabTexts()).toEqual(unfilteredTabs);
     expect(places()).toEqual(before);
   });
 
@@ -198,6 +210,13 @@ describe('WorkLayout (screenshots)', () => {
       ),
     );
     await opened.settled();
+    const tabTexts = () =>
+      locate()
+        .getByRole('navigation', { name: 'Work' })
+        .getByRole('link')
+        .elements()
+        .map((a) => a.textContent?.replace(/\s+/g, ' ').trim());
+    const unfilteredTabs = tabTexts();
     const field = locate().getByRole('combobox', { name: 'Search assignees' });
     await field.click();
     const option = locate().getByRole('option', { name: 'Unassigned' });
@@ -214,6 +233,7 @@ describe('WorkLayout (screenshots)', () => {
     await expect
       .element(locate().getByRole('button', { name: 'Unassigned' }))
       .toHaveAttribute('aria-pressed', 'true');
+    expect(tabTexts()).toEqual(unfilteredTabs);
     await expect.element(frame).toMatchScreenshot('assigned-to-search', { kind: 'DATA' });
   });
 
@@ -383,7 +403,7 @@ describe('WorkLayout (screenshots)', () => {
     await expect.element(tab).toHaveAttribute('aria-current', 'page');
   });
 
-  /** In Progress for `projects`, none for all: one set of reads whatever is chosen (qits-5892). */
+  /** In Progress for `projects`, none for all: reads all projects so tab counts stay unfiltered (qits-5892, qits-6172). */
   async function merged(projects: readonly string[], state = 'an epic in detail') {
     const opened = await openRoute(`/work/in-progress${asking(projects)}`, {
       projects: TWO_PROJECTS,
@@ -394,16 +414,16 @@ describe('WorkLayout (screenshots)', () => {
     expect(reads).toHaveLength(4);
     for (const { request } of reads) {
       const query = new URLSearchParams(request.urlWithParams.split('?')[1]);
-      expect(query.getAll('project')).toEqual(projects);
+      expect(query.getAll('project')).toEqual([]);
     }
-    const work = await mergedWorkAnswer(projects, state);
+    const work = await mergedWorkAnswer([], state);
     for (const read of reads) read.flush(work);
     await opened.settled();
     return opened;
   }
 
   it.each(CHOICES)(
-    'shows the work of $chosen of the projects chosen, in one list ($summary)',
+    'shows the work of $chosen of the projects chosen, in one list ($summary), keeping tab counts unfiltered',
     async ({ chosen, projects, summary }) => {
       await page.viewport(1040, 2000);
       const opened = await merged(projects);
@@ -411,6 +431,21 @@ describe('WorkLayout (screenshots)', () => {
       await expect
         .element(layout.getByRole('button', { name: `Project: ${summary}`, exact: true }).first())
         .toBeVisible();
+      // Tab counts always reflect all projects (both OWN and OTHER), regardless of Project filter.
+      const tabs = layout
+        .getByRole('navigation', { name: 'Work' })
+        .getByRole('link')
+        .elements()
+        .map((a) => a.textContent?.replace(/\s+/g, ' ').trim());
+      expect(tabs).toEqual([
+        'Ideas',
+        'Refinement 2',
+        'Schedule 2',
+        'In Progress 4',
+        'Acceptance 2',
+        'Archive',
+        'Orphaned',
+      ]);
       // One epic board per project; a card names its project unless only one is shown.
       const boards = [...opened.page.querySelectorAll('app-epic-board')];
       expect(boards).toHaveLength(projects.length === 1 ? 1 : 2);
@@ -429,6 +464,9 @@ describe('WorkLayout (screenshots)', () => {
       const opened = await merged(projects);
       const layout = page.elementLocator(opened.frame);
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+      const burger = layout.getByRole('button', { name: 'Work views' });
+      const barName = burger.element().closest('ui-dropdown')!.nextElementSibling!;
+      expect(barName.textContent?.replace(/\s+/g, ' ').trim()).toBe('In Progress 4');
       const filter = layout.getByRole('button', { name: `Project: ${summary}`, exact: true });
       const create = opened.frame.querySelector('app-new-work-item')!;
       for (const element of [filter.first().element(), create]) {

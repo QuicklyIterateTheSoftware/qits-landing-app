@@ -62,7 +62,6 @@ describe('AgentSurfaceSkillsPage (screenshots)', () => {
       .flush(
         await goldenMaster('a container reported its harness capabilities', 'getAgentCapabilities'),
       );
-    http.expectOne('/projects/api/agent-mcp-catalog').flush(null, FORBIDDEN);
     await opened.settled();
     expect(TestBed.inject(Router).url).toBe('/agent-configuration/surfaces/project.work');
   });

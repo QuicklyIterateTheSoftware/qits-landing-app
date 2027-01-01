@@ -244,7 +244,7 @@ describe('NodePage', () => {
     expect(section).toContain('CPU 12.5% of 4 cores');
     expect(section).toContain('Memory 2.76 GiB of 7.76 GiB (36%) · 5.00 GiB available');
     expect(text('[data-container-memory]')).toBe(
-      '3.00 GiB free of 5.76 GiB; container limits 0 B, everything else 2.76 GiB',
+      '1.50 GiB free of 5.76 GiB; container limits 3.00 GiB, everything else 1.26 GiB',
     );
     expect(text('[data-load]')).toBe('23.7 on 12 CPUs, of the host of its container');
     expect(text('[data-busy]')).toContain('17.3% in the last 30 s');

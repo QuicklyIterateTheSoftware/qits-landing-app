@@ -2,8 +2,8 @@ import { payloadField, payloadOf, type WithPayload } from '$core/events/refresh-
 import type { ChipTone } from '$ui/components/chip/chip';
 import type { NamedAgentEntry } from './named-agents.consumes';
 
-/** The UI builder's named agent (qits-2154), surface `project.ui-builder`: one for all projects. */
-export const UI_BUILDER_AGENT = 'ui-builder';
+/** The Refiner named agent (qits-2154, qits-6153), surface `project.refiner`: one for all projects. */
+export const REFINER_AGENT = 'refiner';
 
 /** The front desk, as a named agent (qits-2154, qits-2495): one for all projects (qits-5404). */
 export const DESK_AGENT = 'desk';

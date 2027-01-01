@@ -105,11 +105,11 @@ describe('element-share pure helpers', () => {
     expect(isShareableAgent(makeAgent(adhocAgent(stopped) as Partial<ListedAgent>))).toBe(false);
   });
 
-  it('includes a running project ui-builder named agent and excludes it when not running (qits-6096)', () => {
-    const uiBuilder = makeAgent({
-      agentId: 'ui-builder',
+  it('includes a running project refiner named agent and excludes it when not running (qits-6096)', () => {
+    const refiner = makeAgent({
+      agentId: 'refiner',
       kind: 'PROJECT',
-      name: 'ui-builder',
+      name: 'refiner',
       displayName: undefined,
       sessionName: undefined,
       entityId: null,
@@ -122,9 +122,9 @@ describe('element-share pure helpers', () => {
       runState: 'RUNNING',
       phase: 'READY',
     });
-    expect(isShareableAgent(uiBuilder)).toBe(true);
-    expect(isShareableAgent({ ...uiBuilder, runState: 'STOPPED' })).toBe(false);
-    expect(isShareableAgent({ ...uiBuilder, workspaceRowId: null })).toBe(false);
+    expect(isShareableAgent(refiner)).toBe(true);
+    expect(isShareableAgent({ ...refiner, runState: 'STOPPED' })).toBe(false);
+    expect(isShareableAgent({ ...refiner, workspaceRowId: null })).toBe(false);
   });
 
   it('formats concise agent share details from harness, project, and activity', () => {
@@ -340,7 +340,7 @@ describe('provideElementShare (QITS_ELEMENT_SHARE)', () => {
     http.expectNone('/workspaces/api/agents?state=ACTIVE');
   });
 
-  it('lists a running project ui-builder agent as a share target and persists it once picked (qits-6096)', async () => {
+  it('lists a running project refiner agent as a share target and persists it once picked (qits-6096)', async () => {
     const handler = configure({
       routerUrl: '/projects/qits/components/qits-landing-app/ui-builder',
     });
@@ -352,9 +352,9 @@ describe('provideElementShare (QITS_ELEMENT_SHARE)', () => {
     http.expectOne('/workspaces/api/agents?state=ACTIVE').flush({
       agents: [
         makeAgent({
-          agentId: 'ui-builder',
+          agentId: 'refiner',
           kind: 'PROJECT',
-          name: 'ui-builder',
+          name: 'refiner',
           displayName: undefined,
           sessionName: undefined,
           entityId: null,
@@ -388,16 +388,16 @@ describe('provideElementShare (QITS_ELEMENT_SHARE)', () => {
     const targets = await targetsPromise;
     expect(targets).toEqual([
       {
-        id: 'ui-builder',
-        label: 'ui-builder',
+        id: 'refiner',
+        label: 'refiner',
         detail: 'CLAUDE · qits · idle',
       },
     ]);
 
-    handler.setPersistedTargetId?.('ui-builder');
-    expect(localStorage.getItem(ELEMENT_SHARE_TARGET_KEY)).toBe('ui-builder');
-    expect(handler.persistedTargetId?.()).toBe('ui-builder');
-    expect(handler.preferredTargetId?.(targets)).toBe('ui-builder');
+    handler.setPersistedTargetId?.('refiner');
+    expect(localStorage.getItem(ELEMENT_SHARE_TARGET_KEY)).toBe('refiner');
+    expect(handler.persistedTargetId?.()).toBe('refiner');
+    expect(handler.preferredTargetId?.(targets)).toBe('refiner');
   });
 
   it('returns empty targets on server platform without making HTTP requests', async () => {

@@ -13,6 +13,7 @@ import { harnessName } from '$core/agent-configuration/harness-names';
 import { utcMinute } from '$core/projects/release-requests';
 import {
   batchesInWords,
+  MAX_WORKER_WORKSPACES_RANGE,
   NEW_WORKER_AT_RANGE,
   PER_WORKER_RANGE,
   PER_WORKSPACE_RANGE,
@@ -31,7 +32,13 @@ import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 
-type Setting = 'mode' | 'perWorker' | 'newWorkerAt' | 'workersPerWorkspace' | 'harnesses';
+type Setting =
+  | 'mode'
+  | 'perWorker'
+  | 'newWorkerAt'
+  | 'workersPerWorkspace'
+  | 'maxWorkerWorkspaces'
+  | 'harnesses';
 
 /** What a person has changed and not saved: only this is sent. */
 interface Typed {
@@ -51,6 +58,7 @@ interface Change {
   readonly perWorker?: number;
   readonly newWorkerAt?: number;
   readonly workersPerWorkspace?: number;
+  readonly maxWorkerWorkspaces?: number;
   readonly harnesses?: Harness[];
 }
 
@@ -60,6 +68,7 @@ const SET: Readonly<Record<Setting, (queue: WorkQueueView) => string>> = {
   perWorker: (queue) => String(queue.settings.perWorker),
   newWorkerAt: (queue) => String(queue.settings.newWorkerAt),
   workersPerWorkspace: (queue) => String(queue.settings.workersPerWorkspace),
+  maxWorkerWorkspaces: (queue) => String(queue.settings.maxWorkerWorkspaces),
   // A service from before qits-5618 names none.
   harnesses: (queue) =>
     ((queue.settings.harnesses as readonly Harness[] | undefined) ?? []).join(','),
@@ -287,40 +296,77 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
         </p>
       </div>
 
-      <div>
-        <label class="block text-sm font-semibold" for="queue-per-workspace"
-          >Workers per workspace</label
-        >
-        <p id="queue-per-workspace-hint" class="mt-0 mb-1 text-xs text-fg-soft">
-          {{ perWorkspaceRange.min }} to {{ perWorkspaceRange.max }}. They share the workspace’s
-          memory, so two big builds at the same time can interrupt both.
-        </p>
-        <input
-          id="queue-per-workspace"
-          type="number"
-          inputmode="numeric"
-          [class]="field"
-          [min]="perWorkspaceRange.min"
-          [max]="perWorkspaceRange.max"
-          [value]="perWorkspaceText()"
-          [disabled]="locked()"
-          [attr.aria-invalid]="perWorkspace() === undefined"
-          aria-describedby="queue-per-workspace-hint"
-          [fieldOf]="queue()"
-          [qitsField]="{ derived: ['settings.workersPerWorkspace'] }"
-          (input)="change('workersPerWorkspace', text($event))"
-        />
-        @if (meanwhile().workersPerWorkspace; as said) {
-          <p
-            class="mt-1 mb-0 text-sm text-warning-strong wrap-anywhere"
-            role="status"
-            [fieldOf]="queue()"
-            [qitsField]="setNow"
-            data-meanwhile="workersPerWorkspace"
+      <div class="flex flex-col gap-3">
+        <div>
+          <label class="block text-sm font-semibold" for="queue-per-workspace"
+            >Workers per workspace</label
           >
-            {{ said }}
+          <p id="queue-per-workspace-hint" class="mt-0 mb-1 text-xs text-fg-soft">
+            {{ perWorkspaceRange.min }} to {{ perWorkspaceRange.max }}. They share the workspace’s
+            memory, so two big builds at the same time can interrupt both.
           </p>
-        }
+          <input
+            id="queue-per-workspace"
+            type="number"
+            inputmode="numeric"
+            [class]="field"
+            [min]="perWorkspaceRange.min"
+            [max]="perWorkspaceRange.max"
+            [value]="perWorkspaceText()"
+            [disabled]="locked()"
+            [attr.aria-invalid]="perWorkspace() === undefined"
+            aria-describedby="queue-per-workspace-hint"
+            [fieldOf]="queue()"
+            [qitsField]="{ derived: ['settings.workersPerWorkspace'] }"
+            (input)="change('workersPerWorkspace', text($event))"
+          />
+          @if (meanwhile().workersPerWorkspace; as said) {
+            <p
+              class="mt-1 mb-0 text-sm text-warning-strong wrap-anywhere"
+              role="status"
+              [fieldOf]="queue()"
+              [qitsField]="setNow"
+              data-meanwhile="workersPerWorkspace"
+            >
+              {{ said }}
+            </p>
+          }
+        </div>
+        <div>
+          <label class="block text-sm font-semibold" for="queue-max-worker-workspaces"
+            >Max parallel worker workspaces</label
+          >
+          <p id="queue-max-worker-workspaces-hint" class="mt-0 mb-1 text-xs text-fg-soft">
+            {{ maxWorkerWorkspacesRange.min }} to {{ maxWorkerWorkspacesRange.max }}. Limits how
+            many worker workspaces may run in parallel.
+          </p>
+          <input
+            id="queue-max-worker-workspaces"
+            type="number"
+            inputmode="numeric"
+            [class]="field"
+            [min]="maxWorkerWorkspacesRange.min"
+            [max]="maxWorkerWorkspacesRange.max"
+            [value]="maxWorkerWorkspacesText()"
+            [disabled]="locked()"
+            [attr.aria-invalid]="maxWorkerWorkspaces() === undefined"
+            aria-describedby="queue-max-worker-workspaces-hint"
+            [fieldOf]="queue()"
+            [qitsField]="{ derived: ['settings.maxWorkerWorkspaces'] }"
+            (input)="change('maxWorkerWorkspaces', text($event))"
+          />
+          @if (meanwhile().maxWorkerWorkspaces; as said) {
+            <p
+              class="mt-1 mb-0 text-sm text-warning-strong wrap-anywhere"
+              role="status"
+              [fieldOf]="queue()"
+              [qitsField]="setNow"
+              data-meanwhile="maxWorkerWorkspaces"
+            >
+              {{ said }}
+            </p>
+          }
+        </div>
       </div>
 
       <div class="flex flex-col gap-2 md:col-span-2">
@@ -334,6 +380,7 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
                 'settings.perWorker',
                 'settings.newWorkerAt',
                 'settings.workersPerWorkspace',
+                'settings.maxWorkerWorkspaces',
               ],
             }"
           >
@@ -361,6 +408,7 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
                   'settings.perWorker',
                   'settings.newWorkerAt',
                   'settings.workersPerWorkspace',
+                  'settings.maxWorkerWorkspaces',
                   'settings.harnesses',
                 ],
               }"
@@ -416,6 +464,7 @@ export class QueueSettings {
       'settings.perWorker',
       'settings.newWorkerAt',
       'settings.workersPerWorkspace',
+      'settings.maxWorkerWorkspaces',
       'settings.harnesses',
       'settings.changedBy',
     ],
@@ -425,6 +474,7 @@ export class QueueSettings {
   protected readonly perWorkerRange = PER_WORKER_RANGE;
   protected readonly newWorkerAtRange = NEW_WORKER_AT_RANGE;
   protected readonly perWorkspaceRange = PER_WORKSPACE_RANGE;
+  protected readonly maxWorkerWorkspacesRange = MAX_WORKER_WORKSPACES_RANGE;
   protected readonly field = FIELD;
 
   private readonly draft = signal<Draft>({});
@@ -452,6 +502,10 @@ export class QueueSettings {
     () =>
       this.draft().workersPerWorkspace?.text ?? String(this.queue().settings.workersPerWorkspace),
   );
+  protected readonly maxWorkerWorkspacesText = computed(
+    () =>
+      this.draft().maxWorkerWorkspaces?.text ?? String(this.queue().settings.maxWorkerWorkspaces),
+  );
   protected readonly perWorker = computed(() => numberIn(this.perWorkerText(), PER_WORKER_RANGE));
   protected readonly newWorkerAt = computed(() =>
     numberIn(this.newWorkerAtText(), NEW_WORKER_AT_RANGE),
@@ -474,6 +528,9 @@ export class QueueSettings {
   protected readonly perWorkspace = computed(() =>
     numberIn(this.perWorkspaceText(), PER_WORKSPACE_RANGE),
   );
+  protected readonly maxWorkerWorkspaces = computed(() =>
+    numberIn(this.maxWorkerWorkspacesText(), MAX_WORKER_WORKSPACES_RANGE),
+  );
 
   /** The harnesses chosen, in their order; none where the service has no such setting. */
   protected readonly harnesses = computed(() => {
@@ -490,12 +547,14 @@ export class QueueSettings {
 
   /** What was changed; undefined for nothing. */
   private readonly body = computed((): Change | undefined => {
-    const { mode, perWorker, newWorkerAt, workersPerWorkspace, harnesses } = this.draft();
+    const { mode, perWorker, newWorkerAt, workersPerWorkspace, maxWorkerWorkspaces, harnesses } =
+      this.draft();
     const body: Change = {
       ...(mode ? { mode: mode.text as QueueMode } : {}),
       ...(perWorker ? { perWorker: this.perWorker() } : {}),
       ...(newWorkerAt ? { newWorkerAt: this.newWorkerAt() } : {}),
       ...(workersPerWorkspace ? { workersPerWorkspace: this.perWorkspace() } : {}),
+      ...(maxWorkerWorkspaces ? { maxWorkerWorkspaces: this.maxWorkerWorkspaces() } : {}),
       ...(harnesses ? { harnesses: this.harnesses() } : {}),
     };
     return Object.keys(body).length ? body : undefined;
@@ -509,6 +568,7 @@ export class QueueSettings {
       perWorker: this.perWorker() !== undefined,
       newWorkerAt: this.newWorkerAt() !== undefined,
       workersPerWorkspace: this.perWorkspace() !== undefined,
+      maxWorkerWorkspaces: this.maxWorkerWorkspaces() !== undefined,
       harnesses: true,
     };
     const said: Partial<Record<Setting, string>> = {};
@@ -541,6 +601,11 @@ export class QueueSettings {
       ...(draft.workersPerWorkspace !== undefined && this.perWorkspace() === undefined
         ? [
             `Workers per workspace: a whole number from ${PER_WORKSPACE_RANGE.min} to ${PER_WORKSPACE_RANGE.max}.`,
+          ]
+        : []),
+      ...(draft.maxWorkerWorkspaces !== undefined && this.maxWorkerWorkspaces() === undefined
+        ? [
+            `Max parallel worker workspaces: a whole number from ${MAX_WORKER_WORKSPACES_RANGE.min} to ${MAX_WORKER_WORKSPACES_RANGE.max}.`,
           ]
         : []),
     ];
