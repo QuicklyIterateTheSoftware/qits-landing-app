@@ -16,6 +16,7 @@ import { Router } from '@angular/router';
 import {
   QITS_DOMAIN_EVENTS,
   QITS_ELEMENT_SHARE,
+  QitsAgentVoiceService,
   type QitsElementScreenshot,
   type QitsElementShareHandler,
   type QitsElementShareRequest,
@@ -69,12 +70,13 @@ function browserStorage(document: Document): Storage | undefined {
 }
 
 /**
- * Tracks the currently active live agent session (in-browser Voice Live or Android native Voice
- * Live hint) across the application so element-screenshot sharing pre-selects that agent first
- * (qits-6088, qits-6092).
+ * Tracks the currently active live agent session (in-browser Voice Live from the shared root
+ * {@link QitsAgentVoiceService} or Android native Voice Live hint) across the application so
+ * element-screenshot sharing pre-selects that agent first (qits-6088, qits-6092, qits-6140).
  */
 @Injectable({ providedIn: 'root' })
 export class ActiveAgentContext {
+  private readonly voice = inject(QitsAgentVoiceService);
   private readonly browserLiveId = signal<string | null>(null);
   private readonly nativeLiveId = signal<string | null>(null);
 
@@ -82,7 +84,10 @@ export class ActiveAgentContext {
    * Agent id currently hosting an active live session (in-browser Voice Live taking precedence
    * over Android native Voice Live hint), or null.
    */
-  readonly liveAgentId = computed(() => this.browserLiveId() ?? this.nativeLiveId());
+  readonly liveAgentId = computed(() => {
+    const voiceLiveId = this.voice.live() ? normalizeAgentId(this.voice.activeAgentId()) : null;
+    return voiceLiveId ?? this.browserLiveId() ?? this.nativeLiveId();
+  });
 
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;

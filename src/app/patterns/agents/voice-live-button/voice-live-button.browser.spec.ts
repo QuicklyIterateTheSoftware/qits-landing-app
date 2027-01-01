@@ -1,7 +1,14 @@
 import { Component, ElementRef, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { WEB_SOCKET_CLOSED, WEB_SOCKET_CONNECTING, WEB_SOCKET_OPEN } from '@qits/angular';
+import {
+  QitsAgentVoiceService,
+  WEB_SOCKET_CLOSED,
+  WEB_SOCKET_CONNECTING,
+  WEB_SOCKET_OPEN,
+  type WebSocketLike,
+} from '@qits/angular';
 import { page } from 'vitest/browser';
+import { WEB_SOCKET } from '$core/platform/web-socket';
 import {
   AUDIO_FRAME_DATA,
   AUDIO_FRAME_OPEN,
@@ -21,6 +28,32 @@ import { VoiceLiveButton } from './voice-live-button';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
+
+class FakeBrowserCommandSocket implements WebSocketLike {
+  onopen: ((event: Event) => void) | null = null;
+  onmessage: ((event: MessageEvent<string>) => void) | null = null;
+  onclose: ((event: CloseEvent) => void) | null = null;
+  onerror: ((event: Event) => void) | null = null;
+  readyState = WEB_SOCKET_CONNECTING;
+  readonly sent: string[] = [];
+  closed = false;
+
+  constructor(readonly url: string) {}
+
+  send(data: string): void {
+    this.sent.push(data);
+  }
+
+  close(): void {
+    this.closed = true;
+    this.readyState = WEB_SOCKET_CLOSED;
+  }
+
+  open(): void {
+    this.readyState = WEB_SOCKET_OPEN;
+    this.onopen?.(new Event('open'));
+  }
+}
 
 class FakeBrowserAudioSocket implements AudioWebSocketLike {
   binaryType: BinaryType = 'blob';
@@ -99,12 +132,14 @@ class VoiceTerminalHost {
 
 describe('VoiceLiveButton (Chromium Web Audio pipeline)', () => {
   let sockets: FakeBrowserAudioSocket[];
+  let commandSockets: FakeBrowserCommandSocket[];
   let sourceCtx: AudioContext | null;
   let origMediaDevices: MediaDevices | undefined;
   let capturedTrack: MediaStreamTrack | null;
 
   beforeEach(() => {
     sockets = [];
+    commandSockets = [];
     sourceCtx = null;
     capturedTrack = null;
     origMediaDevices = navigator.mediaDevices;
@@ -112,6 +147,14 @@ describe('VoiceLiveButton (Chromium Web Audio pipeline)', () => {
     TestBed.configureTestingModule({
       providers: [
         provideTestPlatformOrigins({ workspaces: 'https://workspaces.test' }),
+        {
+          provide: WEB_SOCKET,
+          useValue: (url: string) => {
+            const ws = new FakeBrowserCommandSocket(url);
+            commandSockets.push(ws);
+            return ws;
+          },
+        },
         {
           provide: AUDIO_WEB_SOCKET,
           useValue: (url: string) => {
@@ -337,5 +380,75 @@ describe('VoiceLiveButton (Chromium Web Audio pipeline)', () => {
     expect(fixture.componentInstance.sent).toEqual(['/voice call\r', '/voice hangup\r']);
     expect(sockets[0].closed).toBe(true);
     expect(capturedTrack?.readyState).toBe('ended');
+  });
+
+  it('syncs a dock-owned QitsAgentVoiceService session with VoiceLiveButton, mute state, and ActiveAgentContext across terminal unmount (qits-6140)', async () => {
+    installSynthesizedMic();
+
+    const voice = TestBed.inject(QitsAgentVoiceService);
+    const activeCtx = TestBed.inject(ActiveAgentContext);
+
+    void voice.start({
+      workspacesOrigin: 'https://workspaces.test',
+      agentId: 'agy-agent-1',
+      agentLabel: 'AGY Agent',
+      harness: 'AGY',
+      sessionOrigin: 'dock',
+    });
+
+    await expect.poll(() => sockets.length).toBe(1);
+    sockets[0].open();
+    await expect.poll(() => commandSockets.length).toBe(1);
+    commandSockets[0].open();
+    expect(commandSockets[0].sent).toEqual([
+      JSON.stringify({ type: 'data', data: '/voice live\r' }),
+    ]);
+    expect(activeCtx.liveAgentId()).toBe('agy-agent-1');
+
+    // Mount terminal view: reflects live dock session without opening a duplicate audio socket.
+    const fixture = TestBed.createComponent(VoiceTerminalHost);
+    fixture.detectChanges();
+    await fixture.componentInstance.screen().drawn();
+
+    expect(sockets).toHaveLength(1);
+    const stopBtn = page.getByRole('button', { name: 'Stop Voice' });
+    await expect.element(stopBtn).toBeVisible();
+    await expect.element(stopBtn).toHaveAttribute('aria-pressed', 'true');
+
+    // Muting in QitsAgentVoiceService disables the real Chromium mic track and updates VoiceLiveButton.
+    voice.toggleMute();
+    fixture.detectChanges();
+    expect(capturedTrack?.enabled).toBe(false);
+    const mutedBtn = page.getByRole('button', { name: 'Stop Voice (Muted)' });
+    await expect.element(mutedBtn).toBeVisible();
+    await expect.element(mutedBtn).toHaveAttribute('data-voice-muted', 'true');
+
+    // Unmounting the terminal view leaves the dock-owned session running.
+    fixture.destroy();
+    expect(sockets[0].closed).toBe(false);
+    expect(capturedTrack?.readyState).toBe('live');
+    expect(voice.live()).toBe(true);
+    expect(activeCtx.liveAgentId()).toBe('agy-agent-1');
+
+    // Unmute, remount terminal, and stop from VoiceLiveButton.
+    voice.setMuted(false);
+    expect(capturedTrack?.enabled).toBe(true);
+    const remounted = TestBed.createComponent(VoiceTerminalHost);
+    remounted.detectChanges();
+    await remounted.componentInstance.screen().drawn();
+
+    const remountedStop = page.getByRole('button', { name: 'Stop Voice' });
+    await expect.element(remountedStop).toBeVisible();
+    await remountedStop.click();
+    remounted.detectChanges();
+
+    expect(sockets[0].closed).toBe(true);
+    expect(capturedTrack?.readyState).toBe('ended');
+    expect(activeCtx.liveAgentId()).toBeNull();
+    await expect.poll(() => commandSockets.length).toBe(2);
+    commandSockets[1].open();
+    expect(commandSockets[1].sent).toEqual([
+      JSON.stringify({ type: 'data', data: '/voice stop\r' }),
+    ]);
   });
 });

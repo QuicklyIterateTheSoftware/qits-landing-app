@@ -7,18 +7,26 @@ import { Router } from '@angular/router';
 import {
   QITS_DOMAIN_EVENTS,
   QITS_ELEMENT_SHARE,
+  QitsAgentVoiceService,
+  WEB_SOCKET_CLOSED,
+  WEB_SOCKET_CONNECTING,
+  WEB_SOCKET_OPEN,
   type QitsElementScreenshot,
   type QitsElementShareHandler,
   type QitsElementShareTarget,
+  type WebSocketLike,
 } from '@qits/angular';
 import { NEVER } from 'rxjs';
+import { WEB_SOCKET } from '$core/platform/web-socket';
 import { client as workspacesClient } from '../../api/workspaces/client.gen';
 import { provideHeyApiClient } from '../../api/workspaces/client/client.gen';
 import { adhocAgent, stopped, waiting } from '../../../testing/adhoc';
 import { FakeLiveStreams } from '../../../testing/live-release';
 import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
 import { ActiveAgents } from './active-agents';
+import { AGENT_AUDIO_ENGINE_FACTORY, type AgentAudioEngine } from './agent-audio-engine';
 import type { ListedAgent } from './agents.consumes';
+import { AUDIO_WEB_SOCKET, type AudioWebSocketLike } from './audio-socket';
 import {
   ActiveAgentContext,
   agentIdFromRouteUrl,
@@ -994,5 +1002,135 @@ describe('ActiveAgentContext native Android Voice Live hints', () => {
       new CustomEvent(NATIVE_VOICE_AGENT_EVENT, { detail: { agentId: 'native-ssr-event' } }),
     );
     expect(ssrCtx.liveAgentId()).toBeNull();
+  });
+
+  it('derives in-browser liveAgentId from shared root QitsAgentVoiceService and preserves native/persisted/route priority (qits-6140)', async () => {
+    interface TestAudioSocket extends AudioWebSocketLike {
+      open(): void;
+      serverClose(code: number, reason?: string): void;
+    }
+    const audioSockets: TestAudioSocket[] = [];
+    let routerUrl = '/agents/route-agent/terminal';
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'browser' },
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTestPlatformOrigins({ workspaces: 'https://workspaces.qits.example' }),
+        provideElementShare(),
+        {
+          provide: Router,
+          useValue: {
+            get url() {
+              return routerUrl;
+            },
+          },
+        },
+        {
+          provide: WEB_SOCKET,
+          useValue: (): WebSocketLike => ({
+            onopen: null,
+            onmessage: null,
+            onclose: null,
+            onerror: null,
+            readyState: WEB_SOCKET_CONNECTING,
+            send: () => undefined,
+            close: () => undefined,
+          }),
+        },
+        {
+          provide: AUDIO_WEB_SOCKET,
+          useValue: (url: string): TestAudioSocket => {
+            let state = WEB_SOCKET_CONNECTING;
+            const ws: TestAudioSocket = {
+              url,
+              binaryType: 'arraybuffer',
+              onopen: null,
+              onmessage: null,
+              onclose: null,
+              onerror: null,
+              get readyState() {
+                return state;
+              },
+              send: () => undefined,
+              close() {
+                state = WEB_SOCKET_CLOSED;
+              },
+              open() {
+                state = WEB_SOCKET_OPEN;
+                this.onopen?.(new Event('open'));
+              },
+              serverClose(code: number, reason = '') {
+                state = WEB_SOCKET_CLOSED;
+                this.onclose?.(new CloseEvent('close', { code, reason, wasClean: code === 1000 }));
+              },
+            };
+            audioSockets.push(ws);
+            return ws;
+          },
+        },
+        {
+          provide: AGENT_AUDIO_ENGINE_FACTORY,
+          useValue: (): AgentAudioEngine => ({
+            unlock: () => undefined,
+            startCapture: async () => undefined,
+            playPcm: () => undefined,
+            clearPlayback: () => undefined,
+            dispose: () => undefined,
+          }),
+        },
+      ],
+    });
+
+    const ctx = TestBed.inject(ActiveAgentContext);
+    const voice = TestBed.inject(QitsAgentVoiceService);
+    const handler = TestBed.inject(QITS_ELEMENT_SHARE) as QitsElementShareHandler;
+    const targets: readonly QitsElementShareTarget[] = [
+      { id: 'dock-live', label: 'Dock Live' },
+      { id: 'native-live', label: 'Native Live' },
+      { id: 'saved-agent', label: 'Saved Agent' },
+      { id: 'route-agent', label: 'Route Agent' },
+    ];
+
+    handler.setPersistedTargetId?.('saved-agent');
+    window.dispatchEvent(
+      new CustomEvent(NATIVE_VOICE_AGENT_EVENT, { detail: { agentId: 'native-live' } }),
+    );
+    expect(ctx.liveAgentId()).toBe('native-live');
+    expect(handler.preferredTargetId?.(targets)).toBe('native-live');
+
+    // Connecting (not yet live) does NOT preempt Android native Voice Live.
+    void voice.start({
+      workspacesOrigin: 'https://workspaces.qits.example',
+      agentId: 'dock-live',
+      harness: 'AGY',
+      sessionOrigin: 'dock',
+    });
+    await settle();
+    expect(voice.state()).toBe('connecting');
+    expect(ctx.liveAgentId()).toBe('native-live');
+
+    // Once live, dock-started Voice Live wins Tier 1a without clobbering the Android native hint.
+    audioSockets[0].open();
+    expect(ctx.liveAgentId()).toBe('dock-live');
+    expect(handler.preferredTargetId?.(targets)).toBe('dock-live');
+
+    // Muting keeps the session live and keeps ActiveAgentContext pointing at the active agent.
+    voice.toggleMute();
+    expect(ctx.liveAgentId()).toBe('dock-live');
+
+    // Server close (superseded) falls back to Android native Voice Live without losing it.
+    audioSockets[0].serverClose(1000, 'superseded');
+    expect(ctx.liveAgentId()).toBe('native-live');
+    expect(handler.preferredTargetId?.(targets)).toBe('native-live');
+
+    // Clearing native falls back to persisted, then route.
+    window.dispatchEvent(new CustomEvent(NATIVE_VOICE_AGENT_EVENT, { detail: { agentId: null } }));
+    expect(handler.preferredTargetId?.(targets)).toBe('saved-agent');
+    handler.setPersistedTargetId?.(null);
+    expect(handler.preferredTargetId?.(targets)).toBe('route-agent');
+    routerUrl = '/projects/qits';
+    expect(handler.preferredTargetId?.(targets)).toBeNull();
   });
 });

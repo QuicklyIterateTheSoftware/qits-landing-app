@@ -417,10 +417,11 @@ describe('AgentVoiceBridge', () => {
     }
 
     let recordedSpans: RecordedSpan[];
-    let tracerSpy: ReturnType<typeof vi.spyOn>;
+    let tracerSpy: ReturnType<typeof vi.fn<(name: string) => void>>;
 
     beforeEach(() => {
       recordedSpans = [];
+      tracerSpy = vi.fn<(name: string) => void>();
       const fakeTracer = {
         startSpan: (name: string, options?: SpanOptions): Span => {
           const entry: RecordedSpan = {
@@ -450,11 +451,17 @@ describe('AgentVoiceBridge', () => {
           } as unknown as Span;
         },
       } as unknown as Tracer;
-      tracerSpy = vi.spyOn(trace, 'getTracer').mockReturnValue(fakeTracer);
+      trace.disable();
+      trace.setGlobalTracerProvider({
+        getTracer: (name: string) => {
+          tracerSpy(name);
+          return fakeTracer;
+        },
+      });
     });
 
     afterEach(() => {
-      tracerSpy.mockRestore();
+      trace.disable();
     });
 
     it('records OTel error spans for capture, playback, and unexpected WebSocket failures', async () => {

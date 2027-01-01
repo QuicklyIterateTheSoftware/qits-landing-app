@@ -3,14 +3,20 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import {
-  FetchEventSource,
+  QITS_AGENT_AUDIO_ENGINE_FACTORY,
+  QITS_AUDIO_WEB_SOCKET,
   QITS_ELEMENT_SHARE,
   QITS_SIGN_IN,
+  QitsAgentVoiceService,
   QitsAuthCallbackPage,
   qitsAuthCallbackRoute,
+  FetchEventSource,
 } from '@qits/angular';
 import { firstValueFrom } from 'rxjs';
 import { EVENT_SOURCE } from '$core/events/domain-events';
+import { AGENT_AUDIO_ENGINE_FACTORY } from '$core/workspaces/agent-audio-engine';
+import { AUDIO_WEB_SOCKET } from '$core/workspaces/audio-socket';
+import { ActiveAgentContext } from '$core/workspaces/element-share';
 import { client as artifactsClient } from './api/artifacts/client.gen';
 import { client as deploymentsClient } from './api/deployments/client.gen';
 import { client as egressClient } from './api/egress/client.gen';
@@ -115,5 +121,12 @@ describe('appConfig', () => {
     expect(handler).not.toBeNull();
     expect(typeof handler?.listTargets).toBe('function');
     expect(typeof handler?.send).toBe('function');
+  });
+
+  it('aliases voice tokens to @qits/angular and resolves shared root QitsAgentVoiceService (qits-6140)', () => {
+    expect(AUDIO_WEB_SOCKET).toBe(QITS_AUDIO_WEB_SOCKET);
+    expect(AGENT_AUDIO_ENGINE_FACTORY).toBe(QITS_AGENT_AUDIO_ENGINE_FACTORY);
+    expect(TestBed.inject(QitsAgentVoiceService)).toBe(TestBed.inject(QitsAgentVoiceService));
+    expect(TestBed.inject(ActiveAgentContext).liveAgentId()).toBeNull();
   });
 });

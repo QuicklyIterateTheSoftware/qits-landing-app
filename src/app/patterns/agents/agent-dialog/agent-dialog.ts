@@ -181,6 +181,7 @@ interface ShownAgent {
             }
             <app-voice-live-button
               [agentId]="tui.activeAgentId()"
+              [agentLabel]="tui.activeAgentId() === shown()?.agentId ? title() : null"
               [harness]="activeHarness()"
               [socket]="socket()"
               [attached]="link() === 'open'"
