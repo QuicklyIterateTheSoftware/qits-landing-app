@@ -1145,7 +1145,7 @@ store's versions). A provider state recording the versions of a stored artifact
 (`eu.wohlben.qits:contract-maven` 2100.1.0/2100.2.0) would let the pages' screenshots show them.
 
 The System section (qits-2344) is `system/signing-keys`, `system/egress/secrets` and `system/backups`, which
-no project joins; `system` redirects to Signing keys (qits-5346 removed `system/targets`, `api/system`, `core/system`, `patterns/system/{declare-target,target-card,target-maintenance,target-preparer}`, and the `qits-system-goservice` pact with the retirement of `qits-system`; qits-5352 removed the generic swarm and terminal pages in favour of the Nodes pages).
+no project joins; `system` redirects to Signing keys (`qits-5346` retired `system/targets`, `api/system`, `core/system`, `patterns/system/{declare-target,target-card,target-maintenance,target-preparer}`, and the `qits-system-goservice` pact in `2027.101.92906` with the retirement of `qits-system`; qits-5352 removed the generic swarm and terminal pages in favour of the Nodes pages).
 `system/signing-keys` (`SystemSigningKeysPage`, qits-4182) is the platform's Android signing key,
 which qits-release keeps sealed and signs every release APK with (qits-4180). One read, `SIGNING_KEY`
 (`getSigningKey`, `core/release/signing-key.operations.ts`, its consumes in
