@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords, visibleDataMarks } from '@qits/angular/testing/browser';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { goldenMaster } from '../../../testing/browser/golden-master';
 import { answerItemNeeds } from '../../../testing/browser/item-needs';
 import { releaseRequestAnswer } from '../../../testing/browser/release-requests';
@@ -196,6 +196,28 @@ describe('AgentsPage (screenshots)', () => {
       }
     },
   );
+
+  it('opens a work item wait popover on the Agents page', async () => {
+    const opened = await render(NEEDING_ATTENTION, 1200);
+    await answerSlots(opened);
+    expect(await answerItemNeeds(http)).toBeGreaterThan(0);
+    await opened.settled();
+    const view = page.elementLocator(opened.page);
+    await view.getByRole('button', { name: 'contract-00000001-4', exact: true }).click();
+    await commands.parkPointer();
+    await expect
+      .element(
+        view.getByRole('tooltip').getByRole('link', { name: 'contract-00000001-4', exact: true }),
+      )
+      .toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('work-item-popover-open', {
+        kind: 'DATA',
+        viewports: ['DESKTOP'],
+        reason: 'work-ref popover layout is covered in work-ref.browser.spec.ts',
+      });
+  });
 
   /**
    * Lets the navigation an exit started finish, and answers every read the page it left for makes
