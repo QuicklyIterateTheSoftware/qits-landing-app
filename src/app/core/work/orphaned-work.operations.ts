@@ -11,6 +11,7 @@ export const LIST_ORPHANED_WORK = [
   'entities[].projectSlug',
   'entities[].title',
   'entities[].status',
+  'entities[].blocked',
   'entities[].assignee',
   'entities[].updatedAt',
   'entities[].holderGoneSince',

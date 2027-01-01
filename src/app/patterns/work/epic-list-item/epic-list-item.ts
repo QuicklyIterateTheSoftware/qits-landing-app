@@ -16,6 +16,7 @@ import { WorkspaceLink } from '$patterns/work/workspace-link/workspace-link';
 import { FeatureListRow } from '$patterns/work/feature-list-row/feature-list-row';
 import type { WorkListView } from '$patterns/work/work-list/work-list-view';
 import { WORK_MARKS } from '$core/work/work-marks';
+import { formatWorkStatus } from '$core/work/work-statuses';
 
 /**
  * An epic in a list (Backlog, the board stacked, Acceptance, Archive), with
@@ -92,7 +93,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
         >{{ n.entry.title }}</a
       >
       @if (status(); as status) {
-        <ui-tag lane-tags data-qits-derived="status" [label]="status" />
+        <ui-tag lane-tags data-qits-derived="status blocked" [label]="status" />
       }
       <app-project-tag
         lane-tags
@@ -198,12 +199,17 @@ export class EpicListItem {
 
   /**
    * In the Archive, which final state the epic is in; in a mixed list and on the board, its own
-   * status (statuses mix there, and the board's columns are not drawn).
+   * status (statuses mix there, and the board's columns are not drawn); in backlog and acceptance,
+   * `<status> (blocked)` whenever the backend reports `blocked === true` (qits-6175).
    */
-  protected readonly status = computed(() =>
-    (this.view() === 'archive' || this.view() === 'mixed' || this.view() === 'board') &&
-    !this.node().context
-      ? this.node().entry.status?.toLowerCase()
-      : undefined,
-  );
+  protected readonly status = computed(() => {
+    const node = this.node();
+    if (node.context) return undefined;
+    const show =
+      this.view() === 'archive' ||
+      this.view() === 'mixed' ||
+      this.view() === 'board' ||
+      node.entry.blocked === true;
+    return show ? formatWorkStatus(node.entry.status, node.entry.blocked) || undefined : undefined;
+  });
 }

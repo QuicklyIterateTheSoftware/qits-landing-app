@@ -210,6 +210,31 @@ describe('WorkSchedulePage', () => {
     ]);
   });
 
+  it('shows <status> (blocked) for blocked items in Refined, Scheduled, and Started sections (qits-6175)', async () => {
+    const blockedTitles = new Set([
+      'Refined ticket',
+      'Ready for dev ticket',
+      'Implementing ticket',
+    ]);
+    const { byTitle } = await shown(WORK, (entities) =>
+      entities.map((e) => (blockedTitles.has(String(e['title'])) ? { ...e, blocked: true } : e)),
+    );
+    expect(byTitle('Refined ticket').querySelector(':scope > ui-tag')?.textContent?.trim()).toBe(
+      'refined (blocked)',
+    );
+    expect(byTitle('Refined epic').querySelector(':scope > ui-tag')).toBeNull();
+    expect(
+      byTitle('Ready for dev ticket').querySelector(':scope > ui-tag')?.textContent?.trim(),
+    ).toBe('ready_for_dev (blocked)');
+    expect(byTitle('Ready for dev epic').querySelector(':scope > ui-tag')).toBeNull();
+    expect(
+      byTitle('Implementing ticket').querySelector(':scope > ui-tag')?.textContent?.trim(),
+    ).toBe('implementing (blocked)');
+    expect(byTitle('Implementing epic').querySelector(':scope > ui-tag')?.textContent?.trim()).toBe(
+      'implementing',
+    );
+  });
+
   it('says so when nothing waits', async () => {
     const { element, section } = await shown('a project with no work');
     expect(section('schedule-to-schedule').querySelector('ul')!.classList).toContain('hidden');

@@ -178,7 +178,7 @@ describe('AgentOverviewPage', () => {
 
     const work = section(fixture, 'agent-work');
     expect(rows(work)).toHaveLength(2);
-    expect(rows(work)[0]).toMatch(/nodes-5 Current.*blocked/);
+    expect(rows(work)[0]).toMatch(/nodes-5 Current.*implementing \(blocked\)/);
     // Each in its own project, not in the open one (qits-5428).
     expect([...work.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
       '/work/detail/nodes-5',

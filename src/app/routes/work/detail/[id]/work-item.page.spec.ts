@@ -126,7 +126,12 @@ describe('WorkItemPage', () => {
    * state, else with 404 (an error answer is a status only), which leaves the page's body without
    * its description, dossier and comments but with its children.
    */
-  async function answerDetail(state: string, ref: string, recorded: boolean) {
+  async function answerDetail(
+    state: string,
+    ref: string,
+    recorded: boolean,
+    deriveItem?: (recorded: any) => unknown,
+  ) {
     const items = http.match(`/projects/api/work/${ref}`);
     expect(items.length).toBeLessThanOrEqual(1);
     const thread = http.expectOne(`/projects/api/work/${ref}/comments`);
@@ -137,7 +142,8 @@ describe('WorkItemPage', () => {
       attachments.flush(null, { status: 404, statusText: 'Not Found' });
       return;
     }
-    const entity = goldenMaster(state, 'getWork');
+    const raw = goldenMaster(state, 'getWork');
+    const entity = (deriveItem ? deriveItem(raw) : raw) as typeof raw;
     items[0]?.flush(entity);
     thread.flush(goldenMaster(state, 'listWorkComments'));
     attachments.flush({ attachments: [] });
@@ -192,6 +198,7 @@ describe('WorkItemPage', () => {
   interface Derive {
     readonly work?: (recorded: any) => unknown;
     readonly registry?: (recorded: any) => unknown;
+    readonly item?: (recorded: any) => unknown;
   }
 
   /**
@@ -222,7 +229,7 @@ describe('WorkItemPage', () => {
     await answerProjectWork(http, project.slug, work);
     const registry = goldenMaster('the archetype registry', 'listWorkArchetypes');
     http.expectOne(REGISTRY).flush(derive.registry ? derive.registry(registry) : registry);
-    await answerDetail(state, entity.qualifiedId, detail);
+    await answerDetail(state, entity.qualifiedId, detail, derive.item);
     await answerWorkspaces(failHistory);
     await settle();
     // Not `whenStable()`: a read still open (a VERIFIED ticket's wrapper closings) keeps the app
@@ -629,6 +636,12 @@ describe('WorkItemPage', () => {
         state,
         'Invoice totals are off by one cent',
       );
+      expect(
+        element.querySelector('[data-qits-derived="qualifiedId archetype blocked"]')?.textContent,
+      ).toContain('(blocked)');
+      expect(element.textContent).toContain(
+        'Yes — Waiting for finance to confirm the expected totals of the affected invoices.',
+      );
       expect(groups().flatMap((g) => g.actions)).toContain('Unblock');
       press('Unblock');
       await rendered(harness);
@@ -641,6 +654,68 @@ describe('WorkItemPage', () => {
       expect(element.querySelector('app-work-block [role=alert]')?.textContent).toContain(
         'Could not unblock it — not blocked',
       );
+    });
+
+    it('offers Block (not Unblock) and shows blockReason when blocked solely by UNMET_NEEDS (qits-6175)', async () => {
+      const state = 'a bug ticket in detail';
+      const unmetReason = 'Waiting on unmet needs: contract-00000001-1 at VERIFIED (now REFINED)';
+      const { harness, element, groups, press } = await shown(
+        'Invoice totals are off by one cent',
+        state,
+        true,
+        false,
+        {
+          item: (raw) => ({
+            ...raw,
+            blocked: true,
+            blockSource: 'UNMET_NEEDS',
+            blockReason: unmetReason,
+          }),
+        },
+      );
+      expect(
+        element.querySelector('[data-qits-derived="qualifiedId archetype blocked"]')?.textContent,
+      ).toContain('(blocked)');
+      expect(element.textContent).toContain(`Yes — ${unmetReason}`);
+      const actions = groups().flatMap((g) => g.actions);
+      expect(actions).toContain('Block');
+      expect(actions).not.toContain('Unblock');
+      press('Block');
+      await rendered(harness);
+      expect(element.querySelector('app-work-block')?.textContent).toContain('Confirm block');
+    });
+
+    it('falls back to the comments hint when blocked without blockReason (qits-6175)', async () => {
+      const { element } = await shown(
+        'Invoice totals are off by one cent',
+        'a bug ticket in detail',
+        true,
+        false,
+        {
+          item: (raw) => {
+            const copy = { ...raw, blocked: true };
+            delete copy.blockReason;
+            return copy;
+          },
+        },
+      );
+      expect(element.textContent).toContain('Yes. The reason is in the comments.');
+    });
+
+    it('renders <status> (blocked) in header facts from the work entry when detail is absent (qits-6175)', async () => {
+      const { element } = await shown('Reported ticket', WORK, false, false, {
+        work: (raw) => ({
+          ...raw,
+          entities: raw.entities.map((e: Record<string, unknown>) =>
+            e['title'] === 'Reported ticket' ? { ...e, blocked: true } : e,
+          ),
+        }),
+      });
+      expect(
+        element
+          .querySelector('[data-qits-derived="qualifiedId archetype status blocked"]')
+          ?.textContent?.trim(),
+      ).toMatch(/ticket · reported \(blocked\)$/);
     });
 
     it('edits a ticket, sending only what changed', async () => {

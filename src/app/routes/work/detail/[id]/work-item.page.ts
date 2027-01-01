@@ -14,6 +14,8 @@ import { map } from 'rxjs';
 import {
   exit,
   outcomes,
+  QitsEntity,
+  QitsField,
   qitsMutation,
   qitsResource,
   sourceMark,
@@ -44,6 +46,7 @@ import {
 } from '$core/work/work-detail.operations';
 import { WORK_ATTACHMENTS } from '$core/work/work-attachments.operations';
 import { WORK_MARKS, WORK_SOURCE } from '$core/work/work-marks';
+import { formatWorkStatus } from '$core/work/work-statuses';
 import {
   deleteParams,
   isReserved,
@@ -170,6 +173,8 @@ const notBuiltYet = (): void => undefined;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     PageLayoutComponent,
+    QitsEntity,
+    QitsField,
     Spinner,
     EpicDetail,
     FeatureDetail,
@@ -210,7 +215,7 @@ const notBuiltYet = (): void => undefined;
               <app-work-block
                 class="mb-6"
                 [qualifiedId]="id()"
-                [blocked]="blocked()"
+                [blocked]="canUnblock()"
                 (changed)="formDone()"
                 (cancelled)="form.set(null)"
               />
@@ -258,7 +263,20 @@ const notBuiltYet = (): void => undefined;
             [attr.data-qits-source]="marks.source"
             [attr.data-qits-item]="itemMark()"
           >
-            <span data-qits-derived="qualifiedId archetype status">{{ facts() }}</span>
+            @if (entity(); as entity) {
+              <span
+                [qitsEntity]="entity"
+                entityKey="qualifiedId"
+                [entitySource]="item"
+                [fieldOf]="entity"
+                [qitsField]="{ derived: ['qualifiedId', 'archetype', 'blocked'] }"
+                >{{ facts() }}</span
+              >
+            } @else {
+              <span data-qits-derived="qualifiedId archetype status blocked">{{
+                entryFacts()
+              }}</span>
+            }
             <app-work-needs
               [attr.data-qits-source]="needsSource()"
               data-qits-derived="needs unmetNeeds"
@@ -516,7 +534,17 @@ export class WorkItemPage {
   protected readonly facts = computed(() => {
     const entry = this.entry();
     if (!entry) return '';
-    const status = entry.status ? ` · ${entry.status.toLowerCase()}` : '';
+    const formatted = formatWorkStatus(entry.status, this.blocked());
+    const status = formatted ? ` · ${formatted}` : '';
+    return `${entry.qualifiedId} · ${(entry.archetype ?? '').toLowerCase()}${status}`;
+  });
+
+  /** Header facts before `WORK_DETAIL` arrives, derived strictly from `SelectedWork`. */
+  protected readonly entryFacts = computed(() => {
+    const entry = this.entry();
+    if (!entry) return '';
+    const formatted = formatWorkStatus(entry.status, entry.blocked);
+    const status = formatted ? ` · ${formatted}` : '';
     return `${entry.qualifiedId} · ${(entry.archetype ?? '').toLowerCase()}${status}`;
   });
 
@@ -592,8 +620,18 @@ export class WorkItemPage {
   /** The successor draft's qualified id, once Supersede went through. */
   protected readonly superseded = signal<string | null>(null);
 
-  /** Whether the item is blocked, as its own read says. */
-  protected readonly blocked = computed(() => this.entity()?.blocked === true);
+  /** Whether the item is blocked, as its own read or the project's work says. */
+  protected readonly blocked = computed(
+    () => (this.entity()?.blocked ?? this.entry()?.blocked) === true,
+  );
+
+  /**
+   * Whether the item has a clearable block (explicit or agent-waiting): items blocked solely by
+   * unmet needs (`blockSource === 'UNMET_NEEDS'`) offer **Block** rather than a no-op **Unblock**.
+   */
+  protected readonly canUnblock = computed(
+    () => this.entity()?.blocked === true && this.entity()?.blockSource !== 'UNMET_NEEDS',
+  );
 
   /** Whether the item is reserved for a person; undefined until its own read is in. */
   protected readonly reserved = computed(() => {
@@ -643,7 +681,7 @@ export class WorkItemPage {
       confirming: this.confirming(),
     });
     const groups = [
-      ...workActions(registry, entry.archetype, status, children, this.blocked()),
+      ...workActions(registry, entry.archetype, status, children, this.canUnblock()),
       ...(item ? [item] : []),
     ];
     return groups.map((group) => ({

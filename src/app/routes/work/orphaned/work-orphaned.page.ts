@@ -20,6 +20,7 @@ import {
   orphanedWorkFailure,
 } from '$core/work/orphaned-work';
 import { ORPHANED_WORK } from '$core/work/orphaned-work.operations';
+import { formatWorkStatus } from '$core/work/work-statuses';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import { ProjectTag } from '$patterns/projects/project-tag/project-tag';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
@@ -113,7 +114,7 @@ import { Tag } from '$ui/components/tag/tag';
                       <ui-tag
                         [fieldOf]="item"
                         [qitsField]="marks.status"
-                        [label]="statusOf(item.status)"
+                        [label]="statusOf(item.status, item.blocked)"
                       />
                     </dd>
                   </div>
@@ -159,7 +160,7 @@ export class WorkOrphanedPage {
 
   /** The data marks of what the page computes from its read (qits-2141). */
   protected readonly marks = {
-    status: { derived: ['status'] },
+    status: { derived: ['status', 'blocked'] },
     updatedAt: { derived: ['updatedAt'] },
     goneSince: { derived: ['holderGoneSince'] },
   } as const;
@@ -212,8 +213,8 @@ export class WorkOrphanedPage {
     else this.reload();
   }
 
-  /** A status as words: `READY_FOR_DEV` is "ready for dev". */
-  protected statusOf(status: string | null | undefined): string {
-    return (status ?? '').toLowerCase().replace(/_/g, ' ');
+  /** A status as words, with `(blocked)` when blocked: `READY_FOR_DEV` is "ready for dev". */
+  protected statusOf(status: string | null | undefined, blocked?: boolean | null): string {
+    return formatWorkStatus(status, blocked, { words: true });
   }
 }

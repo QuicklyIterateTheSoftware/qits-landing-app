@@ -43,6 +43,8 @@ export const GET_WORK = [
   'assigneeType',
   'assigneeId',
   'blocked',
+  'blockSource',
+  'blockReason',
   'repositoryName',
   'implementingAt',
   'implementedAt',
@@ -74,9 +76,11 @@ export const GET_WORK = [
 
 /**
  * {@link GET_WORK} as it binds a feature's or a task's answer: they are never blocked, so their
- * answer has no `blocked`, and the views read it of a ticket only.
+ * answer has no `blocked`, `blockSource`, or `blockReason`, and the views read them of an epic or
+ * ticket only.
  */
-export const GET_WORK_UNBLOCKABLE = GET_WORK.filter((path) => path !== 'blocked');
+const BLOCK_PATHS = new Set<string>(['blocked', 'blockSource', 'blockReason']);
+export const GET_WORK_UNBLOCKABLE = GET_WORK.filter((path) => !BLOCK_PATHS.has(path));
 
 /** `getWork`, by qualified id, for an agent's row and page: what the agent's item still needs. */
 export const GET_ITEM_NEEDS = [

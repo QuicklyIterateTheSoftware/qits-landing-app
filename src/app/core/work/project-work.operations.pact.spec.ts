@@ -457,6 +457,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the project work op
       given('show-project-work-board', NEEDS_STATE).executeTest(async (server) => {
         const entries = await workOf(server.url, NEEDS_STATE);
         const waiting = entries.find((e) => (e.unmetNeeds ?? 0) > 0);
+        expect(waiting?.blocked).toBe(true);
         expect(waiting?.needs?.[0]?.qualifiedId).toBeTruthy();
         expect(waiting?.needs?.[0]?.met).toBe(false);
       }),

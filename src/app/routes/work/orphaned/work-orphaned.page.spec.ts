@@ -129,6 +129,19 @@ describe('WorkOrphanedPage', () => {
     expect(page.alert()).toBeUndefined();
   });
 
+  it('renders <status> (blocked) when an orphaned item is blocked (qits-6175)', async () => {
+    const blocked = {
+      ...RECORDED,
+      entities: RECORDED.entities.map((e: Record<string, unknown>, i: number) =>
+        i === 0 ? { ...e, status: 'READY_FOR_DEV', blocked: true } : { ...e, blocked: false },
+      ),
+    };
+    const page = await shown(blocked);
+    expect(page.rows()[0]).toContain('ready for dev (blocked)');
+    expect(page.rows()[1]).toContain('reported');
+    expect(page.rows()[1]).not.toContain('reported (blocked)');
+  });
+
   it('says that there is none only once an empty list was answered', async () => {
     const page = await open();
     expect([page.loading(), page.none()]).toEqual([true, false]);

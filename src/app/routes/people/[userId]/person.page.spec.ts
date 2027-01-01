@@ -116,7 +116,7 @@ describe('PersonPage', () => {
 
     const work = section(fixture, 'person-work');
     expect(rows(work)).toEqual([
-      'nodes-5 Active itemblockedimplementing',
+      'nodes-5 Active itemimplementing (blocked)',
       'qits-2 Finished itemdone',
     ]);
     expect([...work.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([

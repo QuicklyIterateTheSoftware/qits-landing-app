@@ -29,6 +29,7 @@ export const LIST_PROJECT_WORK = [
   'entities[].title',
   'entities[].archetype',
   'entities[].status',
+  'entities[].blocked',
   'entities[].assignee',
   'entities[].assigneeType',
   'entities[].assigneeId',

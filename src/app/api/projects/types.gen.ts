@@ -487,15 +487,19 @@ export type EntityBlock = {
     archetype: Archetype;
     status: string;
     /**
-     * The effective block: an explicit block, or the agent session waiting for a person past the debounce
+     * The effective block: an explicit block, the agent session waiting for a person past the debounce, or unmet needs on a non-closed item
      */
     blocked: boolean;
     /**
-     * EXPLICIT, AGENT_WAITING or BOTH; absent while not blocked
+     * Primary block source: EXPLICIT, AGENT_WAITING, BOTH or UNMET_NEEDS; absent while not blocked
      */
     blockSource?: string;
     /**
-     * The explicit block's stated reason, else the agent-waiting sentence; absent while not blocked
+     * All active block sources (EXPLICIT, AGENT_WAITING, UNMET_NEEDS); absent while not blocked
+     */
+    blockSources?: Array<string>;
+    /**
+     * The explicit block's stated reason, else the agent-waiting sentence, else the unmet needs summary; absent while not blocked
      */
     blockReason?: string;
     /**
@@ -559,6 +563,7 @@ export type EntitySummary = {
     changedBy: string | null;
     blocked?: boolean;
     blockSource?: string;
+    blockSources?: Array<string>;
     blockReason?: string;
     blockedBy?: string;
     waitingOn?: string;
@@ -1773,6 +1778,7 @@ export type TransitionedEntity = {
     blocked?: boolean;
     acceptanceCriteria?: Array<string>;
     blockSource?: string;
+    blockSources?: Array<string>;
     blockReason?: string;
     blockedBy?: string;
     waitingOn?: string;

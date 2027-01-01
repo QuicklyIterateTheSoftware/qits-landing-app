@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { exit, outcomes } from '@qits/angular';
 import { projectOf } from '$core/work/work-ids';
 import { ProjectScope } from '$core/projects/project-scope';
-import { BOARD_COLUMNS } from '$core/work/work-statuses';
+import { BOARD_COLUMNS, formatWorkStatus } from '$core/work/work-statuses';
 import { movable } from '$core/work/work-reorder';
 import type { WorkNode } from '$core/work/work-tree';
 import { ProjectTag } from '$patterns/projects/project-tag/project-tag';
@@ -10,6 +10,7 @@ import { BoardCard } from '$ui/components/board/board-card';
 import { DragHandle } from '$ui/components/drag-handle/drag-handle';
 import { Leave } from '$ui/components/leave/leave';
 import { ReorderItem } from '$ui/components/reorder/reorder';
+import { Tag } from '$ui/components/tag/tag';
 import { hasUnmetNeeds } from '$core/work/work-needs';
 import { WorkNeedsBadge } from '$patterns/work/work-needs/work-needs-badge';
 import { WorkspaceLink } from '$patterns/work/workspace-link/workspace-link';
@@ -33,7 +34,16 @@ import { WORK_MARKS } from '$core/work/work-marks';
 @Component({
   selector: 'app-ticket-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ProjectTag, BoardCard, DragHandle, Leave, ReorderItem, WorkNeedsBadge, WorkspaceLink],
+  imports: [
+    ProjectTag,
+    BoardCard,
+    DragHandle,
+    Leave,
+    ReorderItem,
+    Tag,
+    WorkNeedsBadge,
+    WorkspaceLink,
+  ],
   host: { class: 'contents' },
   template: `
     @let n = node();
@@ -53,12 +63,15 @@ import { WORK_MARKS } from '$core/work/work-marks';
       [uiLeave]="leaving()"
       (left)="left.emit()"
     >
-      @if (scope.showsProject() || needs()) {
+      @if (scope.showsProject() || status() || needs()) {
         <div class="mt-1 flex flex-wrap gap-1">
           <app-project-tag
             data-qits-derived="projectSlug qualifiedId"
             [slug]="projectOf(n.entry)"
           />
+          @if (status(); as status) {
+            <ui-tag data-qits-derived="status blocked" [label]="status" />
+          }
           <app-work-needs
             data-qits-derived="needs unmetNeeds"
             [needs]="n.entry.needs"
@@ -97,6 +110,14 @@ export class TicketCard {
 
   /** Whether it needs an item not at its status yet: its badge then shows in the tag row. */
   protected readonly needs = computed(() => hasUnmetNeeds(this.node().entry));
+
+  /** `<status> (blocked)` tag shown on the board whenever the backend reports `blocked === true`. */
+  protected readonly status = computed(() => {
+    const node = this.node();
+    return !node.context && node.entry.blocked === true
+      ? formatWorkStatus(node.entry.status, true) || undefined
+      : undefined;
+  });
 
   protected readonly border = computed(
     () => BOARD_COLUMNS[this.node().column ?? 0]?.cardBorder ?? 'border-line',

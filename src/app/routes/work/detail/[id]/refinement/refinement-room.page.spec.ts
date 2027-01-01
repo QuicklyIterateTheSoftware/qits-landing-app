@@ -93,7 +93,12 @@ describe('RefinementRoomPage', () => {
    * Opens the room page at `query`, answering the frame's reads and the item's; `room` is the
    * room's answer (`null`: the item has none), `at` the item as the address names it.
    */
-  async function opened(room: object, query = '', at = ID) {
+  async function opened(
+    room: object,
+    query = '',
+    at = ID,
+    derive?: { readonly work?: (recorded: any) => any; readonly item?: (recorded: any) => any },
+  ) {
     const item = `/projects/api/work/${at}`;
     const harness = await RouterTestingHarness.create();
     const navigated = harness.navigateByUrl(`/work/detail/${at}/refinement${query}`);
@@ -101,13 +106,18 @@ describe('RefinementRoomPage', () => {
     answer('/projects/api/projects', goldenMaster('a project exists', 'listProjects'));
     await navigated;
     await turn();
-    flushEach(http.match(readsProjectWork(project().slug)), goldenMaster(WORK, 'listProjectWork'));
+    const recordedWork = goldenMaster(WORK, 'listProjectWork');
+    flushEach(
+      http.match(readsProjectWork(project().slug)),
+      derive?.work ? derive.work(recordedWork) : recordedWork,
+    );
     answer(
       '/projects/api/work/archetypes',
       goldenMaster('the archetype registry', 'listWorkArchetypes'),
     );
     answer(`${item}/refinement`, room);
-    answer(item, goldenMaster(WORK, 'getWork'));
+    const recordedItem = goldenMaster(WORK, 'getWork');
+    answer(item, derive?.item ? derive.item(recordedItem) : recordedItem);
     await turn();
     answer(`${item}/dossier`, goldenMaster(WORK, 'listWorkDossier'));
     await turn();
@@ -343,6 +353,21 @@ describe('RefinementRoomPage', () => {
     expect(element.textContent).toContain('Export button');
     const current = element.querySelector('nav a[aria-current=page]');
     expect(current?.textContent?.trim()).toBe('Designs');
+  });
+
+  it('shows <status> (blocked) in the header facts when the item is blocked (qits-6175)', async () => {
+    const { element, harness } = await opened(goldenMaster(ROOM, 'getWorkRefinement'), '', ID, {
+      work: (raw) => ({
+        ...raw,
+        entities: raw.entities.map((e: Record<string, unknown>) => ({ ...e, blocked: true })),
+      }),
+      item: (raw) => ({ ...raw, blocked: true }),
+    });
+    await roomReads();
+    harness.fixture.detectChanges();
+    expect(
+      element.querySelector('[data-qits-derived="archetype blocked"]')?.textContent?.trim(),
+    ).toBe('· ticket · reported (blocked)');
   });
 
   it('moves the item from the room, then opens its page', async () => {

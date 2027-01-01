@@ -16,6 +16,7 @@ import { WorkspaceLink } from '$patterns/work/workspace-link/workspace-link';
 import { WrapperClosingLine } from '$patterns/work/wrapper-closing/wrapper-closing';
 import type { WorkListView } from '$patterns/work/work-list/work-list-view';
 import { WORK_MARKS } from '$core/work/work-marks';
+import { formatWorkStatus } from '$core/work/work-statuses';
 
 /**
  * A ticket in a list (Backlog, the board stacked, Acceptance, Archive): the board's small card
@@ -79,7 +80,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
             [slug]="projectOf(n.entry)"
           />
           @if (status(); as status) {
-            <ui-tag data-qits-derived="status" [label]="status" />
+            <ui-tag data-qits-derived="status blocked" [label]="status" />
           }
           <app-work-needs
             data-qits-derived="needs unmetNeeds"
@@ -150,12 +151,17 @@ export class TicketListItem {
 
   /**
    * In the Archive, which final state the ticket is in; in a mixed list and on the board, its own
-   * status (statuses mix there, and the board's columns are not drawn).
+   * status (statuses mix there, and the board's columns are not drawn); in backlog and acceptance,
+   * `<status> (blocked)` whenever the backend reports `blocked === true` (qits-6175).
    */
-  protected readonly status = computed(() =>
-    (this.view() === 'archive' || this.view() === 'mixed' || this.view() === 'board') &&
-    !this.node().context
-      ? this.node().entry.status?.toLowerCase()
-      : undefined,
-  );
+  protected readonly status = computed(() => {
+    const node = this.node();
+    if (node.context) return undefined;
+    const show =
+      this.view() === 'archive' ||
+      this.view() === 'mixed' ||
+      this.view() === 'board' ||
+      node.entry.blocked === true;
+    return show ? formatWorkStatus(node.entry.status, node.entry.blocked) || undefined : undefined;
+  });
 }

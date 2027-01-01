@@ -102,6 +102,7 @@ export class TicketDetail {
   protected readonly fields = computed((): readonly WorkField[] => {
     const entity = this.entity();
     const blocked = !!entity?.blocked;
+    const blockReason = entity?.blockReason?.trim();
     // The values are the item's own read (qits-2146): marked once it is in.
     const marks = (mark: QitsFieldMark<EntityDetail>) =>
       entity ? valueMarks(this.item().operation, entity, 'qualifiedId', mark) : undefined;
@@ -120,9 +121,13 @@ export class TicketDetail {
       assigneeField(entity, marks),
       {
         label: 'Blocked',
-        value: blocked ? 'Yes. The reason is in the comments.' : 'No',
+        value: blocked
+          ? blockReason
+            ? `Yes — ${blockReason}`
+            : 'Yes. The reason is in the comments.'
+          : 'No',
         alert: blocked,
-        marks: marks({ derived: ['blocked'] }),
+        marks: marks({ derived: ['blocked', 'blockReason'] }),
       },
     ];
   });

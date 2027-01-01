@@ -294,6 +294,9 @@ describe('qits-landing-app → qits-projects-goservice pact: the work detail ope
           const qualifiedId = refOf(NEEDS_STATE, 'getWork');
           const { data } = await at(server.url, () => WORK_DETAIL.fetch({ path: { qualifiedId } }));
           expect(data?.unmetNeeds).toBe(1);
+          expect(data?.blocked).toBe(true);
+          expect(data?.blockSource).toBe('UNMET_NEEDS');
+          expect(data?.blockReason).toBeTruthy();
           expect(data?.needs?.[0]).toMatchObject({ status: 'VERIFIED', met: false });
           expect(data?.needs?.[0]?.currentStatus).toBeTruthy();
         },
@@ -308,6 +311,9 @@ describe('qits-landing-app → qits-projects-goservice pact: the work detail ope
         const { data } = await at(server.url, () => WORK_DETAIL.fetch({ path: { qualifiedId } }));
         const kinds = new Set(data?.needs?.map((need) => need.kind));
         expect(kinds).toEqual(new Set(['BRANCH', 'DATE', 'RELEASE_REQUEST']));
+        expect(data?.blocked).toBe(true);
+        expect(data?.blockSource).toBe('UNMET_NEEDS');
+        expect(data?.blockReason).toBeTruthy();
         const lost = data?.needs?.find((need) => need.state === 'IMPOSSIBLE');
         expect(lost?.reason).toBeTruthy();
       },

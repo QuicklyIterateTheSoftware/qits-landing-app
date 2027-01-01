@@ -13156,6 +13156,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -13169,6 +13170,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -13182,6 +13184,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -13195,6 +13198,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -13208,6 +13212,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -13239,6 +13244,26 @@
               ]
             },
             "$.entities[*].archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].blocked": {
               "combine": "AND",
               "matchers": [
                 {
@@ -13456,6 +13481,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -13499,6 +13525,14 @@
                       "index": 0,
                       "rules": {
                         "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.blocked": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -13900,6 +13934,7 @@
             "entities": [
               {
                 "assignee": "red-fox",
+                "blocked": false,
                 "holderGoneSince": "2026-01-01T00:00:00Z",
                 "projectSlug": "contract-00000001",
                 "qualifiedId": "contract-00000001-2",
@@ -13909,6 +13944,7 @@
               },
               {
                 "assignee": "old-helper",
+                "blocked": false,
                 "holderGoneSince": null,
                 "projectSlug": "contract-00000001",
                 "qualifiedId": "contract-00000001-1",
@@ -13938,6 +13974,14 @@
                       "index": 0,
                       "rules": {
                         "$.assignee": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.blocked": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -14001,6 +14045,14 @@
                       "index": 1,
                       "rules": {
                         "$.assignee": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.blocked": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -14903,6 +14955,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -14929,6 +14982,7 @@
                 "assignee": "dana.weber",
                 "assigneeId": "00000000-0000-4000-8000-000000000012",
                 "assigneeType": "USER",
+                "blocked": true,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -14959,6 +15013,14 @@
                       "index": 0,
                       "rules": {
                         "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.blocked": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -15126,6 +15188,14 @@
                             }
                           ]
                         },
+                        "$.blocked": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.priority": {
                           "combine": "OR",
                           "matchers": [
@@ -15266,6 +15336,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -15309,6 +15380,14 @@
                       "index": 0,
                       "rules": {
                         "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.blocked": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -15531,6 +15610,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -15562,6 +15642,14 @@
               ]
             },
             "$.entities[*].archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].blocked": {
               "combine": "AND",
               "matchers": [
                 {
@@ -15721,6 +15809,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -15747,6 +15836,7 @@
                 "assignee": "dana.weber",
                 "assigneeId": "00000000-0000-4000-8000-000000000012",
                 "assigneeType": "USER",
+                "blocked": true,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -15777,6 +15867,14 @@
                       "index": 0,
                       "rules": {
                         "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.blocked": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -15937,6 +16035,14 @@
                           ]
                         },
                         "$.assigneeType": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.blocked": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -16102,6 +16208,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -16128,6 +16235,7 @@
                 "assignee": "dana.weber",
                 "assigneeId": "00000000-0000-4000-8000-000000000012",
                 "assigneeType": "USER",
+                "blocked": true,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -16158,6 +16266,14 @@
                       "index": 0,
                       "rules": {
                         "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.blocked": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -16325,6 +16441,14 @@
                             }
                           ]
                         },
+                        "$.blocked": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.priority": {
                           "combine": "OR",
                           "matchers": [
@@ -16467,6 +16591,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -16480,6 +16605,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -16493,6 +16619,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -16506,6 +16633,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -16519,6 +16647,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -16532,6 +16661,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -16563,6 +16693,29 @@
               ]
             },
             "$.entities[*].archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].blocked": {
               "combine": "AND",
               "matchers": [
                 {
@@ -16795,6 +16948,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -16838,6 +16992,14 @@
                       "index": 0,
                       "rules": {
                         "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.blocked": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -17060,6 +17222,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -17091,6 +17254,14 @@
               ]
             },
             "$.entities[*].archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].blocked": {
               "combine": "AND",
               "matchers": [
                 {
@@ -17235,6 +17406,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -17266,6 +17438,14 @@
               ]
             },
             "$.entities[*].archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].blocked": {
               "combine": "AND",
               "matchers": [
                 {
@@ -17410,6 +17590,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -17441,6 +17622,14 @@
               ]
             },
             "$.entities[*].archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].blocked": {
               "combine": "AND",
               "matchers": [
                 {
@@ -17600,6 +17789,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -17626,6 +17816,7 @@
                 "assignee": "dana.weber",
                 "assigneeId": "00000000-0000-4000-8000-000000000012",
                 "assigneeType": "USER",
+                "blocked": true,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -17656,6 +17847,14 @@
                       "index": 0,
                       "rules": {
                         "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.blocked": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -17823,6 +18022,14 @@
                             }
                           ]
                         },
+                        "$.blocked": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.priority": {
                           "combine": "OR",
                           "matchers": [
@@ -17963,6 +18170,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -17976,6 +18184,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -17989,6 +18198,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -18020,6 +18230,20 @@
               ]
             },
             "$.entities[*].archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].blocked": {
               "combine": "AND",
               "matchers": [
                 {
@@ -18203,6 +18427,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "needs": [],
                 "parentQualifiedId": null,
                 "priority": 0,
@@ -18217,6 +18442,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": true,
                 "needs": [
                   {
                     "currentStatus": "REFINED",
@@ -18301,6 +18527,14 @@
                             }
                           ]
                         },
+                        "$.blocked": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.priority": {
                           "combine": "OR",
                           "matchers": [
@@ -18367,6 +18601,14 @@
                       "index": 1,
                       "rules": {
                         "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.blocked": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -18782,6 +19024,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": true,
                 "needs": [
                   {
                     "branch": "ticket/contract-9",
@@ -18852,6 +19095,14 @@
               ]
             },
             "$.entities[*].archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].blocked": {
               "combine": "AND",
               "matchers": [
                 {
@@ -19242,6 +19493,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -19285,6 +19537,14 @@
                       "index": 0,
                       "rules": {
                         "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.blocked": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -19504,6 +19764,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -19547,6 +19808,14 @@
                       "index": 0,
                       "rules": {
                         "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.blocked": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -19769,6 +20038,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -19800,6 +20070,14 @@
               ]
             },
             "$.entities[*].archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].blocked": {
               "combine": "AND",
               "matchers": [
                 {
@@ -19959,6 +20237,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -19985,6 +20264,7 @@
                 "assignee": "dana.weber",
                 "assigneeId": "00000000-0000-4000-8000-000000000012",
                 "assigneeType": "USER",
+                "blocked": true,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -20015,6 +20295,14 @@
                       "index": 0,
                       "rules": {
                         "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.blocked": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -20182,6 +20470,14 @@
                             }
                           ]
                         },
+                        "$.blocked": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.priority": {
                           "combine": "OR",
                           "matchers": [
@@ -20323,6 +20619,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -20366,6 +20663,14 @@
                       "index": 0,
                       "rules": {
                         "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.blocked": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -20586,6 +20891,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -20629,6 +20935,14 @@
                       "index": 0,
                       "rules": {
                         "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.blocked": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -20850,6 +21164,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -20893,6 +21208,14 @@
                       "index": 0,
                       "rules": {
                         "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.blocked": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -21113,6 +21436,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -21156,6 +21480,14 @@
                       "index": 0,
                       "rules": {
                         "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.blocked": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -21378,6 +21710,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -21409,6 +21742,14 @@
               ]
             },
             "$.entities[*].archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].blocked": {
               "combine": "AND",
               "matchers": [
                 {
@@ -21552,6 +21893,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -21595,6 +21937,14 @@
                       "index": 0,
                       "rules": {
                         "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.blocked": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -21832,6 +22182,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -21858,6 +22209,7 @@
                 "assignee": "dana.weber",
                 "assigneeId": "00000000-0000-4000-8000-000000000012",
                 "assigneeType": "USER",
+                "blocked": true,
                 "parentQualifiedId": null,
                 "priority": 0,
                 "projectSlug": "contract-00000001",
@@ -21888,6 +22240,14 @@
                       "index": 0,
                       "rules": {
                         "$.archetype": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
+                        "$.blocked": {
                           "combine": "AND",
                           "matchers": [
                             {
@@ -22055,6 +22415,14 @@
                             }
                           ]
                         },
+                        "$.blocked": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "type"
+                            }
+                          ]
+                        },
                         "$.priority": {
                           "combine": "OR",
                           "matchers": [
@@ -22198,6 +22566,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 2,
                 "projectSlug": "contract-00000001",
@@ -22211,6 +22580,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 2,
                 "projectSlug": "contract-00000001",
@@ -22224,6 +22594,7 @@
                 "assignee": null,
                 "assigneeId": null,
                 "assigneeType": null,
+                "blocked": false,
                 "parentQualifiedId": null,
                 "priority": 2,
                 "projectSlug": "contract-00000001",
@@ -22255,6 +22626,20 @@
               ]
             },
             "$.entities[*].archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entities[*].blocked": {
               "combine": "AND",
               "matchers": [
                 {
@@ -28431,6 +28816,8 @@
             "assignee": "dana.weber",
             "assigneeId": "00000000-0000-4000-8000-000000000012",
             "assigneeType": "USER",
+            "blockReason": "Waiting for finance to confirm the expected totals of the affected invoices.",
+            "blockSource": "EXPLICIT",
             "blocked": true,
             "description": "## Cause\nEach line is rounded before the sum, so rounding errors add up.\n\n## Fix\nSum the exact amounts and round **once**, half up:\n```java\ntotal = lines.stream().map(Line::amount).reduce(ZERO, BigDecimal::add)\n    .setScale(2, RoundingMode.HALF_UP);\n```\n",
             "impetus": "An accountant found three invoices whose total is one cent above the sum of their lines.",
@@ -28477,6 +28864,22 @@
               ]
             },
             "$.assigneeType": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.blockReason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.blockSource": {
               "combine": "AND",
               "matchers": [
                 {
@@ -30073,7 +30476,9 @@
             "assignee": null,
             "assigneeId": null,
             "assigneeType": null,
-            "blocked": false,
+            "blockReason": "Waiting on unmet needs: contract-00000001-1 at VERIFIED (now REFINED)",
+            "blockSource": "UNMET_NEEDS",
+            "blocked": true,
             "description": null,
             "impetus": "Seeded work.",
             "implementedAt": null,
@@ -30107,6 +30512,22 @@
         "matchingRules": {
           "body": {
             "$.archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.blockReason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.blockSource": {
               "combine": "AND",
               "matchers": [
                 {
@@ -30297,7 +30718,9 @@
             "assignee": null,
             "assigneeId": null,
             "assigneeType": null,
-            "blocked": false,
+            "blockReason": "Waiting on unmet needs: branch ticket/contract-9 in contract-00000001/contract-service at LIVE (now JOINED), the date 2099-01-01 09:00 UTC, release request contract-service-rr-2 at FINALIZED (it can no longer be met: release request contract-service-rr-2 was withdrawn), release request contract-service-rr-4 at FINALIZED (now PENDING)",
+            "blockSource": "UNMET_NEEDS",
+            "blocked": true,
             "description": null,
             "impetus": "Seeded work.",
             "implementedAt": null,
@@ -30362,6 +30785,22 @@
         "matchingRules": {
           "body": {
             "$.archetype": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.blockReason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.blockSource": {
               "combine": "AND",
               "matchers": [
                 {

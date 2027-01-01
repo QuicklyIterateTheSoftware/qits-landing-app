@@ -10,7 +10,7 @@ import {
 import { exit, outcomes, QitsExit } from '@qits/angular';
 import { projectOf } from '$core/work/work-ids';
 import { epicBoardCounts, epicBoardRows } from '$core/work/epic-board';
-import { EPIC_BOARD_COLUMNS } from '$core/work/work-statuses';
+import { EPIC_BOARD_COLUMNS, formatWorkStatus } from '$core/work/work-statuses';
 import type { WorkNode } from '$core/work/work-tree';
 import { ProjectTag } from '$patterns/projects/project-tag/project-tag';
 import { Board, type BoardColumnSpec } from '$ui/components/board/board';
@@ -90,7 +90,11 @@ import { WORK_MARKS } from '$core/work/work-marks';
             data-qits-derived="projectSlug qualifiedId"
             [slug]="projectOf(n.entry)"
           />
-          <ui-tag data-qits-derived="status" [label]="status()" [class.hidden]="!status()" />
+          <ui-tag
+            data-qits-derived="status blocked"
+            [label]="status()"
+            [class.hidden]="!status()"
+          />
           <app-workspace-link [qualifiedId]="n.entry.qualifiedId" />
         </header>
       }
@@ -182,7 +186,9 @@ export class EpicBoard {
 
   protected readonly rows = computed(() => epicBoardRows(this.node()));
 
-  protected readonly status = computed(() => this.node().entry.status?.toLowerCase() ?? '');
+  protected readonly status = computed(() =>
+    formatWorkStatus(this.node().entry.status, this.node().entry.blocked),
+  );
 
   /** The five columns, each with how many cards sit in it. */
   protected readonly columns = computed((): readonly BoardColumnSpec[] => {

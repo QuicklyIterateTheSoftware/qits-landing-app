@@ -17,6 +17,13 @@ const TICKET = {
   title: 'A ticket',
   archetype: 'TICKET',
 } as WorkEntry;
+const BLOCKED_TICKET = {
+  qualifiedId: 'qits-222',
+  title: 'A blocked ticket',
+  archetype: 'TICKET',
+  status: 'REPORTED',
+  blocked: true,
+} as WorkEntry;
 
 @Component({
   imports: [WorkRef],
@@ -31,7 +38,7 @@ describe('WorkRef', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        { provide: SelectedWork, useValue: { entries: signal([EPIC, TICKET]) } },
+        { provide: SelectedWork, useValue: { entries: signal([EPIC, TICKET, BLOCKED_TICKET]) } },
         { provide: SelectedProject, useValue: { slug: signal('qits') } },
       ],
     });
@@ -60,6 +67,11 @@ describe('WorkRef', () => {
     expect(panel.textContent).toContain('Epic');
     expect(panel.textContent).toContain('refined');
     expect(panel.textContent).toContain('An epic with a long title');
+  });
+
+  it('previews <status> (blocked) when the item is blocked (qits-6175)', () => {
+    const { panel } = render('qits-222');
+    expect(panel.querySelector('ui-tag')?.textContent?.trim()).toBe('reported (blocked)');
   });
 
   it('names a ticket the same way', () => {

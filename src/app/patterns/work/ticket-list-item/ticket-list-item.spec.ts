@@ -99,8 +99,28 @@ describe('TicketListItem', () => {
     },
   );
 
-  it('shows no status in Acceptance', () => {
+  it('shows no status in Acceptance when unblocked', () => {
     const element = render(node({ status: 'VERIFIED' }));
+    expect([...element.querySelectorAll('ui-tag')].map((t) => t.textContent?.trim())).toEqual([]);
+  });
+
+  it.each([
+    ['backlog', 'REPORTED', 'reported (blocked)'],
+    ['acceptance', 'VERIFIED', 'verified (blocked)'],
+    ['board', 'IMPLEMENTING', 'implementing (blocked)'],
+    ['mixed', 'READY_FOR_DEV', 'ready_for_dev (blocked)'],
+  ] as const)(
+    'shows <status> (blocked) in %s when blocked is true (qits-6175)',
+    (view, status, expected) => {
+      const element = render(node({ status, blocked: true }), view);
+      expect([...element.querySelectorAll('ui-tag')].map((t) => t.textContent?.trim())).toEqual([
+        expected,
+      ]);
+    },
+  );
+
+  it('shows no blocked status tag on context nodes', () => {
+    const element = render(node({ status: 'REPORTED', blocked: true }, true), 'backlog');
     expect([...element.querySelectorAll('ui-tag')].map((t) => t.textContent?.trim())).toEqual([]);
   });
 });

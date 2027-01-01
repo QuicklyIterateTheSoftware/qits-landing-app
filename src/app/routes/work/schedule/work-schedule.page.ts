@@ -16,6 +16,7 @@ import { SelectedWork } from '$core/work/selected-work';
 import { WorkCriteriaReads, type WorkCriteria } from '$core/work/work-criteria';
 import type { WorkEntry } from '$core/work/work.consumes';
 import { WORK_MARKS } from '$core/work/work-marks';
+import { formatWorkStatus } from '$core/work/work-statuses';
 import { WorkMoves } from '$core/work/work-moves';
 import { WORK_CRITERIA } from '$core/work/work-detail.operations';
 import { Markdown } from '$ui/components/markdown/markdown';
@@ -125,6 +126,13 @@ const REFINED = 'REFINED';
                     <ng-container
                       *ngTemplateOutlet="item; context: { $implicit: row }"
                     ></ng-container>
+                    @if (row.entry.blocked) {
+                      <ui-tag
+                        class="shrink-0"
+                        data-qits-derived="status blocked"
+                        [label]="statusOf(row.entry)"
+                      />
+                    }
                   </li>
                 }
               </ul>
@@ -154,6 +162,13 @@ const REFINED = 'REFINED';
                     <ng-container
                       *ngTemplateOutlet="item; context: { $implicit: row }"
                     ></ng-container>
+                    @if (row.entry.blocked) {
+                      <ui-tag
+                        class="shrink-0"
+                        data-qits-derived="status blocked"
+                        [label]="statusOf(row.entry)"
+                      />
+                    }
                     <button
                       type="button"
                       class="shrink-0 rounded-md border border-line-strong bg-surface px-3 py-1 text-sm text-fg-soft hover:bg-surface-muted hover:text-fg disabled:cursor-not-allowed disabled:text-fg-faint"
@@ -198,8 +213,8 @@ const REFINED = 'REFINED';
                     ></ng-container>
                     <ui-tag
                       class="shrink-0"
-                      data-qits-derived="status"
-                      [label]="(row.entry.status ?? '').toLowerCase()"
+                      data-qits-derived="status blocked"
+                      [label]="statusOf(row.entry)"
                     />
                   </li>
                 }
@@ -334,6 +349,11 @@ export class WorkSchedulePage {
     await this.moves.transitionAll(entries, SCHEDULED);
     const refusals = this.moves.refusals();
     this.picked.update((picked) => new Set([...picked].filter((id) => refusals[id])));
+  }
+
+  /** Formats the item's status with `(blocked)` when the backend reports `blocked === true`. */
+  protected statusOf(entry: WorkEntry): string {
+    return formatWorkStatus(entry.status, entry.blocked);
   }
 
   /** Moves `entry` back to REFINED. */

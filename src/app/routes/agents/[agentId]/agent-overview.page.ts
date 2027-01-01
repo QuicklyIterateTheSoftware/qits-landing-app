@@ -26,6 +26,7 @@ import {
 } from '$core/projects/release-request-events';
 import { requestStateLabel, requestTone } from '$core/projects/release-request-states';
 import { loadState } from '$core/resources/load-state';
+import { formatWorkStatus } from '$core/work/work-statuses';
 import { relativeSince } from '$core/workspaces/agent-labels';
 import {
   AGENT_WORK_EVENTS,
@@ -116,18 +117,10 @@ import { Tag } from '$ui/components/tag/tag';
                   >{{ item.qualifiedId }}</span
                 >&ngsp;<span [fieldOf]="item" qitsField="title">{{ item.title }}</span>
               </a>
-              @if (item.blocked) {
-                <ui-chip
-                  label="blocked"
-                  tone="waiting"
-                  [fieldOf]="item"
-                  [qitsField]="{ derived: ['blocked'] }"
-                />
-              }
               <ui-tag
-                [label]="words(item.status)"
+                [label]="workStatus(item.status, item.blocked)"
                 [fieldOf]="item"
-                [qitsField]="{ derived: ['status'] }"
+                [qitsField]="{ derived: ['status', 'blocked'] }"
               />
             </li>
           }
@@ -397,5 +390,6 @@ export class AgentOverviewPage {
   protected readonly stateLabel = requestStateLabel;
   protected readonly stateTone = requestTone;
   protected readonly since = (at: string) => relativeSince(at);
-  protected readonly words = requestStateLabel;
+  protected readonly workStatus = (status: string | null | undefined, blocked?: boolean | null) =>
+    formatWorkStatus(status, blocked, { words: true });
 }

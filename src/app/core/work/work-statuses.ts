@@ -65,3 +65,25 @@ export const EPIC_BOARD_COLUMNS: readonly BoardColumn[] = [
 
 /** The statuses for which an epic is drawn with its own board: those of the board's columns. */
 export const EPIC_BOARD_STATUSES: ReadonlySet<string> = new Set(BOARD_COLUMNS.map((c) => c.status));
+
+/**
+ * Formats a work item's status for display, appending ` (blocked)` whenever the backend reports
+ * `blocked === true` (qits-6175). Driven strictly by the backend `blocked` boolean — never
+ * re-derived from unmet needs in the UI.
+ *
+ * - Default (`words: false`): lowercased status as stored (e.g. `reported (blocked)`,
+ *   `ready_for_dev (blocked)`).
+ * - With `{ words: true }`: underscores replaced with spaces (e.g. `ready for dev (blocked)`,
+ *   `implementing (blocked)`).
+ */
+export function formatWorkStatus(
+  status: string | null | undefined,
+  blocked?: boolean | null,
+  options?: { readonly words?: boolean },
+): string {
+  const raw = status?.trim();
+  if (!raw) return '';
+  const lower = raw.toLowerCase();
+  const base = options?.words ? lower.replace(/_/g, ' ') : lower;
+  return blocked === true ? `${base} (blocked)` : base;
+}

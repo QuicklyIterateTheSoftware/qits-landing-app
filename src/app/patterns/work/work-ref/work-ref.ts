@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { exit, outcomes, QitsExit } from '@qits/angular';
 import { SelectedWork } from '$core/work/selected-work';
 import { WORK_MARKS } from '$core/work/work-marks';
+import { formatWorkStatus } from '$core/work/work-statuses';
 import { Popover } from '$ui/components/popover/popover';
 import { Tag } from '$ui/components/tag/tag';
 import { TagLink } from '$ui/components/tag-link/tag-link';
@@ -57,7 +58,11 @@ import { TagLink } from '$ui/components/tag-link/tag-link';
             >{{ qualifiedId() }}</a
           >
           <span data-qits-derived="archetype" [class.hidden]="!archetype()">{{ archetype() }}</span>
-          <ui-tag data-qits-derived="status" [label]="status()" [class.hidden]="!status()" />
+          <ui-tag
+            data-qits-derived="status blocked"
+            [label]="status()"
+            [class.hidden]="!status()"
+          />
         </div>
         <p class="m-0 font-semibold" data-qits-field="title" [class.hidden]="!entry()?.title">
           {{ entry()?.title }}
@@ -103,5 +108,7 @@ export class WorkRef {
     return entry ? WORK_MARKS.item(entry) : null;
   });
 
-  protected readonly status = computed(() => this.entry()?.status?.toLowerCase() ?? '');
+  protected readonly status = computed(() =>
+    formatWorkStatus(this.entry()?.status, this.entry()?.blocked),
+  );
 }

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { exit, outcomes, QitsExit } from '@qits/angular';
 import { projectOf } from '$core/work/work-ids';
-import { BOARD_COLUMNS } from '$core/work/work-statuses';
+import { BOARD_COLUMNS, formatWorkStatus } from '$core/work/work-statuses';
 import { movable } from '$core/work/work-reorder';
 import { taskDistribution, type WorkNode } from '$core/work/work-tree';
 import { ProjectTag } from '$patterns/projects/project-tag/project-tag';
@@ -12,6 +12,7 @@ import { BoardRow } from '$ui/components/board/board-row';
 import { DragHandle } from '$ui/components/drag-handle/drag-handle';
 import { Leave } from '$ui/components/leave/leave';
 import { ReorderItem } from '$ui/components/reorder/reorder';
+import { Tag } from '$ui/components/tag/tag';
 import { hasUnmetNeeds } from '$core/work/work-needs';
 import { WorkNeedsBadge } from '$patterns/work/work-needs/work-needs-badge';
 import { WorkspaceLink } from '$patterns/work/workspace-link/workspace-link';
@@ -58,6 +59,7 @@ import { WORK_MARKS } from '$core/work/work-marks';
     DragHandle,
     Leave,
     ReorderItem,
+    Tag,
     WorkNeedsBadge,
     WorkspaceLink,
   ],
@@ -98,6 +100,9 @@ import { WORK_MARKS } from '$core/work/work-marks';
         [exitParams]="{ id: n.entry.qualifiedId ?? '' }"
         >{{ n.entry.title }}</a
       >
+      @if (status(); as status) {
+        <ui-tag lane-tags data-qits-derived="status blocked" [label]="status" />
+      }
       <app-project-tag
         lane-tags
         data-qits-derived="projectSlug qualifiedId"
@@ -200,6 +205,14 @@ export class EpicCard {
     epic: exit('work/detail/:id'),
     feature: exit('work/detail/:id'),
     task: exit('work/detail/:id'),
+  });
+
+  /** `<status> (blocked)` tag shown on the board whenever the backend reports `blocked === true`. */
+  protected readonly status = computed(() => {
+    const node = this.node();
+    return !node.context && node.entry.blocked === true
+      ? formatWorkStatus(node.entry.status, true) || undefined
+      : undefined;
   });
 
   /** The collapsed lane's tiles: one per column with tasks, then the verified ones' in the gutter. */

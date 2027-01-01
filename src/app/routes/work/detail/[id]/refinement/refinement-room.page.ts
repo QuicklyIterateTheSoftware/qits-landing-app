@@ -67,6 +67,7 @@ import type { WorkEntry } from '$core/work/work.consumes';
 import { figuresOf } from '$core/work/work-detail';
 import { WORK_DETAIL, WORK_DOSSIER, WORK_DOSSIER_ASSETS } from '$core/work/work-detail.operations';
 import { WorkMoves } from '$core/work/work-moves';
+import { formatWorkStatus } from '$core/work/work-statuses';
 import { workWriteRunRefusal } from '$core/work/work-writes';
 import type { Action, ActionGroup } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
@@ -169,7 +170,18 @@ const PEER_CHANGES: readonly RoomChangeKind[] = ['ROOM', 'SESSION'];
           >
           <span>· Refinement room</span>
           @if (entry(); as entry) {
-            <span data-qits-derived="archetype status">{{ facts() }}</span>
+            @if (detail(); as detail) {
+              <span
+                [qitsEntity]="detail"
+                entityKey="qualifiedId"
+                [entitySource]="item"
+                [fieldOf]="detail"
+                [qitsField]="{ derived: ['archetype', 'blocked'] }"
+                >{{ facts() }}</span
+              >
+            } @else {
+              <span data-qits-derived="archetype status blocked">{{ entryFacts() }}</span>
+            }
           }
         </p>
         @if (dropping(); as entry) {
@@ -372,7 +384,17 @@ export class RefinementRoomPage {
   protected readonly facts = computed(() => {
     const entry = this.entry();
     if (!entry) return '';
-    const status = entry.status ? ` · ${entry.status.toLowerCase()}` : '';
+    const formatted = formatWorkStatus(entry.status, this.detail()?.blocked ?? entry.blocked);
+    const status = formatted ? ` · ${formatted}` : '';
+    return `· ${(entry.archetype ?? '').toLowerCase()}${status}`;
+  });
+
+  /** Header facts before `WORK_DETAIL` arrives, derived strictly from `SelectedWork`. */
+  protected readonly entryFacts = computed(() => {
+    const entry = this.entry();
+    if (!entry) return '';
+    const formatted = formatWorkStatus(entry.status, entry.blocked);
+    const status = formatted ? ` · ${formatted}` : '';
     return `· ${(entry.archetype ?? '').toLowerCase()}${status}`;
   });
 
