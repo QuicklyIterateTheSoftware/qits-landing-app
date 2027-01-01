@@ -309,11 +309,11 @@ describe('eventSubjects', () => {
   it('names an agent by its name only, and a `repository` when there is no `repoName`', () => {
     const named = {
       name: 'NamedAgentStateChanged',
-      payload: JSON.stringify({ agentName: 'ui-builder', repository: 'qits-landing-app' }),
+      payload: JSON.stringify({ agentName: 'refiner', repository: 'qits-landing-app' }),
     };
     expect(eventSubjects(named, 'qits')).toEqual([
       { kind: 'repository', label: 'qits-landing-app' },
-      { kind: 'agent', label: 'ui-builder' },
+      { kind: 'agent', label: 'refiner' },
     ]);
   });
 

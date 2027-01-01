@@ -2988,36 +2988,6 @@
       ]
     },
     {
-      "name": "a target that is not known here while qits-system is away, asked by an admin",
-      "slug": "a-target-that-is-not-known-here-while-qits-system-is-away-asked-by-an-admin",
-      "params": {
-        "authorization": "Bearer contract-qits-admin",
-        "node": "nowhere"
-      },
-      "dependsOn": [],
-      "operations": [
-        {
-          "operationId": "createJoinToken",
-          "method": "POST",
-          "path": "/nodes/api/join-tokens",
-          "headers": {
-            "Authorization": "{authorization}"
-          },
-          "body": {
-            "target": "{node}"
-          },
-          "status": 503,
-          "file": "a-target-that-is-not-known-here-while-qits-system-is-away-asked-by-an-admin/createJoinToken.json",
-          "frozen": {
-            "ids": [],
-            "instants": [],
-            "strings": [],
-            "listFilteredTo": null
-          }
-        }
-      ]
-    },
-    {
       "name": "nodes without a direct connection, asked by an admin",
       "slug": "nodes-without-a-direct-connection-asked-by-an-admin",
       "params": {

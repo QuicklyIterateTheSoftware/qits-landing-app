@@ -6687,7 +6687,7 @@
         {
           "name": "a project whose named agent is running",
           "params": {
-            "name": "ui-builder",
+            "name": "refiner",
             "projectId": "00000000-0000-4000-8000-000000000001"
           }
         }
@@ -6833,7 +6833,7 @@
         {
           "name": "a project whose named agent is running",
           "params": {
-            "name": "ui-builder",
+            "name": "refiner",
             "projectId": "00000000-0000-4000-8000-000000000001"
           }
         }
@@ -6851,20 +6851,20 @@
             "matchers": [
               {
                 "match": "regex",
-                "regex": "^/projects/api/projects/00000000-0000-4000-8000-000000000001/agents/ui-builder/start$"
+                "regex": "^/projects/api/projects/00000000-0000-4000-8000-000000000001/agents/refiner/start$"
               }
             ]
           }
         },
         "method": "POST",
-        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000001/agents/ui-builder/start"
+        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000001/agents/refiner/start"
       },
       "response": {
         "body": {
           "content": {
             "agentId": "00000000-0000-4000-8000-000000000002",
-            "commandId": "ui-builder-command-1",
-            "name": "ui-builder",
+            "commandId": "refiner-command-1",
+            "name": "refiner",
             "state": "IDLE"
           },
           "contentType": "application/json",
@@ -7457,7 +7457,7 @@
         {
           "name": "a project whose named agent is running",
           "params": {
-            "name": "ui-builder",
+            "name": "refiner",
             "projectId": "00000000-0000-4000-8000-000000000001"
           }
         }
@@ -7603,7 +7603,7 @@
         {
           "name": "a project whose named agent is running",
           "params": {
-            "name": "ui-builder",
+            "name": "refiner",
             "projectId": "00000000-0000-4000-8000-000000000001"
           }
         }
@@ -7621,20 +7621,20 @@
             "matchers": [
               {
                 "match": "regex",
-                "regex": "^/projects/api/projects/00000000-0000-4000-8000-000000000001/agents/ui-builder/start$"
+                "regex": "^/projects/api/projects/00000000-0000-4000-8000-000000000001/agents/refiner/start$"
               }
             ]
           }
         },
         "method": "POST",
-        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000001/agents/ui-builder/start"
+        "path": "/projects/api/projects/00000000-0000-4000-8000-000000000001/agents/refiner/start"
       },
       "response": {
         "body": {
           "content": {
             "agentId": "00000000-0000-4000-8000-000000000002",
-            "commandId": "ui-builder-command-1",
-            "name": "ui-builder",
+            "commandId": "refiner-command-1",
+            "name": "refiner",
             "state": "IDLE"
           },
           "contentType": "application/json",
@@ -23730,7 +23730,8 @@
           "content": {
             "acceptanceCriteria": [
               "It does what it says."
-            ]
+            ],
+            "ticketType": null
           },
           "contentType": "application/json",
           "encoded": false
@@ -23845,7 +23846,8 @@
           "content": {
             "acceptanceCriteria": [
               "It does what it says."
-            ]
+            ],
+            "ticketType": "IMPROVEMENT"
           },
           "contentType": "application/json",
           "encoded": false
@@ -23868,6 +23870,14 @@
               ]
             },
             "$.acceptanceCriteria[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.ticketType": {
               "combine": "AND",
               "matchers": [
                 {

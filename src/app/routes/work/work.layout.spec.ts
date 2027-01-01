@@ -14,6 +14,7 @@ import { client as projectsClient } from '../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import { client as workspacesClient } from '../../api/workspaces/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
+import { AssigneeFilter } from '$core/work/assignee-filter';
 import { IN_PROGRESS_VIEW_KEY, InProgressViewStore } from '$core/work/in-progress-view';
 import { SelectedWork, WORK_REFRESH_DEBOUNCE_MS } from '$core/work/selected-work';
 import type { WorkEntry } from '$core/work/work.consumes';
@@ -125,7 +126,7 @@ describe('WorkLayout', () => {
       // A resource starts its read (again) from an effect: let it run.
       TestBed.tick();
       await settle();
-      flushProjectWork(http, project.slug, goldenMaster(state, 'listProjectWork'));
+      flushProjectWork(http, null, goldenMaster(state, 'listProjectWork'));
       await settle();
       await harness.fixture.whenStable();
     };
@@ -175,10 +176,10 @@ describe('WorkLayout', () => {
       expect(urls).toHaveLength(5);
     });
 
-    it('reads two chosen projects in the same requests, both named in each', async () => {
+    it('reads all projects for work even with two chosen projects, while orphaned scopes to them', async () => {
       await at(`/work/acceptance?project=${b}&project=${a}`, two);
       const urls = sent();
-      expect(queries(urls)).toEqual(Array(4).fill(['tree', [a, b]]));
+      expect(queries(urls)).toEqual(Array(4).fill(['tree', []]));
       expect(urls.filter((url) => url.startsWith('/projects/api/work/orphaned'))).toEqual([
         `/projects/api/work/orphaned?project=${a}&project=${b}`,
       ]);
@@ -187,11 +188,7 @@ describe('WorkLayout', () => {
 
     it('keeps the choice from tab to tab, and reads nothing again', async () => {
       const { element, turn } = await at(`/work/acceptance?project=${a}&project=${b}`, two);
-      flushProjectWork(
-        http,
-        `${a},${b}`,
-        goldenMaster('a project with no work', 'listProjectWork'),
-      );
+      flushProjectWork(http, null, goldenMaster('a project with no work', 'listProjectWork'));
       sent();
       await turn();
       const schedule = [...element.querySelectorAll<HTMLAnchorElement>('nav a')].find((link) =>
@@ -201,6 +198,85 @@ describe('WorkLayout', () => {
       await turn();
       expect(TestBed.inject(Router).url).toBe(`/work/schedule?project=${a}&project=${b}`);
       expect(sent()).toEqual([]);
+    });
+
+    it('keeps tab counts unfiltered across desktop, mobile, and Archive when switching Project filter with zero extra work reads (qits-6172)', async () => {
+      const { harness, element, turn } = await at('/work/in-progress', two);
+      const entry = (
+        qualifiedId: string,
+        projectSlug: string,
+        status: string,
+        more: Partial<WorkEntry> = {},
+      ): WorkEntry => ({
+        qualifiedId,
+        projectSlug,
+        archetype: 'TICKET',
+        title: qualifiedId,
+        status,
+        assignee: null,
+        assigneeType: null,
+        assigneeId: null,
+        parentQualifiedId: null,
+        priority: 0,
+        ...more,
+      });
+      const allEntities: WorkEntry[] = [
+        entry(`${a}-1`, a, 'REPORTED'),
+        entry(`${a}-2`, a, 'IMPLEMENTING', {
+          assignee: 'dana.weber',
+          assigneeType: 'USER',
+          assigneeId: 'u-1',
+        }),
+        entry(`${a}-3`, a, 'DONE'),
+        entry(`${b}-1`, b, 'REPORTED'),
+        entry(`${b}-2`, b, 'VERIFIED'),
+        entry(`${b}-3`, b, 'DONE'),
+      ];
+      http.expectOne('/projects/api/work/orphaned').flush({ entities: [] });
+      flushProjectWork(http, null, { entities: allEntities });
+      TestBed.inject(SelectedWork).wantClosed(TestBed.inject(DestroyRef));
+      await turn();
+      flushProjectWork(http, null, { entities: allEntities });
+      await turn();
+
+      const desktopCounts = () =>
+        [...element.querySelectorAll<HTMLAnchorElement>('nav[aria-label=Work] a')].map((link) => {
+          const badge = link.querySelector('span')!;
+          return badge.classList.contains('hidden') ? undefined : Number(badge.textContent);
+        });
+      const mobile = phoneBar(element);
+      const mobileMenuCounts = () =>
+        mobile.links().map((link) => {
+          const badge = link.querySelector('span')!;
+          return badge.classList.contains('hidden') ? undefined : Number(badge.textContent);
+        });
+      const expected = [undefined, 2, 0, 1, 1, 2, undefined];
+      expect(desktopCounts()).toEqual(expected);
+      expect(mobileMenuCounts()).toEqual(expected);
+      expect(mobile.name().textContent?.replace(/\s+/g, ' ').trim()).toBe('In Progress 1');
+
+      // Filter to project b only: zero extra /projects/api/work reads, graph filters to b, counts stay unfiltered.
+      await harness.navigateByUrl(`/work/in-progress?project=${b}`);
+      await turn();
+      http.expectOne(`/projects/api/work/orphaned?project=${b}`).flush({ entities: [] });
+      expectNoProjectWorkRead(http, null);
+      expectNoProjectWorkRead(http, b);
+      expect(TestBed.inject(SelectedWork).graph().count('backlog')).toBe(1);
+      expect(TestBed.inject(SelectedWork).graph().count('board')).toBe(0);
+      expect(TestBed.inject(SelectedWork).graph().count('acceptance')).toBe(1);
+      expect(TestBed.inject(SelectedWork).graph().count('archive')).toBe(1);
+      expect(desktopCounts()).toEqual(expected);
+      expect(mobileMenuCounts()).toEqual(expected);
+      expect(mobile.name().textContent?.replace(/\s+/g, ' ').trim()).toBe('In Progress 1');
+
+      // Switch back to All projects: zero extra /projects/api/work reads, counts still identical.
+      await harness.navigateByUrl('/work/in-progress');
+      await turn();
+      http.expectOne('/projects/api/work/orphaned').flush({ entities: [] });
+      expectNoProjectWorkRead(http, null);
+      expect(TestBed.inject(SelectedWork).graph().count('backlog')).toBe(2);
+      expect(desktopCounts()).toEqual(expected);
+      expect(mobileMenuCounts()).toEqual(expected);
     });
 
     it('says that an unknown project is none, and reads no work at all', async () => {
@@ -253,7 +329,7 @@ describe('WorkLayout', () => {
     await settle();
     flushProjectWork(
       http,
-      project.slug,
+      null,
       goldenMaster('a project with work in every status', 'listProjectWork'),
     );
     await settle();
@@ -285,7 +361,7 @@ describe('WorkLayout', () => {
     const answer = async (harness: RouterTestingHarness, body: typeof held) => {
       TestBed.tick();
       await settle();
-      flushProjectWork(http, project.slug, body);
+      flushProjectWork(http, null, body);
       await settle();
       await harness.fixture.whenStable();
     };
@@ -308,7 +384,7 @@ describe('WorkLayout', () => {
       return { bar, labels, pressed, click, allShows, hidden };
     };
 
-    it('offers every holder on In Progress, marks the gone one, counts what the choice keeps, and bypasses + restores across single-option tabs', async () => {
+    it('offers every holder on In Progress, marks the gone one, filters AssigneeFilter.graph() while keeping tab counts unfiltered, and bypasses + restores across single-option tabs', async () => {
       const withMixedAcceptance = {
         entities: held.entities.map((e): WorkEntry =>
           e.qualifiedId === verifiedEpic
@@ -320,42 +396,55 @@ describe('WorkLayout', () => {
         { entities: [{ qualifiedId: ticket }] },
       ]);
       await answer(harness, withMixedAcceptance);
+      const assignees = TestBed.inject(AssigneeFilter);
+      const unfiltered = [undefined, 0, 11, 2, 2, undefined, undefined];
       const { labels, pressed, click, allShows, hidden } = parts(harness);
+      const mobile = phoneBar(harness.routeNativeElement as HTMLElement);
       // Both assigned REPORTED items are on In Progress (preDev); nobody else holds what the tab shows.
       expect(hidden()).toBe(false);
       expect(labels()).toEqual(['All', 'dana.weber', 'red-fox (Orphan)']);
       expect(pressed()).toEqual([]);
-      expect(counts()).toEqual([undefined, 0, 11, 2, 2, undefined, undefined]);
+      expect(counts()).toEqual(unfiltered);
+      expect(assignees.graph().count('board')).toBe(2);
       await click('red-fox (Orphan)');
-      expect(counts()).toEqual([undefined, 0, 0, 1, 0, undefined, undefined]);
+      // Tab counts stay unfiltered on desktop and mobile while AssigneeFilter.graph() filters the page.
+      expect(counts()).toEqual(unfiltered);
+      expect(mobile.name().textContent?.replace(/\s+/g, ' ').trim()).toBe('In Progress 2');
+      expect(assignees.graph().count('board')).toBe(1);
       expect(allShows()).toBe(false);
       await click('dana.weber');
       expect(pressed()).toEqual(['dana.weber', 'red-fox (Orphan)']);
-      expect(counts()).toEqual([undefined, 0, 0, 2, 1, undefined, undefined]);
+      expect(counts()).toEqual(unfiltered);
+      expect(assignees.graph().count('board')).toBe(2);
+      expect(assignees.graph().count('acceptance')).toBe(1);
       expect(allShows()).toBe(true);
       await click('dana.weber');
-      // Switching to Schedule (1 option: Unassigned) hides the bar AND shows unfiltered counts,
-      // while keeping red-fox selected in memory.
+      // Switching to Schedule (1 option: Unassigned) hides the bar and bypasses the filter,
+      // while keeping red-fox selected in memory and tab counts unfiltered.
       await harness.navigateByUrl(`/work/schedule?project=${project.slug}`);
       expect(hidden()).toBe(true);
-      expect(counts()).toEqual([undefined, 0, 11, 2, 2, undefined, undefined]);
+      expect(counts()).toEqual(unfiltered);
+      expect(assignees.graph().count('schedule')).toBe(11);
       // Switching to Acceptance (2 options: Unassigned + dana.weber) shows the bar again and
       // applies the preserved red-fox choice, keeping red-fox offered as an extra button.
       await harness.navigateByUrl(`/work/acceptance?project=${project.slug}`);
       expect(hidden()).toBe(false);
       expect(labels()).toEqual(['All', 'Unassigned', 'dana.weber', 'red-fox (Orphan)']);
       expect(pressed()).toEqual(['red-fox (Orphan)']);
+      expect(assignees.graph().count('acceptance')).toBe(0);
+      expect(counts()).toEqual(unfiltered);
       await click('red-fox (Orphan)');
       await click('Unassigned');
-      expect(counts()).toEqual([undefined, 0, 11, 0, 1, undefined, undefined]);
+      expect(assignees.graph().count('acceptance')).toBe(1);
+      expect(counts()).toEqual(unfiltered);
       expect(hidden()).toBe(false);
       // Ideas and Orphaned have none, and show the others' counts unfiltered.
       await harness.navigateByUrl(`/work/ideas?project=${project.slug}`);
       expect(hidden()).toBe(true);
-      expect(counts()).toEqual([undefined, 0, 11, 2, 2, undefined, undefined]);
+      expect(counts()).toEqual(unfiltered);
       await harness.navigateByUrl(`/work/orphaned?project=${project.slug}`);
       expect(hidden()).toBe(true);
-      expect(counts()).toEqual([undefined, 0, 11, 2, 2, undefined, undefined]);
+      expect(counts()).toEqual(unfiltered);
     });
 
     it('hides Assigned to whenever the open tab has one or zero distinct options', async () => {
@@ -407,7 +496,8 @@ describe('WorkLayout', () => {
       const unfiltered = width();
       expect(unfiltered).toContain('2ch');
       await parts(harness).click('dana.weber');
-      expect(counts()[3]).toBe(1);
+      expect(counts()[3]).toBe(12);
+      expect(TestBed.inject(AssigneeFilter).graph().count('board')).toBe(1);
       expect(width()).toBe(unfiltered);
     });
 
@@ -476,8 +566,18 @@ describe('WorkLayout', () => {
         ['dana.weber', 'true'],
         ['red-fox', 'true'],
       ]);
-      // In the order chosen.
+      // In the order chosen, and Archive + sibling tab counts stay unfiltered.
       expect(pressed()).toEqual(['red-fox', 'dana.weber']);
+      expect(TestBed.inject(AssigneeFilter).graph().count('archive')).toBe(2);
+      const tabCounts = [
+        ...harness.routeNativeElement!.querySelectorAll<HTMLAnchorElement>(
+          'nav[aria-label=Work] a',
+        ),
+      ].map((link) => {
+        const badge = link.querySelector('span')!;
+        return badge.classList.contains('hidden') ? undefined : Number(badge.textContent);
+      });
+      expect(tabCounts).toEqual([undefined, 2, 11, 0, 2, 4, undefined]);
       await type('nobody of that name');
       expect(bar.textContent).toContain('No assignee matches.');
       await key('Escape');
@@ -611,10 +711,11 @@ describe('WorkLayout', () => {
       expect(buttons[1].getAttribute('title')).toBe('Ad hoc 2 (adhoc-coral-ferret)');
       expect(buttons[2].getAttribute('title')).toBe('dana.weber');
 
-      // Filtering still matches the item via stable key.
+      // Filtering still matches the item via stable key while tab counts stay unfiltered.
       await click('Ad hoc 2');
       expect(pressed()).toEqual(['Ad hoc 2']);
-      expect(counts()).toEqual([undefined, 0, 0, 1, 0, undefined, undefined]);
+      expect(TestBed.inject(AssigneeFilter).graph().count('board')).toBe(1);
+      expect(counts()).toEqual([undefined, 0, 11, 2, 2, undefined, undefined]);
     });
 
     it('matches Archive assignee search against both display name and raw agent name (qits-6147)', async () => {
@@ -681,6 +782,74 @@ describe('WorkLayout', () => {
       expect(labels()).toEqual(['All', 'Ad hoc 2']);
       const extraBtn = [...bar.querySelectorAll<HTMLButtonElement>('button')][1];
       expect(extraBtn.getAttribute('title')).toBe('Ad hoc 2 (adhoc-coral-ferret)');
+    });
+
+    it('keeps refiner-assigned REPORTED and REFINED items in Refinement, out of In Progress counts, and filterable on Refinement (qits-6152)', async () => {
+      const refinedEpic = entities.find(
+        (e) => e.archetype === 'EPIC' && e.status === 'REFINED',
+      )!.qualifiedId!;
+      const refinedTicket = entities.find(
+        (e) => e.archetype === 'TICKET' && e.status === 'REFINED',
+      )!.qualifiedId!;
+      const withRefiner = {
+        entities: entities.map((e): WorkEntry => {
+          if (e.qualifiedId === epic)
+            return { ...e, assignee: 'refiner', assigneeType: null, assigneeId: null };
+          if (e.qualifiedId === refinedEpic || e.qualifiedId === refinedTicket)
+            return { ...e, assignee: 'refiner', assigneeType: 'AGENT', assigneeId: 'a-ref' };
+          return e;
+        }),
+      };
+      const { harness, counts } = await shown('refinement');
+      await answer(harness, withRefiner);
+      const assignees = TestBed.inject(AssigneeFilter);
+      const { labels, click, hidden } = parts(harness);
+
+      // Refinement holds the 2 REPORTED items (1 unassigned ticket + 1 refiner epic) PLUS the 2
+      // refiner-held REFINED items = 4; Schedule drops from 11 to 9; In Progress stays 0.
+      expect(counts()).toEqual([undefined, 4, 9, 0, 2, undefined, undefined]);
+
+      // On Refinement, both Unassigned and refiner are filterable.
+      expect(hidden()).toBe(false);
+      expect(labels()).toEqual(['All', 'Unassigned', 'refiner']);
+      await click('refiner');
+      expect(assignees.graph().count('backlog')).toBe(3);
+      expect(assignees.graph().count('board')).toBe(0);
+      await click('refiner');
+
+      // On In Progress, nothing is in progress and refiner is not offered.
+      await harness.navigateByUrl(`/work/in-progress?project=${project.slug}`);
+      expect(hidden()).toBe(true);
+      expect(assignees.graph().count('board')).toBe(0);
+      expect(assignees.graph().preDev()).toEqual([]);
+      expect(assignees.graph().epicBoards()).toEqual([]);
+
+      // Once unassigned and transitioned to READY_FOR_DEV, they move cleanly to Schedule.
+      events.next({
+        name: 'EntityTransitioned',
+        payload: JSON.stringify({
+          entities: [
+            { entityId: refinedEpic, projectId: project.slug, status: 'READY_FOR_DEV' },
+            { entityId: refinedTicket, projectId: project.slug, status: 'READY_FOR_DEV' },
+          ],
+        }),
+      } as DomainEvent);
+      await new Promise((resolve) => setTimeout(resolve, WORK_REFRESH_DEBOUNCE_MS + 50));
+      http.expectOne(`/projects/api/work/orphaned?project=${project.slug}`).flush({ entities: [] });
+      await answer(harness, {
+        entities: withRefiner.entities.map((e): WorkEntry =>
+          e.qualifiedId === refinedEpic || e.qualifiedId === refinedTicket
+            ? {
+                ...e,
+                status: 'READY_FOR_DEV',
+                assignee: null,
+                assigneeType: null,
+                assigneeId: null,
+              }
+            : e,
+        ),
+      });
+      expect(counts()).toEqual([undefined, 2, 11, 0, 2, undefined, undefined]);
     });
   });
 
@@ -813,22 +982,23 @@ describe('WorkLayout', () => {
     await answered('a project with work in every status');
     await harness.navigateByUrl(`/work/archive?project=${project.slug}`);
     await settle();
-    expectNoProjectWorkRead(http, project.slug);
+    expectNoProjectWorkRead(http, null);
     http.expectNone(OPEN_WORKSPACES);
     expect(links()[5].getAttribute('aria-current')).toBe('page');
   });
 
-  it('fetches nothing after a transition in another project', async () => {
+  it('fetches the all-projects work again after a transition in another project so unfiltered counts stay fresh (qits-6172)', async () => {
     const { answered, counts } = await shown('in-progress');
     await answered('a project with work in every status');
     vi.useFakeTimers();
     events.next({ id: '1', name: 'EntityTransitioned', payload: transitioned('another-project') });
-    events.next({ id: '2', name: 'EntityTransitioned', payload: '{}' });
     vi.advanceTimersByTime(WORK_REFRESH_DEBOUNCE_MS);
     vi.useRealTimers();
     await settle();
-    expectNoProjectWorkRead(http, project.slug);
-    expect(counts()).toEqual([undefined, 2, 11, 0, 2, undefined, undefined]);
+    // Orphaned work is scoped to the selected project and does not re-read for another project.
+    http.expectNone(`/projects/api/work/orphaned?project=${project.slug}`);
+    await answered('a project with no work');
+    expect(counts()).toEqual([undefined, 0, 0, 0, 0, undefined, undefined]);
     // The open workspaces are `WorkspacesStore.follow`'s, narrowed (or not) on their own.
     for (const read of http.match(OPEN_WORKSPACES)) {
       read.flush(workspacesGoldenMaster(BOUND, 'listOpenWorkspaces'));

@@ -240,7 +240,11 @@ describe('WorkCriteriaReads', () => {
     const recorded = goldenMaster(IMPROVEMENT, 'getWork');
     http.expectOne(`/projects/api/work/${ref}`).flush(recorded);
     await settle();
-    expect(criteria.of(ref)).toEqual({ status: 'loaded', items: recorded.acceptanceCriteria });
+    expect(criteria.of(ref)).toEqual({
+      status: 'loaded',
+      items: recorded.acceptanceCriteria,
+      ticketType: recorded.ticketType,
+    });
     expect(recorded.acceptanceCriteria.length).toBeGreaterThan(0);
     criteria.read(ref);
     TestBed.tick();

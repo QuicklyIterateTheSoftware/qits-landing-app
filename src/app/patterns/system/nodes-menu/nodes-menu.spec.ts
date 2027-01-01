@@ -74,7 +74,7 @@ describe('NodesMenu', () => {
     );
   });
 
-  it('shows each node once, with its bars, from nodes-control alone (qits-5959)', async () => {
+  it('shows each node once, with CPU, segmented Memory, and Storage bars, from nodes-control alone (qits-5959, qits-6166)', async () => {
     const { element, fixture, panel } = await rendered();
     // Opening asks for nothing else.
     element.querySelector('button')!.click();
@@ -87,15 +87,45 @@ describe('NodesMenu', () => {
       'target=spare',
     ]);
     expect(text(rows[0])).toContain('17.3% of 4 cores');
-    expect(text(rows[0])).toContain('GiB free of 5.76 GiB');
+    expect(text(rows[0].querySelector('[data-testid="memory-summary"]'))).toBe(
+      '2.76 / 7.76 GiB used · 1.50 GiB free',
+    );
     const meters = [...rows[0].querySelectorAll('[role="meter"]')];
     expect(meters.map((meter) => meter.getAttribute('aria-label'))).toEqual([
       'laptop CPU',
       'laptop Memory',
       'laptop Storage',
-      'laptop Containers',
     ]);
     expect(meters[0].getAttribute('aria-valuenow')).toBe('17');
+    expect(meters[1].getAttribute('aria-valuenow')).toBe('36');
+    expect(meters[1].getAttribute('aria-valuetext')).toBe(
+      '2.76 / 7.76 GiB used, 3.00 GiB reserved, 1.50 GiB free',
+    );
+    // Memory row marks all contributing fields (memory, containerMemory, load).
+    const memoryField = meters[1].closest('[data-qits-derived]');
+    expect(memoryField?.getAttribute('data-qits-derived')).toBe('memory containerMemory load');
+    // Segmented bar carries consumer bands (with inner solid used fill), host, and right-aligned reserve.
+    const segments = [...meters[1].querySelectorAll('[data-memory-segment]')];
+    expect(segments.map((s) => s.getAttribute('data-memory-segment'))).toEqual([
+      'consumer:qits-release',
+      'consumer:qits-workspaces',
+      'host',
+    ]);
+    expect(segments[0].querySelector('[data-memory-used]')).not.toBeNull();
+    expect(segments[1].querySelector('[data-memory-used]')).not.toBeNull();
+    expect(meters[1].querySelector('[data-memory-reserve]')).not.toBeNull();
+    // Compact per-system legend below the bar.
+    const legend = [...rows[0].querySelectorAll('[data-memory-legend]')].map((item) => text(item));
+    expect(legend).toEqual([
+      'Releases 1.00 / 2.00 GiB',
+      'Workspaces 512 MiB / 1.00 GiB',
+      'Host 1.26 GiB',
+      'Reserve 2.00 GiB',
+    ]);
+    // Tooltip carries the full breakdown.
+    const title = meters[1].parentElement?.getAttribute('title') ?? '';
+    expect(title).toContain('qits-release: 1.00 GiB used of 2.00 GiB reserved, allotted 2.30 GiB');
+    expect(title).toContain('Reserved for system: 2.00 GiB');
   });
 
   it('says that values are old, or that there are none', async () => {
@@ -104,7 +134,7 @@ describe('NodesMenu', () => {
     const note = (row: Element) => row.querySelector('[data-testid="node-note"]');
     expect(note(laptop)).toBeNull();
     expect(text(note(platform))).toBe('Out of date, received 2m ago');
-    expect(platform.querySelectorAll('[role="meter"]')).toHaveLength(4);
+    expect(platform.querySelectorAll('[role="meter"]')).toHaveLength(3);
     expect(text(note(spare))).toBe('nothing received yet');
     expect(spare.querySelectorAll('[role="meter"]')).toHaveLength(0);
   });

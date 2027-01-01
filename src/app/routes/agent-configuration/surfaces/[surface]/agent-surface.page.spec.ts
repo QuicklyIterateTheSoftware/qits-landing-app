@@ -6,7 +6,7 @@ import { of } from 'rxjs';
 import { client as projectsClient } from '../../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../../api/projects/client/client.gen';
 import type { CapabilityCatalogue } from '$core/agent-configuration/agent-configuration.consumes';
-import { mcpCatalog, surfaceList } from '../../../../../testing/agent-configuration';
+import { surfaceList } from '../../../../../testing/agent-configuration';
 import { goldenMaster } from '../../../../../testing/golden-masters';
 import { AgentSurfacePage } from './agent-surface.page';
 
@@ -15,7 +15,6 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 const SURFACES = '/projects/api/agent-surfaces';
 const CAPABILITIES = '/projects/api/agent-capabilities';
-const CATALOG = '/projects/api/agent-mcp-catalog';
 
 /**
  * The recorded capabilities of Claude Code and Antigravity alone. qits-projects records every
@@ -66,54 +65,73 @@ describe('AgentSurfacePage', () => {
       fixture.detectChanges();
     }
   };
-  const field = <T extends Element>(name: string) =>
-    element().querySelector(`[name="${name}"]`) as T | null;
-  const button = (label: string) =>
-    Array.from(element().querySelectorAll('button')).find((b) => b.textContent?.trim() === label);
+  const field = (name: string) => element().querySelector(`[data-field="${name}"]`);
 
   async function render(
     surface = 'project.work',
     answer: object | null = surfaceList(),
     status = 200,
+    capabilities: CapabilityCatalogue = claudeAndAgy(),
   ) {
     setup(surface);
     fixture = TestBed.createComponent(AgentSurfacePage);
     await redraw();
     http.expectOne(SURFACES).flush(answer, { status, statusText: status === 200 ? 'OK' : 'No' });
-    http.expectOne(CAPABILITIES).flush(claudeAndAgy());
-    http.expectOne(CATALOG).flush(mcpCatalog());
+    http.expectOne(CAPABILITIES).flush(capabilities);
     await redraw();
   }
 
-  it('fills the form from the surface the address names', async () => {
+  it('renders the surface read-only without edit forms, Save button, or Edited chip', async () => {
     await render();
     expect(element().querySelector('h1')?.textContent).toContain('Front desk agent');
-    expect(field<HTMLSelectElement>('harness')?.value).toBe('CLAUDE');
+    expect(element().querySelector('form')).toBeNull();
+    expect(element().querySelector('input, select, textarea')).toBeNull();
     expect(
-      Array.from(field<HTMLSelectElement>('harness')?.options ?? []).map((o) => [
-        o.value,
-        o.textContent?.trim(),
-      ]),
-    ).toEqual([
-      ['CLAUDE', 'Claude Code'],
-      ['AGY', 'Antigravity'],
-    ]);
-    expect(field<HTMLInputElement>('model')?.value).toBe('opus');
-    expect(field<HTMLSelectElement>('effort')?.value).toBe('high');
-    expect(field<HTMLTextAreaElement>('systemPrompt')?.value).toBe('You are the front desk.');
-    expect(element().querySelector('[data-server="qits"]')?.textContent).toContain(
-      'Pre-approved: work_list',
+      Array.from(element().querySelectorAll('button')).find((b) =>
+        b.textContent?.trim().includes('Save'),
+      ),
+    ).toBeUndefined();
+    expect(element().textContent).not.toContain('Edited');
+    expect(element().textContent).not.toContain('Shipped default');
+    expect(field('harness')?.textContent?.trim()).toBe('Claude Code');
+    expect(field('model')?.textContent?.trim()).toBe('opus');
+    expect(field('effort')?.textContent?.trim()).toBe('high');
+    expect(field('remoteControl')?.textContent?.trim()).toBe('Enabled');
+    expect(field('systemPrompt')?.tagName).toBe('PRE');
+    expect(field('systemPrompt')?.textContent).toBe('You are the front desk.');
+    expect(field('initialPrompt')?.tagName).toBe('PRE');
+    expect(field('initialPrompt')?.textContent).toBe('Project {{project}}');
+    expect(field('permissionMode')?.textContent?.trim()).toBe('Skip permissions');
+    expect(field('activityTracking')?.textContent?.trim()).toBe('Enabled');
+    const qitsServer = element().querySelector('[data-server="qits"]')?.textContent ?? '';
+    expect(qitsServer).toContain('Narrow to the project');
+    expect(qitsServer).toContain('Pre-approved: work_list');
+    const external = element().querySelector('[data-external-servers]')?.textContent ?? '';
+    expect(external).toContain('docs');
+    expect(external).toContain('Docs search');
+    expect(element().querySelector('[data-no-disabled-plugins]')?.textContent?.trim()).toBe(
+      'None.',
     );
-    expect(element().textContent).toContain('{{project}}');
   });
 
-  it('offers every harness the capability catalogue returns with its backend display name', async () => {
-    setup('project.work');
-    fixture = TestBed.createComponent(AgentSurfacePage);
-    await redraw();
-    http.expectOne(SURFACES).flush(surfaceList());
+  it('renders disabled plugins for project.agent', async () => {
+    await render('project.agent');
+    expect(element().querySelector('h1')?.textContent).toContain('Worker agent');
+    const plugins = element().querySelector('[data-disabled-plugins]')?.textContent ?? '';
+    expect(plugins).toContain('gopls-lsp@claude-plugins-official');
+    expect(plugins).toContain('jdtls-lsp@claude-plugins-official');
+    expect(plugins).toContain('typescript-lsp@claude-plugins-official');
+    expect(field('model')?.textContent?.trim()).toBe('the harness’s own default');
+    expect(field('effort')?.textContent?.trim()).toBe('the harness’s own default');
+    expect(element().querySelector('[data-server="qits"]')?.textContent).toContain(
+      'No narrowing flags',
+    );
+  });
+
+  it('uses the backend display name from capabilities when available', async () => {
     const base = claudeAndAgy();
-    http.expectOne(CAPABILITIES).flush({
+    const entry = surfaceList().surfaces?.find(({ surface }) => surface === 'project.work');
+    await render('project.work', { surfaces: [{ ...entry, harness: 'CODEX' }] }, 200, {
       harnesses: [
         ...(base.harnesses ?? []),
         {
@@ -123,36 +141,22 @@ describe('AgentSurfacePage', () => {
         },
       ],
     });
-    http.expectOne(CATALOG).flush(mcpCatalog());
-    await redraw();
-    expect(
-      Array.from(field<HTMLSelectElement>('harness')?.options ?? []).map((o) => [
-        o.value,
-        o.textContent?.trim(),
-      ]),
-    ).toEqual([
-      ['CLAUDE', 'Claude Code'],
-      ['AGY', 'Antigravity'],
-      ['CODEX', 'Codex CLI'],
-    ]);
+    expect(field('harness')?.textContent?.trim()).toBe('Codex CLI');
   });
 
-  it('draws no effort control for a harness without effort, and warns when it starts asking', async () => {
-    setup('ticket.dispatch');
-    fixture = TestBed.createComponent(AgentSurfacePage);
-    await redraw();
-    http.expectOne(SURFACES).flush(surfaceList());
-    const base = claudeAndAgy();
-    http.expectOne(CAPABILITIES).flush({
-      harnesses: base.harnesses.map((entry) =>
-        entry.harness === 'AGY' ? { ...entry, effortSupported: false, effortLevels: [] } : entry,
-      ),
-    });
-    http.expectOne(CATALOG).flush(mcpCatalog());
-    await redraw();
-    expect(field('effort')).toBeNull();
-    expect(element().querySelector('[data-no-effort]')).not.toBeNull();
+  it('shows defaults, empty states, and warns when permissionMode is PROMPT', async () => {
+    await render('ticket.dispatch');
+    expect(field('harness')?.textContent?.trim()).toBe('Antigravity');
+    expect(field('model')?.textContent?.trim()).toBe('the harness’s own default');
+    expect(field('effort')?.textContent?.trim()).toBe('the harness’s own default');
+    expect(field('remoteControl')?.textContent?.trim()).toBe('Disabled');
+    expect(field('permissionMode')?.textContent?.trim()).toBe('Ask before acting');
+    expect(field('activityTracking')?.textContent?.trim()).toBe('Disabled');
     expect(element().querySelector('[data-prompting]')).not.toBeNull();
+    expect(element().querySelector('[data-no-builtin]')).not.toBeNull();
+    expect(element().querySelector('[data-no-external]')).not.toBeNull();
+    expect(field('systemPrompt')?.tagName).toBe('P');
+    expect(field('initialPrompt')?.tagName).toBe('P');
   });
 
   it('says for each harness where a remote session is reached', async () => {
@@ -169,51 +173,6 @@ describe('AgentSurfacePage', () => {
     expect(antigravity).toContain('Antigravity’s Remote Control');
     expect(antigravity).not.toMatch(/claude\.ai|named/);
     expect(await hint('CODEX')).toContain('CODEX does not use this');
-  });
-
-  it('sends the whole surface on Save and reads the list again', async () => {
-    await render();
-    const remote = field<HTMLInputElement>('remoteControl');
-    remote?.click();
-    button('Save')?.click();
-    await redraw();
-    const put = http.expectOne((r) => r.method === 'PUT' && r.url === `${SURFACES}/project.work`);
-    expect(put.request.body).toEqual({
-      harness: 'CLAUDE',
-      model: 'opus',
-      effort: 'high',
-      remoteControl: false,
-      permissionMode: 'SKIP_PERMISSIONS',
-      activityTracking: true,
-      systemPrompt: 'You are the front desk.',
-      initialPrompt: 'Project {{project}}',
-      mcpServers: [
-        {
-          server: 'qits',
-          narrowProject: true,
-          narrowRepository: false,
-          narrowWorkspace: false,
-          readOnly: false,
-        },
-      ],
-      externalMcpServers: ['docs'],
-    });
-    put.flush({});
-    await redraw();
-    http.expectOne(SURFACES).flush(surfaceList());
-    await redraw();
-    expect(element().querySelector('[data-saved]')).not.toBeNull();
-  });
-
-  it('shows the service’s words when a save is refused', async () => {
-    await render();
-    button('Save')?.click();
-    await redraw();
-    http
-      .expectOne((r) => r.method === 'PUT')
-      .flush({ message: 'unknown harness' }, { status: 400, statusText: 'Bad Request' });
-    await redraw();
-    expect(element().querySelector('[data-refusal]')?.textContent).toContain('unknown harness');
   });
 
   it('says a refused read is for administrators', async () => {

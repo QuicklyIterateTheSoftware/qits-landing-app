@@ -6,6 +6,7 @@ import {
   Injector,
   inject,
   Injectable,
+  linkedSignal,
   signal,
   untracked,
 } from '@angular/core';
@@ -14,10 +15,16 @@ import type { Subscription } from 'rxjs';
 import { injectRefreshOn, REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import { loadState, type ReadProgress } from '$core/resources/load-state';
 import { owedReload } from '$core/resources/owed-reload';
-import { projectQuery, ProjectScope, sameProjects } from '$core/projects/project-scope';
+import {
+  projectQuery,
+  ProjectScope,
+  sameProjects,
+  type ProjectSet,
+} from '$core/projects/project-scope';
 import type { LoadState } from '$ui/components/spinner/spinner';
 import { PendingFinishes } from './pending-finishes';
 import { PROJECT_WORK } from './project-work.operations';
+import { projectOf } from './work-ids';
 import { OPEN_WORK_QUERIES } from './work-queries';
 import type { WorkEntry } from './work.consumes';
 import { WorkGraph, withoutHidden } from './work-tree';
@@ -106,6 +113,12 @@ export class SelectedWork {
   private following: Subscription | undefined;
   private followers = 0;
 
+  /** How many layouts want every project's work read (`wantAllProjects`). */
+  private readonly allProjectsHolders = signal(0);
+
+  /** Whether a layout wants every project's work read (for unfiltered tab counts, qits-6172). */
+  private readonly allProjectsWanted = computed(() => this.allProjectsHolders() > 0);
+
   /** How many pages want the closed items too (`wantClosed`). */
   private readonly closedHolders = signal(0);
 
@@ -113,7 +126,7 @@ export class SelectedWork {
   readonly closedWanted = computed(() => this.closedHolders() > 0);
 
   /**
-   * The projects whose work is read (none named: all), once it is wanted and only on the pages of
+   * The projects whose work is shown (none named: all), once it is wanted and only on the pages of
    * `/work`: the reads wait for them. Another page has no use for it, and coming back reads it again.
    */
   readonly projects = computed(
@@ -121,17 +134,42 @@ export class SelectedWork {
     { equal: sameProjects },
   );
 
+  /**
+   * The projects the resources query for: `[]` (all projects) while `allProjectsWanted` holds so
+   * tab counts stay unfiltered while {@link entries} filters client-side to {@link projects};
+   * preserved across `/work/<tab>` → `/work/detail/:id` (`!scope.isList()`) so list → detail → Back
+   * sends zero extra requests; otherwise {@link projects} (cold-loaded detail pages and isolated
+   * non-layout unit specs).
+   */
+  private readonly readProjects = linkedSignal<
+    { readonly projects: ProjectSet | undefined; readonly all: boolean; readonly list: boolean },
+    ProjectSet | undefined
+  >({
+    source: () => ({
+      projects: this.projects(),
+      all: this.allProjectsWanted(),
+      list: this.scope.isList(),
+    }),
+    computation: ({ projects, all, list }, previous) => {
+      if (!projects) return undefined;
+      if (all) return [];
+      if (!list && previous?.value && !previous.value.length) return previous.value;
+      return projects;
+    },
+    equal: sameProjects,
+  });
+
   /** The projects' work outside the Archive: one read per `OPEN_WORK_QUERIES` entry. */
   readonly openReads = OPEN_WORK_QUERIES.map((query) =>
     qitsResource(PROJECT_WORK, () => {
-      const projects = this.projects();
+      const projects = this.readProjects();
       return projects && { query: { ...query, ...TREE, ...projectQuery(projects) } };
     }),
   );
 
   /** The projects' whole work, closed items included: read while `closedWanted`. */
   readonly wholeRead = qitsResource(PROJECT_WORK, () => {
-    const projects = this.projects();
+    const projects = this.readProjects();
     return projects && this.closedWanted()
       ? { query: { ...TREE, ...projectQuery(projects) } }
       : undefined;
@@ -155,8 +193,26 @@ export class SelectedWork {
     return eachOnce(this.openReads.map((read) => read.value()?.entities ?? []));
   });
 
-  /** The projects' work entities without the finishes waiting or sent; empty until read. */
-  readonly entries = computed(() => withoutHidden(this.loaded(), this.pending.hidden()));
+  /** Every read work entity without the finishes waiting or sent; empty until read. */
+  readonly allEntries = computed(() => withoutHidden(this.loaded(), this.pending.hidden()));
+
+  /** Every read work entity as a tree, unfiltered by project (for tab counts, qits-6172). */
+  readonly allGraph = computed(() => new WorkGraph(this.allEntries()));
+
+  /** The selected projects' work entities without the finishes waiting or sent; empty until read. */
+  readonly entries = computed((): readonly WorkEntry[] => {
+    const all = this.allEntries();
+    const read = this.readProjects();
+    const projects = this.projects();
+    if (!read?.length && projects?.length) {
+      const chosen = new Set(projects);
+      return all.filter((entry) => {
+        const slug = projectOf(entry);
+        return slug !== undefined && chosen.has(slug);
+      });
+    }
+    return all;
+  });
 
   /**
    * The entry of the item with the qualified id `qualifiedId` (an agent's `entityId`), as read;
@@ -167,7 +223,7 @@ export class SelectedWork {
     return id ? this.loaded().find((e) => e.qualifiedId === id) : undefined;
   }
 
-  /** The projects' work as a tree: phases, columns and spans (`work-tree.ts`). */
+  /** The selected projects' work as a tree: phases, columns and spans (`work-tree.ts`). */
   readonly graph = computed(() => new WorkGraph(this.entries()));
 
   /** Whether the work holds the closed epics and tickets: the whole list answered (`wantClosed`). */
@@ -183,6 +239,17 @@ export class SelectedWork {
   /** Reads the projects' work from now on (the work pages call it as they open). */
   want(): void {
     this.wanted.set(true);
+  }
+
+  /**
+   * Wants every project's work read while `destroy` lives (`WorkLayout`, qits-6172): the reads ask
+   * for all projects so tab counts stay unfiltered while {@link entries} and {@link graph} filter
+   * client-side to {@link projects}.
+   */
+  wantAllProjects(destroy: DestroyRef): void {
+    this.want();
+    this.allProjectsHolders.update((n) => n + 1);
+    destroy.onDestroy(() => this.allProjectsHolders.update((n) => n - 1));
   }
 
   /**
@@ -242,7 +309,9 @@ export class SelectedWork {
         names: [...WORK_EVENTS, ...WORK_CREATED_EVENTS, ...NEED_EVENTS, ...ASSIGNED_EVENTS],
         debounceMs: WORK_REFRESH_DEBOUNCE_MS,
         when: (_, ids) => {
-          return someMayBeIn(ids.projects, this.scope.asked()) || this.needsOneOf(ids.qualifiedIds);
+          return (
+            someMayBeIn(ids.projects, this.readProjects()) || this.needsOneOf(ids.qualifiedIds)
+          );
         },
         refresh: () => this.reload(),
       },

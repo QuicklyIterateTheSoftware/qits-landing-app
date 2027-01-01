@@ -53,7 +53,7 @@ describe('WorkSchedulePage (screenshots)', () => {
     const opened = await openRoute((project) => `/work/schedule?project=${project.slug}`, {
       work: 'unanswered',
     });
-    const work = workListReads(http, opened.project.slug);
+    const work = workListReads(http, null);
     return {
       opened,
       element: opened.page,

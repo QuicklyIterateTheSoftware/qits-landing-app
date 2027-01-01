@@ -48,9 +48,10 @@ type Bar = UseBar & { readonly fill: string };
  * The icon carries a ring filled to the busiest machine's CPU share, calm, warning from 70 %, danger
  * from 90 %; none while no machine's share is known. It is the share over the last 30 s where the
  * agent sends it (`steadyCpu`), so a short burst does not fill the ring. The panel has a row for each machine: its name,
- * a dot that is green while its values are current, and a bar each for CPU, memory, its fullest file
- * system and the memory for containers (`useBars`). Values that are out of date say since when, and
- * do not count for the ring; a machine without values says so and has no bars.
+ * a dot that is green while its values are current, and a bar each for CPU, segmented memory (with
+ * per-system container reservations, host usage, free headroom and OS reserve) and its fullest file
+ * system (`useBars`). Values that are out of date say since when, and do not count for the ring; a
+ * machine without values says so and has no bars.
  *
  * It reads nodes-control alone (qits-5959), and not the targets of qits-system: one call has every
  * node once (`NODE_RESOURCES`), from the start and in the browser only, since the icon shows the
@@ -182,29 +183,110 @@ type Bar = UseBar & { readonly fill: string };
                 </div>
                 @for (bar of bars(node); track bar.label) {
                   <div
-                    class="grid grid-cols-[4rem_1fr] items-center gap-x-2 text-[0.6875rem] leading-4"
+                    class="grid grid-cols-[4rem_1fr] gap-x-2 text-[0.6875rem] leading-4"
+                    [class.items-start]="bar.memory"
+                    [class.items-center]="!bar.memory"
                     [fieldOf]="node"
                     [qitsField]="{ derived: bar.fields }"
                   >
                     <span class="text-fg-muted">{{ bar.label }}</span>
-                    <span class="flex min-w-0 flex-col gap-0.5" [attr.title]="bar.title">
-                      <span
-                        class="block h-1.5 overflow-hidden rounded-full bg-surface-muted"
-                        role="meter"
-                        aria-valuemin="0"
-                        aria-valuemax="100"
-                        [attr.aria-label]="node.target + ' ' + bar.label"
-                        [attr.aria-valuenow]="bar.percent"
-                        [attr.aria-valuetext]="bar.text"
-                      >
+                    @if (bar.memory; as mem) {
+                      <span class="flex min-w-0 flex-col gap-1" [attr.title]="bar.title">
                         <span
-                          class="block h-full rounded-full"
-                          [class]="bar.fill"
-                          [style.width.%]="bar.percent ?? 0"
-                        ></span>
+                          class="mt-1 flex h-2 overflow-hidden rounded-full bg-surface-muted"
+                          role="meter"
+                          aria-valuemin="0"
+                          aria-valuemax="100"
+                          [attr.aria-label]="node.target + ' ' + bar.label"
+                          [attr.aria-valuenow]="bar.percent"
+                          [attr.aria-valuetext]="bar.valueText"
+                          data-testid="memory-bar"
+                        >
+                          @for (segment of mem.segments; track segment.key; let last = $last) {
+                            @if (segment.kind === 'consumer') {
+                              <span
+                                class="relative flex h-full min-w-0"
+                                [class]="
+                                  segment.softClass + (last ? '' : ' border-r border-surface/70')
+                                "
+                                [style.width.%]="segment.widthPercent"
+                                [attr.data-memory-segment]="segment.key"
+                              >
+                                @if (segment.usedPercent > 0) {
+                                  <span
+                                    class="block h-full"
+                                    [class]="segment.solidClass"
+                                    [style.width.%]="segment.usedPercent"
+                                    data-memory-used
+                                  ></span>
+                                }
+                              </span>
+                            } @else {
+                              <span
+                                class="block h-full min-w-0"
+                                [class]="
+                                  segment.solidClass + (last ? '' : ' border-r border-surface/70')
+                                "
+                                [style.width.%]="segment.widthPercent"
+                                [attr.data-memory-segment]="segment.key"
+                              ></span>
+                            }
+                          }
+                          @if (mem.reservePercent > 0) {
+                            <span
+                              class="ml-auto block h-full min-w-0 border-l border-line-strong bg-surface-active"
+                              [style.width.%]="mem.reservePercent"
+                              data-memory-reserve
+                            ></span>
+                          }
+                        </span>
+                        <span class="text-fg-soft tabular-nums" data-testid="memory-summary">
+                          {{ mem.usedSummary
+                          }}<span [class]="mem.overcommitted ? 'font-medium text-danger' : ''">{{
+                            mem.freeSummary
+                          }}</span>
+                        </span>
+                        @if (mem.legend.length > 0) {
+                          <span
+                            class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[0.625rem] leading-3.5 text-fg-muted tabular-nums"
+                            data-testid="memory-legend"
+                          >
+                            @for (item of mem.legend; track item.key) {
+                              <span
+                                class="inline-flex items-center gap-1"
+                                [attr.data-memory-legend]="item.key"
+                              >
+                                <span
+                                  class="inline-block size-2 shrink-0 rounded-[2px]"
+                                  [class]="item.swatchClass"
+                                  aria-hidden="true"
+                                ></span>
+                                <span>{{ item.text }}</span>
+                              </span>
+                            }
+                          </span>
+                        }
                       </span>
-                      <span class="text-fg-soft tabular-nums">{{ bar.text }}</span>
-                    </span>
+                    } @else {
+                      <span class="flex min-w-0 flex-col gap-0.5" [attr.title]="bar.title">
+                        <span
+                          class="block h-1.5 overflow-hidden rounded-full bg-surface-muted"
+                          role="meter"
+                          aria-valuemin="0"
+                          aria-valuemax="100"
+                          [attr.aria-label]="node.target + ' ' + bar.label"
+                          [attr.aria-valuenow]="bar.percent"
+                          [attr.aria-valuetext]="bar.valueText"
+                        >
+                          <span
+                            class="block h-full rounded-full"
+                            [class]="bar.fill"
+                            [style.width.%]="bar.percent ?? 0"
+                          ></span>
+                        </span>
+                        <span class="text-fg-soft tabular-nums">{{ bar.text }}</span>
+                      </span>
+                    }
                   </div>
                 }
               </li>

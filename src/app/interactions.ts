@@ -548,8 +548,8 @@ export const INTERACTIONS = {
   'set-release-source-priority': 'Choosing a branch’s priority on a release request sets it',
   /**
    * `release-approval-actions.ts` via `APPROVE_RELEASE`: Commit or Request inside the Approve
-   * action group in the release request header, including pre-approval and SHA → REQUEST upgrade
-   * (qits-6100, qits-6137).
+   * action group in the release request header, including pre-approval (qits-6100, qits-6137,
+   * qits-6163).
    */
   'approve-release-request': 'Approve on a release request signs its fold or whole request off',
   /**
@@ -1911,12 +1911,12 @@ export const INTERACTIONS = {
     'An entity’s page opens the entity it projects, or a state recording its operation',
   /**
    * `agent-dialog.ts` via `START_NAMED_AGENT` and `NAMED_AGENTS` (qits-2157, qits-2499): the UI
-   * builder's Agent action opens the dialog, which starts the ui-builder agent if it is not
+   * builder's Agent action opens the dialog, which starts the Refiner agent if it is not
    * running, then reads the named agents for its state and the command whose terminal it attaches, again
    * after each change of the agent's state. All projects share it (qits-5404).
    */
   'open-ui-builder-agent':
-    'The UI builder’s Agent action starts and shows the ui-builder agent and its terminal',
+    'The UI builder’s Agent action starts and shows the Refiner agent and its terminal',
   /**
    * `agent-dialog.ts` via `START_NAMED_AGENT` and `NAMED_AGENTS` (qits-2495): the Desk page's Agent
    * action opens the same dialog for the `desk` named agent, started if it is not running.

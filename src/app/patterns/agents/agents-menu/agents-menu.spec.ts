@@ -166,7 +166,7 @@ describe('AgentsMenu', () => {
       agent(2, {
         entityId: undefined,
         entityTitle: undefined,
-        name: 'ui-builder',
+        name: 'refiner',
         projectSlug: 'nodes',
       }),
     ]);
@@ -181,7 +181,7 @@ describe('AgentsMenu', () => {
     expect(unknown.textContent).toContain('napp-rr-2');
     expect(href(unknown)).toBeUndefined();
     const named = panel.querySelector('a[href="/agents/agent-2"]');
-    expect(named?.textContent?.replace(/\s+/g, ' ').trim()).toBe('ui-builder nodes');
+    expect(named?.textContent?.replace(/\s+/g, ' ').trim()).toBe('refiner nodes');
   });
 
   it('badges the agents needing a person in red', async () => {

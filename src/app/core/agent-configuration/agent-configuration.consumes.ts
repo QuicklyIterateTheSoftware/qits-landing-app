@@ -13,9 +13,9 @@ import type {
  */
 
 /**
- * `listAgentSurfaces`: every session surface, resolved (shipped defaults where no row exists),
- * and the built-in MCP servers a surface may attach. The list page shows each surface's name,
- * badge and one-line summary; the surface page fills its form from the one it is about.
+ * `listAgentSurfaces`: every session surface, defined in code and read-only in the UI, and the
+ * built-in MCP servers a surface may attach. The list page shows each surface's name and one-line
+ * summary; the surface page renders its full configuration read-only.
  */
 export const LIST_AGENT_SURFACES = [
   'surfaces[].surface',
@@ -35,7 +35,7 @@ export const LIST_AGENT_SURFACES = [
   'surfaces[].mcpServers[].allowedTools',
   'surfaces[].externalMcpServers[].key',
   'surfaces[].externalMcpServers[].displayName',
-  'surfaces[].shipped',
+  'surfaces[].disabledPlugins',
   'builtInServers',
 ] as const;
 
@@ -46,14 +46,8 @@ export type SurfaceList = Consumed<ListAgentSurfacesResponses[200], typeof LIST_
 export type SurfaceEntry = NonNullable<SurfaceList['surfaces']>[number];
 
 /**
- * `updateAgentSurface`: the stored surface. The page reads the whole surface list again after a
- * save, so it reads nothing of the answer.
- */
-export const UPDATE_AGENT_SURFACE = [] as const;
-
-/**
- * `getAgentCapabilities`: what each harness reported it can be configured with, for the surface
- * page's model and effort controls, and whether somebody is signed in to it, for the Workers page.
+ * `getAgentCapabilities`: what each harness reported it can be configured with, for harness display
+ * names and whether somebody is signed in to it, for the Workers page.
  */
 export const GET_AGENT_CAPABILITIES = [
   'harnesses[].harness',
@@ -81,7 +75,7 @@ export type HarnessCapability = NonNullable<CapabilityCatalogue['harnesses']>[nu
 
 /**
  * `listAgentMcpCatalog`: the external MCP servers, and the keys an entry may not claim. The
- * catalog page lists every entry; the surface page offers each as a checkbox.
+ * catalog page lists every entry.
  */
 export const LIST_AGENT_MCP_CATALOG = [
   'entries[].key',

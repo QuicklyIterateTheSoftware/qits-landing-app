@@ -934,8 +934,8 @@ describe('ReleaseRequestPage', () => {
       expect(headerApprovalButtons(element)).toEqual(['Commit', 'Request']);
     });
 
-    describe('header dual approval toggles and revocation (qits-6100)', () => {
-      it('approves fold with single click, upgrades to whole request hiding Commit, and revokes', async () => {
+    describe('header dual approval toggles and revocation (qits-6100, qits-6163)', () => {
+      it('approves fold hiding Request, revokes to restore both, approves whole request hiding Commit, and revokes', async () => {
         const body = awaiting([MANUAL_REVIEW]);
         const { element, eligibility, answered } = await shownWith(body);
         eligibility()[0].flush({
@@ -955,7 +955,7 @@ describe('ReleaseRequestPage', () => {
         expect(foldBtn()!.getAttribute('aria-pressed')).toBe('false');
         expect(reqBtn()!.getAttribute('aria-pressed')).toBe('false');
 
-        // Single-click Commit sends kind: 'SHA'
+        // Single-click Commit sends kind: 'SHA' and hides Request
         foldBtn()!.click();
         await settle();
         const [shaCall] = http.match(releaseUrl(body.request, '/approve'));
@@ -974,18 +974,35 @@ describe('ReleaseRequestPage', () => {
         });
         await answered();
         expect(foldBtn()!.getAttribute('aria-pressed')).toBe('true');
+        expect(reqBtn()).toBeNull();
+
+        // Clicking active Commit revokes via DELETE and restores both buttons
+        foldBtn()!.click();
+        await settle();
+        const [revokeFoldCall] = http.match(releaseUrl(body.request, '/approve'));
+        expect(revokeFoldCall.request.method).toBe('DELETE');
+        revokeFoldCall.flush({
+          request: {
+            ...body.request,
+            state: 'FOLDED',
+            approvalState: 'WAITING',
+            approvedKind: null,
+          },
+        });
+        await answered();
+        expect(foldBtn()!.getAttribute('aria-pressed')).toBe('false');
         expect(reqBtn()!.getAttribute('aria-pressed')).toBe('false');
 
-        // Clicking Request upgrades to REQUEST and hides Commit
+        // Clicking Request approves REQUEST and hides Commit
         reqBtn()!.click();
         await settle();
-        const [upgradeCall] = http.match(releaseUrl(body.request, '/approve'));
-        expect(upgradeCall.request.method).toBe('POST');
-        expect(upgradeCall.request.body).toEqual({
+        const [reqCall] = http.match(releaseUrl(body.request, '/approve'));
+        expect(reqCall.request.method).toBe('POST');
+        expect(reqCall.request.body).toEqual({
           mergedSha: body.request.mergedSha,
           kind: 'REQUEST',
         });
-        upgradeCall.flush({
+        reqCall.flush({
           request: {
             ...body.request,
             state: 'READY',
@@ -1000,9 +1017,9 @@ describe('ReleaseRequestPage', () => {
         // Clicking active Request revokes via DELETE and restores both buttons
         reqBtn()!.click();
         await settle();
-        const [revokeCall] = http.match(releaseUrl(body.request, '/approve'));
-        expect(revokeCall.request.method).toBe('DELETE');
-        revokeCall.flush({
+        const [revokeReqCall] = http.match(releaseUrl(body.request, '/approve'));
+        expect(revokeReqCall.request.method).toBe('DELETE');
+        revokeReqCall.flush({
           request: {
             ...body.request,
             state: 'FOLDED',

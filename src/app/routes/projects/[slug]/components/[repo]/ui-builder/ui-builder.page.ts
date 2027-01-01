@@ -511,7 +511,7 @@ interface EntityGroup {
  *   before. A tree row scrolled into view (`revealSelected`) scrolls the tree's panel.
  *
  * - Agent (qits-2157, qits-2499): the header's one action opens `app-agent-dialog` for the
- *   `ui-builder` named agent (one for all projects, qits-5404), which it starts if it is not
+ *   `refiner` named agent (one for all projects, qits-5404), which it starts if it is not
  *   running: its terminal and its state, and Insert page context, which pastes the opened-context block into the agent's input
  *   without sending it (`openedContextFields`: the repository, the selected route, the bundle's
  *   version, the drawn freeze and its kind, viewport, scheme and network, else the switches', and
@@ -1151,8 +1151,8 @@ interface EntityGroup {
       @if (agentOpen()) {
         <app-agent-dialog
           [projectId]="projectId()"
-          agent="ui-builder"
-          title="UI builder agent"
+          agent="refiner"
+          title="Refiner agent"
           [context]="openedContextFields()"
           [contextLoading]="state() === 'loading'"
           (closed)="agentOpen.set(false)"
@@ -2768,7 +2768,7 @@ export class UiBuilderPage {
   protected readonly manifestVersion = computed(() => this.loaded()?.version ?? null);
 
   /**
-   * The header's one action (qits-2157): Agent opens the ui-builder agent's dialog
+   * The header's one action (qits-2157): Agent opens the Refiner agent's dialog
    * (`open-ui-builder-agent`), disabled until the project is known.
    */
   protected readonly headerActions = computed((): readonly Action[] => [
@@ -2777,7 +2777,7 @@ export class UiBuilderPage {
       variant: 'muted',
       disabled: !this.projectId(),
       details: {
-        title: 'The ui-builder agent',
+        title: 'The Refiner agent',
         items: [
           'Its terminal, live; Insert page context tells it what this page shows',
           'Send element screenshots with the floating picker and review pitches in F7',

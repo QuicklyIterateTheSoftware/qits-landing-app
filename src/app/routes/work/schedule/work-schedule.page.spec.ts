@@ -43,6 +43,11 @@ describe('WorkSchedulePage', () => {
   async function shown(
     state = WORK,
     transform: (entities: Record<string, unknown>[]) => Record<string, unknown>[] = (e) => e,
+    criteriaFor: (entry: Record<string, unknown>) => Record<string, unknown> = (entry) =>
+      goldenMaster(
+        entry['archetype'] === 'EPIC' ? 'an epic in detail' : 'an improvement ticket in detail',
+        'getWork',
+      ),
   ) {
     const list = goldenMaster('a project exists', 'listProjects');
     const project = list.entries[0].project;
@@ -64,12 +69,7 @@ describe('WorkSchedulePage', () => {
     for (const read of http.match((r) => /^\/projects\/api\/work\/[^/]+$/.test(r.url))) {
       const ref = read.request.url.split('/').pop();
       const entry = work.entities.find((e: { qualifiedId: string }) => e.qualifiedId === ref);
-      read.flush(
-        goldenMaster(
-          entry.archetype === 'EPIC' ? 'an epic in detail' : 'an improvement ticket in detail',
-          'getWork',
-        ),
-      );
+      read.flush(criteriaFor(entry));
     }
     await settle();
     await harness.fixture.whenStable();
@@ -215,5 +215,65 @@ describe('WorkSchedulePage', () => {
     expect(section('schedule-to-schedule').querySelector('ul')!.classList).toContain('hidden');
     expect(element.textContent).toContain('Nothing to schedule.');
     expect(element.textContent).toContain('Nothing scheduled.');
+  });
+
+  it('shows optional acceptance-criteria copy for BUG and MAINTENANCE tickets, and refusal copy for epics and IMPROVEMENT tickets (qits-6152)', async () => {
+    const { byTitle } = await shown(
+      WORK,
+      (entities) => entities,
+      (entry) => {
+        if (entry['title'] === 'Refined ticket') {
+          return {
+            ...goldenMaster('a bug ticket in detail', 'getWork'),
+            acceptanceCriteria: [],
+          };
+        }
+        if (entry['title'] === 'Ready for dev ticket') {
+          return {
+            ...goldenMaster('a maintenance ticket in detail', 'getWork'),
+            acceptanceCriteria: [],
+          };
+        }
+        if (entry['title'] === 'Implementing ticket') {
+          return {
+            ...goldenMaster('an improvement ticket in detail', 'getWork'),
+            acceptanceCriteria: [],
+          };
+        }
+        if (entry['title'] === 'Refined epic') {
+          return {
+            ...goldenMaster('an epic in detail', 'getWork'),
+            acceptanceCriteria: [],
+          };
+        }
+        return goldenMaster(
+          entry['archetype'] === 'EPIC' ? 'an epic in detail' : 'an improvement ticket in detail',
+          'getWork',
+        );
+      },
+    );
+    expect(byTitle('Refined ticket').textContent).toContain(
+      'None (optional for bug and maintenance tickets).',
+    );
+    expect(byTitle('Ready for dev ticket').textContent).toContain(
+      'None (optional for bug and maintenance tickets).',
+    );
+    expect(byTitle('Implementing ticket').textContent).toContain(
+      'None yet: scheduling is refused until it has some.',
+    );
+    expect(byTitle('Refined epic').textContent).toContain(
+      'None yet: scheduling is refused until it has some.',
+    );
+  });
+
+  it('keeps refiner-assigned REFINED items off Schedule (qits-6152)', async () => {
+    const { titles } = await shown(WORK, (entities) =>
+      entities.map((e) =>
+        e['title'] === 'Refined epic' || e['title'] === 'Refined ticket'
+          ? { ...e, assignee: 'refiner', assigneeType: null, assigneeId: null }
+          : e,
+      ),
+    );
+    expect(titles('schedule-to-schedule')).toEqual([]);
   });
 });

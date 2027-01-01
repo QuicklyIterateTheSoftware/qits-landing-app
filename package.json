@@ -1,6 +1,6 @@
 {
   "name": "qits-landing-app",
-  "version": "2027.101.183656",
+  "version": "2027.101.225733",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -40,7 +40,7 @@
     "@opentelemetry/sdk-metrics": "^2.11.0",
     "@opentelemetry/sdk-trace-node": "^2.11.0",
     "@opentelemetry/semantic-conventions": "^1.43.0",
-    "@qits/angular": "2027.101.181914",
+    "@qits/angular": "2027.101.202801",
     "@xterm/addon-fit": "0.11.0",
     "@xterm/xterm": "6.0.0",
     "express": "^5.1.0",
@@ -67,7 +67,7 @@
     "@qits/maintenance-golden-masters": "2027.101.83115",
     "@qits/observability-golden-masters": "2026.1230.114627",
     "@qits/orchestrator-golden-masters": "2026.1231.120602",
-    "@qits/projects-goservice-golden-masters": "2027.101.174110",
+    "@qits/projects-goservice-golden-masters": "2027.101.201441",
     "@qits/release-golden-masters": "2027.101.143042",
     "@qits/toggles-golden-masters": "2026.1230.12652",
     "@qits/workspace-daemon-golden-masters": "^2027.101.14105",

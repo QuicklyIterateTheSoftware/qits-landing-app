@@ -341,6 +341,7 @@ describe('approval requirements', () => {
         visible: true,
         activeKind: null,
         showFold: true,
+        showRequest: true,
         approveDisabledReason: null,
       });
       expect(approvalActionsState(folded, loaded([], [])).visible).toBe(false);
@@ -362,6 +363,22 @@ describe('approval requirements', () => {
         visible: true,
         activeKind: 'REQUEST',
         showFold: false,
+        showRequest: true,
+        approveDisabledReason: null,
+      });
+    });
+
+    it('hides Request when approvedKind is SHA', () => {
+      expect(
+        approvalActionsState(
+          { ...request([SATISFIED]), approvedKind: 'SHA' },
+          loaded(['automation:screenshot-baselines']),
+        ),
+      ).toEqual({
+        visible: true,
+        activeKind: 'SHA',
+        showFold: true,
+        showRequest: false,
         approveDisabledReason: null,
       });
     });

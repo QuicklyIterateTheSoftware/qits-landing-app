@@ -86,10 +86,12 @@ describe('ReleaseApprovalActions', () => {
     expect(caption?.textContent?.trim()).toBe('Approve');
     expect(buttons().map((b) => b.textContent?.trim())).toEqual(['Commit', 'Request']);
     expect(foldButton()!.getAttribute('aria-pressed')).toBe('false');
-    expect(foldButton()!.querySelector('svg')).not.toBeNull();
-    expect(foldButton()!.className).toContain('bg-success');
+    expect(foldButton()!.querySelector('svg')).toBeNull();
+    expect(foldButton()!.className).toContain('bg-success-soft');
+    expect(foldButton()!.className).toContain('border-success-line');
+    expect(foldButton()!.className).toContain('text-success-strong');
     expect(foldButton()!.className).toContain('rounded-l-md');
-    expect(foldButton()!.className).not.toContain('z-[1]');
+    expect(foldButton()!.className).not.toContain('rounded-md');
     expect(requestButton()!.getAttribute('aria-pressed')).toBe('false');
     expect(requestButton()!.querySelector('svg')).toBeNull();
     expect(requestButton()!.className).toContain('bg-surface-muted');
@@ -106,7 +108,7 @@ describe('ReleaseApprovalActions', () => {
       approvedKind: null,
       approvalRequirements: [],
     });
-    const { fixture, foldButton } = mount(folded, {
+    const { fixture, foldButton, requestButton } = mount(folded, {
       status: 'loaded',
       value: { eligibleRequirementIds: [], heldRoles: ['person'] },
     });
@@ -124,9 +126,15 @@ describe('ReleaseApprovalActions', () => {
 
     expect(put).toHaveBeenCalledWith(updated);
     expect(foldButton()!.getAttribute('aria-pressed')).toBe('true');
+    expect(foldButton()!.querySelector('svg')).not.toBeNull();
+    expect(foldButton()!.className).toContain('bg-success');
+    expect(foldButton()!.className).toContain('text-fg-on-accent');
+    expect(foldButton()!.className).toContain('rounded-md');
+    expect(foldButton()!.className).not.toContain('rounded-l-md');
+    expect(requestButton()).toBeNull();
   });
 
-  it('revokes fold approval on clicking active Commit via DELETE approve', async () => {
+  it('hides Request while Commit is approved and revokes fold approval via DELETE approve', async () => {
     const approved = requestAwaitingApproval({
       state: 'READY',
       approvalState: 'APPROVED',
@@ -144,8 +152,12 @@ describe('ReleaseApprovalActions', () => {
     put.mockImplementation((next: ReleaseRequest) => fixture.componentInstance.request.set(next));
 
     expect(foldButton()!.getAttribute('aria-pressed')).toBe('true');
-    expect(foldButton()!.className).toContain('z-[1]');
-    expect(requestButton()!.getAttribute('aria-pressed')).toBe('false');
+    expect(foldButton()!.querySelector('svg')).not.toBeNull();
+    expect(foldButton()!.className).toContain('bg-success');
+    expect(foldButton()!.className).toContain('text-fg-on-accent');
+    expect(foldButton()!.className).toContain('rounded-md');
+    expect(foldButton()!.className).not.toContain('rounded-l-md');
+    expect(requestButton()).toBeNull();
 
     foldButton()!.click();
     await settle();
@@ -157,51 +169,70 @@ describe('ReleaseApprovalActions', () => {
 
     expect(put).toHaveBeenCalledWith(revoked);
     expect(foldButton()!.getAttribute('aria-pressed')).toBe('false');
+    expect(foldButton()!.querySelector('svg')).toBeNull();
+    expect(foldButton()!.className).toContain('bg-success-soft');
+    expect(foldButton()!.className).toContain('rounded-l-md');
+    expect(requestButton()).not.toBeNull();
     expect(requestButton()!.getAttribute('aria-pressed')).toBe('false');
+    expect(requestButton()!.className).toContain('-ml-px');
+    expect(requestButton()!.className).toContain('rounded-r-md');
   });
 
-  it('upgrades SHA to REQUEST on clicking Request, hides Commit and rounds Request alone, and revokes on second click', async () => {
+  it('requires revoking Commit before approving whole request, hides Commit while Request is approved, and revokes on second click', async () => {
     const shaApproved = requestAwaitingApproval({
       state: 'READY',
       approvalState: 'APPROVED',
       approvedKind: 'SHA',
     });
-    const requestApproved: ReleaseRequest = { ...shaApproved, approvedKind: 'REQUEST' };
     const revoked = requestAwaitingApproval({
       state: 'FOLDED',
       approvalState: 'WAITING',
       approvedKind: null,
     });
+    const requestApproved: ReleaseRequest = { ...shaApproved, approvedKind: 'REQUEST' };
     const { fixture, foldButton, requestButton } = mount(shaApproved, {
       status: 'loaded',
       value: { eligibleRequirementIds: ['manual-review'], heldRoles: ['person'] },
     });
     put.mockImplementation((next: ReleaseRequest) => fixture.componentInstance.request.set(next));
 
+    // Request is hidden while Commit is approved; revoke Commit first.
+    expect(requestButton()).toBeNull();
+    foldButton()!.click();
+    await settle();
+    const revokeFoldCall = http.expectOne(releaseUrl(shaApproved, '/approve'));
+    expect(revokeFoldCall.request.method).toBe('DELETE');
+    revokeFoldCall.flush({ request: revoked });
+    await settle();
+    fixture.detectChanges();
+
+    expect(requestButton()).not.toBeNull();
     requestButton()!.click();
     await settle();
-    const upgradeCall = http.expectOne(releaseUrl(shaApproved, '/approve'));
-    expect(upgradeCall.request.method).toBe('POST');
-    expect(upgradeCall.request.body).toEqual({
-      mergedSha: shaApproved.mergedSha,
+    const approveReqCall = http.expectOne(releaseUrl(revoked, '/approve'));
+    expect(approveReqCall.request.method).toBe('POST');
+    expect(approveReqCall.request.body).toEqual({
+      mergedSha: revoked.mergedSha,
       kind: 'REQUEST',
     });
-    upgradeCall.flush({ request: requestApproved });
+    approveReqCall.flush({ request: requestApproved });
     await settle();
     fixture.detectChanges();
 
     expect(foldButton()).toBeNull();
     expect(requestButton()!.getAttribute('aria-pressed')).toBe('true');
     expect(requestButton()!.querySelector('svg')).not.toBeNull();
+    expect(requestButton()!.className).toContain('bg-success');
+    expect(requestButton()!.className).toContain('text-fg-on-accent');
     expect(requestButton()!.className).toContain('rounded-md');
     expect(requestButton()!.className).not.toContain('-ml-px');
     expect(requestButton()!.className).not.toContain('rounded-r-md');
 
     requestButton()!.click();
     await settle();
-    const revokeCall = http.expectOne(releaseUrl(requestApproved, '/approve'));
-    expect(revokeCall.request.method).toBe('DELETE');
-    revokeCall.flush({ request: revoked });
+    const revokeReqCall = http.expectOne(releaseUrl(requestApproved, '/approve'));
+    expect(revokeReqCall.request.method).toBe('DELETE');
+    revokeReqCall.flush({ request: revoked });
     await settle();
     fixture.detectChanges();
 
@@ -250,14 +281,23 @@ describe('ReleaseApprovalActions', () => {
     expect(requestButton()!.disabled).toBe(true);
     expect(requestButton()!.title).toBe(THREADS_NOTE);
 
-    // Already fold-approved: revoking Commit stays enabled; upgrading stays disabled.
+    // Already fold-approved: revoking Commit stays enabled; Request is hidden.
     fixture.componentInstance.request.set({
       ...unapproved,
       approvedKind: 'SHA',
     });
     fixture.detectChanges();
     expect(foldButton()!.disabled).toBe(false);
-    expect(requestButton()!.disabled).toBe(true);
+    expect(requestButton()).toBeNull();
+
+    // Already whole-request-approved: revoking Request stays enabled; Commit is hidden.
+    fixture.componentInstance.request.set({
+      ...unapproved,
+      approvedKind: 'REQUEST',
+    });
+    fixture.detectChanges();
+    expect(foldButton()).toBeNull();
+    expect(requestButton()!.disabled).toBe(false);
   });
 
   it('hides controls on concluded, released, loading, or ineligible requests', () => {

@@ -153,6 +153,148 @@ describe('WorkGraph', () => {
     }
   });
 
+  it('keeps refiner-assigned items out of In Progress across all statuses and trees, showing REPORTED/REFINED under Refinement (qits-6152)', () => {
+    const cases: readonly [status: string, expectedPhase: string][] = [
+      ['REPORTED', 'backlog'],
+      ['REFINED', 'backlog'],
+      ['SOME_FUTURE_STATUS', 'backlog'],
+      ['READY_FOR_DEV', 'schedule'],
+      ['IMPLEMENTING', 'schedule'],
+      ['IMPLEMENTED', 'schedule'],
+      ['VERIFYING', 'schedule'],
+      ['VERIFIED', 'acceptance'],
+      ['DONE', 'archive'],
+      ['DROPPED', 'archive'],
+    ];
+    for (const archetype of ['EPIC', 'TICKET'] as const) {
+      for (const [status, expectedPhase] of cases) {
+        const nameOnly = entry(`${archetype}-${status}-refiner`, archetype, status, undefined, {
+          assignee: 'refiner',
+          assigneeType: null,
+          assigneeId: null,
+        });
+        const agentRow = entry(
+          `${archetype}-${status}-refiner-agent`,
+          archetype,
+          status,
+          undefined,
+          {
+            assignee: 'refiner',
+            assigneeType: 'AGENT',
+            assigneeId: 'a-ref',
+          },
+        );
+        const userSameName = entry(
+          `${archetype}-${status}-refiner-user`,
+          archetype,
+          status,
+          undefined,
+          {
+            assignee: 'refiner',
+            assigneeType: 'USER',
+            assigneeId: 'u-ref',
+          },
+        );
+        const graph = new WorkGraph([nameOnly, agentRow, userSameName]);
+        expect(graph.phaseOf(nameOnly), `${archetype} ${status} refiner name-only`).toBe(
+          expectedPhase,
+        );
+        expect(graph.columnOf(nameOnly)).toBeUndefined();
+        expect(graph.phaseOf(agentRow), `${archetype} ${status} refiner agent`).toBe(expectedPhase);
+        expect(graph.columnOf(agentRow)).toBeUndefined();
+        const userExpected =
+          status === 'DONE' || status === 'DROPPED'
+            ? 'archive'
+            : status === 'VERIFIED'
+              ? 'acceptance'
+              : 'board';
+        expect(graph.phaseOf(userSameName), `${archetype} ${status} refiner USER`).toBe(
+          userExpected,
+        );
+      }
+    }
+
+    // End-to-end subtree check: refiner-assigned REPORTED and REFINED epics (with children) and
+    // tickets stay in Refinement, never appear in In Progress (board, epicBoards, preDev, count)
+    // or Schedule, and move cleanly to READY_FOR_DEV / Schedule once unassigned.
+    const refinerEntries = [
+      entry('ref-reported-epic', 'EPIC', 'REPORTED', undefined, {
+        assignee: 'refiner',
+        assigneeType: null,
+        assigneeId: null,
+      }),
+      entry('ref-reported-feature', 'FEATURE', 'REPORTED', 'ref-reported-epic'),
+      entry('ref-reported-task', 'TASK', 'REPORTED', 'ref-reported-feature'),
+      entry('ref-refined-epic', 'EPIC', 'REFINED', undefined, {
+        assignee: 'refiner',
+        assigneeType: 'AGENT',
+        assigneeId: 'a-ref',
+      }),
+      entry('ref-refined-feature', 'FEATURE', 'REFINED', 'ref-refined-epic'),
+      entry('ref-refined-ticket', 'TICKET', 'REFINED', undefined, {
+        assignee: 'refiner',
+        assigneeType: null,
+        assigneeId: null,
+      }),
+      entry('ref-reported-ticket', 'TICKET', 'REPORTED', undefined, {
+        assignee: 'refiner',
+        assigneeType: 'AGENT',
+        assigneeId: 'a-ref',
+      }),
+      entry('ref-impl-epic', 'EPIC', 'IMPLEMENTING', undefined, {
+        assignee: 'refiner',
+        assigneeType: null,
+        assigneeId: null,
+      }),
+    ];
+    const whileHeld = new WorkGraph(refinerEntries);
+    expect(whileHeld.tree('backlog').map(shape)).toEqual([
+      'ref-reported-epic(ref-reported-feature(ref-reported-task))',
+      'ref-refined-epic(ref-refined-feature)',
+      'ref-refined-ticket',
+      'ref-reported-ticket',
+    ]);
+    expect(whileHeld.tree('board')).toEqual([]);
+    expect(whileHeld.epicBoards()).toEqual([]);
+    expect(whileHeld.preDev()).toEqual([]);
+    expect(whileHeld.count('board')).toBe(0);
+    expect(whileHeld.count('backlog')).toBe(4);
+    expect(whileHeld.count('schedule')).toBe(1);
+    expect(whileHeld.scheduling().toSchedule).toEqual([]);
+    expect(whileHeld.scheduling().scheduled).toEqual([]);
+    expect(whileHeld.scheduling().unheld.map((e) => e.title)).toEqual(['ref-impl-epic']);
+
+    // Unassigning refiner and transitioning to READY_FOR_DEV moves cleanly to Schedule.
+    const released = refinerEntries.map((e) =>
+      e.title === 'ref-refined-epic' ||
+      e.title === 'ref-refined-feature' ||
+      e.title === 'ref-refined-ticket'
+        ? {
+            ...e,
+            status: 'READY_FOR_DEV' as WorkEntry['status'],
+            assignee: null,
+            assigneeType: null,
+            assigneeId: null,
+          }
+        : e,
+    );
+    const afterRelease = new WorkGraph(released);
+    expect(afterRelease.tree('backlog').map(shape)).toEqual([
+      'ref-reported-epic(ref-reported-feature(ref-reported-task))',
+      'ref-reported-ticket',
+    ]);
+    expect(afterRelease.tree('board')).toEqual([]);
+    expect(afterRelease.epicBoards()).toEqual([]);
+    expect(afterRelease.preDev()).toEqual([]);
+    expect(afterRelease.count('board')).toBe(0);
+    expect(afterRelease.count('backlog')).toBe(2);
+    expect(afterRelease.count('schedule')).toBe(3);
+    expect(afterRelease.scheduling().scheduled.map((e) => e.title)).toEqual([
+      'ref-refined-epic',
+      'ref-refined-ticket',
+    ]);
+  });
+
   it('keeps unassigned dev-status epics and tickets off the board, in Schedule, with no double counting (qits-5519, qits-6079)', () => {
     const graph = new WorkGraph([
       unassigned('ready-ticket', 'TICKET', 'READY_FOR_DEV'),

@@ -1,16 +1,27 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { createEnvironmentInjector, DestroyRef, EnvironmentInjector } from '@angular/core';
+import {
+  computed,
+  createEnvironmentInjector,
+  DestroyRef,
+  EnvironmentInjector,
+  signal,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { filter, Subject } from 'rxjs';
 import { client as projectsClient } from '../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import { DomainEvents, type DomainEvent } from '$core/events/domain-events';
+import { ProjectScope, type ProjectSet } from '$core/projects/project-scope';
 import { SelectedWork, WORK_REFRESH_DEBOUNCE_MS } from './selected-work';
 import type { WorkEntry } from './work.consumes';
 import { testProjectScope } from '../../../testing/project-scope';
-import { flushProjectWork, readsProjectWork } from '../../../testing/project-work';
+import {
+  expectNoProjectWorkRead,
+  flushProjectWork,
+  readsProjectWork,
+} from '../../../testing/project-work';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 const debounced = () =>
@@ -336,5 +347,181 @@ describe('SelectedWork', () => {
       await settle();
       noRead();
     });
+  });
+});
+
+describe('SelectedWork.wantAllProjects (qits-6172)', () => {
+  let http: HttpTestingController;
+  let events: Subject<DomainEvent>;
+  let work: SelectedWork;
+  let projects: ReturnType<typeof signal<ProjectSet | undefined>>;
+  let isList: ReturnType<typeof signal<boolean>>;
+
+  const qitsTicket = {
+    qualifiedId: 'qits-1',
+    projectSlug: 'qits',
+    archetype: 'TICKET',
+    status: 'REPORTED',
+  } as WorkEntry;
+  const nodesTicket = {
+    qualifiedId: 'nodes-1',
+    projectSlug: 'nodes',
+    archetype: 'TICKET',
+    status: 'VERIFIED',
+  } as WorkEntry;
+  const nodesDone = {
+    qualifiedId: 'nodes-2',
+    projectSlug: 'nodes',
+    archetype: 'TICKET',
+    status: 'DONE',
+  } as WorkEntry;
+  const byIdOnly = {
+    qualifiedId: 'other-3',
+    archetype: 'TICKET',
+    status: 'REPORTED',
+  } as WorkEntry;
+  const allItems = [qitsTicket, nodesTicket, nodesDone, byIdOnly];
+
+  beforeEach(() => {
+    events = new Subject<DomainEvent>();
+    projects = signal<ProjectSet | undefined>(['qits']);
+    isList = signal(true);
+    const scope: { readonly [K in keyof ProjectScope]: ProjectScope[K] } = {
+      projects,
+      chosen: computed(() => projects() ?? []),
+      query: computed(() => ({ project: projects()?.length ? projects()! : null })),
+      section: signal('work'),
+      isList,
+      showsProject: computed(() => projects()?.length !== 1),
+      unknown: signal([]),
+      asked: projects,
+      state: computed(() => (projects() ? 'loaded' : 'loading')),
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideHeyApiClient(projectsClient),
+        { provide: ProjectScope, useValue: scope },
+        {
+          provide: DomainEvents,
+          useValue: {
+            on: (names: readonly string[]) =>
+              events.pipe(filter((event) => names.includes(event.name ?? ''))),
+          },
+        },
+        { provide: QITS_DOMAIN_EVENTS, useExisting: DomainEvents },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    work = TestBed.inject(SelectedWork);
+  });
+
+  afterEach(() => http.verify());
+
+  function layoutScope(): EnvironmentInjector {
+    const scope = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
+    work.wantAllProjects(scope.get(DestroyRef));
+    work.followTransitions(scope.get(DestroyRef));
+    return scope;
+  }
+
+  async function flushAll(entities: readonly WorkEntry[] = allItems) {
+    TestBed.tick();
+    await settle();
+    const count = flushProjectWork(http, null, { entities });
+    await settle();
+    return count;
+  }
+
+  const event = (name: string, payload: object): DomainEvent =>
+    ({ id: `${name}-1`, name, payload: JSON.stringify(payload) }) as DomainEvent;
+
+  it('reads all projects without ?project=, exposes allEntries/allGraph unfiltered, and filters entries/graph client-side', async () => {
+    const layout = layoutScope();
+    expect(await flushAll()).toBe(OPEN_READS.length);
+    // Filtered to ['qits'] on entries/graph, unfiltered on allEntries/allGraph.
+    expect(work.allEntries().map((e) => e.qualifiedId)).toEqual(['qits-1', 'other-3', 'nodes-1']);
+    expect(work.allGraph().count('backlog')).toBe(2);
+    expect(work.allGraph().count('acceptance')).toBe(1);
+    expect(work.entries().map((e) => e.qualifiedId)).toEqual(['qits-1']);
+    expect(work.graph().count('backlog')).toBe(1);
+    expect(work.graph().count('acceptance')).toBe(0);
+
+    // Switching projects sends zero extra requests and updates client-side filtering immediately.
+    projects.set([]);
+    TestBed.tick();
+    await settle();
+    expectNoProjectWorkRead(http, null);
+    expectNoProjectWorkRead(http, 'qits');
+    expect(work.entries().map((e) => e.qualifiedId)).toEqual(['qits-1', 'other-3', 'nodes-1']);
+
+    projects.set(['nodes', 'other']);
+    TestBed.tick();
+    await settle();
+    expectNoProjectWorkRead(http, null);
+    expect(work.entries().map((e) => e.qualifiedId)).toEqual(['other-3', 'nodes-1']);
+    expect(work.allEntries().map((e) => e.qualifiedId)).toEqual(['qits-1', 'other-3', 'nodes-1']);
+
+    // wantClosed also queries all projects (no ?project=) and filters closed items client-side.
+    const archive = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
+    work.wantClosed(archive.get(DestroyRef));
+    TestBed.tick();
+    await settle();
+    http.expectOne(`${WORK}?order=tree`).flush({ entities: allItems });
+    await settle();
+    expect(work.allGraph().count('archive')).toBe(1);
+    expect(work.graph().count('archive')).toBe(1);
+    projects.set(['qits']);
+    TestBed.tick();
+    await settle();
+    expectNoProjectWorkRead(http, null);
+    expect(work.allGraph().count('archive')).toBe(1);
+    expect(work.graph().count('archive')).toBe(0);
+
+    archive.destroy();
+    layout.destroy();
+  });
+
+  it('refreshes on transitions in any project while wantAllProjects is active', async () => {
+    const layout = layoutScope();
+    await flushAll();
+    events.next(event('EntityTransitioned', { entities: [{ projectId: 'nodes' }] }));
+    await debounced();
+    expect(await flushAll()).toBe(OPEN_READS.length);
+    layout.destroy();
+  });
+
+  it('preserves the all-projects read across list -> detail -> list, while cold detail reads only its own project', async () => {
+    const layout = layoutScope();
+    await flushAll();
+
+    // Moving from /work list to /work/detail/:id: WorkLayout destroys and isList becomes false.
+    isList.set(false);
+    layout.destroy();
+    TestBed.tick();
+    await settle();
+    expectNoProjectWorkRead(http, null);
+    expectNoProjectWorkRead(http, 'qits');
+    expect(work.entryOf('qits-1')?.qualifiedId).toBe('qits-1');
+
+    // Moving back to /work list re-attaches WorkLayout with zero extra requests.
+    const back = layoutScope();
+    isList.set(true);
+    TestBed.tick();
+    await settle();
+    expectNoProjectWorkRead(http, null);
+    expectNoProjectWorkRead(http, 'qits');
+
+    // Leaving /work (projects -> undefined) resets the read; opening a detail page cold reads only its project.
+    back.destroy();
+    projects.set(undefined);
+    isList.set(false);
+    TestBed.tick();
+    await settle();
+    projects.set(['qits']);
+    TestBed.tick();
+    await settle();
+    expect(flushProjectWork(http, 'qits', { entities: [qitsTicket] })).toBe(OPEN_READS.length);
   });
 });

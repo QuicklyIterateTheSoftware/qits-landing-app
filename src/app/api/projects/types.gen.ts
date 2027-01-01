@@ -1173,20 +1173,6 @@ export type ListResponse2 = {
     attachments: Array<AttachmentDto>;
 };
 
-export type McpAttachmentRequest = {
-    /**
-     * qits, the one built-in server
-     */
-    server?: string | null;
-    narrowProject?: boolean;
-    narrowRepository?: boolean;
-    narrowWorkspace?: boolean;
-    /**
-     * Append agentReadOnly=true — the autonomous fence.
-     */
-    readOnly?: boolean;
-};
-
 export type Membership = {
     /**
      * The parent, by qualified id or UUID.
@@ -1687,18 +1673,6 @@ export type Response9 = {
     wrapper: RepositoryDto;
 };
 
-export type RevisionDto = {
-    id: string;
-    surface: string;
-    changedBy: string | null;
-    changedAt: Instant;
-    snapshot: string;
-};
-
-export type RevisionListResponse = {
-    revisions: Array<RevisionDto>;
-};
-
 export type SaveRequest = {
     content: string;
     serializedPrompt?: string | null;
@@ -1722,45 +1696,13 @@ export type StalePage = {
 
 export type SurfaceListResponse = {
     /**
-     * Every known surface, resolved; shipped defaults where no row exists.
+     * Every code-defined surface, resolved.
      */
     surfaces: Array<AgentSurfaceConfigurationDto>;
     /**
      * The MCP servers this platform can attach: qits.
      */
     builtInServers: Array<string>;
-};
-
-export type SurfaceUpdateRequest = {
-    harness?: string | null;
-    /**
-     * Empty means the harness's own default.
-     */
-    model?: string;
-    /**
-     * Empty renders no --effort.
-     */
-    effort?: string;
-    remoteControl?: boolean;
-    /**
-     * SKIP_PERMISSIONS or PROMPT
-     */
-    permissionMode?: string | null;
-    activityTracking?: boolean;
-    /**
-     * Appended to the harness's own. Empty is a value.
-     */
-    systemPrompt?: string;
-    /**
-     * A turn pushed at session start. Empty pushes none.
-     */
-    initialPrompt?: string;
-    mcpServers?: Array<McpAttachmentRequest>;
-    externalMcpServers?: Array<string>;
-    /**
-     * Catalog keys of the external MCP servers this surface attaches. Keys only — everything about a server (url, header, pre-approved tools) belongs to the catalog entry, which is defined once at /agent-mcp-catalog and attached here many times.
-     */
-    disabledPlugins?: Array<string>;
 };
 
 export type TicketType = 'BUG' | 'IMPROVEMENT' | 'MAINTENANCE';
@@ -3363,80 +3305,6 @@ export type GetAgentSurfaceResponses = {
 };
 
 export type GetAgentSurfaceResponse = GetAgentSurfaceResponses[keyof GetAgentSurfaceResponses];
-
-export type UpdateAgentSurfaceData = {
-    body: SurfaceUpdateRequest;
-    path: {
-        surface: string;
-    };
-    query?: never;
-    url: '/projects/api/agent-surfaces/{surface}';
-};
-
-export type UpdateAgentSurfaceErrors = {
-    /**
-     * Bad Request
-     */
-    400: Refusal;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * The delivery desk editing its own brief, project.delivery, or the development guide
-     */
-    403: Refusal;
-    /**
-     * The body is larger than 64 MiB
-     */
-    413: Refusal;
-};
-
-export type UpdateAgentSurfaceError = UpdateAgentSurfaceErrors[keyof UpdateAgentSurfaceErrors];
-
-export type UpdateAgentSurfaceResponses = {
-    /**
-     * OK
-     */
-    200: AgentSurfaceConfigurationDto;
-};
-
-export type UpdateAgentSurfaceResponse = UpdateAgentSurfaceResponses[keyof UpdateAgentSurfaceResponses];
-
-export type ListAgentSurfaceRevisionsData = {
-    body?: never;
-    path: {
-        surface: string;
-    };
-    query?: never;
-    url: '/projects/api/agent-surfaces/{surface}/revisions';
-};
-
-export type ListAgentSurfaceRevisionsErrors = {
-    /**
-     * A malformed request
-     */
-    400: Refusal;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-};
-
-export type ListAgentSurfaceRevisionsError = ListAgentSurfaceRevisionsErrors[keyof ListAgentSurfaceRevisionsErrors];
-
-export type ListAgentSurfaceRevisionsResponses = {
-    /**
-     * OK
-     */
-    200: RevisionListResponse;
-};
-
-export type ListAgentSurfaceRevisionsResponse = ListAgentSurfaceRevisionsResponses[keyof ListAgentSurfaceRevisionsResponses];
 
 export type GetDevelopmentGuideData = {
     body?: never;

@@ -9,9 +9,7 @@ describe('aboutNamedAgent', () => {
   it('goes by the agent’s name alone, whatever project the event names', () => {
     expect(aboutNamedAgent(event({ projectId: 'qits', agentName: 'desk' }), 'desk')).toBe(true);
     expect(aboutNamedAgent(event({ agentName: 'desk' }), 'desk')).toBe(true);
-    expect(aboutNamedAgent(event({ projectId: 'qits', agentName: 'desk' }), 'ui-builder')).toBe(
-      false,
-    );
+    expect(aboutNamedAgent(event({ projectId: 'qits', agentName: 'desk' }), 'refiner')).toBe(false);
   });
 
   it('takes nothing without a name, and no event that is not JSON', () => {
@@ -24,32 +22,32 @@ describe('heardAgentState', () => {
   it('reads the state and the command of the named agent', () => {
     const heard = event({
       projectId: 'qits',
-      agentName: 'ui-builder',
+      agentName: 'refiner',
       state: 'BUSY',
       commandId: 'c1',
     });
-    expect(heardAgentState(heard, 'ui-builder')).toEqual({ state: 'BUSY', commandId: 'c1' });
+    expect(heardAgentState(heard, 'refiner')).toEqual({ state: 'BUSY', commandId: 'c1' });
   });
 
   it('reads a missing or empty command as none', () => {
-    const starting = event({ projectId: 'qits', agentName: 'ui-builder', state: 'STARTING' });
-    expect(heardAgentState(starting, 'ui-builder')).toEqual({
+    const starting = event({ projectId: 'qits', agentName: 'refiner', state: 'STARTING' });
+    expect(heardAgentState(starting, 'refiner')).toEqual({
       state: 'STARTING',
       commandId: null,
     });
     const blank = event({
       projectId: 'qits',
-      agentName: 'ui-builder',
+      agentName: 'refiner',
       state: 'IDLE',
       commandId: '',
     });
-    expect(heardAgentState(blank, 'ui-builder')?.commandId).toBeNull();
+    expect(heardAgentState(blank, 'refiner')?.commandId).toBeNull();
   });
 
   it('ignores another agent and a state it does not know', () => {
-    const of = (payload: object) => heardAgentState(event(payload), 'ui-builder');
+    const of = (payload: object) => heardAgentState(event(payload), 'refiner');
     expect(of({ projectId: 'qits', agentName: 'desk', state: 'IDLE' })).toBeNull();
-    expect(of({ projectId: 'qits', agentName: 'ui-builder', state: 'RUNNING' })).toBeNull();
+    expect(of({ projectId: 'qits', agentName: 'refiner', state: 'RUNNING' })).toBeNull();
   });
 });
 

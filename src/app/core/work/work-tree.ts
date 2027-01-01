@@ -1,4 +1,4 @@
-import { hasAssignee } from './assignees';
+import { hasInProgressAssignee, isRefinerAssignee, type HeldItem } from './assignees';
 import { hasEpicBoard } from './epic-board';
 import type { WorkEntry } from './work.consumes';
 import { BOARD_COLUMNS } from './work-statuses';
@@ -8,13 +8,18 @@ import { BOARD_COLUMNS } from './work-statuses';
  * board, the backlog, the acceptance list and the archive so that all four group the same way.
  *
  * - **Parent**: an entity's `parentQualifiedId` (epic › feature › task).
- * - **Phase**: where an entity belongs (qits-6079). `DONE` and `DROPPED` are always the archive,
- *   `VERIFIED` is always the acceptance list. Any open pre-`VERIFIED` status is driven by whether
- *   the item's root epic or ticket has a holder (`hasAssignee`): if held, it is in progress
- *   (`board` — `REPORTED`, `REFINED`, and unknown statuses in `preDev`, `READY_FOR_DEV` through
- *   `VERIFYING` on the board / epic boards); if unassigned, `REPORTED` (and any unknown status, as
- *   a safety net so nothing is drawn nowhere) is in Refinement (`backlog`), while `REFINED`,
- *   `READY_FOR_DEV`, `IMPLEMENTING`, `IMPLEMENTED` and `VERIFYING` are in Schedule (`schedule`).
+ * - **Phase**: where an entity belongs (qits-6079, qits-6152). `DONE` and `DROPPED` are always the
+ *   archive, `VERIFIED` is always the acceptance list. Any open pre-`VERIFIED` status is driven by
+ *   who holds the item's root epic or ticket:
+ *   - if held by the Refiner named agent (`isRefinerAssignee`), `REPORTED`, `REFINED`, and unknown
+ *     statuses stay in Refinement (`backlog`), while `READY_FOR_DEV` through `VERIFYING` fall back
+ *     to Schedule (`schedule`) — never `'board'`;
+ *   - if held by any other holder (`hasInProgressAssignee`), it is in progress (`board` —
+ *     `REPORTED`, `REFINED`, and unknown statuses in `preDev`, `READY_FOR_DEV` through `VERIFYING`
+ *     on the board / epic boards);
+ *   - if unassigned, `REPORTED` (and any unknown status, as a safety net so nothing is drawn
+ *     nowhere) is in Refinement (`backlog`), while `REFINED`, `READY_FOR_DEV`, `IMPLEMENTING`,
+ *     `IMPLEMENTED` and `VERIFYING` are in Schedule (`schedule`).
  *   Features and tasks hold a status of their own too (qits-763), and inherit their owning root
  *   epic's assignee, so a task can be on the board while its epic waits in Acceptance; the epic is
  *   then the task's context there. An entity without a status takes its nearest ancestor's. One
@@ -43,24 +48,29 @@ import { BOARD_COLUMNS } from './work-statuses';
 
 export type Phase = 'backlog' | 'schedule' | 'board' | 'acceptance' | 'archive';
 
-/** Unassigned open statuses that belong to Schedule rather than Refinement. */
-const SCHEDULE_STATUSES: ReadonlySet<string> = new Set([
-  'REFINED',
+/** Dev statuses (`READY_FOR_DEV` through `VERIFYING`). */
+const DEV_STATUSES: ReadonlySet<string> = new Set([
   'READY_FOR_DEV',
   'IMPLEMENTING',
   'IMPLEMENTED',
   'VERIFYING',
 ]);
 
+/** Unassigned open statuses that belong to Schedule rather than Refinement. */
+const SCHEDULE_STATUSES: ReadonlySet<string> = new Set(['REFINED', ...DEV_STATUSES]);
+
 /**
- * `status`'s phase given whether the item's root has an assignee (qits-6079). Unknown statuses
- * fall back to `'board'` when assigned and `'backlog'` when unassigned: the app holds no status
- * model of its own, so an unrecognised word is a safety net rather than a model of what it means.
+ * `status`'s phase given the item's root holder (qits-6079, qits-6152). Items held by the Refiner
+ * named agent stay in Refinement (`backlog`) while `REPORTED`, `REFINED`, or unknown, and fall to
+ * `'schedule'` for dev statuses (never `'board'`). Unknown statuses fall back to `'board'` when
+ * held by an in-progress assignee and `'backlog'` otherwise: the app holds no status model of its
+ * own, so an unrecognised word is a safety net rather than a model of what it means.
  */
-function phaseForStatus(status: string, assigned: boolean): Phase {
+function phaseForStatus(status: string, root: HeldItem): Phase {
   if (status === 'DONE' || status === 'DROPPED') return 'archive';
   if (status === 'VERIFIED') return 'acceptance';
-  if (assigned) return 'board';
+  if (isRefinerAssignee(root)) return DEV_STATUSES.has(status) ? 'schedule' : 'backlog';
+  if (hasInProgressAssignee(root)) return 'board';
   return SCHEDULE_STATUSES.has(status) ? 'schedule' : 'backlog';
 }
 
@@ -133,7 +143,7 @@ export class WorkGraph {
     const parent = this.parentEntry(entry);
     if (parent && this.phaseOf(parent) === 'archive') return 'archive';
     const status = this.statusOf(entry);
-    return status ? phaseForStatus(status, hasAssignee(this.rootOf(entry))) : undefined;
+    return status ? phaseForStatus(status, this.rootOf(entry)) : undefined;
   }
 
   /** The entity's own status, or its nearest ancestor's (a feature's or task's epic); else none. */
