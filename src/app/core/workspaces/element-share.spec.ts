@@ -95,6 +95,28 @@ describe('element-share pure helpers', () => {
     expect(isShareableAgent(makeAgent(adhocAgent(stopped) as Partial<ListedAgent>))).toBe(false);
   });
 
+  it('includes a running project ui-builder named agent and excludes it when not running (qits-6096)', () => {
+    const uiBuilder = makeAgent({
+      agentId: 'ui-builder',
+      kind: 'PROJECT',
+      name: 'ui-builder',
+      displayName: undefined,
+      sessionName: undefined,
+      entityId: null,
+      entityTitle: null,
+      entityStatus: null,
+      workspaceRowId: 1000178,
+      projectSlug: 'qits',
+      harness: 'CLAUDE',
+      activity: 'IDLE',
+      runState: 'RUNNING',
+      phase: 'READY',
+    });
+    expect(isShareableAgent(uiBuilder)).toBe(true);
+    expect(isShareableAgent({ ...uiBuilder, runState: 'STOPPED' })).toBe(false);
+    expect(isShareableAgent({ ...uiBuilder, workspaceRowId: null })).toBe(false);
+  });
+
   it('formats concise agent share details from harness, project, and activity', () => {
     expect(formatAgentShareDetail(makeAgent())).toBe('AGY · qits · working');
     expect(
@@ -306,6 +328,66 @@ describe('provideElementShare (QITS_ELEMENT_SHARE)', () => {
     const cached = await handler.listTargets();
     expect(cached).toEqual(targets);
     http.expectNone('/workspaces/api/agents?state=ACTIVE');
+  });
+
+  it('lists a running project ui-builder agent as a share target and persists it once picked (qits-6096)', async () => {
+    const handler = configure({
+      routerUrl: '/projects/qits/components/qits-landing-app/ui-builder',
+    });
+
+    const targetsPromise = handler.listTargets();
+    TestBed.tick();
+    await settle();
+
+    http.expectOne('/workspaces/api/agents?state=ACTIVE').flush({
+      agents: [
+        makeAgent({
+          agentId: 'ui-builder',
+          kind: 'PROJECT',
+          name: 'ui-builder',
+          displayName: undefined,
+          sessionName: undefined,
+          entityId: null,
+          entityTitle: null,
+          entityStatus: null,
+          workspaceRowId: 1000178,
+          projectSlug: 'qits',
+          harness: 'CLAUDE',
+          activity: 'IDLE',
+          runState: 'RUNNING',
+          phase: 'READY',
+        }),
+        makeAgent({
+          agentId: 'front-desk',
+          kind: 'PROJECT',
+          name: 'front-desk',
+          displayName: undefined,
+          sessionName: undefined,
+          entityId: null,
+          entityTitle: null,
+          entityStatus: null,
+          workspaceRowId: 1000179,
+          projectSlug: 'qits',
+          runState: 'STOPPED',
+        }),
+      ],
+    });
+    await settle();
+    TestBed.tick();
+
+    const targets = await targetsPromise;
+    expect(targets).toEqual([
+      {
+        id: 'ui-builder',
+        label: 'ui-builder',
+        detail: 'CLAUDE · qits · idle',
+      },
+    ]);
+
+    handler.setPersistedTargetId?.('ui-builder');
+    expect(localStorage.getItem(ELEMENT_SHARE_TARGET_KEY)).toBe('ui-builder');
+    expect(handler.persistedTargetId?.()).toBe('ui-builder');
+    expect(handler.preferredTargetId?.(targets)).toBe('ui-builder');
   });
 
   it('returns empty targets on server platform without making HTTP requests', async () => {

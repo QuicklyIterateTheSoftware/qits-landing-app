@@ -3370,12 +3370,6 @@
     },
     {
       "provider": "qits-projects-goservice",
-      "state": "a project with a pitch",
-      "operationId": "listPitches",
-      "route": "projects/:slug/components/:repo/ui-builder"
-    },
-    {
-      "provider": "qits-projects-goservice",
       "state": "a project with no work",
       "operationId": "listWork",
       "route": "projects/:slug/components/:repo/ui-builder"

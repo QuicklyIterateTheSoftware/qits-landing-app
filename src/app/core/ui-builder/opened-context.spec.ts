@@ -2,7 +2,7 @@ import { openedContext, type OpenedContextFields } from './opened-context';
 
 /**
  * The block qits-2156 fixes (section C), pinned byte for byte: the ui-builder agent's briefing
- * reads exactly these lines, and copies their values into `qits pitches create`.
+ * reads exactly these lines.
  */
 const ASKED = { viewport: 'DESKTOP', colorScheme: 'LIGHT', network: null } as const;
 

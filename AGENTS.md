@@ -2801,12 +2801,11 @@ qits-4765). The highlight lies inside an element where a clipping ancestor would
 
 Every data mark in the frame is outlined before anything is picked (qits-4780,
 `core/ui-builder/frame-wireframe.ts`, in the same `<style data-qits-builder>` as the highlight): a
-list dashed, an item solid, a field or derived value dotted, with a legend in the same lines beside
-the Original | Pitched tabs. While Pick data is on, a mouse move marks the one element a click would
-pick (`data-qits-builder-hover`, found as the click finds it, not by `:hover`). The highlight's
-`!important` wins over the wireframe. With the pitch diff on, only the hovered mark is outlined and
-the legend is hidden. An attribute the builder writes into the frame must start with
-`data-qits-builder`: the diff leaves those out.
+list dashed, an item solid, a field or derived value dotted, with a legend in the same lines above
+the frame. While Pick data is on, a mouse move marks the one element a click would pick
+(`data-qits-builder-hover`, found as the click finds it, not by `:hover`). The highlight's
+`!important` wins over the wireframe. An attribute the builder writes into the frame starts with
+`data-qits-builder`.
 
 The builder's Agent action (qits-2157) opens `app-agent-dialog` (`patterns/agents/agent-dialog/`),
 a native `<dialog>` for the `ui-builder` named agent (qits-2154; one for all projects, as the desk is,
@@ -2819,26 +2818,11 @@ the agent's own door of qits-workspaces, by its `agentId` (`agentTerminalSocketU
 qits-2156 before the text (`openedContext`, `core/ui-builder/opened-context.ts`, pinned byte for byte
 by its spec). Typing in the terminal carries no context: only the prompt door can prefix it.
 
-The agent's pitches (qits-2158, the doors of qits-2155) show on **Original | Pitched** tabs above the
-frame: page-local signals, back to Original (diff off) whenever `freeze().file` changes. Pitched reads
-`PITCHES` (`core/ui-builder/pitches.operations.ts`, qits-projects' `listPitches` by `?project=` only,
-as recorded) and narrows it client-side (`screenshotPitches`, `pitches.ts`) to the open repository
-(by id once `PROJECT_REPOSITORIES` names it, else by `repositoryName`) and `screenshot ===
-freeze().file`, unarchived, newest `updatedAt` first; the shown pitch stays shown when a newer one
-arrives. Its versions come from `PITCH` (newest first, `formatInstant`), its HTML from
-`PITCH_VERSION`, the newest as `latest` (the one path the pact binds), an older one by number. The
-HTML is unsanitised: it goes through the same `bypassSecurityTrustHtml` → `[srcdoc]` of the same
-`sandbox="allow-same-origin"` frame (both copies, same `(load)` → `frameLoaded`), never
-`allow-scripts`, never `innerHTML`, so highlights, Pick data (still the freeze's records) and link
-holding work on it. `PitchChanged` of the project, repository and screenshot reads the list again; of
-the shown pitch its versions; `VERSION_ADDED` its `latest` HTML only while the person is on the
-newest. "Pitched against manifest <v>; …" shows when `manifestVersion` differs from the bundle's.
-The **Diff** toggle (`pitch-diff.ts`) parses the original freeze with `DOMParser`, marks the frame's
-elements `data-qits-builder-diff` and injects `<style data-qits-builder-diff-style>` beside the
-highlight style (`drawDiff`, after each load and on each flip), and lists what the pitch removed.
-No recording pitches a screenshot of `@routes/qits-landing`, so the browser spec shows only the
-empty Pitched tab; a drawn pitch and its diff are the plain spec's (the recording moved onto the
-spec's screenshot).
+The legacy static-screenshot pitching UI (`Original | Pitched` tabs, `Diff` toggle, and
+`core/ui-builder/pitches*` / `pitch-diff*`) was retired in `qits-6096`: UI Builder pitches now use
+the unified floating element picker (`core/workspaces/element-share.ts`, targeting the running
+`ui-builder` agent) and `<app-agent-image-dialog>` (`F7` inside `<app-agent-dialog>`, `qits-6094` /
+`qits-6095`).
 
 A service's contracts bundle has pages of its own (qits-1994): `projects/<slug>/components/<repo>/contracts`
 (its provider states, filtered by name), `contracts/<state slug>` (params, dependencies, each operation

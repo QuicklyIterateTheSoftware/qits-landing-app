@@ -11,8 +11,7 @@ import {
  * The wireframe of a frozen page's data marks (qits-4780): a light outline on every marked element,
  * so a reader sees what can be picked before picking anything. The line style names the kind, not
  * the colour alone. The page writes the rules into the frame's `<style data-qits-builder>`. Every
- * attribute written here starts with `data-qits-builder`, which the pitch diff leaves out of its
- * comparison.
+ * attribute written here starts with `data-qits-builder`.
  */
 
 /** On the one mark a click would pick, while the pointer is over it. */
@@ -80,16 +79,13 @@ export const WIREFRAME_LEGEND: readonly { readonly label: string; readonly outli
  * The wireframe's rules. The frozen page's own value of a token wins, so the lines follow the scheme
  * it was shot in; `fallback` gives this page's value for a freeze that lacks the token (one frozen
  * before the theme, or an app whose build left an unused token out). Nothing is `!important`, so
- * the highlight, which is, wins on a selected mark. With `hoveredOnly` (the pitch diff, whose own
- * outlines would drown among these) just the mark under the pointer is outlined.
+ * the highlight, which is, wins on a selected mark.
  */
-export function wireframeCss(fallback: (token: string) => string, hoveredOnly: boolean): string {
-  // `:where` adds no weight, so the hover's width below still wins by coming later.
-  const which = hoveredOnly ? `:where([${HOVER}])` : '';
+export function wireframeCss(fallback: (token: string) => string): string {
   const kinds = WIREFRAMES.map(
     ({ selector, width, style, token, offset, inside }) =>
-      `${selector}${which} { outline: ${width} ${style} var(${token}, ${fallback(token) || 'currentColor'}); outline-offset: ${offset}; }
-${selector}${which}[${CUT}] { outline-offset: ${inside}; }`,
+      `${selector} { outline: ${width} ${style} var(${token}, ${fallback(token) || 'currentColor'}); outline-offset: ${offset}; }
+${selector}[${CUT}] { outline-offset: ${inside}; }`,
   );
   const hovered = `:is(${MARKED})[${HOVER}]`;
   return [

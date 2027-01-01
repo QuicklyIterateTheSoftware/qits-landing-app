@@ -149,11 +149,8 @@ contracts:
         searchTelemetryRecords: "qits observe query; qits-landing-app has no page for it yet"
       qits-onboarding-goservice: "the retired service (qits-5483): qits-platform-access-monorepo's released pact still names it until its own pact is gone"
       qits-projects-goservice:
-        addPitchVersion: "qits pitches add-version; qits-landing-app has no page for it yet"
         addRefinementDesign: "qits work design put; qits-landing-app has no page for it yet"
-        archivePitch: "qits pitches archive; qits-landing-app has no page for it yet"
         archiveRepository: "qits repositories archive; qits-landing-app has no page for it yet"
-        createPitch: "qits pitches create; qits-landing-app has no page for it yet"
         createWorkDossierPage: "qits work dossier put; qits-landing-app has no page for it yet"
         deleteAgentMcpCredential: "qits agent-mcp credentials delete; qits-landing-app has no page for it yet"
         deleteWork: "qits work delete; qits-landing-app has no page for it yet"

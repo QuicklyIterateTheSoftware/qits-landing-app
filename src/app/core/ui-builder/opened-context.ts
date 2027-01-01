@@ -65,9 +65,8 @@ function selectionWords(selection: OpenedSelection): string {
  * ui-builder agent's briefing reads it), one field a line, ending with a line break so the person
  * types on after it.
  *
- * - The screenshot's kind, viewport, colour scheme and connectivity are the **drawn freeze's**, as
- *   a pitch names that screenshot; without a freeze, the switches' viewport, scheme and network,
- *   and kind `none`.
+ * - The screenshot's kind, viewport, colour scheme and connectivity are the **drawn freeze's**;
+ *   without a freeze, the switches' viewport, scheme and network, and kind `none`.
  * - Connectivity is `online` for a bundle without offline shots.
  * - Selection: the Entities tab's entity, else the data mark highlighted, else `none` (a selected
  *   call has no form in the format).

@@ -1,6 +1,5 @@
 import { HIGHLIGHT, highlight, highlightCss } from './frame-highlight';
 import { CUT, hoverMark, markCuts, wireframeCss } from './frame-wireframe';
-import { applyDiff, diffCss, diffPitch } from './pitch-diff';
 
 /**
  * The wireframe's rules as a browser computes them in a real frame (qits-4780). No screenshot: the
@@ -24,7 +23,7 @@ describe('the wireframe in the frame (qits-4780)', () => {
   afterEach(() => frame.remove());
 
   /** A frame showing `body`, with the builder's style in it; `tokens` is the freeze's own CSS. */
-  async function open(body: string, tokens = TOKENS, hoveredOnly = false) {
+  async function open(body: string, tokens = TOKENS) {
     frame = document.createElement('iframe');
     frame.setAttribute('sandbox', 'allow-same-origin');
     frame.style.cssText = 'width: 500px; height: 300px';
@@ -34,7 +33,7 @@ describe('the wireframe in the frame (qits-4780)', () => {
     await loaded;
     const doc = frame.contentDocument!;
     const style = doc.createElement('style');
-    style.textContent = `${wireframeCss(() => 'rgb(1, 2, 3)', hoveredOnly)}\n${highlightCss('rgb(1, 2, 3)')}`;
+    style.textContent = `${wireframeCss(() => 'rgb(1, 2, 3)')}\n${highlightCss('rgb(1, 2, 3)')}`;
     doc.head.append(style);
     return {
       doc,
@@ -106,24 +105,5 @@ describe('the wireframe in the frame (qits-4780)', () => {
     expect(find('section').hasAttribute(CUT)).toBe(false);
     highlight(find('ul'));
     expect(outline('ul')).toBe('solid rgb(29, 78, 216) -3px');
-  });
-
-  it('leaves the pitch diff’s outlines alone, but for the hovered mark', async () => {
-    const { doc, find, outline } = await open(MARKS, TOKENS, true);
-    const style = doc.createElement('style');
-    style.textContent = diffCss('rgb(29, 78, 216)');
-    doc.head.append(style);
-    const original = new DOMParser().parseFromString(MARKS.replace('Qits', 'Old'), 'text/html');
-    hoverMark(doc, find('i'));
-    markCuts(doc);
-    const diff = diffPitch(original, doc);
-    applyDiff(diff);
-    // What the builder adds is no change of the pitch.
-    expect([...diff.marks].filter(([, mark]) => mark !== 'same').map(([e]) => e.tagName)).toEqual([
-      'B',
-    ]);
-    expect(outline('b')).toBe('solid rgb(29, 78, 216) -1px');
-    for (const kept of ['ul', 'li', 'p', 'section']) expect(outline(kept)).toContain('none');
-    expect(outline('i')).toBe('dotted rgb(99, 179, 237) 1px');
   });
 });
