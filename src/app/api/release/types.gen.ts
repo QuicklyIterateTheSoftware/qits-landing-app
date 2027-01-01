@@ -453,6 +453,14 @@ export type ReleaseNodesDto = {
      */
     waiting: number;
     /**
+     * The memory in MiB that a typical release request is expected to need, used as the fallback when a repository has no build history.
+     */
+    typicalMb: number;
+    /**
+     * The minimum free memory in MiB a node must have to start a new release container at nodes-control.
+     */
+    beginMb: number;
+    /**
      * Every node that is known, by name, also one that takes no release request.
      */
     nodes: Array<ReleaseNodeDto>;
@@ -498,6 +506,38 @@ export type ReleaseNodeDto = {
      * About how many more it takes now. The free memory that this service may use there, less what the requests there are still expected to take, by the memory of a typical request.
      */
     fits: number;
+    /**
+     * The free memory in MiB available for new release requests on this node now; 0 when takesRequests is false, and unclamped by per-node burst pacing.
+     */
+    freeMb: number;
+};
+
+/**
+ * Per-repository learned historical build-stage memory (qits-6127), with the typical fallback for repositories without container build history.
+ */
+export type RepositoryBuildMemoryListDto = {
+    /**
+     * The fallback build memory in MiB when a repository has no container build history.
+     */
+    typicalMb: number;
+    /**
+     * Repositories with container build history, sorted by repoId.
+     */
+    repositories: Array<RepositoryBuildMemoryDto>;
+};
+
+/**
+ * One repository's learned historical build-stage memory in MiB (qits-6127).
+ */
+export type RepositoryBuildMemoryDto = {
+    /**
+     * The repository's catalog id.
+     */
+    repoId: string;
+    /**
+     * Expected build-stage container memory in MiB, computed from recent build steps via learned sizing.
+     */
+    memoryMb: number;
 };
 
 export type ImageBuildersDto = {
@@ -2296,26 +2336,6 @@ export type ImportSigningKey = {
     password: string;
 };
 
-export type ExportSigningKey = {
-    /**
-     * The stored key's certificateSha256 (case does not matter); it is the confirmation.
-     */
-    confirm: string;
-};
-
-export type SigningKeyExportDto = {
-    /**
-     * The PKCS#12 keystore, its key under alias.
-     */
-    keystore: string;
-    /**
-     * The keystore's password, which is also its key's.
-     */
-    password: string;
-    alias: 'qits-release';
-    certificateSha256: string;
-};
-
 /**
  * One Ed25519 daemon release-signing public key (qits-6018); never the private seed.
  */
@@ -2538,6 +2558,39 @@ export type StreamReleaseRequestsResponses = {
 };
 
 export type StreamReleaseRequestsResponse = StreamReleaseRequestsResponses[keyof StreamReleaseRequestsResponses];
+
+export type ListRepositoryBuildMemoryData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/release/api/build-memory';
+};
+
+export type ListRepositoryBuildMemoryErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * BUILD_MEMORY_UNAVAILABLE: the repository build memory could not be read
+     */
+    503: ApiError;
+};
+
+export type ListRepositoryBuildMemoryError = ListRepositoryBuildMemoryErrors[keyof ListRepositoryBuildMemoryErrors];
+
+export type ListRepositoryBuildMemoryResponses = {
+    /**
+     * OK
+     */
+    200: RepositoryBuildMemoryListDto;
+};
+
+export type ListRepositoryBuildMemoryResponse = ListRepositoryBuildMemoryResponses[keyof ListRepositoryBuildMemoryResponses];
 
 export type ListReleaseNodesData = {
     body?: never;
@@ -6584,47 +6637,6 @@ export type ImportSigningKeyResponses = {
 };
 
 export type ImportSigningKeyResponse = ImportSigningKeyResponses[keyof ImportSigningKeyResponses];
-
-export type ExportSigningKeyData = {
-    body: ExportSigningKey;
-    path?: never;
-    query?: never;
-    url: '/release/api/signing-keys/android/export';
-};
-
-export type ExportSigningKeyErrors = {
-    /**
-     * confirm-mismatch, or a body that is no JSON
-     */
-    400: ApiError;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * Not Allowed
-     */
-    403: unknown;
-    /**
-     * no-signing-key
-     */
-    404: ApiError;
-    /**
-     * sealing-key-missing
-     */
-    503: ApiError;
-};
-
-export type ExportSigningKeyError = ExportSigningKeyErrors[keyof ExportSigningKeyErrors];
-
-export type ExportSigningKeyResponses = {
-    /**
-     * OK
-     */
-    200: SigningKeyExportDto;
-};
-
-export type ExportSigningKeyResponse = ExportSigningKeyResponses[keyof ExportSigningKeyResponses];
 
 export type GetDaemonSigningKeysData = {
     body?: never;

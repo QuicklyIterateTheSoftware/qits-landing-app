@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddReleaseRequestSourceData, AddReleaseRequestSourceResponse, AddReleaseRequestThreadCommentData, AddReleaseRequestThreadCommentResponse, ApproveReleaseRequestData, ApproveReleaseRequestResponse, CancelReleaseRequestStepData, CancelReleaseRequestStepResponse, CreateReleaseRequestData, CreateReleaseRequestResponse, CreateSigningKeyData, CreateSigningKeyResponse, DeclineReleaseRequestData, DeclineReleaseRequestResponse, DeleteImageBuilderData, DeleteImageBuilderResponse, EditReleaseRequestThreadCommentData, EditReleaseRequestThreadCommentResponse, ExportSigningKeyData, ExportSigningKeyResponse, FileParityTicketData, FileParityTicketResponse, GetBranchDeliveriesData, GetBranchDeliveriesResponse, GetBranchFamilyData, GetBranchFamilyResponse, GetDaemonSigningKeysData, GetDaemonSigningKeysResponse, GetProjectParityData, GetProjectParityResponse, GetProjectReleaseRequestData, GetProjectReleaseRequestResponse, GetProjectReleaseStepData, GetProjectReleaseStepResponse, GetReleasePreparersData, GetReleasePreparersResponse, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityResponse, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsResponse, GetReleaseRequestBuildsData, GetReleaseRequestBuildsResponse, GetReleaseRequestByRefData, GetReleaseRequestByRefResponse, GetReleaseRequestChangedCoverageData, GetReleaseRequestChangedCoverageResponse, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffResponse, GetReleaseRequestCheckoutData, GetReleaseRequestCheckoutResponse, GetReleaseRequestContractChangesData, GetReleaseRequestContractChangesResponse, GetReleaseRequestData, GetReleaseRequestPipelinesData, GetReleaseRequestPipelinesResponse, GetReleaseRequestReportsData, GetReleaseRequestReportsResponse, GetReleaseRequestResponse, GetReleaseRequestStepLogData, GetReleaseRequestStepLogResponse, GetReleaseRequestStepsData, GetReleaseRequestStepsResponse, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffResponse, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesResponse, GetReleaseRequestTestData, GetReleaseRequestTestReportData, GetReleaseRequestTestReportDetailsData, GetReleaseRequestTestReportDetailsResponse, GetReleaseRequestTestReportResponse, GetReleaseRequestTestResponse, GetReleaseRequestUsageData, GetReleaseRequestUsageResponse, GetReleaseStepData, GetReleaseStepResponse, GetSigningKeyData, GetSigningKeyResponse, IgnoreParityEntryData, IgnoreParityEntryResponse, ImportSigningKeyData, ImportSigningKeyResponse, ListFlakyTestsData, ListFlakyTestsResponse, ListImageBuildersData, ListImageBuildersResponse, ListPlacementNodesData, ListPlacementNodesResponse, ListPlacesOfReleaseRequestsData, ListPlacesOfReleaseRequestsResponse, ListProjectFlakyTestsData, ListProjectFlakyTestsResponse, ListProjectLastReleasesData, ListProjectLastReleasesResponse, ListProjectReleaseRequestsData, ListProjectReleaseRequestsResponse, ListProjectReleaseStepsData, ListProjectReleaseStepsResponse, ListReleaseNodesData, ListReleaseNodesResponse, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListReleaseRequestChangesData, ListReleaseRequestChangesResponse, ListReleaseRequestCommitsData, ListReleaseRequestCommitsResponse, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesResponse, ListReleaseRequestPlacesData, ListReleaseRequestPlacesResponse, ListReleaseRequestsData, ListReleaseRequestsResponse, ListReleaseRequestTestsData, ListReleaseRequestTestsResponse, ListReleaseRequestThreadsData, ListReleaseRequestThreadsResponse, ListReleaseStepsData, ListReleaseStepsResponse, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsResponse, MoveReleaseRequestSourceData, MoveReleaseRequestSourceResponse2, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamResponse, PutImageBuilderData, PutImageBuilderResponse, PutPlacementNodesData, PutPlacementNodesResponse, PutStepReportData, PutStepReportResponse, RelocateReleaseRequestData, RelocateReleaseRequestResponse, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseResponse, RerunReleaseRequestAutomationData, RerunReleaseRequestAutomationResponse, RerunReleaseRequestStepData, RerunReleaseRequestStepResponse, RetireDaemonSigningKeyData, RetireDaemonSigningKeyResponse, RevokeReleaseRequestApprovalData, RevokeReleaseRequestApprovalResponse, RotateDaemonSigningKeyData, RotateDaemonSigningKeyResponse, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldResponse2, SetReleaseRequestThreadResolvedData, SetReleaseRequestThreadResolvedResponse, SetReleaseSourcePriorityData, SetReleaseSourcePriorityResponse, StartReleaseRequestThreadData, StartReleaseRequestThreadResponse, StreamReleaseRequestsData, StreamReleaseRequestsResponse, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsResponse, WithdrawReleaseRequestData, WithdrawReleaseRequestResponse } from '../types.gen';
+import type { AddReleaseRequestSourceData, AddReleaseRequestSourceResponse, AddReleaseRequestThreadCommentData, AddReleaseRequestThreadCommentResponse, ApproveReleaseRequestData, ApproveReleaseRequestResponse, CancelReleaseRequestStepData, CancelReleaseRequestStepResponse, CreateReleaseRequestData, CreateReleaseRequestResponse, CreateSigningKeyData, CreateSigningKeyResponse, DeclineReleaseRequestData, DeclineReleaseRequestResponse, DeleteImageBuilderData, DeleteImageBuilderResponse, EditReleaseRequestThreadCommentData, EditReleaseRequestThreadCommentResponse, FileParityTicketData, FileParityTicketResponse, GetBranchDeliveriesData, GetBranchDeliveriesResponse, GetBranchFamilyData, GetBranchFamilyResponse, GetDaemonSigningKeysData, GetDaemonSigningKeysResponse, GetProjectParityData, GetProjectParityResponse, GetProjectReleaseRequestData, GetProjectReleaseRequestResponse, GetProjectReleaseStepData, GetProjectReleaseStepResponse, GetReleasePreparersData, GetReleasePreparersResponse, GetReleaseRequestApprovalEligibilityData, GetReleaseRequestApprovalEligibilityResponse, GetReleaseRequestArtifactsData, GetReleaseRequestArtifactsResponse, GetReleaseRequestBuildsData, GetReleaseRequestBuildsResponse, GetReleaseRequestByRefData, GetReleaseRequestByRefResponse, GetReleaseRequestChangedCoverageData, GetReleaseRequestChangedCoverageResponse, GetReleaseRequestChangeDiffData, GetReleaseRequestChangeDiffResponse, GetReleaseRequestCheckoutData, GetReleaseRequestCheckoutResponse, GetReleaseRequestContractChangesData, GetReleaseRequestContractChangesResponse, GetReleaseRequestData, GetReleaseRequestPipelinesData, GetReleaseRequestPipelinesResponse, GetReleaseRequestReportsData, GetReleaseRequestReportsResponse, GetReleaseRequestResponse, GetReleaseRequestStepLogData, GetReleaseRequestStepLogResponse, GetReleaseRequestStepsData, GetReleaseRequestStepsResponse, GetReleaseRequestSubmoduleChangeDiffData, GetReleaseRequestSubmoduleChangeDiffResponse, GetReleaseRequestSubmoduleChangesData, GetReleaseRequestSubmoduleChangesResponse, GetReleaseRequestTestData, GetReleaseRequestTestReportData, GetReleaseRequestTestReportDetailsData, GetReleaseRequestTestReportDetailsResponse, GetReleaseRequestTestReportResponse, GetReleaseRequestTestResponse, GetReleaseRequestUsageData, GetReleaseRequestUsageResponse, GetReleaseStepData, GetReleaseStepResponse, GetSigningKeyData, GetSigningKeyResponse, IgnoreParityEntryData, IgnoreParityEntryResponse, ImportSigningKeyData, ImportSigningKeyResponse, ListFlakyTestsData, ListFlakyTestsResponse, ListImageBuildersData, ListImageBuildersResponse, ListPlacementNodesData, ListPlacementNodesResponse, ListPlacesOfReleaseRequestsData, ListPlacesOfReleaseRequestsResponse, ListProjectFlakyTestsData, ListProjectFlakyTestsResponse, ListProjectLastReleasesData, ListProjectLastReleasesResponse, ListProjectReleaseRequestsData, ListProjectReleaseRequestsResponse, ListProjectReleaseStepsData, ListProjectReleaseStepsResponse, ListReleaseNodesData, ListReleaseNodesResponse, ListReleaseRequestApprovalsData, ListReleaseRequestApprovalsResponse, ListReleaseRequestAutomationsData, ListReleaseRequestAutomationsResponse, ListReleaseRequestChangesData, ListReleaseRequestChangesResponse, ListReleaseRequestCommitsData, ListReleaseRequestCommitsResponse, ListReleaseRequestDependencyChangesData, ListReleaseRequestDependencyChangesResponse, ListReleaseRequestPlacesData, ListReleaseRequestPlacesResponse, ListReleaseRequestsData, ListReleaseRequestsResponse, ListReleaseRequestTestsData, ListReleaseRequestTestsResponse, ListReleaseRequestThreadsData, ListReleaseRequestThreadsResponse, ListReleaseStepsData, ListReleaseStepsResponse, ListRepositoryBuildMemoryData, ListRepositoryBuildMemoryResponse, ListRepositoryReleaseRequestsData, ListRepositoryReleaseRequestsResponse, MoveReleaseRequestSourceData, MoveReleaseRequestSourceResponse2, OverrideReleaseRequestUpstreamData, OverrideReleaseRequestUpstreamResponse, PutImageBuilderData, PutImageBuilderResponse, PutPlacementNodesData, PutPlacementNodesResponse, PutStepReportData, PutStepReportResponse, RelocateReleaseRequestData, RelocateReleaseRequestResponse, RerunReleasePipelinePhaseData, RerunReleasePipelinePhaseResponse, RerunReleaseRequestAutomationData, RerunReleaseRequestAutomationResponse, RerunReleaseRequestStepData, RerunReleaseRequestStepResponse, RetireDaemonSigningKeyData, RetireDaemonSigningKeyResponse, RevokeReleaseRequestApprovalData, RevokeReleaseRequestApprovalResponse, RotateDaemonSigningKeyData, RotateDaemonSigningKeyResponse, SetReleaseRequestDeployHoldData, SetReleaseRequestDeployHoldResponse2, SetReleaseRequestThreadResolvedData, SetReleaseRequestThreadResolvedResponse, SetReleaseSourcePriorityData, SetReleaseSourcePriorityResponse, StartReleaseRequestThreadData, StartReleaseRequestThreadResponse, StreamReleaseRequestsData, StreamReleaseRequestsResponse, WaiveReleaseRequestAutomationsData, WaiveReleaseRequestAutomationsResponse, WithdrawReleaseRequestData, WithdrawReleaseRequestResponse } from '../types.gen';
 
 /**
  * Where a branch stands on its way to production, in each repository
@@ -39,6 +39,18 @@ export const streamReleaseRequestsRequest = <ThrowOnError extends boolean = fals
     responseStyle: 'data',
     method: 'GET',
     url: '/release/api/live',
+    ...options
+});
+
+/**
+ * Learned historical build-stage memory per repository
+ *
+ * For who packs release requests by memory, as qits-maintenance does its dependency bumps (qits-6127). Each repository with recent container build history is returned with its learned build-stage memory in MiB, sorted by repoId; repositories without history are omitted so callers fall back to typicalMb. Cached for two minutes. 503 when it cannot be read.
+ */
+export const listRepositoryBuildMemoryRequest = <ThrowOnError extends boolean = false>(options?: Options<ListRepositoryBuildMemoryData, ThrowOnError>): HttpRequest<ListRepositoryBuildMemoryResponse> => (options?.client ?? client).requestOptions<ListRepositoryBuildMemoryResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/release/api/build-memory',
     ...options
 });
 
@@ -907,18 +919,6 @@ export const importSigningKeyRequest = <ThrowOnError extends boolean = false>(op
 });
 
 /**
- * Export the Android signing key
- *
- * Hands the key to an admin who names its fingerprint (qits-4180): the PKCS#12 keystore (base64), its password, the alias and the fingerprint. confirm must equal the stored certificateSha256 (400 confirm-mismatch otherwise): that is the confirmation. Every export is published as SigningKeyExported naming the caller, and an export that cannot be recorded is refused (500). It may be done again. For qits:admin and qits:admin-agent (qits-5558): the desk and ordinary agents are refused. 404 no-signing-key, 503 sealing-key-missing.
- */
-export const exportSigningKeyRequest = <ThrowOnError extends boolean = false>(options: Options<ExportSigningKeyData, ThrowOnError>): HttpRequest<ExportSigningKeyResponse> => (options?.client ?? client).requestOptions<ExportSigningKeyResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/release/api/signing-keys/android/export',
-    ...options
-});
-
-/**
  * Trusted daemon release-signing public keys
  *
  * Non-retired Ed25519 daemon release-signing public keys (qits-6018), active key first, then remaining trusted keys newest-first. Public keys only; answered without QITS_RELEASE_SEALING_KEY.
@@ -994,6 +994,16 @@ export const getBranchFamilyResource = <ThrowOnError extends boolean = false>(op
 export const streamReleaseRequestsResource = <ThrowOnError extends boolean = false>(options?: () => Options<StreamReleaseRequestsData, ThrowOnError> | undefined) => httpResource<StreamReleaseRequestsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? streamReleaseRequestsRequest(opts) : undefined;
+});
+
+/**
+ * Learned historical build-stage memory per repository
+ *
+ * For who packs release requests by memory, as qits-maintenance does its dependency bumps (qits-6127). Each repository with recent container build history is returned with its learned build-stage memory in MiB, sorted by repoId; repositories without history are omitted so callers fall back to typicalMb. Cached for two minutes. 503 when it cannot be read.
+ */
+export const listRepositoryBuildMemoryResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListRepositoryBuildMemoryData, ThrowOnError> | undefined) => httpResource<ListRepositoryBuildMemoryResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listRepositoryBuildMemoryRequest(opts) : undefined;
 });
 
 /**
@@ -1714,16 +1724,6 @@ export const createSigningKeyResource = <ThrowOnError extends boolean = false>(o
 export const importSigningKeyResource = <ThrowOnError extends boolean = false>(options: () => Options<ImportSigningKeyData, ThrowOnError> | undefined) => httpResource<ImportSigningKeyResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? importSigningKeyRequest(opts) : undefined;
-});
-
-/**
- * Export the Android signing key
- *
- * Hands the key to an admin who names its fingerprint (qits-4180): the PKCS#12 keystore (base64), its password, the alias and the fingerprint. confirm must equal the stored certificateSha256 (400 confirm-mismatch otherwise): that is the confirmation. Every export is published as SigningKeyExported naming the caller, and an export that cannot be recorded is refused (500). It may be done again. For qits:admin and qits:admin-agent (qits-5558): the desk and ordinary agents are refused. 404 no-signing-key, 503 sealing-key-missing.
- */
-export const exportSigningKeyResource = <ThrowOnError extends boolean = false>(options: () => Options<ExportSigningKeyData, ThrowOnError> | undefined) => httpResource<ExportSigningKeyResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? exportSigningKeyRequest(opts) : undefined;
 });
 
 /**
