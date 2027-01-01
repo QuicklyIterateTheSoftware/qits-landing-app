@@ -460,6 +460,12 @@
     },
     {
       "provider": "qits-workspaces-goservice",
+      "state": "a running standing agent",
+      "operationId": "getAgent",
+      "route": "agents/workers"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "agents/workers"
