@@ -24115,7 +24115,8 @@
           "content": {
             "acceptanceCriteria": [
               "It does what it says."
-            ]
+            ],
+            "ticketType": null
           },
           "contentType": "application/json",
           "encoded": false
@@ -24230,7 +24231,8 @@
           "content": {
             "acceptanceCriteria": [
               "It does what it says."
-            ]
+            ],
+            "ticketType": "IMPROVEMENT"
           },
           "contentType": "application/json",
           "encoded": false
@@ -24253,6 +24255,14 @@
               ]
             },
             "$.acceptanceCriteria[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.ticketType": {
               "combine": "AND",
               "matchers": [
                 {

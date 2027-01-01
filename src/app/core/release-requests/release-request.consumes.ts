@@ -58,6 +58,8 @@ export const GET_RELEASE_REQUEST = [
   'request.sources[].headSha',
   'request.sources[].implicit',
   'request.sources[].priority',
+  'request.sources[].addedBy',
+  'request.sources[].addedByAgentId',
   'request.sources[].feature',
   'request.sources[].explicitJoin',
   'request.priority',

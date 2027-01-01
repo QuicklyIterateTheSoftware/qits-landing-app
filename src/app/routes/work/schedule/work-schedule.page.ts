@@ -259,7 +259,13 @@ const REFINED = 'REFINED';
                   }
                 </ul>
               } @else {
-                <p class="m-0 text-fg-soft">None yet: scheduling is refused until it has some.</p>
+                <p class="m-0 text-fg-soft">
+                  {{
+                    optionalCriteria(row)
+                      ? 'None (optional for bug and maintenance tickets).'
+                      : 'None yet: scheduling is refused until it has some.'
+                  }}
+                </p>
               }
             }
             @case ('error') {
@@ -359,6 +365,12 @@ export class WorkSchedulePage {
   /** Moves `entry` back to REFINED. */
   protected unschedule(entry: WorkEntry): void {
     void this.moves.transition(entry, REFINED);
+  }
+
+  /** Whether acceptance criteria are optional for `row` (`BUG` and `MAINTENANCE` tickets, qits-6152). */
+  protected optionalCriteria(row: ScheduleRow): boolean {
+    const type = row.criteria?.ticketType?.toUpperCase();
+    return row.entry.archetype === 'TICKET' && (type === 'BUG' || type === 'MAINTENANCE');
   }
 
   private rows(entries: readonly WorkEntry[]): readonly ScheduleRow[] {

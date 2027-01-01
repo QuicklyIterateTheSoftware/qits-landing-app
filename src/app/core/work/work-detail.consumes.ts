@@ -105,11 +105,12 @@ export type EntityDetail = Consumed<GetWorkResponses[200], typeof GET_WORK>;
 
 /**
  * `getWork`, by qualified id, for the Schedule tab (`WorkDetailStore.loadCriteria`): an epic's or
- * a ticket's acceptance criteria (one line of Markdown each), which the list of the project's work
- * does not carry. Scheduling is refused without them (the ACCEPTANCE_CRITERIA gate), so the tab
- * shows them beside each item.
+ * a ticket's acceptance criteria (one line of Markdown each) and ticket type, which the list of the
+ * project's work does not carry. Scheduling is refused without criteria for epics and improvement
+ * tickets (optional for bug and maintenance tickets, qits-6152), so the tab shows them beside each
+ * item.
  */
-export const GET_WORK_CRITERIA = ['acceptanceCriteria'] as const;
+export const GET_WORK_CRITERIA = ['acceptanceCriteria', 'ticketType'] as const;
 
 /**
  * `listWorkComments`, by qualified id: the thread, oldest first. The body is Markdown.

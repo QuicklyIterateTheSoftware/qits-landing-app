@@ -1,7 +1,11 @@
+import { REFINER_AGENT } from '$core/named-agents/named-agents';
 import type { AssigneeType } from '../../api/projects';
 
 /** What the Assignee menu calls starting a new worker for the item (qits-5414). */
 export const NEW_AGENT_LABEL = 'New agent';
+
+/** The Refiner named agent's assignee name (qits-6152, qits-6153). */
+export const REFINER_ASSIGNEE = REFINER_AGENT;
 
 /**
  * Who holds an epic or a ticket (qits-5034): a user or an agent, by type and id, with the name a
@@ -47,6 +51,24 @@ export function assigneeOf(item: HeldItem | null | undefined): Assignee | null {
  */
 export function hasAssignee(item: HeldItem | null | undefined): boolean {
   return Boolean(item?.assignee?.trim() || (item?.assigneeType && item?.assigneeId));
+}
+
+/**
+ * Whether `item` is held by the Refiner named agent (qits-6152, qits-6153): matches both
+ * name-only rows (`assignee: 'refiner', assigneeType: null`) and agent-id rows
+ * (`assignee: 'refiner', assigneeType: 'AGENT'`), never a human `USER` who happens to share
+ * the name.
+ */
+export function isRefinerAssignee(item: HeldItem | null | undefined): boolean {
+  return item?.assignee?.trim().toLowerCase() === REFINER_ASSIGNEE && item?.assigneeType !== 'USER';
+}
+
+/**
+ * Whether `item` is held by someone whose ownership places open pre-`VERIFIED` work on In
+ * Progress (qits-6152): any holder other than the Refiner named agent.
+ */
+export function hasInProgressAssignee(item: HeldItem | null | undefined): boolean {
+  return hasAssignee(item) && !isRefinerAssignee(item);
 }
 
 /**

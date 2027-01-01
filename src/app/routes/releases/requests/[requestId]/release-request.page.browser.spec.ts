@@ -1104,6 +1104,56 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .toMatchScreenshot('agent-popover', { kind: 'DATA' });
   });
 
+  it('shows each source branch’s owner top-right in the lane header and opens the Agent InfoCard popover inside ui-branch-boxes (qits-6176)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-01-01T00:05:00Z') });
+    onTestFinished(() => void vi.useRealTimers());
+    const { opened, element } = await shown('byAgents', 'commits');
+    await answerActingAgents(http);
+    await opened.settled();
+
+    const graph = element.querySelector<HTMLElement>('[aria-labelledby="folds-in"]')!;
+    const ticket12Box = graph.querySelector<HTMLElement>('section[data-branch="ticket/qits-12"]')!;
+    const ticket13Box = graph.querySelector<HTMLElement>('section[data-branch="ticket/qits-13"]')!;
+    const mainBox = graph.querySelector<HTMLElement>('section[data-branch="main"]')!;
+    const backingBox = graph.querySelector<HTMLElement>('section[data-branch^="rel/"]')!;
+
+    expect(backingBox.querySelector('[data-source-owner]')).toBeNull();
+
+    const mainOwner = mainBox.querySelector<HTMLElement>('[data-source-owner]')!;
+    expect(mainOwner.textContent?.trim()).toBe('a-person');
+    expect(mainOwner.getAttribute('title')).toBe('a-person');
+
+    const owner12 = ticket12Box.querySelector<HTMLElement>('[data-source-owner]')!;
+    const branch12 = ticket12Box.querySelector<HTMLElement>('app-release-lane-header p')!;
+    expect(owner12.getAttribute('title')).toBeNull();
+    expect(owner12.textContent?.trim()).toBe('developer');
+    expect(ticket13Box.querySelector('[data-source-owner]')?.textContent?.trim()).toBe(
+      "contract-00000001-9's agent",
+    );
+    expect(graph.textContent).not.toContain('tok-');
+
+    const branchRect = branch12.getBoundingClientRect();
+    const ownerRect = owner12.getBoundingClientRect();
+    expect(ownerRect.width).toBeGreaterThan(0);
+    expect(ownerRect.left).toBeGreaterThanOrEqual(branchRect.right - 1);
+    expect(Math.abs(ownerRect.top - branchRect.top)).toBeLessThan(8);
+
+    const trigger = page
+      .elementLocator(owner12)
+      .getByRole('button', { name: 'developer', exact: true });
+    await expect.element(trigger).toBeVisible();
+    await trigger.click();
+    await opened.settled();
+    await answerActingAgents(http, ['standing']);
+    await opened.settled();
+
+    const popover = page
+      .elementLocator(ticket12Box)
+      .getByRole('group', { name: 'developer', exact: true });
+    await expect.element(popover).toBeVisible();
+    await expect.element(popover).toMatchTextContent('Claude Code');
+  });
+
   it('counts the commits its fold brought in on the Commits tab', async () => {
     const { view } = await shown('awaitingApproval');
     const tabs = view.getByRole('navigation', { name: 'Release request views' });

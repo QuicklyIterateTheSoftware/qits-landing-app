@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { outcomes, QitsEntity, QitsField, qitsMutation, QitsTriggers, stay } from '@qits/angular';
+import { isUserSubject } from '$core/idp/people';
 import type { BranchLane } from '$core/release-requests/branch-boxes';
 import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
@@ -25,6 +26,7 @@ import {
   moveParams,
   priorityParams,
 } from '$core/release-requests/release-request-writes';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import { Chip } from '$ui/components/chip/chip';
 
 /** What a lane that is not a source says under its name. */
@@ -57,14 +59,26 @@ const KIND_NOTES: Readonly<Record<BranchLane['kind'], string>> = {
 @Component({
   selector: 'app-release-lane-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, QitsEntity, QitsField, QitsTriggers],
+  imports: [AgentName, Chip, QitsEntity, QitsField, QitsTriggers],
   host: { class: 'block min-w-0' },
   template: `
-    <p class="m-0 truncate font-mono text-xs font-semibold" [title]="title()">
-      {{ lane().label }}
-    </p>
     @if (source(); as source) {
       <div class="contents" [qitsEntity]="source" entityKey="name">
+        <div class="flex items-baseline justify-between gap-2">
+          <p class="m-0 min-w-0 flex-1 truncate font-mono text-xs font-semibold" [title]="title()">
+            {{ lane().label }}
+          </p>
+          @if (owner(); as who) {
+            <span
+              class="max-w-[55%] shrink-0 truncate text-right text-xs text-fg-muted"
+              data-source-owner
+              [attr.title]="ownerTitle()"
+              [fieldOf]="source"
+              [qitsField]="ownerField"
+              ><app-agent-name [name]="who.name" [agentId]="who.agentId"
+            /></span>
+          }
+        </div>
         @if (prioritisable(source)) {
           <!-- The chosen option carries "selected" rather than the select a bound value: a value
                bound on the select is written before its options exist. -->
@@ -156,6 +170,9 @@ const KIND_NOTES: Readonly<Record<BranchLane['kind'], string>> = {
         }
       </div>
     } @else {
+      <p class="m-0 truncate font-mono text-xs font-semibold" [title]="title()">
+        {{ lane().label }}
+      </p>
       <p class="m-0 mt-0.5 truncate text-xs text-fg-muted">{{ note() }}</p>
     }
     @if (failure(); as failure) {
@@ -188,8 +205,28 @@ export class ReleaseLaneHeader {
   );
 
   protected readonly prioritisable = canPrioritiseSource;
+  /** A source's owner is derived from who added it and, when an agent, that agent's id. */
+  protected readonly ownerField = { derived: ['addedBy', 'addedByAgentId'] } as const;
   /** A source's freeze markers are derived from whether it counts toward the freeze or joined it. */
   protected readonly freezeMark = { derived: ['feature', 'explicitJoin'] } as const;
+
+  /** Who added this source branch to the request; omitted for implicit/tag or ownerless lanes. */
+  protected readonly owner = computed(
+    (): { readonly name: string; readonly agentId: string | null } | null => {
+      const source = this.source();
+      if (!source || source.implicit || source.kind === 'RELEASED_TAG') return null;
+      const name = source.addedBy?.trim();
+      if (!name) return null;
+      return { name, agentId: source.addedByAgentId ?? null };
+    },
+  );
+
+  /** Native tooltip for plain/service owner strings that `<app-agent-name>` renders without one. */
+  protected readonly ownerTitle = computed(() => {
+    const who = this.owner();
+    if (!who || who.agentId || isUserSubject(who.name)) return null;
+    return who.name;
+  });
   protected readonly settable = computed(() => isChangeable(this.request()));
   protected readonly options = computed(() => priorityOptions(this.source()?.priority));
   protected readonly badgeOf = priorityBadge;

@@ -8,6 +8,8 @@ export interface WorkCriteria {
   readonly status: 'loading' | 'loaded' | 'error';
   /** In order; empty while loading, after an error, and for an item that has none. */
   readonly items: readonly string[];
+  /** A ticket's type (`BUG`, `MAINTENANCE`, `IMPROVEMENT`), or null/undefined for an epic or before loading. */
+  readonly ticketType?: string | null;
 }
 
 /**
@@ -33,9 +35,11 @@ export class WorkCriteriaReads {
   of(ref: string): WorkCriteria | undefined {
     const read = this.family.get(ref);
     if (!read) return undefined;
+    const value = read.hasValue() ? read.value() : undefined;
     return {
       status: loadState(read),
-      items: (read.hasValue() ? read.value()?.acceptanceCriteria : undefined) ?? [],
+      items: value?.acceptanceCriteria ?? [],
+      ...(value ? { ticketType: value.ticketType ?? null } : {}),
     };
   }
 }
