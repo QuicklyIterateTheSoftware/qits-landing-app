@@ -2819,10 +2819,10 @@ qits-2156 before the text (`openedContext`, `core/ui-builder/opened-context.ts`,
 by its spec). Typing in the terminal carries no context: only the prompt door can prefix it.
 
 The legacy static-screenshot pitching UI (`Original | Pitched` tabs, `Diff` toggle, and
-`core/ui-builder/pitches*` / `pitch-diff*`) was retired in `qits-6096`: UI Builder pitches now use
-the unified floating element picker (`core/workspaces/element-share.ts`, targeting the running
-`ui-builder` agent) and `<app-agent-image-dialog>` (`F7` inside `<app-agent-dialog>`, `qits-6094` /
-`qits-6095`).
+`core/ui-builder/pitches*` / `pitch-diff*`, backed by `/projects/api/pitches`) and its pacts were
+retired in `2027.101.31108` (`qits-6096`): UI Builder pitches now use the unified floating element
+picker (`core/workspaces/element-share.ts`, targeting the running `ui-builder` agent) and
+`<app-agent-image-dialog>` (`F7` inside `<app-agent-dialog>`, `qits-6094` / `qits-6095`).
 
 A service's contracts bundle has pages of its own (qits-1994): `projects/<slug>/components/<repo>/contracts`
 (its provider states, filtered by name), `contracts/<state slug>` (params, dependencies, each operation
