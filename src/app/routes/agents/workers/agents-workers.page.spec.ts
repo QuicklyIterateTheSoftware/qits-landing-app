@@ -344,6 +344,9 @@ describe('AgentsWorkersPage', () => {
     expect(element().querySelector<HTMLInputElement>('#queue-per-worker')!.value).toBe('10');
     expect(element().querySelector<HTMLInputElement>('#queue-new-worker-at')!.value).toBe('5');
     expect(element().querySelector<HTMLInputElement>('#queue-per-workspace')!.value).toBe('1');
+    expect(element().querySelector<HTMLInputElement>('#queue-max-worker-workspaces')!.value).toBe(
+      '2',
+    );
   });
 
   it('shows what each worker does, why one does not start and what holds an ending one', async () => {
@@ -461,14 +464,29 @@ describe('AgentsWorkersPage', () => {
       'When 3 tickets or fewer are in work, a new worker starts with the next 8.',
     );
     await type('#queue-per-workspace', '2');
+    await type('#queue-max-worker-workspaces', '0');
+    expect(alerts()).toEqual(['Max parallel worker workspaces: a whole number from 1 to 50.']);
+    expect(button('Save')!.disabled).toBe(true);
+    await type('#queue-max-worker-workspaces', '51');
+    expect(alerts()).toEqual(['Max parallel worker workspaces: a whole number from 1 to 50.']);
+    expect(button('Save')!.disabled).toBe(true);
+    await type('#queue-max-worker-workspaces', '4');
     expect(alerts()).toEqual([]);
     await press('Save');
     const save = write('PATCH', QUEUE);
-    expect(save.request.body).toEqual({ perWorker: 8, newWorkerAt: 3, workersPerWorkspace: 2 });
+    expect(save.request.body).toEqual({
+      perWorker: 8,
+      newWorkerAt: 3,
+      workersPerWorkspace: 2,
+      maxWorkerWorkspaces: 4,
+    });
     await refuse(save, 503, { message: 'The database does not answer.' });
     expect(alerts()[0]).toContain('not known whether the settings were saved');
     // What was typed stays.
     expect(element().querySelector<HTMLInputElement>('#queue-per-worker')!.value).toBe('8');
+    expect(element().querySelector<HTMLInputElement>('#queue-max-worker-workspaces')!.value).toBe(
+      '4',
+    );
   });
 
   it('sends no setting that is back at what is set, so that a change of somebody else stays', async () => {
@@ -648,6 +666,28 @@ describe('AgentsWorkersPage', () => {
     expect(textOf(element().querySelector('#queue-per-workspace-hint'))).toBe(
       '1 to 10. They share the workspace’s memory, so two big builds at the same time can interrupt both.',
     );
+    expect(textOf(element().querySelector('#queue-max-worker-workspaces-hint'))).toBe(
+      '1 to 50. Limits how many worker workspaces may run in parallel.',
+    );
+  });
+
+  it('tracks meanwhile changes and patch-only save for max parallel worker workspaces (qits-6150)', async () => {
+    await open('on');
+    await type('#queue-max-worker-workspaces', '5');
+    await refresh(setBy('kim.lee', 'ON', { maxWorkerWorkspaces: 3 }));
+    expect(shown('[data-meanwhile=maxWorkerWorkspaces]')).toBe(
+      'kim.lee changed this to 3 meanwhile. Save sets it to 5.',
+    );
+    await press('Save');
+    const save = write('PATCH', QUEUE);
+    expect(save.request.body).toEqual({ maxWorkerWorkspaces: 5 });
+    save.flush(setBy('dana.weber', 'ON', { maxWorkerWorkspaces: 5 }));
+    await redraw();
+    expect(shown('[data-meanwhile=maxWorkerWorkspaces]')).toBeUndefined();
+    expect(element().querySelector<HTMLInputElement>('#queue-max-worker-workspaces')!.value).toBe(
+      '5',
+    );
+    await answer('on', 'several');
   });
 
   // Criterion 5.

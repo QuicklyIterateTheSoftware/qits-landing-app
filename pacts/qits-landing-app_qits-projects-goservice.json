@@ -8986,6 +8986,7 @@
       "request": {
         "body": {
           "content": {
+            "maxWorkerWorkspaces": 3,
             "mode": "DRY",
             "newWorkerAt": 6,
             "perWorker": 12,
@@ -9026,6 +9027,7 @@
               "harnesses": [
                 "CLAUDE"
               ],
+              "maxWorkerWorkspaces": 3,
               "newWorkerAt": 6,
               "perWorker": 12,
               "workersPerWorkspace": 2
@@ -9103,6 +9105,14 @@
               ]
             },
             "$.settings.harnesses[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.maxWorkerWorkspaces": {
               "combine": "AND",
               "matchers": [
                 {
@@ -9258,6 +9268,7 @@
                 "AGY",
                 "AGY"
               ],
+              "maxWorkerWorkspaces": 2,
               "newWorkerAt": 0,
               "perWorker": 1,
               "workersPerWorkspace": 1
@@ -9523,6 +9534,14 @@
                 {
                   "match": "type"
                 },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.maxWorkerWorkspaces": {
+              "combine": "AND",
+              "matchers": [
                 {
                   "match": "type"
                 }
@@ -35129,6 +35148,7 @@
               "harnesses": [
                 "CLAUDE"
               ],
+              "maxWorkerWorkspaces": 2,
               "newWorkerAt": 0,
               "perWorker": 2,
               "workersPerWorkspace": 1
@@ -35368,6 +35388,14 @@
                 }
               ]
             },
+            "$.settings.maxWorkerWorkspaces": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.settings.newWorkerAt": {
               "combine": "AND",
               "matchers": [
@@ -35496,6 +35524,7 @@
               "harnesses": [
                 "CLAUDE"
               ],
+              "maxWorkerWorkspaces": 2,
               "newWorkerAt": 5,
               "perWorker": 10,
               "workersPerWorkspace": 1
@@ -35556,6 +35585,14 @@
               ]
             },
             "$.settings.harnesses[*]": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.maxWorkerWorkspaces": {
               "combine": "AND",
               "matchers": [
                 {
@@ -35752,6 +35789,7 @@
                 "CLAUDE",
                 "CLAUDE"
               ],
+              "maxWorkerWorkspaces": 2,
               "newWorkerAt": 0,
               "perWorker": 1,
               "workersPerWorkspace": 1
@@ -36328,6 +36366,14 @@
                 }
               ]
             },
+            "$.settings.maxWorkerWorkspaces": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.settings.newWorkerAt": {
               "combine": "AND",
               "matchers": [
@@ -36505,6 +36551,7 @@
               "harnesses": [
                 "CLAUDE"
               ],
+              "maxWorkerWorkspaces": 2,
               "newWorkerAt": 0,
               "perWorker": 1,
               "workersPerWorkspace": 1
@@ -36775,6 +36822,14 @@
                 }
               ]
             },
+            "$.settings.maxWorkerWorkspaces": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.settings.newWorkerAt": {
               "combine": "AND",
               "matchers": [
@@ -36935,6 +36990,7 @@
               "harnesses": [
                 "CLAUDE"
               ],
+              "maxWorkerWorkspaces": 2,
               "newWorkerAt": 0,
               "perWorker": 1,
               "workersPerWorkspace": 1
@@ -37205,6 +37261,14 @@
                 }
               ]
             },
+            "$.settings.maxWorkerWorkspaces": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.settings.newWorkerAt": {
               "combine": "AND",
               "matchers": [
@@ -37388,6 +37452,7 @@
                 "CLAUDE",
                 "CLAUDE"
               ],
+              "maxWorkerWorkspaces": 2,
               "newWorkerAt": 0,
               "perWorker": 1,
               "workersPerWorkspace": 1
@@ -37681,6 +37746,14 @@
                 {
                   "match": "type"
                 },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.maxWorkerWorkspaces": {
+              "combine": "AND",
+              "matchers": [
                 {
                   "match": "type"
                 }

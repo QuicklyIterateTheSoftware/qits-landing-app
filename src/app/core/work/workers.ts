@@ -25,6 +25,7 @@ export const QUEUE_MODES: readonly {
 export const PER_WORKER_RANGE = { min: 1, max: 50 } as const;
 export const NEW_WORKER_AT_RANGE = { min: 0, max: 49 } as const;
 export const PER_WORKSPACE_RANGE = { min: 1, max: 10 } as const;
+export const MAX_WORKER_WORKSPACES_RANGE = { min: 1, max: 50 } as const;
 
 /** When the next worker comes and what it gets: `newWorkerAt` and `perWorker` in one sentence. */
 export function batchesInWords(perWorker: number, newWorkerAt: number): string {

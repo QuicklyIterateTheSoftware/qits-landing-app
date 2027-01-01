@@ -1392,157 +1392,6 @@ export type NewDesign = {
 };
 
 /**
- * A new pitch and its version 1.
- */
-export type NewPitch = {
-    /**
-     * The project's slug, name or id
-     */
-    project: string;
-    /**
-     * A repository of the project, by id or name
-     */
-    repository: string;
-    route: string;
-    screenshot: string;
-    kind: 'DATA' | 'NO_DATA' | 'PENDING' | 'ERROR';
-    viewport: 'PHONE' | 'TABLET' | 'DESKTOP';
-    colorScheme?: 'LIGHT' | 'DARK';
-    manifestVersion: string;
-    title: string;
-    note?: string;
-    /**
-     * The whole document, styles inline
-     */
-    html: string;
-    /**
-     * Version 1's note
-     */
-    versionNote?: string;
-};
-
-/**
- * The next version of a pitch.
- */
-export type NewPitchVersion = {
-    /**
-     * The whole document, styles inline
-     */
-    html: string;
-    /**
-     * What changed
-     */
-    note?: string;
-};
-
-export type PitchColorScheme = 'LIGHT' | 'DARK';
-
-/**
- * A pitch with every version, oldest first, no HTML.
- */
-export type PitchDetail = {
-    id: string;
-    agent: string;
-    repositoryName: string | null;
-    route: string;
-    screenshot: string;
-    kind: PitchKind;
-    viewport: PitchViewport;
-    colorScheme: PitchColorScheme | null;
-    manifestVersion: string;
-    title: string;
-    note: string | null;
-    latestVersion: number;
-    archivedAt: string | null;
-    createdAt: Instant;
-    updatedAt: Instant;
-    versions: Array<PitchVersionSummary>;
-};
-
-export type PitchKind = 'DATA' | 'NO_DATA' | 'PENDING' | 'ERROR';
-
-export type PitchList = {
-    pitches: Array<PitchSummary>;
-};
-
-/**
- * A pitch without its versions or its HTML.
- */
-export type PitchSummary = {
-    id: string;
-    /**
-     * The named agent that pitched it, e.g. ui-builder
-     */
-    agent: string;
-    /**
-     * The repository's name, null when it answers to none
-     */
-    repositoryName: string | null;
-    /**
-     * The freeze's route
-     */
-    route: string;
-    /**
-     * The freeze's file key in manifest.json
-     */
-    screenshot: string;
-    kind: PitchKind;
-    viewport: PitchViewport;
-    /**
-     * Null for an app with no colour schemes
-     */
-    colorScheme: PitchColorScheme | null;
-    /**
-     * The @routes bundle version the screenshot came from
-     */
-    manifestVersion: string;
-    title: string;
-    note: string | null;
-    /**
-     * The newest version number
-     */
-    latestVersion: number;
-    /**
-     * When it was archived; null while it is not
-     */
-    archivedAt: string | null;
-    createdAt: Instant;
-    updatedAt: Instant;
-};
-
-/**
- * One version of a pitch with its HTML — agent-authored, unsanitised, for a sandboxed script-free frame only.
- */
-export type PitchVersion = {
-    number: number;
-    html: string;
-    htmlBytes: number;
-    note: string | null;
-    createdAt: Instant;
-};
-
-/**
- * One version of a pitch, without its HTML.
- */
-export type PitchVersionSummary = {
-    /**
-     * From 1
-     */
-    number: number;
-    /**
-     * The HTML's UTF-8 length
-     */
-    htmlBytes: number;
-    /**
-     * What changed
-     */
-    note: string | null;
-    createdAt: Instant;
-};
-
-export type PitchViewport = 'PHONE' | 'TABLET' | 'DESKTOP';
-
-/**
  * A refinement room and a technical process id, already settled: ensure-container's answer, kept for the consumers that still call that door.
  */
 export type ProcessResponse = {
@@ -2539,6 +2388,10 @@ export type WorkQueueSettings = {
      */
     workersPerWorkspace: number;
     /**
+     * Maximum number of parallel active worker workspaces (qits-6150).
+     */
+    maxWorkerWorkspaces: number;
+    /**
      * The harnesses of new workers, used in turn in this order (qits-5618): the next one is the one after that of the worker that was created last.
      */
     harnesses: Array<AgentHarness>;
@@ -2578,6 +2431,10 @@ export type WorkQueueChange = {
      * How many workers may share one workspace, 1 to 10.
      */
     workersPerWorkspace?: number;
+    /**
+     * Maximum number of parallel active worker workspaces, 1 to 50.
+     */
+    maxWorkerWorkspaces?: number;
     /**
      * The harnesses of new workers, in the order of their turns: at least one, none twice. Living workers keep theirs.
      */
@@ -4157,280 +4014,6 @@ export type ListLaunchPinsResponses = {
 
 export type ListLaunchPinsResponse = ListLaunchPinsResponses[keyof ListLaunchPinsResponses];
 
-export type ListPitchesData = {
-    body?: never;
-    path?: never;
-    query: {
-        /**
-         * Only this named agent's pitches, such as ui-builder.
-         */
-        agent?: string;
-        /**
-         * Show the archived pitches too, beside the others.
-         */
-        archived?: boolean;
-        /**
-         * The project: its slug, its name or its id.
-         */
-        project: string;
-        /**
-         * Only the pitches over this repository's screenshots: its id or its name.
-         */
-        repository?: string;
-        /**
-         * Only the pitches over this route, as the freeze names it (for example /work).
-         */
-        route?: string;
-        /**
-         * Only the pitches over this screenshot: its file in the freeze's manifest.
-         */
-        screenshot?: string;
-    };
-    url: '/projects/api/pitches';
-};
-
-export type ListPitchesErrors = {
-    /**
-     * No project named
-     */
-    400: Refusal;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * An agent or the delivery desk outside the project its token names
-     */
-    403: Refusal;
-    /**
-     * No such project, or no such repository in it
-     */
-    404: Refusal;
-    /**
-     * It cannot be done now, or the name names several
-     */
-    409: Refusal;
-};
-
-export type ListPitchesError = ListPitchesErrors[keyof ListPitchesErrors];
-
-export type ListPitchesResponses = {
-    /**
-     * OK
-     */
-    200: PitchList;
-};
-
-export type ListPitchesResponse = ListPitchesResponses[keyof ListPitchesResponses];
-
-export type CreatePitchData = {
-    body: NewPitch;
-    path?: never;
-    query?: never;
-    url: '/projects/api/pitches';
-};
-
-export type CreatePitchErrors = {
-    /**
-     * A field that is missing or not one of its values, or an empty html
-     */
-    400: Refusal;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * A caller that is neither a named agent of the project nor the platform's UI builder, whatever its roles
-     */
-    403: Refusal;
-    /**
-     * No such project, or no such repository in it
-     */
-    404: Refusal;
-    /**
-     * It cannot be done now, or the name names several
-     */
-    409: Refusal;
-    /**
-     * The html is too large
-     */
-    413: Refusal;
-};
-
-export type CreatePitchError = CreatePitchErrors[keyof CreatePitchErrors];
-
-export type CreatePitchResponses = {
-    /**
-     * The pitch with its version 1
-     */
-    201: PitchDetail;
-};
-
-export type CreatePitchResponse = CreatePitchResponses[keyof CreatePitchResponses];
-
-export type GetPitchData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/projects/api/pitches/{id}';
-};
-
-export type GetPitchErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * An agent or the delivery desk outside the project its token names
-     */
-    403: Refusal;
-    /**
-     * It is not there
-     */
-    404: Refusal;
-};
-
-export type GetPitchError = GetPitchErrors[keyof GetPitchErrors];
-
-export type GetPitchResponses = {
-    /**
-     * OK
-     */
-    200: PitchDetail;
-};
-
-export type GetPitchResponse = GetPitchResponses[keyof GetPitchResponses];
-
-export type ArchivePitchData = {
-    body?: never;
-    path: {
-        /**
-         * The pitch: its id, passed to the service as it is.
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/projects/api/pitches/{id}/archive';
-};
-
-export type ArchivePitchErrors = {
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * A caller that is neither the pitch's agent nor holds qits:admin, qits:admin-agent or qits:desk-admin; or an agent or the delivery desk outside the project its token names
-     */
-    403: Refusal;
-    /**
-     * No such pitch
-     */
-    404: Refusal;
-};
-
-export type ArchivePitchError = ArchivePitchErrors[keyof ArchivePitchErrors];
-
-export type ArchivePitchResponses = {
-    /**
-     * OK
-     */
-    200: PitchDetail;
-};
-
-export type ArchivePitchResponse = ArchivePitchResponses[keyof ArchivePitchResponses];
-
-export type AddPitchVersionData = {
-    body: NewPitchVersion;
-    path: {
-        /**
-         * The pitch: its id, passed to the service as it is.
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/projects/api/pitches/{id}/versions';
-};
-
-export type AddPitchVersionErrors = {
-    /**
-     * An empty html
-     */
-    400: Refusal;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * A caller that is not the pitch's agent, whatever its roles
-     */
-    403: Refusal;
-    /**
-     * No such pitch
-     */
-    404: Refusal;
-    /**
-     * The pitch is archived
-     */
-    409: Refusal;
-    /**
-     * The html is too large
-     */
-    413: Refusal;
-};
-
-export type AddPitchVersionError = AddPitchVersionErrors[keyof AddPitchVersionErrors];
-
-export type AddPitchVersionResponses = {
-    /**
-     * The new version, without its HTML
-     */
-    201: PitchVersionSummary;
-};
-
-export type AddPitchVersionResponse = AddPitchVersionResponses[keyof AddPitchVersionResponses];
-
-export type GetPitchVersionData = {
-    body?: never;
-    path: {
-        id: string;
-        number: string;
-    };
-    query?: never;
-    url: '/projects/api/pitches/{id}/versions/{number}';
-};
-
-export type GetPitchVersionErrors = {
-    /**
-     * A malformed request
-     */
-    400: Refusal;
-    /**
-     * Not Authorized
-     */
-    401: unknown;
-    /**
-     * An agent or the delivery desk outside the project its token names
-     */
-    403: Refusal;
-    /**
-     * It is not there
-     */
-    404: Refusal;
-};
-
-export type GetPitchVersionError = GetPitchVersionErrors[keyof GetPitchVersionErrors];
-
-export type GetPitchVersionResponses = {
-    /**
-     * OK
-     */
-    200: PitchVersion;
-};
-
-export type GetPitchVersionResponse = GetPitchVersionResponses[keyof GetPitchVersionResponses];
-
 export type ListProjectsData = {
     body?: never;
     path?: never;
@@ -5492,7 +5075,7 @@ export type ListProjectWorkData = {
          */
         tag?: string;
         /**
-         * true: only the work an agent may take — an epic or a ticket with no assignee, in REPORTED, READY_FOR_DEV, IMPLEMENTING, IMPLEMENTED or VERIFYING, not blocked, tagged neither RESERVED_FOR_HUMAN nor CONDITION, with no unmet need. Excludes assignee and assigneeId.
+         * true: only the work an agent may take — an epic or a ticket with no assignee, in REPORTED, READY_FOR_DEV, IMPLEMENTING, IMPLEMENTED or VERIFYING, not blocked, tagged neither RESERVED_FOR_HUMAN nor CONDITION, with no open need (a need that can no longer be met does not hold it out). Excludes assignee and assigneeId.
          */
         unassigned?: boolean;
     };
@@ -6663,7 +6246,7 @@ export type ListWorkData = {
          */
         tag?: string;
         /**
-         * true: only the work an agent may take — an epic or a ticket with no assignee, in REPORTED, READY_FOR_DEV, IMPLEMENTING, IMPLEMENTED or VERIFYING, not blocked, tagged neither RESERVED_FOR_HUMAN nor CONDITION, with no unmet need. Excludes assignee and assigneeId.
+         * true: only the work an agent may take — an epic or a ticket with no assignee, in REPORTED, READY_FOR_DEV, IMPLEMENTING, IMPLEMENTED or VERIFYING, not blocked, tagged neither RESERVED_FOR_HUMAN nor CONDITION, with no open need (a need that can no longer be met does not hold it out). Excludes assignee and assigneeId.
          */
         unassigned?: boolean;
     };

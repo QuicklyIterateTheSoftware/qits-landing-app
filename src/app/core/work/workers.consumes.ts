@@ -19,6 +19,7 @@ export const GET_WORK_QUEUE = [
   'settings.perWorker',
   'settings.newWorkerAt',
   'settings.workersPerWorkspace',
+  'settings.maxWorkerWorkspaces',
   'settings.changedBy',
   'settings.changedAt',
   'settings.harnesses',
