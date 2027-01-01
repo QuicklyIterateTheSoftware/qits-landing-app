@@ -1222,19 +1222,6 @@ export const INTERACTIONS = {
    */
   'generate-signing-key': 'The confirmed Generate makes the signing key and shows it',
   /**
-   * `system-signing-keys.page.ts`: Export opens a dialog that asks for the fingerprint's first 8 hex
-   * characters and says every export is recorded; Cancel, Escape or the backdrop close it. No
-   * request (qits-4182).
-   */
-  'ask-export-signing-key':
-    'Export on the Signing keys page asks for the fingerprint before it hands the key out',
-  /**
-   * `system-signing-keys.page.ts` via `SIGNING_KEY_EXPORT` (qits-4182): the confirmed Export sends
-   * the stored fingerprint as `confirm`, saves the keystore and its password as two files, and
-   * stays; a refusal (a missing sealing key, a role that may not) is said in the dialog.
-   */
-  'export-signing-key': 'The confirmed Export saves the signing key’s keystore and password',
-  /**
    * `system-egress-secrets.page.ts` via `EGRESS_SECRETS` (qits-5777, qits-6076): the System
    * section's Egress secrets page lists every secret held by `qits-egress` — grant secrets,
    * managed harness OAuth logins, and OAuth client secrets — with status, expiry, open issue,

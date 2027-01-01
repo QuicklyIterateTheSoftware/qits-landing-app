@@ -5519,12 +5519,6 @@
     {
       "provider": "qits-release-service",
       "state": "a generated android signing key",
-      "operationId": "exportSigningKey",
-      "route": "system/signing-keys"
-    },
-    {
-      "provider": "qits-release-service",
-      "state": "a generated android signing key",
       "operationId": "getSigningKey",
       "route": "system/signing-keys"
     },

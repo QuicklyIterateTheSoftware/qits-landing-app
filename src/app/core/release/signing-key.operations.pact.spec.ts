@@ -12,30 +12,24 @@ import { provideHeyApiClient } from '../../api/release/client/client.gen';
 import { assertPactPart } from '../../../testing/pact-part';
 import { isRecorded, releaseGoldenMasters as masters } from '../../../testing/golden-masters';
 import type { InteractionSlug } from '../../interactions';
-import { confirmPrefix, signingKeyFiles, signingKeyRefusal } from './signing-key';
-import { SIGNING_KEY, SIGNING_KEY_EXPORT, SIGNING_KEY_GENERATE } from './signing-key.operations';
+import { signingKeyRefusal } from './signing-key';
+import { SIGNING_KEY, SIGNING_KEY_GENERATE } from './signing-key.operations';
 
 /**
  * The Signing keys page's part of `pacts/qits-landing-app_qits-release-service.json` (qits-4182,
- * `signing-key.operations.ts`; `assertPactPart`).
+ * qits-2406, `signing-key.operations.ts`; `assertPactPart`).
  *
  * The page reads the key (`show-signing-key`) in "a generated android signing key" (its
  * fingerprint, source, created at and by) and in "no signing key" (404, the status only: "No
  * signing key yet"). Generate (`generate-signing-key`) makes one in "no signing key" (201, its
  * fingerprint) and is refused in "a generated android signing key" (409 `signing-key-exists`, its
- * `code` and `message`). Export (`export-signing-key`) hands the key out in "a generated android
- * signing key", sending the read's fingerprint as `confirm` (the keystore, its password and the
- * fingerprint). No recording holds a 503 `sealing-key-missing`: the provider's states run with a
- * sealing key, so that refusal is the plain and browser specs' (a status, with any body).
+ * `code` and `message`). No recording holds a 503 `sealing-key-missing`: the provider's states run
+ * with a sealing key, so that refusal is the plain and browser specs' (a status, with any body).
  */
 const CONSUMER = 'qits-landing-app';
 const PROVIDER = 'qits-release-service';
 const COMMITTED = resolve(process.cwd(), `pacts/${CONSUMER}_${PROVIDER}.json`);
-const OPERATIONS = [
-  SIGNING_KEY.operationId,
-  SIGNING_KEY_GENERATE.operationId,
-  SIGNING_KEY_EXPORT.operationId,
-];
+const OPERATIONS = [SIGNING_KEY.operationId, SIGNING_KEY_GENERATE.operationId];
 
 const KEY = 'a generated android signing key';
 const NO_KEY = 'no signing key';
@@ -47,7 +41,6 @@ const RECORDED = (
     [NO_KEY, SIGNING_KEY],
     [NO_KEY, SIGNING_KEY_GENERATE],
     [KEY, SIGNING_KEY_GENERATE],
-    [KEY, SIGNING_KEY_EXPORT],
   ] as const
 ).every(([state, op]) => isRecorded(state, op.operationId, masters));
 
@@ -84,10 +77,6 @@ function at<T>(url: string, call: () => Promise<T>): Promise<T> {
   return TestBed.runInInjectionContext(call);
 }
 
-/** The fingerprint "a generated android signing key" recorded, which Export sends back. */
-const recordedFingerprint = (): string =>
-  masters.body<{ certificateSha256: string }>(KEY, SIGNING_KEY.operationId).certificateSha256;
-
 describe('qits-landing-app → qits-release-service pact: the signing key', () => {
   afterAll(() => {
     releaseClient.setConfig({ baseUrl: '' });
@@ -106,8 +95,7 @@ describe('qits-landing-app → qits-release-service pact: the signing key', () =
   });
 
   it('declares the provider this spec binds', () => {
-    for (const op of [SIGNING_KEY, SIGNING_KEY_GENERATE, SIGNING_KEY_EXPORT])
-      expect(op.provider).toBe(PROVIDER);
+    for (const op of [SIGNING_KEY, SIGNING_KEY_GENERATE]) expect(op.provider).toBe(PROVIDER);
   });
 
   it.skipIf(!RECORDED)('show-signing-key: the page shows the stored key’s fingerprint', () =>
@@ -153,33 +141,9 @@ describe('qits-landing-app → qits-release-service pact: the signing key', () =
         expect(data).toBeUndefined();
         expect(response?.status).toBe(409);
         const refusal = new QitsApiError(409, error, SIGNING_KEY_GENERATE);
-        expect(signingKeyRefusal('generate', refusal)).toBe(
+        expect(signingKeyRefusal(refusal)).toBe(
           'A signing key is stored already; it is never replaced.',
         );
-      }),
-  );
-
-  it.skipIf(!RECORDED)(
-    'export-signing-key: the stored fingerprint as confirm hands out the keystore and its password',
-    () =>
-      given(SIGNING_KEY_EXPORT, KEY, 'export-signing-key').executeTest(async (server) => {
-        const fingerprint = recordedFingerprint();
-        // The request the provider recorded sends the same fingerprint the read shows.
-        expect(masters.operation(KEY, SIGNING_KEY_EXPORT.operationId).body).toEqual({
-          confirm: fingerprint,
-        });
-        const { data, error } = await at(server.url, () =>
-          SIGNING_KEY_EXPORT.fetch({ body: { confirm: fingerprint } }),
-        );
-        expect(error).toBeUndefined();
-        if (!data) throw new Error('the export answered nothing');
-        expect(data.certificateSha256).toBeTruthy();
-        expect(confirmPrefix(fingerprint)).toHaveLength(8);
-        const files = signingKeyFiles(data);
-        expect(files.map((file) => file.name)).toEqual([
-          'qits-android-signing.p12',
-          'qits-android-signing.password',
-        ]);
       }),
   );
 });

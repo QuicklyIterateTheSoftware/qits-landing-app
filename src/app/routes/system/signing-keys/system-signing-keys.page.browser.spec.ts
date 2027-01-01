@@ -19,7 +19,6 @@ const KEY = 'a generated android signing key';
 const NO_KEY = 'no signing key';
 
 const KEY_URL = '/release/api/signing-keys/android';
-const EXPORT_URL = '/release/api/signing-keys/android/export';
 const PATH = '/system/signing-keys';
 
 /** The event stream the app opens, fed by hand. */
@@ -31,35 +30,29 @@ interface FakeStream {
 }
 
 /**
- * Screenshots of the System section's Signing keys page (qits-4182) inside the shell
+ * Screenshots of the System section's Signing keys page (qits-4182, qits-2406) inside the shell
  * (`openRoute`), with no project open, its one read (`getSigningKey`) answered with qits-release's
  * recordings: "a generated android signing key" (`key`: its fingerprint `02:FE:EF:64:…`, Generated,
- * by `a-person`) and "no signing key" (a 404, a status only: `none`). A read still open (`loading`)
- * and a 503 (`unavailable`) are statuses only, as is a 403.
+ * by `a-person`, with the backup notice) and "no signing key" (a 404, a status only: `none`). A
+ * read still open (`loading`) and a 503 (`unavailable`) are statuses only, as is a 403.
  *
- * Both states and both writes are shown: Generate's dialog (`generate-asked`), taken back
+ * Both states and Generate are shown: Generate's dialog (`generate-asked`), taken back
  * (`generate-withdrawn`), confirmed with the recorded 201 of "no signing key" and the key read again
  * from "a generated android signing key" (`generated`), and refused with a 503
  * `sealing-key-missing` (`sealing-key-missing`; no recording holds one, so the answer is a status
- * with the door's documented body, which an error answer may carry). Export's dialog
- * (`export-asked`), its confirmation typed (`export-confirmed`), closed (`export-closed`), the
- * recorded export saving both files (`exported`, the anchors' clicks caught so nothing is
- * downloaded), and a refused export said in the dialog (`export-refused`).
+ * with the door's documented body, which an error answer may carry).
  *
  * Its outcomes (epic qits-2000) are each reached: `ask-generate-signing-key` asked and withdrawn,
- * `generate-signing-key` generated and refused, `ask-export-signing-key` opened and closed,
- * `export-signing-key` saved and refused. The shell's are shot once (`shootShellMenus`). The live
- * stream (`EVENT_SOURCE`) is fed a `SigningKeyCreated` by hand, after which the page reads the key
- * again.
+ * `generate-signing-key` generated and refused. The shell's are shot once (`shootShellMenus`). The
+ * live stream (`EVENT_SOURCE`) is fed a `SigningKeyCreated` by hand, after which the page reads the
+ * key again.
  */
 describe('SystemSigningKeysPage (screenshots)', () => {
   let http: HttpTestingController;
   let streams: FakeStream[];
-  let saved: string[];
 
   beforeEach(() => {
     streams = [];
-    saved = [];
     TestBed.configureTestingModule({
       providers: [
         provideAppRoute(),
@@ -79,12 +72,6 @@ describe('SystemSigningKeysPage (screenshots)', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
-    // A saved file is an anchor's click on an object URL; caught here, so nothing is downloaded.
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
-      this: HTMLAnchorElement,
-    ) {
-      saved.push(this.download);
-    });
   });
 
   afterEach(async () => {
@@ -130,15 +117,6 @@ describe('SystemSigningKeysPage (screenshots)', () => {
     return page.elementLocator(element);
   };
 
-  /** Opens Export's dialog and types `typed` into its confirmation. */
-  async function askExport(opened: OpenedRoute, typed: string) {
-    const view = page.elementLocator(opened.page);
-    await view.getByRole('button', { name: 'Export…' }).click();
-    await opened.settled();
-    await userEvent.fill(dialog(opened).getByRole('textbox'), typed);
-    await opened.settled();
-  }
-
   it.each(['key', 'shell menus'])(
     'show-signing-key: shows the stored key, its fingerprint, source, created at and by (%s)',
     async (picture) => {
@@ -158,9 +136,13 @@ describe('SystemSigningKeysPage (screenshots)', () => {
         formatInstant(key.createdAt),
         'a-person',
       ]);
-      await expect.element(view).toMatchTextContent('Every export is recorded');
-      // With a key: Export, never Generate.
-      await expect.element(view.getByRole('button', { name: 'Export…' })).toBeVisible();
+      await expect
+        .element(view)
+        .toMatchTextContent(
+          'The platform no longer exports this key; the owner’s saved copy is now the only backup.',
+        );
+      // With a key: neither Export nor Generate.
+      expect(view.getByRole('button', { name: 'Export…' }).elements()).toHaveLength(0);
       expect(view.getByRole('button', { name: 'Generate…' }).elements()).toHaveLength(0);
       // The root sidebar's System stays current below the section, Signing keys below it the page.
       const navigation = frame(opened).getByRole('navigation', { name: 'qits' });
@@ -288,7 +270,9 @@ describe('SystemSigningKeysPage (screenshots)', () => {
       RELEASE,
     );
     await expect.element(view).toMatchTextContent(created.certificateSha256);
+    await expect.element(view).toMatchTextContent('only backup');
     expect(view.getByRole('button', { name: 'Generate…' }).elements()).toHaveLength(0);
+    expect(view.getByRole('button', { name: 'Export…' }).elements()).toHaveLength(0);
     await expect.element(frame(opened)).toMatchScreenshot('generated', { kind: 'DATA' });
   });
 
@@ -313,93 +297,6 @@ describe('SystemSigningKeysPage (screenshots)', () => {
     await expect.element(frame(opened)).toMatchScreenshot('sealing-key-missing', { kind: 'ERROR' });
   });
 
-  it.each(['export-asked', 'export-confirmed', 'export-closed'])(
-    'ask-export-signing-key opened, closed: Export asks for the fingerprint’s first 8 characters (%s)',
-    async (picture) => {
-      const { opened, view } = await render(KEY);
-      await view.getByRole('button', { name: 'Export…' }).click();
-      await opened.settled();
-      await expect
-        .element(dialog(opened).getByRole('heading', { name: 'Export the Android signing key' }))
-        .toBeVisible();
-      await expect
-        .element(dialog(opened))
-        .toMatchTextContent(
-          'Every export is recorded: qits-release publishes a SigningKeyExported',
-        );
-      await expect
-        .element(dialog(opened).getByRole('button', { name: 'Export', exact: true }))
-        .toBeDisabled();
-      if (picture === 'export-asked') {
-        await expect.element(frame(opened)).toMatchScreenshot('export-asked', { kind: 'DATA' });
-      }
-      // A wrong prefix keeps Export disabled; the right one, in any case and with colons, enables it.
-      await userEvent.fill(dialog(opened).getByRole('textbox'), '02FEEF65');
-      await opened.settled();
-      await expect
-        .element(dialog(opened).getByRole('button', { name: 'Export', exact: true }))
-        .toBeDisabled();
-      await userEvent.fill(dialog(opened).getByRole('textbox'), '02:fe:ef:64');
-      await opened.settled();
-      await expect
-        .element(dialog(opened).getByRole('button', { name: 'Export', exact: true }))
-        .toBeEnabled();
-      if (picture === 'export-confirmed') {
-        await expect.element(frame(opened)).toMatchScreenshot('export-confirmed', { kind: 'DATA' });
-      }
-      await dialog(opened).getByRole('button', { name: 'Cancel' }).click();
-      await opened.settled();
-      expect(reached()).toEqual(['ask-export-signing-key:opened', 'ask-export-signing-key:closed']);
-      expect(opened.page.querySelector('dialog')).toBeNull();
-      http.expectNone((request) => request.method === 'POST');
-      if (picture === 'export-closed') {
-        await expect.element(frame(opened)).toMatchScreenshot('export-closed', { kind: 'DATA' });
-      }
-    },
-  );
-
-  it('export-signing-key saved: the confirmed Export saves the keystore and its password', async () => {
-    const { opened, view } = await render(KEY);
-    await askExport(opened, '02FEEF64');
-    await dialog(opened).getByRole('button', { name: 'Export', exact: true }).click();
-    await opened.settled();
-    const sent = http.expectOne(
-      (request) => request.method === 'POST' && request.url === EXPORT_URL,
-    );
-    const key = await goldenMaster<{ certificateSha256: string }>(KEY, 'getSigningKey', RELEASE);
-    // The whole stored fingerprint is the confirmation, never what was typed.
-    expect(sent.request.body).toEqual({ confirm: key.certificateSha256 });
-    sent.flush(await goldenMaster(KEY, 'exportSigningKey', RELEASE));
-    await opened.settled();
-    expect(reached()).toEqual(['ask-export-signing-key:opened', 'export-signing-key:saved']);
-    expect(saved).toEqual(['qits-android-signing.p12', 'qits-android-signing.password']);
-    expect(opened.page.querySelector('dialog')).toBeNull();
-    await expect
-      .element(view.getByRole('status'))
-      .toMatchTextContent('Saved qits-android-signing.p12 and qits-android-signing.password.');
-    await expect.element(frame(opened)).toMatchScreenshot('exported', { kind: 'DATA' });
-  });
-
-  it('export-signing-key refused: a refusal is said in the dialog, and nothing is saved', async () => {
-    const { opened } = await render(KEY);
-    await askExport(opened, '02FEEF64');
-    await dialog(opened).getByRole('button', { name: 'Export', exact: true }).click();
-    await opened.settled();
-    http
-      .expectOne((request) => request.method === 'POST' && request.url === EXPORT_URL)
-      .flush(
-        { code: 'sealing-key-missing', message: 'QITS_RELEASE_SEALING_KEY is not set' },
-        { status: 503, statusText: 'Service Unavailable' },
-      );
-    await opened.settled();
-    expect(reached()).toEqual(['ask-export-signing-key:opened', 'export-signing-key:refused']);
-    expect(saved).toEqual([]);
-    await expect
-      .element(dialog(opened).getByRole('alert'))
-      .toMatchTextContent('qits-release has no sealing key');
-    await expect.element(frame(opened)).toMatchScreenshot('export-refused', { kind: 'ERROR' });
-  });
-
   it('reads the key again on Refresh and after a SigningKeyCreated', async () => {
     const pass = movableClock();
     const { opened, view } = await render(NO_KEY);
@@ -418,6 +315,10 @@ describe('SystemSigningKeysPage (screenshots)', () => {
     await pass(REFRESH_DEBOUNCE_MS + 100);
     await opened.idle();
     await answer(opened, KEY);
-    await expect.element(view.getByRole('button', { name: 'Export…' })).toBeVisible();
+    const key = await goldenMaster<{ certificateSha256: string }>(KEY, 'getSigningKey', RELEASE);
+    await expect.element(view).toMatchTextContent(key.certificateSha256);
+    await expect.element(view).toMatchTextContent('only backup');
+    expect(view.getByRole('button', { name: 'Generate…' }).elements()).toHaveLength(0);
+    expect(view.getByRole('button', { name: 'Export…' }).elements()).toHaveLength(0);
   });
 });

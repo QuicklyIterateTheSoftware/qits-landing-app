@@ -1,9 +1,5 @@
 import type { Consumed } from '@qits/angular';
-import type {
-  CreateSigningKeyResponses,
-  ExportSigningKeyResponses,
-  GetSigningKeyResponses,
-} from '../../api/release';
+import type { CreateSigningKeyResponses, GetSigningKeyResponses } from '../../api/release';
 
 /**
  * What the System section's Signing keys page (`/system/signing-keys`, qits-4182) reads of
@@ -33,21 +29,8 @@ export const CREATE_SIGNING_KEY = ['certificateSha256'] as const;
 export type CreatedSigningKey = Consumed<CreateSigningKeyResponses[201], typeof CREATE_SIGNING_KEY>;
 
 /**
- * `EXPORT_SIGNING_KEY` (`exportSigningKey`): the PKCS#12 keystore (base64) and its password, the
- * two files the page saves, and the fingerprint they hold. Not `alias`: always `qits-release`, and
- * the files do not name it.
- */
-export const EXPORT_SIGNING_KEY = ['keystore', 'password', 'certificateSha256'] as const;
-
-/** An exported key, cut to what the page saves. */
-export type ExportedSigningKey = Consumed<
-  ExportSigningKeyResponses[200],
-  typeof EXPORT_SIGNING_KEY
->;
-
-/**
  * Every refusal of a signing key write (`SigningKeyProblem`): its `code` (`sealing-key-missing`,
- * `signing-key-exists`, `confirm-mismatch`, `no-signing-key`), which the page turns into its own
- * words, and the service's `message`, said beside them. Each write declares it as `errorConsumes`.
+ * `signing-key-exists`), which the page turns into its own words, and the service's `message`, said
+ * beside them. The write declares it as `errorConsumes`.
  */
 export const SIGNING_KEY_REFUSAL = ['code', 'message'] as const;

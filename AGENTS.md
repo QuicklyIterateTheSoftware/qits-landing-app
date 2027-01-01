@@ -1146,33 +1146,27 @@ store's versions). A provider state recording the versions of a stored artifact
 
 The System section (qits-2344) is `system/signing-keys`, `system/egress/secrets` and `system/backups`, which
 no project joins; `system` redirects to Signing keys (`qits-5346` retired `system/targets`, `api/system`, `core/system`, `patterns/system/{declare-target,target-card,target-maintenance,target-preparer}`, and the `qits-system-goservice` pact in `2027.101.92906` with the retirement of `qits-system`; qits-5352 removed the generic swarm and terminal pages in favour of the Nodes pages).
-`system/signing-keys` (`SystemSigningKeysPage`, qits-4182) is the platform's Android signing key,
-which qits-release keeps sealed and signs every release APK with (qits-4180). One read, `SIGNING_KEY`
-(`getSigningKey`, `core/release/signing-key.operations.ts`, its consumes in
+`system/signing-keys` (`SystemSigningKeysPage`, qits-4182, qits-2406) is the platform's Android
+signing key, which qits-release keeps sealed and signs every release APK with (qits-4180). One read,
+`SIGNING_KEY` (`getSigningKey`, `core/release/signing-key.operations.ts`, its consumes in
 `signing-key.consumes.ts`: `certificateSha256`, `source`, `createdAt`, `createdBy`, never the key):
-the fingerprint, Generated / Imported, created at (`formatInstant`) and by. A 404 is "No signing key
-yet."; a 403 names the read roles; anything else could not be read, with Retry. **Generate…** is
-offered only while the read said 404: a native `<dialog>` (`showModal()`, else its `open` attribute)
-says the key is made once and never replaced (`ask-generate-signing-key` asked / withdrawn: Cancel,
-Escape, the backdrop), and its Generate sends `SIGNING_KEY_GENERATE` (`createSigningKey`,
-`online-only`, `generate-signing-key` generated / refused), after which the key is read again
-(`affects`). **Export…** (with a key) opens a dialog asking for the fingerprint's first 8 hex
-characters (any case, colons or not, `confirmsFingerprint` in `core/release/signing-key.ts`) and
-saying every export is recorded (`ask-export-signing-key` opened / closed); its Export sends the
-whole stored fingerprint as `confirm` (`SIGNING_KEY_EXPORT`, `exportSigningKey`) and saves
-`qits-android-signing.p12` (the keystore's bytes, `application/x-pkcs12`) and
-`qits-android-signing.password` (the password and a newline, as the CLI writes it) as Blobs through
-`saveFile` (`export-signing-key` saved / refused; a refusal stays in the dialog). A refusal is said
-in the page's words (`signingKeyRefusal`): 503 `sealing-key-missing` (no `QITS_RELEASE_SEALING_KEY`),
-409 `signing-key-exists` (the key read again), 400 `confirm-mismatch`, 403 (admins only: a
-person's admin sign-in or an admin agent; qits-release refuses the desk and ordinary agents). Staleness: `refreshOn`
-`SigningKeyCreated` (a key generated or imported by the CLI or the bootstrap) → the key; Refresh. The
-pact (`signing-key.operations.pact.spec.ts`, its part of the qits-release-service file) reads the key
-in "a generated android signing key" and "no signing key" (404, status only), generates in "no
-signing key" (201) and is refused in "a generated android signing key" (409, `code` and `message`),
-and exports in "a generated android signing key" (`@qits/release-golden-masters` 2026.1218.200555
-on). No recording holds a 503: the plain and browser specs answer it with a status and the door's
-documented body. The browser spec shoots both states (`key`, `none`) and every outcome.
+the fingerprint, Generated / Imported, created at (`formatInstant`) and by, beside a notice that the
+platform no longer exports the key and the owner's saved copy is now the only backup (qits-2406
+removed Export). A 404 is "No signing key yet."; a 403 names the read roles; anything else could not
+be read, with Retry. **Generate…** is offered only while the read said 404: a native `<dialog>`
+(`showModal()`, else its `open` attribute) says the key is made once and never replaced
+(`ask-generate-signing-key` asked / withdrawn: Cancel, Escape, the backdrop), and its Generate sends
+`SIGNING_KEY_GENERATE` (`createSigningKey`, `online-only`, `generate-signing-key` generated /
+refused), after which the key is read again (`affects`). A refusal is said in the page's words
+(`signingKeyRefusal`): 503 `sealing-key-missing` (no `QITS_RELEASE_SEALING_KEY`), 409
+`signing-key-exists` (the key read again), 403 (admins only: a person's admin sign-in or an admin
+agent; qits-release refuses the desk and ordinary agents). Staleness: `refreshOn` `SigningKeyCreated`
+(a key generated or imported by the CLI or the bootstrap) → the key; Refresh. The pact
+(`signing-key.operations.pact.spec.ts`, its part of the qits-release-service file) reads the key in
+"a generated android signing key" and "no signing key" (404, status only), generates in "no signing
+key" (201) and is refused in "a generated android signing key" (409, `code` and `message`). No
+recording holds a 503: the plain and browser specs answer it with a status and the door's documented
+body. The browser spec shoots both states (`key`, `none`) and every outcome.
 The Mirror section (qits-2357) is qits-mirror's pull-through caches, which no project joins:
 `mirror/upstreams` (`MirrorUpstreamsPage`, replacing qits-mirror-frontend's `upstreams`), at
 `https://qits.<domain>/mirror/upstreams`; `mirror` redirects to the Caches page (qits-2479, below), and one cache root's page is
