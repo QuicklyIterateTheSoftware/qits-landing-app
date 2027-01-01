@@ -45,7 +45,7 @@ describe('surfaceName', () => {
       'epic.autonomous',
       'ticket.dispatch',
       'project.delivery',
-      'project.ui-builder',
+      'project.refiner',
       'project.agent',
     ];
     for (const key of shipped) {
@@ -54,7 +54,7 @@ describe('surfaceName', () => {
       expect(named.where).not.toContain('This build has no sentence for this surface yet');
     }
     expect(surfaceName('project.delivery').title).toBe('Delivery desk');
-    expect(surfaceName('project.ui-builder').title).toBe('UI builder agent');
+    expect(surfaceName('project.refiner').title).toBe('Refiner');
     expect(surfaceName('project.agent').title).toBe('Worker agent');
     expect(surfaceName('new.surface').title).toBe('new.surface');
   });

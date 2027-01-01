@@ -53,10 +53,9 @@ export const SURFACE_NAMES: Readonly<Record<string, SurfaceName>> = {
     where:
       'At a project’s Delivery desk, coordinating work across epics, tickets, release requests and workers.',
   },
-  'project.ui-builder': {
-    title: 'UI builder agent',
-    where:
-      'The long-running agent behind the UI builder, working on page designs and frontend refinements.',
+  'project.refiner': {
+    title: 'Refiner',
+    where: 'The long-running Refiner agent that refines work items and frontend designs.',
   },
   'project.agent': {
     title: 'Worker agent',

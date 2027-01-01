@@ -61,7 +61,7 @@ describe('AgentConfigurationPage (screenshots)', () => {
       const list = view.getByRole('list', { name: 'Session surfaces' });
       await expect.element(list.getByRole('link', { name: 'Front desk agent' })).toBeVisible();
       await expect.element(list.getByRole('link', { name: 'Delivery desk' })).toBeVisible();
-      await expect.element(list.getByRole('link', { name: 'UI builder agent' })).toBeVisible();
+      await expect.element(list.getByRole('link', { name: 'Refiner' })).toBeVisible();
       await expect.element(list.getByRole('link', { name: 'Worker agent' })).toBeVisible();
       await expect
         .element(view)

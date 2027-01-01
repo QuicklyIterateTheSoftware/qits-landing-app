@@ -86,11 +86,11 @@ describe('AgentConfigurationPage', () => {
     );
     expect(links()).toContain('/agent-configuration/surfaces/project.work');
     expect(links()).toContain('/agent-configuration/surfaces/project.delivery');
-    expect(links()).toContain('/agent-configuration/surfaces/project.ui-builder');
+    expect(links()).toContain('/agent-configuration/surfaces/project.refiner');
     expect(links()).toContain('/agent-configuration/surfaces/project.agent');
     expect(links()).toHaveLength(10);
     expect(text).toContain('Delivery desk');
-    expect(text).toContain('UI builder agent');
+    expect(text).toContain('Refiner');
     expect(text).toContain('Worker agent');
     expect(text).not.toContain('This build has no sentence for this surface yet');
     expect(text).not.toContain('Edited');
