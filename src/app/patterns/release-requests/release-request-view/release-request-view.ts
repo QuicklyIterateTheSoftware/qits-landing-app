@@ -104,6 +104,7 @@ import { ReleaseContracts } from '$patterns/release-requests/release-contracts/r
 import { ReleaseEntities } from '$patterns/release-requests/release-entities/release-entities';
 import { ReleaseUsage } from '$patterns/release-requests/release-usage/release-usage';
 import { ReleaseCoverage } from '$patterns/release-requests/release-coverage/release-coverage';
+import { ReleaseSizes } from '$patterns/release-requests/release-sizes/release-sizes';
 import { ReleaseParity } from '$patterns/release-requests/release-parity/release-parity';
 import { ReleaseTests } from '$patterns/release-requests/release-tests/release-tests';
 import { ReleaseThreadsView } from '$patterns/release-requests/release-threads/release-threads';
@@ -320,6 +321,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
     ReleaseContracts,
     ReleaseEntities,
     ReleaseCoverage,
+    ReleaseSizes,
     ReleaseUsage,
     ReleaseParity,
     ReleaseTests,
@@ -707,6 +709,12 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
                   [repo]="repo()"
                 />
                 <app-release-coverage
+                  class="mt-4"
+                  [request]="request"
+                  [slug]="slug()"
+                  [repo]="repo()"
+                />
+                <app-release-sizes
                   class="mt-4"
                   [request]="request"
                   [slug]="slug()"

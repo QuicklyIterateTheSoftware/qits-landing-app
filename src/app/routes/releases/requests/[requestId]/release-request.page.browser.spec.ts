@@ -1737,15 +1737,16 @@ describe('ReleaseRequestPage (screenshots)', () => {
   });
 
   /**
-   * The Reports tab (qits-5227): the coverage as `coverage` records it, the changed lines and the
-   * contracts the answers given, and what `database` changes. Each arrives by itself; the fold has
-   * no parity report.
+   * The Reports tab (qits-5227, qits-6145): the coverage as `coverage` records it, the build size
+   * report as `sizes` records it, the changed lines and the contracts the answers given, and what
+   * `database` changes. Each arrives by itself; the fold has no parity report.
    */
   async function reportsTab(
     coverage: string,
     changed: object,
     contracts: object,
     database: DatabaseCase = 'undescribed',
+    sizes: string = coverage,
   ) {
     const { opened, view } = await shown('folded', 'reports', 1140, NO_THREADS, {
       releaseRequests: 'released base',
@@ -1759,6 +1760,9 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .expectOne(at('/test-report'))
       .flush(await goldenMaster(coverage, 'getReleaseRequestTestReport', 'qits-release'));
     http.expectOne(at('/test-report/changed-coverage')).flush(changed);
+    http
+      .expectOne(at('/size-report'))
+      .flush(await goldenMaster(sizes, 'getReleaseRequestSizeReport', 'qits-release'));
     http.expectOne(at('/usage')).flush(await usageAnswer());
     http
       .expectOne(at('/reports'))
@@ -1883,7 +1887,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
       'migrations',
     );
     await expect.element(view.getByText(/the description is behind them/)).toBeVisible();
-    await expect.element(view.getByText('OUTDATED', { exact: true })).toBeVisible();
+    await expect.element(view.getByText('OUTDATED', { exact: true }).first()).toBeVisible();
     await expect.element(view.getByText('it is not valid JSON')).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
@@ -1902,6 +1906,54 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('reports-none', { kind: 'DATA' });
+  });
+
+  it('explores build sizes on the Reports tab: gzip toggle, treemap drill-down, and filtering', async () => {
+    const { opened, view } = await reportsTab(
+      REPORTED,
+      await changedCoverage(REPORTED),
+      await contractChanges(NO_CONTRACTS),
+    );
+    const sizes = view.getByRole('region', { name: 'Build sizes' });
+    await expect.element(sizes).toMatchTextContent('angular-esbuild');
+    await expect.element(sizes).toMatchTextContent('402 KiB');
+    await expect.element(sizes).toMatchTextContent('2026.1209.104500');
+
+    // Toggle Gzip metric
+    const metricGroup = sizes.getByRole('group', { name: 'Size metric' });
+    const gzip = metricGroup.getByRole('button', { name: 'Gzip', exact: true });
+    await gzip.click();
+    await expect.element(gzip).toHaveAttribute('aria-pressed', 'true');
+    await expect.element(sizes).toMatchTextContent('116 KiB');
+    await metricGroup.getByRole('button', { name: 'Raw', exact: true }).click();
+
+    // Drill down in treemap: outputs -> main.js module groups -> @angular/core files -> back
+    await sizes.getByRole('button', { name: /^main\.js,/ }).click();
+    await expect.element(sizes.getByRole('button', { name: /^@angular\/core,/ })).toBeVisible();
+    await sizes.getByRole('button', { name: /^@angular\/core,/ }).click();
+    await expect.element(sizes.getByRole('button', { name: /^core\.mjs,/ })).toBeVisible();
+    await sizes.getByRole('button', { name: 'All outputs', exact: true }).click();
+
+    // Filter by category and search by contributing module
+    const table = sizes.getByRole('table');
+    await sizes.getByRole('button', { name: 'Lazy (1)', exact: true }).click();
+    await expect
+      .element(sizes.getByRole('button', { name: 'Lazy (1)', exact: true }))
+      .toHaveAttribute('aria-pressed', 'true');
+    await expect.element(table.getByRole('button', { name: /chunk-settings\.js/ })).toBeVisible();
+    await sizes.getByRole('button', { name: 'All (5)', exact: true }).click();
+    await sizes.getByRole('searchbox', { name: 'Filter outputs and modules' }).fill('rxjs');
+    await expect.element(table.getByRole('button', { name: /chunk-settings\.js/ })).toBeVisible();
+    await sizes.getByRole('searchbox', { name: 'Filter outputs and modules' }).fill('');
+
+    // Re-open main.js drill-down (which also expands its table row) for the interactive screenshot
+    await sizes.getByRole('button', { name: /^main\.js,/ }).click();
+    await expect.element(sizes.getByRole('button', { name: /^@angular\/core,/ })).toBeVisible();
+    await page.viewport(1140, 3800);
+    await commands.parkPointer();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('reports-sizes', { kind: 'DATA' });
   });
 
   it('opens uncovered lines on the Changes tab', async () => {

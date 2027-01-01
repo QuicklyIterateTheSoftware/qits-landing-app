@@ -63,6 +63,7 @@ export type StepReport = {
     coverage?: StepReportCoverage;
     contracts?: StepReportContracts;
     goldenMasterCoverage?: StepReportUncovered;
+    sizes?: StepReportSizes;
     /**
      * The report files skipped because they did not parse.
      */
@@ -145,6 +146,87 @@ export type StepReportUncovered = {
      * The names of the first of them.
      */
     first: Array<string>;
+};
+
+export type StepReportSizes = {
+    /**
+     * Identifies the producer/parser that extracted the build sizes (e.g. angular-esbuild).
+     */
+    producer: string;
+    totals: BuildSizeTotalsDto;
+    /**
+     * Per-category size totals, sorted deterministically.
+     */
+    categories: Array<BuildSizeCategoryDto>;
+    /**
+     * Individual emitted outputs with raw/compressed sizes and contributing inputs.
+     */
+    entries: Array<BuildSizeEntryDto>;
+};
+
+export type BuildSizeTotalsDto = {
+    /**
+     * Total uncompressed size in bytes.
+     */
+    rawBytes: number;
+    /**
+     * Total gzip-compressed size in bytes when available; null otherwise.
+     */
+    compressedBytes: number | null;
+};
+
+export type BuildSizeCategoryDto = {
+    /**
+     * Generic open category identifier (e.g. initial, lazy, asset, server, binary, other).
+     */
+    category: string;
+    rawBytes: number;
+    compressedBytes: number | null;
+    /**
+     * Number of entries in this category.
+     */
+    count: number;
+};
+
+export type BuildSizeEntryDto = {
+    /**
+     * Stable logical name with content hashes stripped for cross-release matching.
+     */
+    name: string;
+    /**
+     * Emitted relative output path.
+     */
+    file: string;
+    /**
+     * Category matching one of categories.
+     */
+    category: string;
+    rawBytes: number;
+    compressedBytes: number | null;
+    /**
+     * Source entry point when known; empty string otherwise.
+     */
+    entryPoint: string;
+    /**
+     * Contributing modules or source files.
+     */
+    inputs: Array<BuildSizeInputDto>;
+    /**
+     * Count of tail inputs rolled into a remainder or omitted due to payload caps; 0 when complete.
+     */
+    truncatedInputs: number;
+};
+
+export type BuildSizeInputDto = {
+    /**
+     * Contributing module path normalized relative to the repository root.
+     */
+    path: string;
+    /**
+     * Package name (@scope/pkg or pkg) or leading app folder.
+     */
+    group: string;
+    bytes: number;
 };
 
 export type StartReleaseThreadAnchor = {
@@ -1602,6 +1684,60 @@ export type ChangedCoverageLeftOutDto = {
  * TOO_MANY_FILES: past the number of files one read compares. TIME: the time of one read ran out. PATCH_TOO_LARGE: its patch is over the githost's limit of 1 MiB. SUBMODULE: it is in a submodule the request moves. CHANGES_CUT: the githost did not list every changed file, and this one was not among them.
  */
 export type ChangedCoverageLeftOutReason = 'TOO_MANY_FILES' | 'TIME' | 'PATCH_TOO_LARGE' | 'SUBMODULE' | 'CHANGES_CUT';
+
+export type ReleaseRequestSizeReportDto = {
+    report: TestReportDto | null;
+    state: SizeReportState;
+    /**
+     * The producer that generated the build sizes; null when no sizes were captured.
+     */
+    producer: string | null;
+    totals: BuildSizeTotalsDto | null;
+    categories: Array<BuildSizeCategoryDto>;
+    /**
+     * Emitted build outputs with raw/compressed sizes and contributing inputs.
+     */
+    entries: Array<BuildSizeEntryDto>;
+    released: BuildSizeBaselineDto | null;
+};
+
+/**
+ * NO_REPORT: the request has no build report yet. PRUNED: the report's full entry/input breakdown was pruned; durable totals and categories stay when recorded. NO_SIZES: the build report contains no size data. AVAILABLE: full build size entries and contributing inputs are present.
+ */
+export type SizeReportState = 'NO_REPORT' | 'PRUNED' | 'NO_SIZES' | 'AVAILABLE';
+
+export type BuildSizeBaselineDto = {
+    /**
+     * The qualified id of the released request.
+     */
+    request: string;
+    /**
+     * The released version.
+     */
+    version: string;
+    sha: string;
+    /**
+     * When the version was tagged.
+     */
+    at: string;
+    /**
+     * The producer that recorded the baseline sizes.
+     */
+    producer: string;
+    totals: BuildSizeTotalsDto;
+    categories: Array<BuildSizeCategoryDto>;
+    entries: Array<BuildSizeBaselineEntryDto>;
+};
+
+export type BuildSizeBaselineEntryDto = {
+    /**
+     * Stable logical name with content hashes stripped for cross-release matching.
+     */
+    name: string;
+    category: string;
+    rawBytes: number;
+    compressedBytes: number | null;
+};
 
 export type ReleaseRequestContractChangesDto = {
     state: ContractChangesState;
@@ -4558,6 +4694,65 @@ export type GetReleaseRequestChangedCoverageResponses = {
 };
 
 export type GetReleaseRequestChangedCoverageResponse = GetReleaseRequestChangedCoverageResponses[keyof GetReleaseRequestChangedCoverageResponses];
+
+export type GetReleaseRequestSizeReportData = {
+    body?: never;
+    path: {
+        /**
+         * The repository: its name or id, or - for the repository of the request.
+         */
+        repoId: string;
+        /**
+         * The release request: its qualified id (qits-ci-service-rr-12) in any case, its id or the start of it, or open for the repository's only open request.
+         */
+        requestId: string;
+    };
+    query?: {
+        /**
+         * The project whose repositories and requests the names are of: its slug, name or id. Left out, a name of two projects is refused.
+         */
+        project?: string;
+    };
+    url: '/release/api/repositories/{repoId}/release-requests/{requestId}/size-report';
+};
+
+export type GetReleaseRequestSizeReportErrors = {
+    /**
+     * A malformed request
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Not Allowed
+     */
+    403: unknown;
+    /**
+     * NO_SUCH_RELEASE_REQUEST: no such request in the repository
+     */
+    404: ApiError;
+    /**
+     * The name names several
+     */
+    409: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
+};
+
+export type GetReleaseRequestSizeReportError = GetReleaseRequestSizeReportErrors[keyof GetReleaseRequestSizeReportErrors];
+
+export type GetReleaseRequestSizeReportResponses = {
+    /**
+     * OK
+     */
+    200: ReleaseRequestSizeReportDto;
+};
+
+export type GetReleaseRequestSizeReportResponse = GetReleaseRequestSizeReportResponses[keyof GetReleaseRequestSizeReportResponses];
 
 export type ListReleaseRequestAutomationsData = {
     body?: never;
