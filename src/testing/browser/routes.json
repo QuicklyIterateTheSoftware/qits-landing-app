@@ -5257,6 +5257,12 @@
     {
       "provider": "qits-release-service",
       "state": "a release request whose newer test report is outdated",
+      "operationId": "getReleaseRequestSizeReport",
+      "route": "releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request whose newer test report is outdated",
       "operationId": "getReleaseRequestTestReport",
       "route": "releases/requests/:requestId"
     },
@@ -5317,6 +5323,12 @@
     {
       "provider": "qits-release-service",
       "state": "a release request with a test report",
+      "operationId": "getReleaseRequestSizeReport",
+      "route": "releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request with a test report",
       "operationId": "getReleaseRequestTest",
       "route": "releases/requests/:requestId"
     },
@@ -5336,6 +5348,12 @@
       "provider": "qits-release-service",
       "state": "a release request without a test report",
       "operationId": "getReleaseRequestChangedCoverage",
+      "route": "releases/requests/:requestId"
+    },
+    {
+      "provider": "qits-release-service",
+      "state": "a release request without a test report",
+      "operationId": "getReleaseRequestSizeReport",
       "route": "releases/requests/:requestId"
     },
     {

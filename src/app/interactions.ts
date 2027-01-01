@@ -649,6 +649,13 @@ export const INTERACTIONS = {
   'show-release-request-usage':
     'The Reports tab of a release request shows what it used of its node',
   /**
+   * `release-sizes.ts` via `SIZE_REPORT` (qits-6145): the Reports tab of a release request shows
+   * its build output sizes, interactive treemap, module breakdown and delta against the newest
+   * released version.
+   */
+  'show-release-request-sizes':
+    'The Reports tab of a release request shows its build output sizes and breakdown',
+  /**
    * `release-parity.ts` via `RELEASE_REQUEST_REPORTS` (qits-3721): the Reports tab of a release
    * request shows its fold's CLI/landing parity report, the delta against main (added, closed) and
    * the commit and ticket that introduced each entry.
