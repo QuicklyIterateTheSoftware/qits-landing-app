@@ -122,7 +122,79 @@ describe('ReleaseAutomations', () => {
     expect(failed.querySelector('p')?.textContent?.trim()).toBe(
       'step record the tapes · node-base:1 · exit 1',
     );
-    expect(failed.querySelector('pre')?.textContent).toBe('tape help.tape differs');
+    const pre = failed.querySelector('pre')!;
+    expect(pre.textContent).toBe('tape help.tape differs');
+    expect(pre.className).toContain('bg-surface-muted');
+    expect(pre.className).toContain('text-fg');
+    expect(pre.className).toContain('font-mono');
+    expect(pre.className).not.toContain('bg-surface-inverse');
+  });
+
+  it('renders ANSI SGR colours as styled spans without literal escape codes', () => {
+    const ESC = '\u001b';
+    const ansiAnswer: ReleaseAutomationsAnswer = {
+      foldSha: rejected.mergedSha,
+      automations: [
+        {
+          ...recordedAutomations().automations[0],
+          failure: {
+            step: 'golden recordings',
+            image: 'registry.example/qits/node-base:1',
+            exitCode: 1,
+            excerpt:
+              `${ESC}[36mRUN${ESC}[39m ${ESC}[2mdimmed${ESC}[22m ${ESC}[90mgrey${ESC}[39m\n` +
+              `${ESC}[31mERR${ESC}[39m ${ESC}[1mbold${ESC}[0m plain`,
+          },
+        },
+      ],
+    };
+    const { row } = render(resourceStub(ansiAnswer));
+    const pre = row('CLI tapes').querySelector('pre')!;
+    expect(pre.textContent).toBe('RUN dimmed grey\nERR bold plain');
+    expect(pre.textContent).not.toContain(ESC);
+    expect(pre.textContent).not.toContain('[36m');
+    expect(pre.textContent).not.toContain('[90m');
+    expect(pre.textContent).not.toContain('[31m');
+    const spans = [...pre.querySelectorAll('span')].map((span) => ({
+      text: span.textContent,
+      classes: span.className,
+    }));
+    expect(spans).toEqual([
+      { text: 'RUN', classes: 'text-accent-muted' },
+      { text: ' dimmed ', classes: '' },
+      { text: 'grey', classes: 'text-fg-muted' },
+      { text: '\n', classes: '' },
+      { text: 'ERR', classes: 'text-danger' },
+      { text: ' ', classes: '' },
+      { text: 'bold', classes: 'font-semibold' },
+      { text: ' plain', classes: '' },
+    ]);
+  });
+
+  it('strips non-ESC control characters and keeps HTML markup as plain text in excerpts', () => {
+    const ESC = '\u001b';
+    const unsafeAnswer: ReleaseAutomationsAnswer = {
+      foldSha: rejected.mergedSha,
+      automations: [
+        {
+          ...recordedAutomations().automations[0],
+          failure: {
+            step: 'record the tapes',
+            image: 'registry.example/qits/node-base:1',
+            exitCode: 1,
+            excerpt:
+              `<b>tag</b>\r\n${ESC}[31m<script>alert(1)</script>${ESC}[0m\r` +
+              `\u0000\u0007\tok${ESC}[2J\u009b1m`,
+          },
+        },
+      ],
+    };
+    const { row } = render(resourceStub(unsafeAnswer));
+    const pre = row('CLI tapes').querySelector('pre')!;
+    expect(pre.textContent).toBe('<b>tag</b>\n<script>alert(1)</script>\n\tok1m');
+    expect(pre.querySelector('b')).toBeNull();
+    expect(pre.querySelector('script')).toBeNull();
+    expect(pre.querySelector('.text-danger')?.textContent).toBe('<script>alert(1)</script>');
   });
 
   it('shows no row of another fold than the one on show', () => {

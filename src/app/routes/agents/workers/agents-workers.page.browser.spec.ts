@@ -79,6 +79,7 @@ describe('AgentsWorkersPage (screenshots)', () => {
       await expect
         .element(element.getByRole('heading', { level: 1 }))
         .toMatchTextContent('Workers');
+      await expect.element(element.getByLabelText('Max parallel worker workspaces')).toHaveValue(2);
       await expect.element(element.getByText('What still holds it')).toBeVisible();
       await expect.element(element.getByText('it has a refinement room')).toBeVisible();
       if (picture === 'ending') {

@@ -153,8 +153,8 @@ importers:
         specifier: 2026.1231.120602
         version: 2026.1231.120602
       '@qits/projects-goservice-golden-masters':
-        specifier: 2027.101.104512
-        version: 2027.101.104512
+        specifier: 2027.101.170418
+        version: 2027.101.170418
       '@qits/release-golden-masters':
         specifier: 2027.101.143042
         version: 2027.101.143042
@@ -1655,8 +1655,8 @@ packages:
   '@qits/orchestrator-golden-masters@2026.1231.120602':
     resolution: {integrity: sha512-hRVJQKG03k+XpOzQxZG4bXLNcJkUKVmNDh7G3LIDKJFzhuc44LwzuCGpAGsFb5xti0Dgrt3uWfd2qiXKGgeOyw==}
 
-  '@qits/projects-goservice-golden-masters@2027.101.104512':
-    resolution: {integrity: sha512-aEm41Cy+eICfXhxUkMZeyMXBTgUdZFew1XnMV6yVqsigUcpFXJrcpFHWmF8liyXQyVi4VnmFcLTgCa9qtmZeiw==}
+  '@qits/projects-goservice-golden-masters@2027.101.170418':
+    resolution: {integrity: sha512-drPx6LKwLGLyiEpajqu8MRPHmtoH7tLCE+amI7NOcx2a3Lx1ahZfhWyOdEl9Jva6gKle2kPtgRy+xxP070Qk9Q==}
 
   '@qits/release-golden-masters@2027.101.143042':
     resolution: {integrity: sha512-7BJU2E4AV+Sef9UCe8LdnbXDHPoTrdKO3z0DADqZQ5nV56Kk2QpSG+iJbRsV9hangPmTaT130MaPj6nYhvRuwg==}
@@ -5621,7 +5621,7 @@ snapshots:
 
   '@qits/orchestrator-golden-masters@2026.1231.120602': {}
 
-  '@qits/projects-goservice-golden-masters@2027.101.104512': {}
+  '@qits/projects-goservice-golden-masters@2027.101.170418': {}
 
   '@qits/release-golden-masters@2027.101.143042': {}
 

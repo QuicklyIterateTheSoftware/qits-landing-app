@@ -1,8 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { ansiSegments } from '$core/release/ansi';
-
-/** Control characters a terminal acts on and a page cannot show; ESC is `ansiSegments`'. */
-const CONTROL = /[\u0000-\u0008\u000b-\u001a\u001c-\u001f\u007f-\u009f]/g;
+import { outputSegments } from '$core/release/ansi';
 
 /**
  * What a program wrote, as preformatted text under a label: its ANSI colours kept, every other escape
@@ -26,7 +23,5 @@ export class OutputText {
   readonly label = input.required<string>();
   readonly text = input.required<string>();
 
-  protected readonly segments = computed(() =>
-    ansiSegments(this.text().replace(/\r\n?/g, '\n').replace(CONTROL, '')),
-  );
+  protected readonly segments = computed(() => outputSegments(this.text()));
 }

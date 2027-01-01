@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddImageData, AddImageResponse, AddPitchVersionData, AddPitchVersionResponse, AddRefinementDesignData, AddRefinementDesignResponse, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentResponse, AddWorkAttachmentData, AddWorkAttachmentResponse, AddWorkCommentData, AddWorkCommentResponse, ArchiveIdeaData, ArchiveIdeaResponse, ArchivePitchData, ArchivePitchResponse, CancelNewFrontDeskConversationData, CancelNewFrontDeskConversationResponse, ChooseFrontDeskHarnessData, ChooseFrontDeskHarnessResponse, CreateIdeaData, CreateIdeaResponse, CreatePitchData, CreatePitchResponse, CreateProjectData, CreateProjectResponse, CreateWorkChildData, CreateWorkChildResponse, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageResponse, CreateWorkerData, CreateWorkerResponse, CreateWorkResponse, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryResponse, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialResponse, DeleteImageData, DeleteImageResponse, DeleteProjectData, DeleteProjectResponse, DeleteRefinementDesignData, DeleteRefinementDesignResponse, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentResponse, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftResponse, DeleteWorkAttachmentData, DeleteWorkAttachmentResponse, DeleteWorkCommentData, DeleteWorkCommentResponse, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageResponse, DeleteWorkResponse, DiscardRefinementData, DiscardRefinementResponse, EditWorkCommentData, EditWorkCommentResponse, EndWorkerData, EndWorkerResponse, EnsureRefinementContainerData, EnsureRefinementContainerResponse, EnsureRefinementSessionData, EnsureRefinementSessionResponse, GetAgentCapabilitiesData, GetAgentCapabilitiesResponse, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentResponse, GetAgentConfigurationResponse, GetAgentLastAnswerData, GetAgentLastAnswerResponse, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryResponse, GetAgentSurfaceData, GetAgentSurfaceResponse, GetDeskOpeningData, GetDeskOpeningResponse, GetDevelopmentGuideData, GetDevelopmentGuideResponse, GetFrontDeskConversationData, GetFrontDeskConversationResponse, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetIdeaData, GetIdeaResponse, GetImageContentData, GetImageData, GetImageResponse, GetPitchData, GetPitchResponse, GetPitchVersionData, GetPitchVersionResponse, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryResponse, GetProjectResponse, GetRefinementData, GetRefinementDesignData, GetRefinementDesignResponse, GetRefinementPromptAttachmentContentData, GetRefinementPromptDraftData, GetRefinementPromptDraftResponse, GetRefinementResponse, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaResponse, GetWorkAttachmentContentData, GetWorkAttachmentContentResponse, GetWorkAttachmentData, GetWorkAttachmentResponse, GetWorkAuditData, GetWorkAuditResponse, GetWorkData, GetWorkDossierAssetContentData, GetWorkDossierPageData, GetWorkDossierPageResponse, GetWorkQueueData, GetWorkQueueResponse, GetWorkRefinementData, GetWorkRefinementResponse, GetWorkResponse, GiveUpWorkBranchData, GiveUpWorkBranchResponse, InlineWorkDossierAssetData, InlineWorkDossierAssetResponse, ListAgentMcpCatalogData, ListAgentMcpCatalogResponse, ListAgentMcpCredentialsData, ListAgentMcpCredentialsResponse, ListAgentsData, ListAgentsResponse, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsResponse, ListAgentSurfacesData, ListAgentSurfacesResponse, ListAllOrphanedWorkData, ListAllOrphanedWorkResponse, ListAllWrapperClosingsData, ListAllWrapperClosingsResponse, ListDeskTriggerMessagesData, ListDeskTriggerMessagesResponse, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsResponse, ListIdeasData, ListIdeasResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOrphanedWorkData, ListOrphanedWorkResponse, ListPitchesData, ListPitchesResponse, ListProjectRefinementsData, ListProjectRefinementsResponse, ListProjectsData, ListProjectsResponse, ListProjectWorkBriefsData, ListProjectWorkBriefsResponse, ListProjectWorkData, ListProjectWorkResponse, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesResponse, ListRefinementDesignsData, ListRefinementDesignsResponse, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsResponse, ListRefinementsData, ListRefinementsResponse, ListWorkArchetypesData, ListWorkArchetypesResponse, ListWorkAttachmentsData, ListWorkAttachmentsResponse, ListWorkChildrenData, ListWorkChildrenResponse, ListWorkCommentsData, ListWorkCommentsResponse, ListWorkData, ListWorkDossierAssetsData, ListWorkDossierAssetsResponse, ListWorkDossierData, ListWorkDossierResponse, ListWorkersData, ListWorkersResponse, ListWorkLoadsData, ListWorkLoadsResponse, ListWorkResponse, ListWorkWorkspacesData, ListWorkWorkspacesResponse, ListWrapperClosingsData, ListWrapperClosingsResponse, MoveWorkDossierPageData, MoveWorkDossierPageResponse, PatchIdeaData, PatchIdeaResponse, PatchWorkData, PatchWorkResponse, PromptAgentData, PromptAgentResponse, PromptFrontDeskData, PromptFrontDeskResponse, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageResponse, PutWorkResponse, ReconcileProjectData, ReconcileProjectResponse, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentResponse, ReportWorkAgentWaitingData, ReportWorkAgentWaitingResponse, ReprioritizeIdeaData, ReprioritizeIdeaResponse, ReprioritizeWorkData, ReprioritizeWorkResponse, RequestNewFrontDeskConversationData, RequestNewFrontDeskConversationResponse, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryResponse, SaveRefinementPromptDraftData, SaveRefinementPromptDraftResponse, SetAgentMcpCredentialData, SetAgentMcpCredentialResponse, SetWorkBlockedData, SetWorkBlockedResponse, SetWorkQueueData, SetWorkQueueResponse, SetWorkStatusData, SetWorkStatusResponse, StartAgentData, StartAgentResponse, StartWorkRefinementData, StartWorkRefinementResponse, StopRefinementSessionData, StopRefinementSessionResponse, StreamLiveData, StreamLiveResponse, StreamProjectEventsData, StreamProjectEventsResponse, StreamRefinementEventsData, StreamRefinementEventsResponse, SweepStaleBranchesData, SweepStaleBranchesResponse, TransitionWorkData, TransitionWorkerData, TransitionWorkerResponse, TransitionWorkResponse, UnarchiveIdeaData, UnarchiveIdeaResponse, UpdateAgentSurfaceData, UpdateAgentSurfaceResponse, UpdateProjectData, UpdateProjectResponse, UpdateRefinementDesignData, UpdateRefinementDesignResponse } from '../types.gen';
+import type { AddImageData, AddImageResponse, AddRefinementDesignData, AddRefinementDesignResponse, AddRefinementPromptAttachmentData, AddRefinementPromptAttachmentResponse, AddWorkAttachmentData, AddWorkAttachmentResponse, AddWorkCommentData, AddWorkCommentResponse, ArchiveIdeaData, ArchiveIdeaResponse, CancelNewFrontDeskConversationData, CancelNewFrontDeskConversationResponse, ChooseFrontDeskHarnessData, ChooseFrontDeskHarnessResponse, CreateIdeaData, CreateIdeaResponse, CreateProjectData, CreateProjectResponse, CreateWorkChildData, CreateWorkChildResponse, CreateWorkData, CreateWorkDossierPageData, CreateWorkDossierPageResponse, CreateWorkerData, CreateWorkerResponse, CreateWorkResponse, DeleteAgentMcpCatalogEntryData, DeleteAgentMcpCatalogEntryResponse, DeleteAgentMcpCredentialData, DeleteAgentMcpCredentialResponse, DeleteImageData, DeleteImageResponse, DeleteProjectData, DeleteProjectResponse, DeleteRefinementDesignData, DeleteRefinementDesignResponse, DeleteRefinementPromptAttachmentData, DeleteRefinementPromptAttachmentResponse, DeleteRefinementPromptDraftData, DeleteRefinementPromptDraftResponse, DeleteWorkAttachmentData, DeleteWorkAttachmentResponse, DeleteWorkCommentData, DeleteWorkCommentResponse, DeleteWorkData, DeleteWorkDossierPageData, DeleteWorkDossierPageResponse, DeleteWorkResponse, DiscardRefinementData, DiscardRefinementResponse, EditWorkCommentData, EditWorkCommentResponse, EndWorkerData, EndWorkerResponse, EnsureRefinementContainerData, EnsureRefinementContainerResponse, EnsureRefinementSessionData, EnsureRefinementSessionResponse, GetAgentCapabilitiesData, GetAgentCapabilitiesResponse, GetAgentConfigurationData, GetAgentConfigurationDocumentData, GetAgentConfigurationDocumentResponse, GetAgentConfigurationResponse, GetAgentLastAnswerData, GetAgentLastAnswerResponse, GetAgentMcpCatalogEntryData, GetAgentMcpCatalogEntryResponse, GetAgentSurfaceData, GetAgentSurfaceResponse, GetDeskOpeningData, GetDeskOpeningResponse, GetDevelopmentGuideData, GetDevelopmentGuideResponse, GetFrontDeskConversationData, GetFrontDeskConversationResponse, GetFrontDeskLastAnswerData, GetFrontDeskLastAnswerResponse, GetIdeaData, GetIdeaResponse, GetImageContentData, GetImageData, GetImageResponse, GetProjectData, GetProjectDeliveryData, GetProjectDeliveryResponse, GetProjectResponse, GetRefinementData, GetRefinementDesignData, GetRefinementDesignResponse, GetRefinementPromptAttachmentContentData, GetRefinementPromptDraftData, GetRefinementPromptDraftResponse, GetRefinementResponse, GetWorkArchetypeSchemaData, GetWorkArchetypeSchemaResponse, GetWorkAttachmentContentData, GetWorkAttachmentContentResponse, GetWorkAttachmentData, GetWorkAttachmentResponse, GetWorkAuditData, GetWorkAuditResponse, GetWorkData, GetWorkDossierAssetContentData, GetWorkDossierPageData, GetWorkDossierPageResponse, GetWorkQueueData, GetWorkQueueResponse, GetWorkRefinementData, GetWorkRefinementResponse, GetWorkResponse, GiveUpWorkBranchData, GiveUpWorkBranchResponse, InlineWorkDossierAssetData, InlineWorkDossierAssetResponse, ListAgentMcpCatalogData, ListAgentMcpCatalogResponse, ListAgentMcpCredentialsData, ListAgentMcpCredentialsResponse, ListAgentsData, ListAgentsResponse, ListAgentSurfaceRevisionsData, ListAgentSurfaceRevisionsResponse, ListAgentSurfacesData, ListAgentSurfacesResponse, ListAllOrphanedWorkData, ListAllOrphanedWorkResponse, ListAllWrapperClosingsData, ListAllWrapperClosingsResponse, ListDeskTriggerMessagesData, ListDeskTriggerMessagesResponse, ListDevelopmentGuideVariantsData, ListDevelopmentGuideVariantsResponse, ListIdeasData, ListIdeasResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListOrphanedWorkData, ListOrphanedWorkResponse, ListProjectRefinementsData, ListProjectRefinementsResponse, ListProjectsData, ListProjectsResponse, ListProjectWorkBriefsData, ListProjectWorkBriefsResponse, ListProjectWorkData, ListProjectWorkResponse, ListProjectWorkWorkspacesData, ListProjectWorkWorkspacesResponse, ListRefinementDesignsData, ListRefinementDesignsResponse, ListRefinementPromptAttachmentsData, ListRefinementPromptAttachmentsResponse, ListRefinementsData, ListRefinementsResponse, ListWorkArchetypesData, ListWorkArchetypesResponse, ListWorkAttachmentsData, ListWorkAttachmentsResponse, ListWorkChildrenData, ListWorkChildrenResponse, ListWorkCommentsData, ListWorkCommentsResponse, ListWorkData, ListWorkDossierAssetsData, ListWorkDossierAssetsResponse, ListWorkDossierData, ListWorkDossierResponse, ListWorkersData, ListWorkersResponse, ListWorkLoadsData, ListWorkLoadsResponse, ListWorkResponse, ListWorkWorkspacesData, ListWorkWorkspacesResponse, ListWrapperClosingsData, ListWrapperClosingsResponse, MoveWorkDossierPageData, MoveWorkDossierPageResponse, PatchIdeaData, PatchIdeaResponse, PatchWorkData, PatchWorkResponse, PromptAgentData, PromptAgentResponse, PromptFrontDeskData, PromptFrontDeskResponse, PutWorkData, PutWorkDossierPageData, PutWorkDossierPageResponse, PutWorkResponse, ReconcileProjectData, ReconcileProjectResponse, ReplaceRefinementPromptAttachmentData, ReplaceRefinementPromptAttachmentResponse, ReportWorkAgentWaitingData, ReportWorkAgentWaitingResponse, ReprioritizeIdeaData, ReprioritizeIdeaResponse, ReprioritizeWorkData, ReprioritizeWorkResponse, RequestNewFrontDeskConversationData, RequestNewFrontDeskConversationResponse, SaveAgentMcpCatalogEntryData, SaveAgentMcpCatalogEntryResponse, SaveRefinementPromptDraftData, SaveRefinementPromptDraftResponse, SetAgentMcpCredentialData, SetAgentMcpCredentialResponse, SetWorkBlockedData, SetWorkBlockedResponse, SetWorkQueueData, SetWorkQueueResponse, SetWorkStatusData, SetWorkStatusResponse, StartAgentData, StartAgentResponse, StartWorkRefinementData, StartWorkRefinementResponse, StopRefinementSessionData, StopRefinementSessionResponse, StreamLiveData, StreamLiveResponse, StreamProjectEventsData, StreamProjectEventsResponse, StreamRefinementEventsData, StreamRefinementEventsResponse, SweepStaleBranchesData, SweepStaleBranchesResponse, TransitionWorkData, TransitionWorkerData, TransitionWorkerResponse, TransitionWorkResponse, UnarchiveIdeaData, UnarchiveIdeaResponse, UpdateAgentSurfaceData, UpdateAgentSurfaceResponse, UpdateProjectData, UpdateProjectResponse, UpdateRefinementDesignData, UpdateRefinementDesignResponse } from '../types.gen';
 
 /**
  * Catalogue
@@ -320,76 +320,6 @@ export const listLaunchPinsRequest = <ThrowOnError extends boolean = false>(opti
     responseStyle: 'data',
     method: 'GET',
     url: '/projects/api/pins',
-    ...options
-});
-
-/**
- * A project's pitches, newest change first, without their HTML
- *
- * Narrowed by agent, repository (id or name), route and screenshot; archived pitches only with archived=true.
- */
-export const listPitchesRequest = <ThrowOnError extends boolean = false>(options: Options<ListPitchesData, ThrowOnError>): HttpRequest<ListPitchesResponse> => (options?.client ?? client).requestOptions<ListPitchesResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/projects/api/pitches',
-    ...options
-});
-
-/**
- * Pitch a mock of one screenshot: the pitch and its version 1
- *
- * Only a named agent of the project, or the platform's UI builder, pitches, and the pitch is that agent's; anyone else is a 403. The HTML is at most qits.projects.pitch-max-bytes (413), and not empty (400).
- */
-export const createPitchRequest = <ThrowOnError extends boolean = false>(options: Options<CreatePitchData, ThrowOnError>): HttpRequest<CreatePitchResponse> => (options?.client ?? client).requestOptions<CreatePitchResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/projects/api/pitches',
-    ...options
-});
-
-/**
- * One pitch with every version, oldest first, without their HTML
- */
-export const getPitchRequest = <ThrowOnError extends boolean = false>(options: Options<GetPitchData, ThrowOnError>): HttpRequest<GetPitchResponse> => (options?.client ?? client).requestOptions<GetPitchResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/projects/api/pitches/{id}',
-    ...options
-});
-
-/**
- * Archive a pitch: hidden from the default listing, nothing deleted
- *
- * The pitch's agent, qits:admin, qits:admin-agent or qits:desk-admin. Idempotent.
- */
-export const archivePitchRequest = <ThrowOnError extends boolean = false>(options: Options<ArchivePitchData, ThrowOnError>): HttpRequest<ArchivePitchResponse> => (options?.client ?? client).requestOptions<ArchivePitchResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/projects/api/pitches/{id}/archive',
-    ...options
-});
-
-/**
- * Append the next version of a pitch
- *
- * Only the pitch's agent; an archived pitch is a 409. Answers the new version without its HTML.
- */
-export const addPitchVersionRequest = <ThrowOnError extends boolean = false>(options: Options<AddPitchVersionData, ThrowOnError>): HttpRequest<AddPitchVersionResponse> => (options?.client ?? client).requestOptions<AddPitchVersionResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'POST',
-    url: '/projects/api/pitches/{id}/versions',
-    ...options
-});
-
-/**
- * One version of a pitch with its HTML, as a JSON field
- *
- * number is a version from 1, or latest. The HTML is agent-authored and unsanitised: render it only in a sandboxed, script-free frame.
- */
-export const getPitchVersionRequest = <ThrowOnError extends boolean = false>(options: Options<GetPitchVersionData, ThrowOnError>): HttpRequest<GetPitchVersionResponse> => (options?.client ?? client).requestOptions<GetPitchVersionResponse, ThrowOnError>({
-    responseStyle: 'data',
-    method: 'GET',
-    url: '/projects/api/pitches/{id}/versions/{number}',
     ...options
 });
 
@@ -1746,64 +1676,6 @@ export const streamLiveResource = <ThrowOnError extends boolean = false>(options
 export const listLaunchPinsResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListLaunchPinsData, ThrowOnError> | undefined) => httpResource<ListLaunchPinsResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? listLaunchPinsRequest(opts) : undefined;
-});
-
-/**
- * A project's pitches, newest change first, without their HTML
- *
- * Narrowed by agent, repository (id or name), route and screenshot; archived pitches only with archived=true.
- */
-export const listPitchesResource = <ThrowOnError extends boolean = false>(options: () => Options<ListPitchesData, ThrowOnError> | undefined) => httpResource<ListPitchesResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? listPitchesRequest(opts) : undefined;
-});
-
-/**
- * Pitch a mock of one screenshot: the pitch and its version 1
- *
- * Only a named agent of the project, or the platform's UI builder, pitches, and the pitch is that agent's; anyone else is a 403. The HTML is at most qits.projects.pitch-max-bytes (413), and not empty (400).
- */
-export const createPitchResource = <ThrowOnError extends boolean = false>(options: () => Options<CreatePitchData, ThrowOnError> | undefined) => httpResource<CreatePitchResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? createPitchRequest(opts) : undefined;
-});
-
-/**
- * One pitch with every version, oldest first, without their HTML
- */
-export const getPitchResource = <ThrowOnError extends boolean = false>(options: () => Options<GetPitchData, ThrowOnError> | undefined) => httpResource<GetPitchResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? getPitchRequest(opts) : undefined;
-});
-
-/**
- * Archive a pitch: hidden from the default listing, nothing deleted
- *
- * The pitch's agent, qits:admin, qits:admin-agent or qits:desk-admin. Idempotent.
- */
-export const archivePitchResource = <ThrowOnError extends boolean = false>(options: () => Options<ArchivePitchData, ThrowOnError> | undefined) => httpResource<ArchivePitchResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? archivePitchRequest(opts) : undefined;
-});
-
-/**
- * Append the next version of a pitch
- *
- * Only the pitch's agent; an archived pitch is a 409. Answers the new version without its HTML.
- */
-export const addPitchVersionResource = <ThrowOnError extends boolean = false>(options: () => Options<AddPitchVersionData, ThrowOnError> | undefined) => httpResource<AddPitchVersionResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? addPitchVersionRequest(opts) : undefined;
-});
-
-/**
- * One version of a pitch with its HTML, as a JSON field
- *
- * number is a version from 1, or latest. The HTML is agent-authored and unsanitised: render it only in a sandboxed, script-free frame.
- */
-export const getPitchVersionResource = <ThrowOnError extends boolean = false>(options: () => Options<GetPitchVersionData, ThrowOnError> | undefined) => httpResource<GetPitchVersionResponse>(() => {
-    const opts = options ? options() : undefined;
-    return opts ? getPitchVersionRequest(opts) : undefined;
 });
 
 /**

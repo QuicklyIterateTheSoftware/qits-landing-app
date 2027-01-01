@@ -99,6 +99,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the workers and the
     }).executeTest(async (server) => {
       const { data } = await at(server.url, () => WORK_QUEUE.fetch({}));
       expect(data?.mode).toBe('ON');
+      expect(data?.settings.maxWorkerWorkspaces).toBe(2);
       expect(data?.heldUp[0].note).toBeTruthy();
     }));
 
@@ -133,10 +134,17 @@ describe('qits-landing-app → qits-projects-goservice pact: the workers and the
     }).executeTest(async (server) => {
       const { data } = await at(server.url, () =>
         WORK_QUEUE_SET.fetch({
-          body: { mode: 'DRY', perWorker: 12, newWorkerAt: 6, workersPerWorkspace: 2 },
+          body: {
+            mode: 'DRY',
+            perWorker: 12,
+            newWorkerAt: 6,
+            workersPerWorkspace: 2,
+            maxWorkerWorkspaces: 3,
+          },
         }),
       );
       expect(data?.settings.perWorker).toBe(12);
+      expect(data?.settings.maxWorkerWorkspaces).toBe(3);
     }));
 
   it('set-work-queue: Save sets the harnesses of new workers', () =>
