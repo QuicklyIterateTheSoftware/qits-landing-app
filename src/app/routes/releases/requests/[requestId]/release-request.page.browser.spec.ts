@@ -934,7 +934,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
     expect(reqBtn.elements()).toHaveLength(0);
   });
 
-  it('toggles fold approval hiding Request, revokes to restore both, approves whole request hiding Commit, and revokes', async () => {
+  it('toggles fold approval hiding Request and revokes to restore both', async () => {
     const { request } = await releaseRequestAnswer('awaitingApproval');
     const { opened, view } = await shown('awaitingApproval');
     const approveGroup = view.getByRole('group', { name: 'Approve' });
@@ -966,6 +966,14 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await opened.settled();
     await expect.element(foldBtn).toHaveAttribute('aria-pressed', 'false');
     await expect.element(reqBtn).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('approves whole request hiding Commit and revokes to restore both', async () => {
+    const { request } = await releaseRequestAnswer('awaitingApproval');
+    const { opened, view } = await shown('awaitingApproval');
+    const approveGroup = view.getByRole('group', { name: 'Approve' });
+    const foldBtn = approveGroup.getByRole('button', { name: 'Commit' });
+    const reqBtn = approveGroup.getByRole('button', { name: 'Request' });
 
     // Approve whole request: hides Commit
     await reqBtn.click();
