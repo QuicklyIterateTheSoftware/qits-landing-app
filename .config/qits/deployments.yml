@@ -140,5 +140,5 @@ ingress: direct
 # for this service.
 memory: 256m
 
-rollback_floor: 2026.1225.131248
-rollback_floor_reason: oldest compatible release on the current platform estate (qits-5516)
+rollback_floor: 2027.101.102958
+rollback_floor_reason: qits-release removes POST /release/api/signing-keys/android/export (qits-2406)
