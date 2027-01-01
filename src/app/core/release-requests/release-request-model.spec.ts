@@ -36,6 +36,8 @@ function source(overrides: Partial<ReleaseSource> = {}): ReleaseSource {
     ref: 'refs/heads/main',
     implicit: false,
     priority: 'MEDIUM',
+    addedBy: null,
+    addedByAgentId: null,
     feature: false,
     explicitJoin: false,
     headSha: null,
