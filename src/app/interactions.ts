@@ -547,8 +547,9 @@ export const INTERACTIONS = {
   /** `release-lane-header.ts` via `SET_SOURCE_PRIORITY`: a branch's priority select. */
   'set-release-source-priority': 'Choosing a branch’s priority on a release request sets it',
   /**
-   * `release-approval-actions.ts` via `APPROVE_RELEASE`: Approve fold or Approve whole request in
-   * the release request header, including pre-approval and SHA → REQUEST upgrade (qits-6100).
+   * `release-approval-actions.ts` via `APPROVE_RELEASE`: Commit or Request inside the Approve
+   * action group in the release request header, including pre-approval and SHA → REQUEST upgrade
+   * (qits-6100, qits-6137).
    */
   'approve-release-request': 'Approve on a release request signs its fold or whole request off',
   /**

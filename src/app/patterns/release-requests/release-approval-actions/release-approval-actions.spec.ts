@@ -75,21 +75,27 @@ describe('ReleaseApprovalActions', () => {
     return { fixture, root, buttons, foldButton, requestButton };
   }
 
-  it('shows Approve fold with checkmark on left and muted Approve whole request on right when unapproved', () => {
-    const { buttons, foldButton, requestButton } = mount(requestAwaitingApproval(), {
+  it('groups joined Commit and Request buttons under an Approve heading when unapproved', () => {
+    const { root, buttons, foldButton, requestButton } = mount(requestAwaitingApproval(), {
       status: 'loaded',
       value: { eligibleRequirementIds: ['manual-review'], heldRoles: ['person'] },
     });
-    expect(buttons().map((b) => b.textContent?.trim())).toEqual([
-      'Approve fold',
-      'Approve whole request',
-    ]);
+    const group = root.querySelector<HTMLElement>('[role="group"][aria-label="Approve"]');
+    expect(group).not.toBeNull();
+    const caption = group!.querySelector<HTMLElement>('span[aria-hidden="true"]');
+    expect(caption?.textContent?.trim()).toBe('Approve');
+    expect(buttons().map((b) => b.textContent?.trim())).toEqual(['Commit', 'Request']);
     expect(foldButton()!.getAttribute('aria-pressed')).toBe('false');
     expect(foldButton()!.querySelector('svg')).not.toBeNull();
     expect(foldButton()!.className).toContain('bg-success');
+    expect(foldButton()!.className).toContain('rounded-l-md');
+    expect(foldButton()!.className).not.toContain('z-[1]');
     expect(requestButton()!.getAttribute('aria-pressed')).toBe('false');
     expect(requestButton()!.querySelector('svg')).toBeNull();
     expect(requestButton()!.className).toContain('bg-surface-muted');
+    expect(requestButton()!.className).toContain('-ml-px');
+    expect(requestButton()!.className).toContain('rounded-r-md');
+    expect(requestButton()!.className).not.toContain('rounded-md');
   });
 
   it('allows single-click pre-approval when no approval requirement is open yet', async () => {
@@ -120,7 +126,7 @@ describe('ReleaseApprovalActions', () => {
     expect(foldButton()!.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('revokes fold approval on clicking active Approve fold via DELETE approve', async () => {
+  it('revokes fold approval on clicking active Commit via DELETE approve', async () => {
     const approved = requestAwaitingApproval({
       state: 'READY',
       approvalState: 'APPROVED',
@@ -138,6 +144,7 @@ describe('ReleaseApprovalActions', () => {
     put.mockImplementation((next: ReleaseRequest) => fixture.componentInstance.request.set(next));
 
     expect(foldButton()!.getAttribute('aria-pressed')).toBe('true');
+    expect(foldButton()!.className).toContain('z-[1]');
     expect(requestButton()!.getAttribute('aria-pressed')).toBe('false');
 
     foldButton()!.click();
@@ -153,7 +160,7 @@ describe('ReleaseApprovalActions', () => {
     expect(requestButton()!.getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('upgrades SHA to REQUEST on clicking Approve whole request, hides Approve fold, and revokes on second click', async () => {
+  it('upgrades SHA to REQUEST on clicking Request, hides Commit and rounds Request alone, and revokes on second click', async () => {
     const shaApproved = requestAwaitingApproval({
       state: 'READY',
       approvalState: 'APPROVED',
@@ -186,6 +193,9 @@ describe('ReleaseApprovalActions', () => {
     expect(foldButton()).toBeNull();
     expect(requestButton()!.getAttribute('aria-pressed')).toBe('true');
     expect(requestButton()!.querySelector('svg')).not.toBeNull();
+    expect(requestButton()!.className).toContain('rounded-md');
+    expect(requestButton()!.className).not.toContain('-ml-px');
+    expect(requestButton()!.className).not.toContain('rounded-r-md');
 
     requestButton()!.click();
     await settle();
@@ -197,7 +207,10 @@ describe('ReleaseApprovalActions', () => {
 
     expect(foldButton()).not.toBeNull();
     expect(foldButton()!.getAttribute('aria-pressed')).toBe('false');
+    expect(foldButton()!.className).toContain('rounded-l-md');
     expect(requestButton()!.getAttribute('aria-pressed')).toBe('false');
+    expect(requestButton()!.className).toContain('-ml-px');
+    expect(requestButton()!.className).toContain('rounded-r-md');
   });
 
   it('disables both approve buttons with reason when no fold SHA exists', () => {
@@ -237,7 +250,7 @@ describe('ReleaseApprovalActions', () => {
     expect(requestButton()!.disabled).toBe(true);
     expect(requestButton()!.title).toBe(THREADS_NOTE);
 
-    // Already fold-approved: revoking Approve fold stays enabled; upgrading stays disabled.
+    // Already fold-approved: revoking Commit stays enabled; upgrading stays disabled.
     fixture.componentInstance.request.set({
       ...unapproved,
       approvedKind: 'SHA',

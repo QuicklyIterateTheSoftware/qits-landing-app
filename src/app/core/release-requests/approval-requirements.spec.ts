@@ -352,7 +352,7 @@ describe('approval requirements', () => {
       expect(approvalActionsState(request([OPEN]), { status: 'error' }).visible).toBe(true);
     });
 
-    it('hides Approve fold when approvedKind is REQUEST', () => {
+    it('hides Commit when approvedKind is REQUEST', () => {
       expect(
         approvalActionsState(
           { ...request([SATISFIED]), approvedKind: 'REQUEST' },

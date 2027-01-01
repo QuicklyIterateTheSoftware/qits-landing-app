@@ -190,7 +190,7 @@ export interface ApprovalActionsState {
   readonly visible: boolean;
   /** Currently active approval covering the fold (`SHA` | `REQUEST`), or `null` when unapproved. */
   readonly activeKind: ApprovalKind | null;
-  /** Whether the Approve fold button is shown (hidden when whole-request approval is active). */
+  /** Whether the Commit button is shown (hidden when whole-request approval is active). */
   readonly showFold: boolean;
   /** Why approving (new approval or upgrade) is disabled; `null` when allowed. */
   readonly approveDisabledReason: string | null;

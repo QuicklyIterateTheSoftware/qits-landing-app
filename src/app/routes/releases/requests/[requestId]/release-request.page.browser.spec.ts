@@ -899,15 +899,17 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .toMatchScreenshot('pending', { kind: 'DATA' });
   });
 
-  it('offers top-right Approve fold / Approve whole request toggles and lifecycle Decline while a person must approve', async () => {
+  it('offers top-right Approve group (Commit / Request) toggles and lifecycle Decline while a person must approve', async () => {
     const { view } = await shown('awaitingApproval');
-    // The requirement line, lifecycle Decline without radios, and header dual toggle buttons.
+    const approveGroup = view.getByRole('group', { name: 'Approve' });
+    // The requirement line, lifecycle Decline without radios, and header Approve action group.
     await expect.element(view).toMatchTextContent('asks a person to review every release');
+    await expect.element(approveGroup).toBeVisible();
     await expect
-      .element(view.getByRole('button', { name: 'Approve fold' }))
+      .element(approveGroup.getByRole('button', { name: 'Commit' }))
       .toHaveAttribute('aria-pressed', 'false');
     await expect
-      .element(view.getByRole('button', { name: 'Approve whole request' }))
+      .element(approveGroup.getByRole('button', { name: 'Request' }))
       .toHaveAttribute('aria-pressed', 'false');
     await expect.element(view.getByRole('button', { name: 'Decline release' })).toBeVisible();
     expect(view.getByRole('button', { name: 'Approve release' }).elements()).toHaveLength(0);
@@ -917,7 +919,9 @@ describe('ReleaseRequestPage (screenshots)', () => {
   it('pre-approves a folded request without open requirements from the header', async () => {
     const { request } = await releaseRequestAnswer('folded');
     const { opened, view } = await shown('folded');
-    const foldBtn = view.getByRole('button', { name: 'Approve fold' });
+    const foldBtn = view
+      .getByRole('group', { name: 'Approve' })
+      .getByRole('button', { name: 'Commit' });
     await expect.element(foldBtn).toHaveAttribute('aria-pressed', 'false');
     await foldBtn.click();
     await commands.parkPointer();
@@ -929,13 +933,14 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await expect.element(foldBtn).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('toggles fold approval, upgrades to whole request hiding Approve fold, and revokes on second click', async () => {
+  it('toggles fold approval, upgrades to whole request hiding Commit, and revokes on second click', async () => {
     const { request } = await releaseRequestAnswer('awaitingApproval');
     const { opened, view } = await shown('awaitingApproval');
-    const foldBtn = view.getByRole('button', { name: 'Approve fold' });
-    const reqBtn = view.getByRole('button', { name: 'Approve whole request' });
+    const approveGroup = view.getByRole('group', { name: 'Approve' });
+    const foldBtn = approveGroup.getByRole('button', { name: 'Commit' });
+    const reqBtn = approveGroup.getByRole('button', { name: 'Request' });
 
-    // Approve fold
+    // Approve commit
     await foldBtn.click();
     await commands.parkPointer();
     const shaCall = http.expectOne(releaseUrl(request, '/approve'));
@@ -949,7 +954,7 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('fold-approved', { kind: 'DATA' });
 
-    // Upgrade SHA -> REQUEST: hides Approve fold
+    // Upgrade SHA -> REQUEST: hides Commit
     await reqBtn.click();
     await commands.parkPointer();
     const reqCall = http.expectOne(releaseUrl(request, '/approve'));
@@ -976,26 +981,22 @@ describe('ReleaseRequestPage (screenshots)', () => {
 
   it('disables header approve buttons with reason when fold SHA is absent or threads are unresolved', async () => {
     const { view: conflictedView } = await shown('conflicted');
+    const approveGroup = conflictedView.getByRole('group', { name: 'Approve' });
+    await expect.element(approveGroup.getByRole('button', { name: 'Commit' })).toBeDisabled();
     await expect
-      .element(conflictedView.getByRole('button', { name: 'Approve fold' }))
-      .toBeDisabled();
-    await expect
-      .element(conflictedView.getByRole('button', { name: 'Approve fold' }))
+      .element(approveGroup.getByRole('button', { name: 'Commit' }))
       .toHaveAttribute('title', NO_FOLD_NOTE);
-    await expect
-      .element(conflictedView.getByRole('button', { name: 'Approve whole request' }))
-      .toBeDisabled();
+    await expect.element(approveGroup.getByRole('button', { name: 'Request' })).toBeDisabled();
   });
 
   it('disables header approve buttons with reason while a review thread is unresolved', async () => {
     const { view } = await shown('unresolvedThread');
-    await expect.element(view.getByRole('button', { name: 'Approve fold' })).toBeDisabled();
+    const approveGroup = view.getByRole('group', { name: 'Approve' });
+    await expect.element(approveGroup.getByRole('button', { name: 'Commit' })).toBeDisabled();
     await expect
-      .element(view.getByRole('button', { name: 'Approve fold' }))
+      .element(approveGroup.getByRole('button', { name: 'Commit' }))
       .toHaveAttribute('title', THREADS_NOTE);
-    await expect
-      .element(view.getByRole('button', { name: 'Approve whole request' }))
-      .toBeDisabled();
+    await expect.element(approveGroup.getByRole('button', { name: 'Request' })).toBeDisabled();
   });
 
   // qits-3087: the deploy hold, switched on with a reason before the request releases.

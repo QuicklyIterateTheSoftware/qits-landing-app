@@ -23,7 +23,7 @@ import { movedFold } from '$core/release-requests/release-pipeline';
 type InFlight = ApprovalKind | 'revoke';
 
 const BUTTON_BASE =
-  'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border px-3 text-sm font-semibold whitespace-nowrap ' +
+  'relative inline-flex h-8 cursor-pointer items-center gap-1.5 border px-3 text-sm font-semibold whitespace-nowrap ' +
   'focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ' +
   'disabled:cursor-not-allowed disabled:opacity-60';
 
@@ -34,14 +34,18 @@ const MUTED_IDLE =
   'border-line-strong bg-surface-muted text-fg-soft hover:bg-surface-active hover:text-fg';
 
 /**
- * Top-right header dual approval toggle buttons for an open unreleased release request (qits-6100).
+ * Top-right header **Approve** action group for an open unreleased release request (qits-6100,
+ * qits-6137), matching `PageLayoutComponent`'s `ActionGroup` + `ActionButton` convention: joined
+ * buttons in a `role="group" aria-label="Approve"` container with an uppercase `Approve` caption
+ * centred underneath.
  *
- * - **Approve fold** (left, primary highlighted with checkmark icon): approves this fold only
+ * - **Commit** (left, primary highlighted with checkmark icon): approves this fold only
  *   (`kind: 'SHA'`), toggles active (`aria-pressed="true"`) when fold-approved, revokes on second
  *   click, and hides entirely when whole-request approval is active.
- * - **Approve whole request** (right, secondary muted): approves every fold of the request
- *   (`kind: 'REQUEST'`, upgrading from `SHA` when fold-approved), toggles active with a checkmark
- *   when whole-request-approved, and revokes on second click to restore both unapproved buttons.
+ * - **Request** (right, secondary muted): approves every fold of the request (`kind: 'REQUEST'`,
+ *   upgrading from `SHA` when fold-approved), toggles active with a checkmark and full rounded
+ *   corners when whole-request-approved, and revokes on second click to restore both joined
+ *   buttons.
  *
  * Direct single-click toggle (no radio buttons, no two-step confirmation). Approve actions disable
  * with a clear tooltip while no fold SHA exists or review threads remain unresolved; revoking an
@@ -50,67 +54,80 @@ const MUTED_IDLE =
 @Component({
   selector: 'app-release-approval-actions',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block', '[class.hidden]': '!controls().visible' },
+  host: { class: 'block min-w-0 max-w-full', '[class.hidden]': '!controls().visible' },
   template: `
     @if (controls().visible) {
-      <div class="flex flex-wrap items-center justify-end gap-2">
-        @if (controls().showFold) {
-          <button
-            type="button"
-            [class]="foldClasses()"
-            [attr.aria-pressed]="foldActive()"
-            [disabled]="foldDisabled()"
-            [title]="foldTitle()"
-            data-approval-action="fold"
-            (click)="toggleFold()"
-          >
-            <svg
-              viewBox="0 0 20 20"
-              class="size-4 shrink-0"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M4.5 10.5 8.2 14.2 15.8 6.5" />
-            </svg>
-            <span>Approve fold</span>
-          </button>
-        }
-        <button
-          type="button"
-          [class]="requestClasses()"
-          [attr.aria-pressed]="requestActive()"
-          [disabled]="requestDisabled()"
-          [title]="requestTitle()"
-          data-approval-action="request"
-          (click)="toggleWholeRequest()"
+      <div class="flex min-w-0 max-w-full flex-col items-end">
+        <div
+          class="flex min-w-0 max-w-full flex-col-reverse items-center gap-0.5"
+          role="group"
+          aria-label="Approve"
         >
-          @if (requestActive()) {
-            <svg
-              viewBox="0 0 20 20"
-              class="size-4 shrink-0"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
+          <span
+            class="block text-[0.525rem] leading-none font-semibold tracking-wide text-fg-soft uppercase"
+            aria-hidden="true"
+            >Approve</span
+          >
+          <div class="flex flex-wrap justify-end gap-y-1">
+            @if (controls().showFold) {
+              <button
+                type="button"
+                [class]="foldClasses()"
+                [attr.aria-pressed]="foldActive()"
+                [disabled]="foldDisabled()"
+                [title]="foldTitle()"
+                data-approval-action="fold"
+                (click)="toggleFold()"
+              >
+                <svg
+                  viewBox="0 0 20 20"
+                  class="size-4 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4.5 10.5 8.2 14.2 15.8 6.5" />
+                </svg>
+                <span>Commit</span>
+              </button>
+            }
+            <button
+              type="button"
+              [class]="requestClasses()"
+              [attr.aria-pressed]="requestActive()"
+              [disabled]="requestDisabled()"
+              [title]="requestTitle()"
+              data-approval-action="request"
+              (click)="toggleWholeRequest()"
             >
-              <path d="M4.5 10.5 8.2 14.2 15.8 6.5" />
-            </svg>
-          }
-          <span>Approve whole request</span>
-        </button>
+              @if (requestActive()) {
+                <svg
+                  viewBox="0 0 20 20"
+                  class="size-4 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4.5 10.5 8.2 14.2 15.8 6.5" />
+                </svg>
+              }
+              <span>Request</span>
+            </button>
+          </div>
+        </div>
+        @if (moved(); as moved) {
+          <p class="mt-1 mb-0 text-right text-sm text-warning" role="alert">{{ moved }}</p>
+        }
+        @if (failure(); as failure) {
+          <p class="mt-1 mb-0 text-right text-sm text-danger" role="alert">{{ failure }}</p>
+        }
       </div>
-      @if (moved(); as moved) {
-        <p class="mt-1 mb-0 text-right text-sm text-warning" role="alert">{{ moved }}</p>
-      }
-      @if (failure(); as failure) {
-        <p class="mt-1 mb-0 text-right text-sm text-danger" role="alert">{{ failure }}</p>
-      }
     }
   `,
 })
@@ -146,12 +163,14 @@ export class ReleaseApprovalActions {
   );
 
   protected readonly foldClasses = computed(
-    () => `${BUTTON_BASE} ${this.foldActive() ? ACTIVE_PRESSED : PRIMARY_IDLE}`,
+    () =>
+      `${BUTTON_BASE} rounded-l-md ${this.foldActive() ? `${ACTIVE_PRESSED} z-[1]` : PRIMARY_IDLE}`,
   );
 
-  protected readonly requestClasses = computed(
-    () => `${BUTTON_BASE} ${this.requestActive() ? ACTIVE_PRESSED : MUTED_IDLE}`,
-  );
+  protected readonly requestClasses = computed(() => {
+    const join = this.controls().showFold ? '-ml-px rounded-r-md' : 'rounded-md';
+    return `${BUTTON_BASE} ${join} ${this.requestActive() ? ACTIVE_PRESSED : MUTED_IDLE}`;
+  });
 
   protected readonly foldTitle = computed(() => {
     if (this.foldActive()) return 'Fold approved — click to revoke approval';

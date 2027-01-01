@@ -859,13 +859,16 @@ describe('ReleaseRequestPage', () => {
       expect(manual.querySelector('[aria-label="Detail"]')).toBeNull();
     });
 
-    it('offers header Approve fold / Approve whole request and lifecycle Decline when eligible', async () => {
+    it('offers header Approve group (Commit / Request) and lifecycle Decline when eligible', async () => {
       const { element, eligibility, answered } = await shownWith(awaiting([MANUAL_REVIEW]));
       eligibility()[0].flush({
         eligibility: { heldRoles: ['person'], eligibleRequirementIds: ['manual-review'] },
       });
       await answered();
-      expect(headerApprovalButtons(element)).toEqual(['Approve fold', 'Approve whole request']);
+      expect(
+        element.querySelector('app-release-approval-actions [role="group"][aria-label="Approve"]'),
+      ).not.toBeNull();
+      expect(headerApprovalButtons(element)).toEqual(['Commit', 'Request']);
       expect(buttons(element)).toEqual(['Decline release']);
       expect(element.querySelectorAll('app-release-approval input[type="radio"]')).toHaveLength(0);
     });
@@ -882,7 +885,7 @@ describe('ReleaseRequestPage', () => {
       });
       await answered();
       expect(buttons(element)).toEqual(['Decline release']);
-      expect(headerApprovalButtons(element)).toEqual(['Approve fold', 'Approve whole request']);
+      expect(headerApprovalButtons(element)).toEqual(['Commit', 'Request']);
     });
 
     it('offers neither, and says why, when the viewer may satisfy none', async () => {
@@ -903,7 +906,7 @@ describe('ReleaseRequestPage', () => {
       eligibility()[0].flush(null, { status: 404, statusText: 'Not Found' });
       await answered();
       expect(buttons(element)).toEqual(['Decline release']);
-      expect(headerApprovalButtons(element)).toEqual(['Approve fold', 'Approve whole request']);
+      expect(headerApprovalButtons(element)).toEqual(['Commit', 'Request']);
     });
 
     it('reads the ids under `eligibility`, never at the top of the answer', async () => {
@@ -928,11 +931,11 @@ describe('ReleaseRequestPage', () => {
       await answered();
       expect(element.querySelector('[data-requirement]')).toBeNull();
       expect(buttons(element)).toEqual(['Decline release']);
-      expect(headerApprovalButtons(element)).toEqual(['Approve fold', 'Approve whole request']);
+      expect(headerApprovalButtons(element)).toEqual(['Commit', 'Request']);
     });
 
     describe('header dual approval toggles and revocation (qits-6100)', () => {
-      it('approves fold with single click, upgrades to whole request hiding Approve fold, and revokes', async () => {
+      it('approves fold with single click, upgrades to whole request hiding Commit, and revokes', async () => {
         const body = awaiting([MANUAL_REVIEW]);
         const { element, eligibility, answered } = await shownWith(body);
         eligibility()[0].flush({
@@ -952,7 +955,7 @@ describe('ReleaseRequestPage', () => {
         expect(foldBtn()!.getAttribute('aria-pressed')).toBe('false');
         expect(reqBtn()!.getAttribute('aria-pressed')).toBe('false');
 
-        // Single-click Approve fold sends kind: 'SHA'
+        // Single-click Commit sends kind: 'SHA'
         foldBtn()!.click();
         await settle();
         const [shaCall] = http.match(releaseUrl(body.request, '/approve'));
@@ -973,7 +976,7 @@ describe('ReleaseRequestPage', () => {
         expect(foldBtn()!.getAttribute('aria-pressed')).toBe('true');
         expect(reqBtn()!.getAttribute('aria-pressed')).toBe('false');
 
-        // Clicking Approve whole request upgrades to REQUEST and hides Approve fold
+        // Clicking Request upgrades to REQUEST and hides Commit
         reqBtn()!.click();
         await settle();
         const [upgradeCall] = http.match(releaseUrl(body.request, '/approve'));
@@ -994,7 +997,7 @@ describe('ReleaseRequestPage', () => {
         expect(foldBtn()).toBeNull();
         expect(reqBtn()!.getAttribute('aria-pressed')).toBe('true');
 
-        // Clicking active Approve whole request revokes via DELETE and restores both buttons
+        // Clicking active Request revokes via DELETE and restores both buttons
         reqBtn()!.click();
         await settle();
         const [revokeCall] = http.match(releaseUrl(body.request, '/approve'));
