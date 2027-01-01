@@ -783,6 +783,74 @@ describe('WorkLayout', () => {
       const extraBtn = [...bar.querySelectorAll<HTMLButtonElement>('button')][1];
       expect(extraBtn.getAttribute('title')).toBe('Ad hoc 2 (adhoc-coral-ferret)');
     });
+
+    it('keeps refiner-assigned REPORTED and REFINED items in Refinement, out of In Progress counts, and filterable on Refinement (qits-6152)', async () => {
+      const refinedEpic = entities.find(
+        (e) => e.archetype === 'EPIC' && e.status === 'REFINED',
+      )!.qualifiedId!;
+      const refinedTicket = entities.find(
+        (e) => e.archetype === 'TICKET' && e.status === 'REFINED',
+      )!.qualifiedId!;
+      const withRefiner = {
+        entities: entities.map((e): WorkEntry => {
+          if (e.qualifiedId === epic)
+            return { ...e, assignee: 'refiner', assigneeType: null, assigneeId: null };
+          if (e.qualifiedId === refinedEpic || e.qualifiedId === refinedTicket)
+            return { ...e, assignee: 'refiner', assigneeType: 'AGENT', assigneeId: 'a-ref' };
+          return e;
+        }),
+      };
+      const { harness, counts } = await shown('refinement');
+      await answer(harness, withRefiner);
+      const assignees = TestBed.inject(AssigneeFilter);
+      const { labels, click, hidden } = parts(harness);
+
+      // Refinement holds the 2 REPORTED items (1 unassigned ticket + 1 refiner epic) PLUS the 2
+      // refiner-held REFINED items = 4; Schedule drops from 11 to 9; In Progress stays 0.
+      expect(counts()).toEqual([undefined, 4, 9, 0, 2, undefined, undefined]);
+
+      // On Refinement, both Unassigned and refiner are filterable.
+      expect(hidden()).toBe(false);
+      expect(labels()).toEqual(['All', 'Unassigned', 'refiner']);
+      await click('refiner');
+      expect(assignees.graph().count('backlog')).toBe(3);
+      expect(assignees.graph().count('board')).toBe(0);
+      await click('refiner');
+
+      // On In Progress, nothing is in progress and refiner is not offered.
+      await harness.navigateByUrl(`/work/in-progress?project=${project.slug}`);
+      expect(hidden()).toBe(true);
+      expect(assignees.graph().count('board')).toBe(0);
+      expect(assignees.graph().preDev()).toEqual([]);
+      expect(assignees.graph().epicBoards()).toEqual([]);
+
+      // Once unassigned and transitioned to READY_FOR_DEV, they move cleanly to Schedule.
+      events.next({
+        name: 'EntityTransitioned',
+        payload: JSON.stringify({
+          entities: [
+            { entityId: refinedEpic, projectId: project.slug, status: 'READY_FOR_DEV' },
+            { entityId: refinedTicket, projectId: project.slug, status: 'READY_FOR_DEV' },
+          ],
+        }),
+      } as DomainEvent);
+      await new Promise((resolve) => setTimeout(resolve, WORK_REFRESH_DEBOUNCE_MS + 50));
+      http.expectOne(`/projects/api/work/orphaned?project=${project.slug}`).flush({ entities: [] });
+      await answer(harness, {
+        entities: withRefiner.entities.map((e): WorkEntry =>
+          e.qualifiedId === refinedEpic || e.qualifiedId === refinedTicket
+            ? {
+                ...e,
+                status: 'READY_FOR_DEV',
+                assignee: null,
+                assigneeType: null,
+                assigneeId: null,
+              }
+            : e,
+        ),
+      });
+      expect(counts()).toEqual([undefined, 2, 11, 0, 2, undefined, undefined]);
+    });
   });
 
   // qits-2051: the In Progress page's view setting, beside (not inside) its tab's link.
