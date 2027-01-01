@@ -179,8 +179,17 @@ async function byAgents(): Promise<ReleaseRequestDto> {
     { name: STORED.standing, agentId: standing.agentId },
     { name: STORED.onItem, agentId: onItem.agentId },
   ];
+  const sources = fold.sources.map((source) => {
+    if (source.name === 'ticket/qits-12') {
+      return { ...source, addedBy: STORED.standing, addedByAgentId: standing.agentId };
+    }
+    if (source.name === 'ticket/qits-13') {
+      return { ...source, addedBy: STORED.onItem, addedByAgentId: onItem.agentId };
+    }
+    return source;
+  });
   return over(request, {
-    sources: fold.sources,
+    sources,
     mergedSha: fold.mergedSha,
     participants: participantDetails.map(({ name }) => name),
     participantDetails,

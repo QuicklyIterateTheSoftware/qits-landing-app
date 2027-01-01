@@ -2,11 +2,26 @@ import type { ReleaseRequestState } from '../../../api/release';
 import { releaseUrl } from '../../../../testing/release-url';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { client as idpClient } from '../../../api/idp/client.gen';
+import { provideHeyApiClient as provideIdpClient } from '../../../api/idp/client/client.gen';
 import { client as releaseClient } from '../../../api/release/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
-import { branchSource, frozenRequest, queuedRequest } from '../../../../testing/release-request';
+import { client as workspacesClient } from '../../../api/workspaces/client.gen';
+import { provideHeyApiClient as provideWorkspacesClient } from '../../../api/workspaces/client/client.gen';
+import { ME, provideSignedInAs, SOMEBODY, SUBJECTS_URL } from '../../../../testing/adhoc';
+import {
+  workspacesGoldenMaster,
+  workspacesGoldenMasters,
+} from '../../../../testing/golden-masters';
+import {
+  answerWithGaps,
+  branchSource,
+  frozenRequest,
+  mainSource,
+  queuedRequest,
+} from '../../../../testing/release-request';
 import type { BranchLane } from '$core/release-requests/branch-boxes';
 import type { ReleaseRequest } from '$core/release-requests/release-request.consumes';
 import { OPEN_RELEASE_REQUEST } from '$core/release-requests/open-release-request';
@@ -33,11 +48,14 @@ describe('ReleaseLaneHeader', () => {
     open = { put: vi.fn(), reload: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
-        { provide: PLATFORM_ID, useValue: 'server' },
+        provideRouter([]),
         { provide: OPEN_RELEASE_REQUEST, useValue: open },
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(releaseClient),
+        provideWorkspacesClient(workspacesClient),
+        provideIdpClient(idpClient),
+        ...provideSignedInAs(ME),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -72,6 +90,156 @@ describe('ReleaseLaneHeader', () => {
 
   it('marks nothing on a lane that is not a source', () => {
     expect(chips(frozen, { label: frozen.backingBranch ?? '', kind: 'backing' })).toEqual([]);
+  });
+
+  describe('Branch owner (qits-6176)', () => {
+    const STANDING = 'a running standing agent';
+    const STANDING_ID = workspacesGoldenMasters.operation(STANDING, 'getAgent').params['agentId'];
+    const STANDING_TOKEN = 'tok-project-agent-contract-developer';
+
+    function renderLane(request: ReleaseRequest, lane: BranchLane) {
+      const fixture = TestBed.createComponent(ReleaseLaneHeader);
+      fixture.componentRef.setInput('request', request);
+      fixture.componentRef.setInput('lane', lane);
+      fixture.detectChanges();
+      const element = fixture.nativeElement as HTMLElement;
+      const owner = () => element.querySelector<HTMLElement>('[data-source-owner]');
+      return { fixture, element, owner };
+    }
+
+    it('renders plain and service-principal owners top-right with truncation and full-name tooltip', () => {
+      const request = frozenRequest({
+        sources: [
+          { ...mainSource(), addedBy: 'a-person', addedByAgentId: null },
+          branchSource('maintenance/deps-bump-very-long-branch-name', {
+            addedBy: 'dev-qits-maintenance-goservice',
+            addedByAgentId: null,
+          }),
+        ],
+      });
+
+      const mainView = renderLane(request, { label: 'main', kind: 'source' });
+      expect(mainView.owner()?.textContent?.trim()).toBe('a-person');
+      expect(mainView.owner()?.getAttribute('title')).toBe('a-person');
+
+      const serviceView = renderLane(request, {
+        label: 'maintenance/deps-bump-very-long-branch-name',
+        kind: 'source',
+      });
+      const ownerEl = serviceView.owner();
+      expect(ownerEl?.textContent?.trim()).toBe('dev-qits-maintenance-goservice');
+      expect(ownerEl?.getAttribute('title')).toBe('dev-qits-maintenance-goservice');
+      expect(ownerEl?.className).toContain('max-w-[55%]');
+      expect(ownerEl?.className).toContain('shrink-0');
+      expect(ownerEl?.className).toContain('truncate');
+
+      const branchEl = serviceView.element.querySelector('p');
+      expect(branchEl?.className).toContain('min-w-0');
+      expect(branchEl?.className).toContain('flex-1');
+      expect(branchEl?.className).toContain('truncate');
+      expect(branchEl?.parentElement?.className).toContain('flex');
+      expect(branchEl?.parentElement?.className).toContain('justify-between');
+    });
+
+    it('renders an agent-owned source via <app-agent-name> without a conflicting outer title', async () => {
+      const request = frozenRequest({
+        sources: [
+          mainSource(),
+          branchSource('ticket/qits-12', {
+            addedBy: STANDING_TOKEN,
+            addedByAgentId: STANDING_ID,
+          }),
+        ],
+      });
+
+      const { fixture, owner } = renderLane(request, { label: 'ticket/qits-12', kind: 'source' });
+      expect(owner()?.getAttribute('title')).toBeNull();
+      expect(owner()?.querySelector('app-agent-name')).not.toBeNull();
+
+      await settle();
+      const agent = workspacesGoldenMaster(STANDING, 'getAgent');
+      http.expectOne(`/workspaces/api/agents/${encodeURIComponent(STANDING_ID)}`).flush(agent);
+      await settle();
+      fixture.detectChanges();
+
+      const trigger = owner()?.querySelector<HTMLButtonElement>('button.app-agent-trigger');
+      expect(trigger?.textContent?.trim()).toBe('developer');
+      expect(trigger?.getAttribute('aria-expanded')).toBe('false');
+      expect(owner()?.getAttribute('title')).toBeNull();
+
+      trigger!.click();
+      fixture.detectChanges();
+      await settle();
+      http.expectOne(`/workspaces/api/agents/${encodeURIComponent(STANDING_ID)}`).flush(agent);
+      await settle();
+      fixture.detectChanges();
+
+      expect(trigger?.getAttribute('aria-expanded')).toBe('true');
+      expect(owner()?.querySelector('.app-agent-panel')?.textContent).toContain('developer');
+    });
+
+    it('resolves a human user UUID owner via People to a linked username without a conflicting outer title', async () => {
+      const request = frozenRequest({
+        sources: [
+          mainSource(),
+          branchSource('ticket/qits-12', {
+            addedBy: SOMEBODY,
+            addedByAgentId: null,
+          }),
+        ],
+      });
+
+      const { fixture, owner } = renderLane(request, { label: 'ticket/qits-12', kind: 'source' });
+      expect(owner()?.getAttribute('title')).toBeNull();
+
+      await settle();
+      http.expectOne(SUBJECTS_URL).flush([{ subject: SOMEBODY, username: 'dana.weber' }]);
+      await settle();
+      fixture.detectChanges();
+
+      const link = owner()?.querySelector<HTMLAnchorElement>('app-agent-name qits-text-ref a');
+      expect(link?.textContent?.trim()).toBe('dana.weber');
+      expect(link?.getAttribute('href')).toBe(`/people/${SOMEBODY}`);
+      expect(owner()?.getAttribute('title')).toBeNull();
+    });
+
+    it('omits the owner slot for backing lanes, implicit tag sources, and null or blank addedBy', () => {
+      const request = frozenRequest({
+        sources: [
+          mainSource(),
+          branchSource('2026.1208.170000', {
+            kind: 'RELEASED_TAG',
+            implicit: true,
+            addedBy: null,
+            addedByAgentId: null,
+          }),
+          branchSource('ticket/qits-null', {
+            addedBy: null,
+            addedByAgentId: null,
+          }),
+          branchSource('ticket/qits-blank', {
+            addedBy: '   ',
+            addedByAgentId: null,
+          }),
+          answerWithGaps(branchSource('ticket/qits-missing'), {
+            addedBy: undefined,
+            addedByAgentId: undefined,
+          }),
+        ],
+      });
+
+      expect(
+        renderLane(request, { label: request.backingBranch ?? '', kind: 'backing' }).owner(),
+      ).toBeNull();
+      expect(renderLane(request, { label: '2026.1208.170000', kind: 'source' }).owner()).toBeNull();
+      expect(renderLane(request, { label: 'ticket/qits-null', kind: 'source' }).owner()).toBeNull();
+      expect(
+        renderLane(request, { label: 'ticket/qits-blank', kind: 'source' }).owner(),
+      ).toBeNull();
+      expect(
+        renderLane(request, { label: 'ticket/qits-missing', kind: 'source' }).owner(),
+      ).toBeNull();
+    });
   });
 
   describe('Move to next request (qits-1665)', () => {

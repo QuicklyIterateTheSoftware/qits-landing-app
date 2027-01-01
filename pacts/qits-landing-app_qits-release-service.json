@@ -233,6 +233,8 @@
               "sourceMoves": [],
               "sources": [
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -243,6 +245,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -253,6 +257,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -719,6 +725,20 @@
                 }
               ]
             },
+            "$.request.sources[*].addedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.sources[*].explicitJoin": {
               "combine": "AND",
               "matchers": [
@@ -1136,6 +1156,8 @@
               "sourceMoves": [],
               "sources": [
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -1146,6 +1168,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -1724,6 +1748,17 @@
             "$.request.sources": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].addedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -2121,6 +2156,8 @@
               "sourceMoves": [],
               "sources": [
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -2131,6 +2168,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -2709,6 +2748,17 @@
             "$.request.sources": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].addedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -3446,6 +3496,8 @@
               "sourceMoves": [],
               "sources": [
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -3456,6 +3508,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -3966,6 +4020,17 @@
             "$.request.sources": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].addedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -5053,6 +5118,8 @@
               ],
               "sources": [
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -5063,6 +5130,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -5156,6 +5225,8 @@
               ],
               "sources": [
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": null,
@@ -5166,6 +5237,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": null,
@@ -5464,6 +5537,17 @@
             "$.from.sources": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.from.sources[*].addedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -5819,6 +5903,17 @@
             "$.to.sources": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.to.sources[*].addedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -7146,6 +7241,8 @@
               "sourceMoves": [],
               "sources": [
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000001",
@@ -7156,6 +7253,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000001",
@@ -7507,6 +7606,17 @@
             "$.request.sources": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].addedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -8308,6 +8418,8 @@
               "sourceMoves": [],
               "sources": [
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000001",
@@ -8318,6 +8430,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000001",
@@ -8786,6 +8900,17 @@
             "$.request.sources": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].addedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -9980,6 +10105,8 @@
               "sourceMoves": [],
               "sources": [
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -9990,6 +10117,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -10497,6 +10626,17 @@
                 }
               ]
             },
+            "$.request.sources[*].addedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.sources[*].explicitJoin": {
               "combine": "AND",
               "matchers": [
@@ -10780,6 +10920,8 @@
               "sourceMoves": [],
               "sources": [
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -10790,6 +10932,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -10800,6 +10944,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -11058,6 +11204,20 @@
             "$.request.sources": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].addedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -11377,6 +11537,8 @@
               "sourceMoves": [],
               "sources": [
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -11387,6 +11549,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -11397,6 +11561,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -11630,6 +11796,20 @@
             "$.request.sources": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].addedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -31096,6 +31276,8 @@
               "sourceMoves": [],
               "sources": [
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -31106,6 +31288,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -31116,6 +31300,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -31126,6 +31312,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -31359,6 +31547,23 @@
             "$.request.sources": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].addedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -31690,6 +31895,8 @@
               "sourceMoves": [],
               "sources": [
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -31700,6 +31907,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -31710,6 +31919,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -31943,6 +32154,20 @@
             "$.request.sources": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].addedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -32313,6 +32538,8 @@
               "sourceMoves": [],
               "sources": [
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000001",
@@ -32323,6 +32550,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000001",
@@ -32788,6 +33017,17 @@
                 }
               ]
             },
+            "$.request.sources[*].addedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.sources[*].explicitJoin": {
               "combine": "AND",
               "matchers": [
@@ -33129,6 +33369,8 @@
               "sourceMoves": [],
               "sources": [
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000001",
@@ -33139,6 +33381,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000001",
@@ -33628,6 +33872,17 @@
                 }
               ]
             },
+            "$.request.sources[*].addedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.sources[*].explicitJoin": {
               "combine": "AND",
               "matchers": [
@@ -33976,6 +34231,8 @@
               "sourceMoves": [],
               "sources": [
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000001",
@@ -33986,6 +34243,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000001",
@@ -34478,6 +34737,17 @@
             "$.request.sources": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].addedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -34831,6 +35101,8 @@
               "sourceMoves": [],
               "sources": [
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000001",
@@ -34841,6 +35113,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000001",
@@ -35338,6 +35612,17 @@
                 }
               ]
             },
+            "$.request.sources[*].addedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.sources[*].explicitJoin": {
               "combine": "AND",
               "matchers": [
@@ -35686,6 +35971,8 @@
               "sourceMoves": [],
               "sources": [
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000001",
@@ -35696,6 +35983,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000001",
@@ -36180,6 +36469,17 @@
             "$.request.sources": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].addedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
@@ -40239,6 +40539,8 @@
               "sourceMoves": [],
               "sources": [
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -40249,6 +40551,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -40690,6 +40994,17 @@
                 }
               ]
             },
+            "$.request.sources[*].addedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.request.sources[*].explicitJoin": {
               "combine": "AND",
               "matchers": [
@@ -40979,6 +41294,8 @@
               "sourceMoves": [],
               "sources": [
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -40989,6 +41306,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -40999,6 +41318,8 @@
                   "ref": "refs/heads/main"
                 },
                 {
+                  "addedBy": "a-person",
+                  "addedByAgentId": null,
                   "explicitJoin": false,
                   "feature": false,
                   "headSha": "0000000000000000000000000000000000000002",
@@ -41224,6 +41545,20 @@
             "$.request.sources": {
               "combine": "AND",
               "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.request.sources[*].addedBy": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                },
                 {
                   "match": "type"
                 }
