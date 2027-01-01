@@ -245,15 +245,15 @@ const DELTA_CLASSES = {
                     Total ({{ metric() === 'compressed' ? 'gzip' : 'raw' }})
                   </div>
                   <div class="mt-0.5 font-mono text-base font-semibold text-fg tabular-nums">
-                    {{ bytes(activeTotalBytes()) }}
+                    {{ activeTotalBytes() !== null ? bytes(activeTotalBytes()!) : '—' }}
                   </div>
-                  @if (hasCompressed() && totals.compressedBytes !== null) {
+                  @if (metric() === 'compressed') {
                     <div class="font-mono text-xs text-fg-muted tabular-nums">
-                      {{
-                        metric() === 'compressed'
-                          ? bytes(totals.rawBytes) + ' raw'
-                          : bytes(totals.compressedBytes) + ' gzip'
-                      }}
+                      {{ bytes(totals.rawBytes) }} raw
+                    </div>
+                  } @else if (hasCompressed() && totals.compressedBytes !== null) {
+                    <div class="font-mono text-xs text-fg-muted tabular-nums">
+                      {{ bytes(totals.compressedBytes) }} gzip
                     </div>
                   }
                   @if (totalDelta(); as delta) {
@@ -284,8 +284,13 @@ const DELTA_CLASSES = {
                       <span class="ml-auto font-mono tabular-nums">{{ cat.shareText }}</span>
                     </div>
                     <div class="mt-0.5 font-mono text-base font-semibold text-fg tabular-nums">
-                      {{ bytes(cat.value) }}
+                      {{ cat.value !== null ? bytes(cat.value) : '—' }}
                     </div>
+                    @if (cat.value === null) {
+                      <div class="font-mono text-xs text-fg-muted tabular-nums">
+                        {{ bytes(cat.rawBytes) }} raw
+                      </div>
+                    }
                     <div class="text-xs text-fg-muted">
                       {{ cat.count }} {{ cat.count === 1 ? 'output' : 'outputs' }}
                     </div>
@@ -490,7 +495,11 @@ const DELTA_CLASSES = {
                   <p
                     class="m-0 rounded border border-line bg-surface-subtle px-3 py-4 text-center text-xs text-fg-muted"
                   >
-                    No outputs match the current category filter.
+                    {{
+                      metric() === 'compressed' && visibleEntries().length > 0
+                        ? 'No gzip size data is available for these outputs.'
+                        : 'No outputs match the current category filter.'
+                    }}
                   </p>
                 }
               </div>
@@ -871,9 +880,9 @@ export class ReleaseSizes {
   );
   protected readonly nothingToCompare = computed(() => nothingToCompareSizes(this.answer()));
 
-  protected readonly activeTotalBytes = computed(() => {
+  protected readonly activeTotalBytes = computed((): number | null => {
     const totals = this.answer()?.totals;
-    return totals ? metricBytes(totals, this.metric()) : 0;
+    return totals ? metricBytes(totals, this.metric()) : null;
   });
   protected readonly totalDelta = computed(() =>
     totalSizeDelta(this.answer(), this.baseline(), this.metric()),
@@ -908,16 +917,17 @@ export class ReleaseSizes {
     return this.drilledEntryGroups().find((group) => group.group === name) ?? null;
   });
 
+  protected readonly visibleEntries = computed(() => {
+    const filter = this.categoryFilter();
+    return filter ? this.allEntries().filter((row) => row.category === filter) : this.allEntries();
+  });
+
   protected readonly treemapItems = computed((): readonly TreemapItem[] => {
     const group = this.drilledGroupSummary();
     if (group) return filesToTreemapItems(group.files);
     const entry = this.drilledEntry();
     if (entry) return groupsToTreemapItems(this.drilledEntryGroups());
-    const filter = this.categoryFilter();
-    const visible = filter
-      ? this.allEntries().filter((row) => row.category === filter)
-      : this.allEntries();
-    return entriesToTreemapItems(visible);
+    return entriesToTreemapItems(this.visibleEntries());
   });
 
   protected readonly treemapRects = computed(() => squarifyTreemap(this.treemapItems()));

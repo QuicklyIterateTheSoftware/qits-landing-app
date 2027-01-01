@@ -221,4 +221,96 @@ describe('ReleaseSizes', () => {
     expect(failure.classList).toContain('hidden');
     expect(failed.text('[data-kpi-total]')).toContain('402 KiB');
   });
+
+  it('omits deltas for duplicate (category, name) rows and never shows raw bytes as gzip when compressedBytes is null', async () => {
+    const base = reportOf(AVAILABLE);
+    const serverEntry = base.entries.find((e) => e.name === 'server/server.mjs')!;
+    const partial: SizeReportAnswer = {
+      ...base,
+      totals: { rawBytes: 21107275, compressedBytes: null },
+      categories: [
+        { category: 'initial', rawBytes: 210000, compressedBytes: 62000, count: 1 },
+        { category: 'lazy', rawBytes: 8830000, compressedBytes: null, count: 2 },
+        { category: 'server', rawBytes: 12067275, compressedBytes: 3460655, count: 1 },
+      ],
+      entries: [
+        base.entries[0], // unique initial main.js (210000 raw, 62000 gzip)
+        {
+          name: 'chunk.js',
+          file: 'browser/chunk-AAA11111.js',
+          category: 'lazy',
+          rawBytes: 8821621,
+          compressedBytes: 2652029,
+          entryPoint: '',
+          inputs: [],
+          truncatedInputs: 0,
+        },
+        {
+          name: 'chunk.js',
+          file: 'browser/chunk-BBB22222.js',
+          category: 'lazy',
+          rawBytes: 8379,
+          compressedBytes: null,
+          entryPoint: '',
+          inputs: [],
+          truncatedInputs: 0,
+        },
+        {
+          ...serverEntry,
+          rawBytes: 12067275,
+          compressedBytes: 3460655,
+        },
+      ],
+      released: base.released
+        ? {
+            ...base.released,
+            entries: [
+              ...base.released.entries,
+              {
+                name: 'chunk.js',
+                category: 'lazy',
+                rawBytes: 8830000,
+                compressedBytes: 2652029,
+              },
+            ],
+          }
+        : null,
+    };
+
+    const { element, settle, text, flush } = await render();
+    await flush(partial);
+
+    // Duplicate chunk.js rows omit per-row delta ("—") while unique main.js keeps its delta.
+    const mainRow = element.querySelector('[data-size-row="main.js"]')!;
+    expect(words(mainRow.querySelectorAll('td').item(5))).toContain('+9.77 KiB');
+    const chunkRows = [...element.querySelectorAll('[data-size-row="chunk.js"]')];
+    expect(chunkRows).toHaveLength(2);
+    for (const row of chunkRows) {
+      expect(words(row.querySelectorAll('td').item(5))).toBe('—');
+    }
+
+    // Switch to Gzip mode: missing totals.compressedBytes and lazy.compressedBytes render "—"
+    // with an explicit "raw" label rather than presenting raw bytes as gzip, while initial and
+    // server keep their accurate gzip sizes.
+    element.querySelector<HTMLButtonElement>('[data-metric="compressed"]')!.click();
+    await settle();
+
+    const totalKpi = text('[data-kpi-total]');
+    expect(totalKpi).toContain('Total (gzip) —');
+    expect(totalKpi).toContain('20.1 MiB raw');
+    expect(totalKpi).not.toContain('Total (gzip) 20.1 MiB');
+
+    const lazyKpi = text('[data-kpi-category="lazy"]');
+    expect(lazyKpi).toContain('Lazy— —');
+    expect(lazyKpi).toContain('8.42 MiB raw');
+    expect(lazyKpi).not.toContain('Lazy— 8.42 MiB');
+
+    const initialKpi = text('[data-kpi-category="initial"]');
+    expect(initialKpi).toContain('60.5 KiB');
+    expect(initialKpi).not.toContain('raw');
+
+    const serverKpi = text('[data-kpi-category="server"]');
+    expect(serverKpi).toContain('3.30 MiB');
+    expect(serverKpi).not.toContain('raw');
+  });
 });
