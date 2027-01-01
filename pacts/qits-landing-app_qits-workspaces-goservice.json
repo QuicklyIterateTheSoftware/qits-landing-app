@@ -4926,7 +4926,7 @@
             "app": "qits-landing-app",
             "interaction": "show-acting-agent",
             "kind": "ui",
-            "route": "projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, releases/requests, releases/requests/:requestId"
+            "route": "agents/workers, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, releases/requests, releases/requests/:requestId"
           }
         }
       },
@@ -5641,7 +5641,7 @@
             "app": "qits-landing-app",
             "interaction": "show-agent",
             "kind": "ui",
-            "route": "projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, releases/requests, releases/requests/:requestId"
+            "route": "agents/workers, projects/:slug/components/:repo/release-requests, projects/:slug/components/:repo/release-requests/:requestId, releases/requests, releases/requests/:requestId"
           }
         }
       },
