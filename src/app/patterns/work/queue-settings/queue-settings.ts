@@ -27,6 +27,7 @@ import {
 } from '$core/work/workers';
 import type { WorkQueueView } from '$core/work/workers.consumes';
 import { WORK_QUEUE_SET } from '$core/work/workers.operations';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 
@@ -102,7 +103,7 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
 @Component({
   selector: 'app-queue-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, QitsEntity, QitsField],
+  imports: [ActionButton, AgentName, QitsEntity, QitsField],
   host: { class: 'block' },
   template: `
     <form
@@ -375,7 +376,16 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
           [qitsField]="{ derived: ['settings.changedBy', 'settings.changedAt'] }"
           data-changed
         >
-          {{ lastChange() }}
+          @if (lastChange(); as change) {
+            Last changed by
+            <app-agent-name
+              [name]="change.name"
+              [agentId]="null"
+              [resolveByName]="change.resolve"
+            />, {{ change.at }}.
+          } @else {
+            Nobody has changed anything yet: these are the defaults.
+          }
         </p>
       </div>
     </form>
@@ -542,9 +552,10 @@ export class QueueSettings {
   protected readonly lastChange = computed(() => {
     const changedAt = this.queue().settings.changedAt;
     const changedBy = this.queue().settings.changedBy;
-    return changedAt
-      ? `Last changed by ${changedBy ? readableName(changedBy) : 'somebody'}, ${utcMinute(changedAt)}.`
-      : 'Nobody has changed anything yet: these are the defaults.';
+    if (!changedAt) return null;
+    const name = changedBy ? readableName(changedBy) : 'somebody';
+    const resolve = !!changedBy && !changedBy.startsWith('tok-');
+    return { name, resolve, at: utcMinute(changedAt) };
   });
 
   protected readonly saving = computed((): Action => ({

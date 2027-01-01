@@ -141,4 +141,28 @@ describe('qitsLinkWorkIds', () => {
     undo();
     expect(root.innerHTML).toBe(html);
   });
+
+  it('mounts <app-agent-name [lazy]="true"> for prose active agents only, skips code/links, fires zero eager agent fetches, and restores on undo (qits-6103)', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    const html =
+      '<p>Ask adhoc-amber-newt or worker-40, not <code>worker-40</code> or <a href="#x">adhoc-amber-newt</a>.</p>';
+    const first = link(html, 'qits');
+    first.undo();
+    await new Promise((resolve) => setTimeout(resolve));
+    http.expectOne('/workspaces/api/agents?state=ACTIVE').flush({
+      agents: [
+        { agentId: 'a-2', name: 'adhoc-amber-newt', workspaceRowId: 813 },
+        { agentId: 'a-40', name: 'worker-40', workspaceRowId: 814 },
+      ],
+    });
+    await new Promise((resolve) => setTimeout(resolve));
+
+    const { root, undo, drawn } = link(html, 'qits');
+    expect(drawn('app-agent-name button')).toEqual(['adhoc-amber-newt', 'worker-40']);
+    expect(root.querySelector('code app-agent-name')).toBeNull();
+    expect(root.querySelector('a app-agent-name')).toBeNull();
+    http.verify();
+    undo();
+    expect(root.innerHTML).toBe(html);
+  });
 });

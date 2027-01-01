@@ -1065,4 +1065,14 @@ describe('AgentsWorkersPage', () => {
       'Switching to Antigravity — starting the replacement worker and moving its open tickets.',
     );
   });
+
+  it('renders worker headings with <app-agent-name [lazy]="true"> and zero eager agent HTTP calls (qits-6103)', async () => {
+    await open('on', 'busy');
+    const row = entry('worker-1');
+    const trigger = row.querySelector<HTMLButtonElement>(
+      'h3 app-agent-name button.app-agent-trigger',
+    );
+    expect(trigger?.textContent?.trim()).toBe('worker-1');
+    http.expectNone(`/workspaces/api/agents/${BUSY.id}`);
+  });
 });

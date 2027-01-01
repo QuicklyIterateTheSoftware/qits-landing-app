@@ -62,6 +62,7 @@ import {
 import { refusedBy } from '$core/release-requests/release-request-writes';
 import { isMissing } from '$core/resources/resource-family';
 import { loadState } from '$core/resources/load-state';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import { DeploymentAutoStart } from '$patterns/deployments/deployment-auto-start/deployment-auto-start';
 import { DeploymentContainer } from '$patterns/deployments/deployment-container/deployment-container';
 import { ContainerUse } from '$patterns/observability/container-use/container-use';
@@ -160,6 +161,7 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ActionButton,
+    AgentName,
     ContainerUse,
     DeploymentAutoStart,
     DeploymentContainer,
@@ -282,13 +284,21 @@ const MARK_TONE: Readonly<Record<LifecycleState, string>> = {
                       </span>
                     } @else if (request.approvedBy && !startedByItself(request)) {
                       <span class="text-fg-soft" [fieldOf]="request" [qitsField]="marks.approved"
-                        >Approved by {{ request.approvedBy }} ·
-                        {{ instant(request.approvedAt) }}</span
+                        >Approved by
+                        <app-agent-name
+                          [name]="request.approvedBy"
+                          [agentId]="null"
+                          [resolveByName]="true"
+                        />
+                        · {{ instant(request.approvedAt) }}</span
                       >
                     } @else if (declined(request)) {
                       <span class="text-fg-soft" [fieldOf]="request" [qitsField]="marks.declined"
-                        >Declined by {{ request.declinedBy }} at
-                        {{ instant(request.declinedAt) }}</span
+                        >Declined by
+                        @if (request.declinedBy; as who) {
+                          <app-agent-name [name]="who" [agentId]="null" [resolveByName]="true" />
+                        }
+                        at {{ instant(request.declinedAt) }}</span
                       >
                     }
                     @if (refused(); as refused) {

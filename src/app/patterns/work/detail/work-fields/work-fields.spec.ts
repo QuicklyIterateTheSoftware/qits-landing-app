@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideQitsWorkBriefs } from '$core/work/work-briefs';
@@ -13,6 +15,8 @@ describe('WorkFields', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
         testWorkLink,
         provideQitsWorkBriefs(async (project, ids) => {
           asked.push([project, ids]);
@@ -77,5 +81,21 @@ describe('WorkFields', () => {
         .getAttributeNames()
         .some((n) => n.startsWith('data-qits-')),
     ).toBe(false);
+  });
+
+  it('renders an agent fact through <app-agent-name> with zero eager agent HTTP calls (qits-6103)', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    const element = await render([
+      {
+        label: 'Assignee',
+        value: 'worker-40',
+        agent: { agentId: '00000000-0000-4000-8000-000000000040', lazy: true },
+      },
+    ]);
+    const trigger = element.querySelector<HTMLButtonElement>(
+      'dd app-agent-name button.app-agent-trigger',
+    );
+    expect(trigger?.textContent?.trim()).toBe('worker-40');
+    http.verify();
   });
 });

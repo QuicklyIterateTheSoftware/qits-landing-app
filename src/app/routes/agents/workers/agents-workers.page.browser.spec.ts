@@ -207,4 +207,29 @@ describe('AgentsWorkersPage (screenshots)', () => {
     ]);
     expect(TestBed.inject(Router).url).toBe('/work/detail/contract-00000001-3');
   });
+
+  it('open-acting-agent agent: clicking a worker heading opens its Agent InfoCard popover and navigates to its page (qits-6103)', async () => {
+    const { opened, element, frame } = await shown(ON);
+    const workersList = await goldenMaster(ON, 'listWorkers');
+    const workerId = workersList.workers[0].id;
+    const trigger = element.getByRole('button', { name: 'worker-1', exact: true });
+    await trigger.click();
+    await opened.idle();
+    http
+      .expectOne(`/workspaces/api/agents/${workerId}`)
+      .flush(await goldenMaster('a running standing agent', 'getAgent', 'qits-workspaces'));
+    await opened.settled();
+    const card = element.getByRole('group', { name: 'developer', exact: true });
+    await expect.element(card).toBeVisible();
+    await expect.element(frame).toMatchScreenshot('agent-popover', { kind: 'DATA' });
+
+    const cardLink = card.getByRole('link', { name: 'developer', exact: true });
+    await expect.element(cardLink).toHaveAttribute('data-qits-outcome', 'open-acting-agent:agent');
+    await cardLink.click();
+    await leftFor(opened);
+    expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
+      'open-acting-agent:agent',
+    ]);
+    expect(TestBed.inject(Router).url).toBe(`/agents/${workerId}`);
+  });
 });

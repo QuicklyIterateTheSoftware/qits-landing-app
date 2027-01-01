@@ -20,8 +20,11 @@ import {
   qitsMutation,
   type QitsResourceRef,
 } from '@qits/angular';
+import { isUuid } from '$core/events/event-ids';
+import { isUserSubject } from '$core/idp/people';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { loadState } from '$core/resources/load-state';
+import { AgentNames } from '$core/workspaces/agent-names';
 import {
   addAttachmentParams,
   attachmentContentUrl,
@@ -40,9 +43,13 @@ import {
   ADD_WORK_ATTACHMENT,
   DELETE_WORK_ATTACHMENT,
 } from '$core/work/work-attachments.operations';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { EmptyText } from '$ui/components/spinner/empty-text';
+
+/** Historical agent uploader names stored beside an agent UUID when absent from `ActiveAgents`. */
+const AGENT_UPLOADER_NAME = /^(?:worker-\d+|adhoc-[a-z0-9]+-[a-z0-9]+)$/;
 
 /**
  * A work item's file attachments (qits-5882), rendered on `WorkItemPage` for every archetype:
@@ -57,7 +64,7 @@ import { EmptyText } from '$ui/components/spinner/empty-text';
 @Component({
   selector: 'app-work-attachments',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, DatePipe, EmptyText, QitsEntity, QitsEntityList, QitsField],
+  imports: [ActionButton, AgentName, DatePipe, EmptyText, QitsEntity, QitsEntityList, QitsField],
   host: { class: 'block' },
   template: `
     <section
@@ -142,8 +149,24 @@ import { EmptyText } from '$ui/components/spinner/empty-text';
                         class="font-semibold text-fg"
                         [fieldOf]="attachment"
                         [qitsField]="{ derived: ['uploadedByName', 'uploadedBy'] }"
-                        >{{ attachment.uploadedByName || attachment.uploadedBy }}</span
                       >
+                        @let uploader = uploaderOf(attachment);
+                        @if (uploader.agentId; as agentId) {
+                          <app-agent-name
+                            [name]="uploader.label"
+                            [agentId]="agentId"
+                            [lazy]="true"
+                          />
+                        } @else if (uploader.resolveByName) {
+                          <app-agent-name
+                            [name]="uploader.label"
+                            [agentId]="null"
+                            [resolveByName]="true"
+                          />
+                        } @else {
+                          {{ uploader.label }}
+                        }
+                      </span>
                       on
                     } @else {
                       Uploaded on
@@ -208,6 +231,7 @@ export class WorkAttachments {
   readonly attachments = input.required<QitsResourceRef<WorkAttachmentsList>>();
 
   private readonly origins = inject(PlatformOrigins);
+  private readonly agentNames = inject(AgentNames);
   private readonly bearer = inject(QitsBearerFetch, { optional: true });
   private readonly document = inject(DOCUMENT);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
@@ -256,6 +280,34 @@ export class WorkAttachments {
 
   protected isImage(attachment: WorkAttachmentEntry): boolean {
     return isRasterImage(attachment.mimeType);
+  }
+
+  /**
+   * Resolves an attachment uploader (qits-6103): active agents by UUID or name and historical
+   * agent UUIDs with agent-shaped names use `<app-agent-name [lazy]="true">`; non-UUID names fall
+   * back to `[resolveByName]="true"` (zero HTTP calls); human UUIDs stay plain text.
+   */
+  protected uploaderOf(attachment: WorkAttachmentEntry): {
+    readonly label: string;
+    readonly agentId: string | null;
+    readonly resolveByName: boolean;
+  } {
+    const rawBy = attachment.uploadedBy?.trim() ?? '';
+    const rawName = attachment.uploadedByName?.trim() ?? '';
+    const label = rawName || rawBy;
+    if (rawBy && this.agentNames.activeById(rawBy)) {
+      return { label, agentId: rawBy, resolveByName: false };
+    }
+    if (isUuid(rawBy) && AGENT_UPLOADER_NAME.test(rawName)) {
+      return { label, agentId: rawBy, resolveByName: false };
+    }
+    const activeByName =
+      (rawName ? this.agentNames.findActiveByName(rawName) : undefined) ??
+      (rawBy && !isUuid(rawBy) ? this.agentNames.findActiveByName(rawBy) : undefined);
+    if (activeByName) {
+      return { label, agentId: activeByName.agentId, resolveByName: false };
+    }
+    return { label, agentId: null, resolveByName: !!label && !isUserSubject(label) };
   }
 
   protected previewOf(attachment: WorkAttachmentEntry): string | undefined {

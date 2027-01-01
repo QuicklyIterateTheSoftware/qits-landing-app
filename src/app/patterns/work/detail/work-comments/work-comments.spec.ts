@@ -1,11 +1,15 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, provideRouter } from '@angular/router';
+import { QITS_DOMAIN_EVENTS } from '@qits/angular';
 import { provideQitsWorkBriefs } from '$core/work/work-briefs';
-import { of } from 'rxjs';
+import { ActiveAgents } from '$core/workspaces/active-agents';
+import { NEVER, of } from 'rxjs';
 import { client as projectsClient } from '../../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../../api/projects/client/client.gen';
+import { client as workspacesClient } from '../../../../api/workspaces/client.gen';
+import { FakeLiveStreams } from '../../../../../testing/live-release';
 import type { CommentEntry, WorkThread } from '$core/work/work-detail.consumes';
 import { resourceStub } from '../../../../../testing/resource-stub';
 import { goldenMaster, projectsGoldenMasters } from '../../../../../testing/golden-masters';
@@ -46,9 +50,11 @@ describe('WorkComments', () => {
     asked = [];
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
+        provideHeyApiClient(workspacesClient),
         provideTestPlatformOrigins(),
         testWorkLink,
         provideQitsWorkBriefs(async (project, ids) => {
@@ -144,6 +150,80 @@ describe('WorkComments', () => {
     const byline = element.querySelector('li p')!;
     expect(byline.textContent).toContain("qits-1402's agent");
     expect(byline.textContent).not.toContain(first.author!);
+  });
+
+  it('renders interactive <app-agent-name> for agent comments with zero eager HTTP calls while keeping humans plain text (qits-6103)', async () => {
+    const agentUuid = '00000000-0000-4000-8000-0000000000a1';
+    const workerUuid = '00000000-0000-4000-8000-0000000000a2';
+    const humanUuid = '00000000-0000-4000-8000-000000000099';
+    const base = thread()[0];
+    const { element } = render([
+      { ...base, id: 'c1', author: agentUuid, authorName: null, authorAgentOf: 'qits-1402' },
+      { ...base, id: 'c2', author: workerUuid, authorName: 'worker-40', authorAgentOf: null },
+      { ...base, id: 'c3', author: humanUuid, authorName: 'wohlben', authorAgentOf: null },
+      {
+        ...base,
+        id: 'c4',
+        author: 'qits-projects',
+        authorName: 'qits-projects',
+        authorAgentOf: null,
+      },
+    ]);
+    await settle();
+    // Zero eager agent detail requests on mount.
+    http.expectNone(`/workspaces/api/agents/${agentUuid}`);
+    http.expectNone(`/workspaces/api/agents/${workerUuid}`);
+
+    const rows = [...element.querySelectorAll('li')];
+    expect(
+      rows[0].querySelector('app-agent-name button.app-agent-trigger')?.textContent?.trim(),
+    ).toBe("qits-1402's agent");
+    expect(
+      rows[1].querySelector('app-agent-name button.app-agent-trigger')?.textContent?.trim(),
+    ).toBe('worker-40');
+    expect(rows[2].querySelector('app-agent-name')).toBeNull();
+    expect(rows[2].textContent).toContain('wohlben');
+    expect(rows[3].querySelector('app-agent-name')).toBeNull();
+    expect(rows[3].textContent).toContain('qits-projects');
+  });
+
+  it('resolves active named agents (such as desk) in comments from ActiveAgents with zero extra HTTP calls (qits-6103)', async () => {
+    const live = new FakeLiveStreams();
+    live.exist = false;
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideHeyApiClient(projectsClient),
+        provideHeyApiClient(workspacesClient),
+        provideTestPlatformOrigins(),
+        live.provider,
+        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
+        testWorkLink,
+        provideQitsWorkBriefs(async () => []),
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    TestBed.inject(ActiveAgents);
+    TestBed.tick();
+    await settle();
+    http.expectOne('/workspaces/api/agents?state=ACTIVE').flush({
+      agents: [{ agentId: 'a-desk', name: 'desk', state: 'ACTIVE', runState: 'RUNNING' }],
+    });
+    await settle();
+    TestBed.tick();
+
+    const base = thread()[0];
+    const { element } = render([
+      { ...base, id: 'c-desk', author: 'tok-desk-1', authorName: 'desk', authorAgentOf: null },
+    ]);
+    await settle();
+    expect(
+      element.querySelector('app-agent-name button.app-agent-trigger')?.textContent?.trim(),
+    ).toBe('desk');
+    http.expectNone('/workspaces/api/agents/a-desk');
   });
 
   it('shows Edit only on a comment the caller may edit', () => {

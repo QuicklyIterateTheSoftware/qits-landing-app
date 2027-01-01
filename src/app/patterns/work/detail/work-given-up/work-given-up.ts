@@ -11,6 +11,7 @@ import {
 import { takeBackCommands } from '$core/work/given-up';
 import type { EntityDetail } from '$core/work/work-detail.consumes';
 import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import { CopyText } from '$patterns/workspaces/copy-text/copy-text';
 
 /**
@@ -28,7 +29,7 @@ import { CopyText } from '$patterns/workspaces/copy-text/copy-text';
 @Component({
   selector: 'app-work-given-up',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CopyText, DatePipe, QitsCommitMessage, QitsEntity, QitsExit, QitsField],
+  imports: [AgentName, CopyText, DatePipe, QitsCommitMessage, QitsEntity, QitsExit, QitsField],
   host: { class: 'block', '[class.hidden]': '!branches().length' },
   template: `
     @if (branches().length) {
@@ -76,9 +77,9 @@ import { CopyText } from '$patterns/workspaces/copy-text/copy-text';
                 Given up
                 @if (given.by) {
                   by
-                  <span class="font-semibold text-fg" [fieldOf]="given" qitsField="by">{{
-                    given.by
-                  }}</span>
+                  <span class="font-semibold text-fg" [fieldOf]="given" qitsField="by"
+                    ><app-agent-name [name]="given.by" [agentId]="null" [resolveByName]="true"
+                  /></span>
                 }
                 on
                 <span [fieldOf]="given" [qitsField]="{ derived: ['at'] }">{{

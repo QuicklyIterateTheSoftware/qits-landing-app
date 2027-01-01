@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { QitsBearerFetch, qitsResource } from '@qits/angular';
 import { client as projectsClient } from '../../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../../api/projects/client/client.gen';
@@ -66,6 +67,7 @@ describe('WorkAttachments', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
@@ -217,5 +219,23 @@ describe('WorkAttachments', () => {
     fixture.detectChanges();
 
     expect(el.textContent).toContain('No attachments yet');
+  });
+
+  it('renders an agent uploader via <app-agent-name [lazy]="true"> with zero eager HTTP calls while keeping humans plain text (qits-6103)', async () => {
+    const agentAttachment = {
+      ...HTML_ATTACHMENT,
+      id: 'att-agent',
+      uploadedBy: '00000000-0000-4000-8000-0000000000a7',
+      uploadedByName: 'worker-7',
+    };
+    const fixture = await mount([IMAGE_ATTACHMENT, agentAttachment]);
+    const el: HTMLElement = fixture.nativeElement;
+    const rows = [...el.querySelectorAll('li')];
+    expect(rows[0].querySelector('app-agent-name button.app-agent-trigger')).toBeNull();
+    expect(rows[0].textContent).toContain('Alice');
+    expect(
+      rows[1].querySelector('app-agent-name button.app-agent-trigger')?.textContent?.trim(),
+    ).toBe('worker-7');
+    http.expectNone('/workspaces/api/agents/00000000-0000-4000-8000-0000000000a7');
   });
 });

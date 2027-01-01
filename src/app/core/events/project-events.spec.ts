@@ -317,6 +317,17 @@ describe('eventSubjects', () => {
     ]);
   });
 
+  it('carries optional internal agentId on an agent subject without ever displaying the UUID (qits-6103)', () => {
+    const id = '01a254c6-4744-7643-8573-8c7c75f826d5';
+    const named = {
+      name: 'AgentActivityChanged',
+      payload: JSON.stringify({ agentName: 'worker-40', agentId: id }),
+    };
+    expect(eventSubjects(named, 'qits')).toEqual([
+      { kind: 'agent', label: 'worker-40', agentId: id },
+    ]);
+  });
+
   it('names a workspace agent’s work item, not the agent’s id (epic qits-2909)', () => {
     const started = {
       name: 'AgentStarted',

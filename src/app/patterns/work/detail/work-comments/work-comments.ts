@@ -15,8 +15,10 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
+import { isUuid } from '$core/events/event-ids';
 import { loadState } from '$core/resources/load-state';
 import { commentAnchor, commentOfAnchor } from '$core/work/comment-anchor';
+import { AgentNames } from '$core/workspaces/agent-names';
 import {
   QitsEntity,
   QitsEntityList,
@@ -37,11 +39,15 @@ import { DELETE_WORK_COMMENT } from '$core/work/work-edits.operations';
 import { EDIT_WORK_COMMENT } from '$core/work/work-detail.operations';
 import type { WorkEntry } from '$core/work/work.consumes';
 import { ADD_WORK_COMMENT } from '$core/work/work.operations';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { ImagePaste } from '$ui/components/image-paste/image-paste';
 import { Markdown } from '$ui/components/markdown/markdown';
 import { EmptyText } from '$ui/components/spinner/empty-text';
+
+/** Historical agent author names stored beside an agent UUID when no longer in `ActiveAgents`. */
+const AGENT_AUTHOR_NAME = /^(?:worker-\d+|adhoc-[a-z0-9]+-[a-z0-9]+)$/;
 
 /** Which comment write is in flight: `add`, `save` of an edit, or `delete`. */
 type CommentWrite = 'add' | 'save' | 'delete';
@@ -84,6 +90,7 @@ type CommentWrite = 'add' | 'save' | 'delete';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ActionButton,
+    AgentName,
     DatePipe,
     EmptyText,
     ImagePaste,
@@ -114,8 +121,14 @@ type CommentWrite = 'add' | 'save' | 'delete';
                     class="font-semibold text-fg"
                     [fieldOf]="comment"
                     [qitsField]="{ derived: ['authorAgentOf', 'authorName', 'author'] }"
-                    >{{ authorLabel(comment) }}</span
                   >
+                    @let byline = authorOf(comment);
+                    @if (byline.agentId; as agentId) {
+                      <app-agent-name [name]="byline.label" [agentId]="agentId" [lazy]="true" />
+                    } @else {
+                      {{ byline.label }}
+                    }
+                  </span>
                   ·
                   <span [fieldOf]="comment" [qitsField]="{ derived: ['createdAt'] }">{{
                     comment.createdAt | date: 'd MMM y, HH:mm' : 'UTC'
@@ -194,6 +207,7 @@ type CommentWrite = 'add' | 'save' | 'delete';
 })
 export class WorkComments {
   private readonly injector = inject(Injector);
+  private readonly agentNames = inject(AgentNames);
   private readonly adding = qitsMutation(ADD_WORK_COMMENT);
   private readonly editingComment = qitsMutation(EDIT_WORK_COMMENT);
   private readonly deletingComment = qitsMutation(DELETE_WORK_COMMENT);
@@ -304,10 +318,38 @@ export class WorkComments {
     return commentAnchor(comment.id ?? '');
   }
 
-  /** The byline for `comment`: the work item whose agent wrote it, else its author's name. */
-  protected authorLabel(comment: CommentEntry): string {
+  /**
+   * The byline for `comment` (qits-1452, qits-6103): resolves an agent author's `agentId` from
+   * `authorAgentOf`, live `ActiveAgents` (by id or name), or a historical agent UUID with an
+   * agent-shaped name, using zero eager HTTP calls; humans and system actors stay plain text.
+   */
+  protected authorOf(comment: CommentEntry): {
+    readonly label: string;
+    readonly agentId: string | null;
+  } {
+    const rawAuthor = comment.author?.trim() ?? '';
     const agentOf = comment.authorAgentOf?.trim();
-    return agentOf ? `${agentOf}'s agent` : comment.authorName?.trim() || comment.author || '';
+    if (agentOf) {
+      const agentId = isUuid(rawAuthor)
+        ? rawAuthor
+        : (this.agentNames.findActiveByEntity(agentOf)?.agentId ?? null);
+      return { label: `${agentOf}'s agent`, agentId };
+    }
+    const rawName = comment.authorName?.trim() ?? '';
+    const label = rawName || rawAuthor;
+    if (rawAuthor && this.agentNames.activeById(rawAuthor)) {
+      return { label, agentId: rawAuthor };
+    }
+    const activeByName =
+      (rawName ? this.agentNames.findActiveByName(rawName) : undefined) ??
+      (!rawName && rawAuthor ? this.agentNames.findActiveByName(rawAuthor) : undefined);
+    if (activeByName) {
+      return { label, agentId: activeByName.agentId };
+    }
+    if (isUuid(rawAuthor) && AGENT_AUTHOR_NAME.test(rawName)) {
+      return { label, agentId: rawAuthor };
+    }
+    return { label, agentId: null };
   }
 
   protected editAction(comment: CommentEntry): Action {

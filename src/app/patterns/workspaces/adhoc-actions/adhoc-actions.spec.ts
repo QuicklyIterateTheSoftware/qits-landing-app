@@ -363,8 +363,9 @@ describe('AdhocActions', () => {
     expect(changed()).toBe(1);
   });
 
-  it('shows replacement agent link and preserved handover on a completed or removed agent (qits-5993)', () => {
-    const { element, labels, text } = render(
+  it('shows replacement agent link via <app-agent-name> popover and preserved handover on a completed or removed agent (qits-5993, qits-6103)', async () => {
+    const replacementId = '00000000-0000-4000-8000-0000000000b2';
+    const { element, labels, text, turn } = render(
       [
         {
           ...fox,
@@ -373,7 +374,7 @@ describe('AdhocActions', () => {
           transition: {
             status: 'COMPLETED',
             targetHarness: 'AGY',
-            replacementAgentId: '00000000-0000-4000-8000-0000000000b2',
+            replacementAgentId: replacementId,
             handover: '## Handover\n- Branch epic/qits-5980 pushed\n- Next: verify UI',
             handoverAt: '2026-12-30T11:30:00Z',
           },
@@ -382,10 +383,42 @@ describe('AdhocActions', () => {
       false,
       true,
     );
-    expect(labels()).toEqual([]);
+    await turn();
+    http.expectOne(`/workspaces/api/agents/${replacementId}`).flush({
+      agentId: replacementId,
+      name: 'adhoc-blue-owl',
+      displayName: 'Ad hoc 2',
+      adhoc: true,
+      harness: 'AGY',
+      state: 'ACTIVE',
+      runState: 'RUNNING',
+    });
+    await turn();
+
+    expect(labels()).toEqual(['Ad hoc 2']);
     expect(text()).toContain('fox switched to Antigravity.');
-    const link = element.querySelector<HTMLAnchorElement>('[data-replacement-link] a');
-    expect(link?.getAttribute('href')).toBe('/agents/00000000-0000-4000-8000-0000000000b2');
+    const trigger = element.querySelector<HTMLButtonElement>(
+      '[data-replacement-link] app-agent-name button.app-agent-trigger',
+    );
+    expect(trigger?.textContent?.trim()).toBe('Ad hoc 2');
+    trigger!.click();
+    await turn();
+    http.expectOne(`/workspaces/api/agents/${replacementId}`).flush({
+      agentId: replacementId,
+      name: 'adhoc-blue-owl',
+      displayName: 'Ad hoc 2',
+      adhoc: true,
+      harness: 'AGY',
+      state: 'ACTIVE',
+      runState: 'RUNNING',
+    });
+    await turn();
+
+    const link = element.querySelector<HTMLAnchorElement>(
+      '[data-replacement-link] a.app-agent-card-link',
+    );
+    expect(link?.getAttribute('href')).toBe(`/agents/${replacementId}`);
+    expect(link?.getAttribute('data-qits-outcome')).toBe('open-replacement-agent:open');
     expect(text()).toContain('Preserved handover (2026-12-30 11:30 UTC)');
     expect(text()).toContain('Branch epic/qits-5980 pushed');
   });

@@ -7,7 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { exit, outcomes, QitsExit, qitsMutation } from '@qits/angular';
+import { exit, outcomes, qitsMutation } from '@qits/angular';
 import { harnessName } from '$core/agent-configuration/harness-names';
 import { utcMinute } from '$core/projects/release-requests';
 import { WORKER_HARNESSES, type Harness } from '$core/work/workers';
@@ -21,6 +21,7 @@ import {
 } from '$core/workspaces/adhoc-actions.operations';
 import { identifierOf } from '$core/workspaces/agent-labels';
 import { describeRefusal, outcomeOf, sentence, type Refusal } from '$core/workspaces/refusals';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 
@@ -107,7 +108,7 @@ const fullNameOf = (agent: AdhocTarget) => {
 @Component({
   selector: 'app-adhoc-actions',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, QitsExit],
+  imports: [ActionButton, AgentName],
   host: { class: 'block text-sm' },
   template: `
     @if (!removed()) {
@@ -233,12 +234,11 @@ const fullNameOf = (agent: AdhocTarget) => {
           @if (tr.replacementAgentId; as nextId) {
             <p class="m-0" data-replacement-link>
               Replacement agent:
-              <a
-                class="font-semibold text-accent no-underline hover:underline"
-                [qitsExit]="replacement.open"
-                [exitParams]="{ agentId: nextId }"
-                >{{ nextId }}</a
-              >
+              <app-agent-name
+                [name]="nextId"
+                [agentId]="nextId"
+                [link]="{ exit: replacement.open, params: { agentId: nextId } }"
+              />
             </p>
           }
           @if (tr.handover; as handover) {

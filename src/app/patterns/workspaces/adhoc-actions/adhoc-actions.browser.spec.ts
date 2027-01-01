@@ -121,27 +121,42 @@ describe('AdhocActions (screenshots)', () => {
     });
 
     it(`shows a completed harness transition with replacement link and handover (${size})`, async () => {
-      const { frame } = await shown(
+      const { frame, settled } = await shown(
         width,
         STAYED,
         { removal: null, runState: 'STOPPED', transition: COMPLETED_TRANSITION },
         true,
       );
-      await expect.element(frame.getByRole('link', { name: REPLACEMENT_ID })).toBeVisible();
+      const replacement = await goldenMaster(RESOLVING, 'getAgent', 'qits-workspaces');
+      http.expectOne(`/workspaces/api/agents/${REPLACEMENT_ID}`).flush(replacement);
+      await settled();
+      const label = replacement.displayName || replacement.name || REPLACEMENT_ID;
+      await expect.element(frame.getByRole('button', { name: label, exact: true })).toBeVisible();
       await expect.element(frame.getByText('Branch external/fox pushed')).toBeVisible();
       await commands.parkPointer();
       await expect.element(frame).toMatchScreenshot(`transitioned-${size}`, { kind: 'DATA' });
     });
   }
 
-  it('open-replacement-agent open: the replacement agent link opens the replacement agent', async () => {
+  it('open-replacement-agent open: the replacement agent popover card link opens the replacement agent (qits-6103)', async () => {
     const { frame, settled } = await shown(
       1000,
       STAYED,
       { removal: null, runState: 'STOPPED', transition: COMPLETED_TRANSITION },
       true,
     );
-    await userEvent.click(frame.getByRole('link', { name: REPLACEMENT_ID }));
+    const replacement = await goldenMaster(RESOLVING, 'getAgent', 'qits-workspaces');
+    http.expectOne(`/workspaces/api/agents/${REPLACEMENT_ID}`).flush(replacement);
+    await settled();
+    const label = replacement.displayName || replacement.name || REPLACEMENT_ID;
+    await userEvent.click(frame.getByRole('button', { name: label, exact: true }));
+    await settled();
+    http.expectOne(`/workspaces/api/agents/${REPLACEMENT_ID}`).flush(replacement);
+    await settled();
+    const card = frame.getByRole('group', { name: label, exact: true });
+    await expect.element(card).toBeVisible();
+    await expect.element(frame).toMatchScreenshot('replacement-agent-popover', { kind: 'DATA' });
+    await userEvent.click(card.getByRole('link', { name: label, exact: true }));
     await settled();
     expect(TestBed.inject(Router).url).toBe(`/agents/${REPLACEMENT_ID}`);
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([

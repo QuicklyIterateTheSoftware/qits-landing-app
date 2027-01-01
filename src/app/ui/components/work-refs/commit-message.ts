@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { RefKinds, type RefLink } from '$core/refs/ref-kinds';
 import { refWords } from '$core/refs/ref-words';
 import { QitsWorkBriefs } from '$core/work/work-briefs';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import { WorkspaceRef } from '$patterns/workspaces/workspace-ref/workspace-ref';
 import { QitsReleaseRequestRef } from './release-request-ref';
 import { QitsTextRef } from './text-ref';
@@ -21,6 +22,12 @@ export type QitsCommitMessageRun =
       readonly kind: 'workspace';
       readonly text: string;
       readonly slotId: number;
+      readonly link: RefLink;
+    }
+  | {
+      readonly kind: 'agent';
+      readonly text: string;
+      readonly agentId: string;
       readonly link: RefLink;
     }
   | { readonly kind: 'text-ref'; readonly text: string; readonly link?: RefLink };
@@ -56,6 +63,8 @@ export function qitsCommitMessageRuns(
       runs.push({ kind: 'release-request', text: found.qualifiedId, link: found.link });
     } else if (found?.kind === 'workspace') {
       runs.push({ kind: 'workspace', text: word.text, slotId: found.slotId, link: found.link });
+    } else if (found?.kind === 'agent') {
+      runs.push({ kind: 'agent', text: word.text, agentId: found.agentId, link: found.link });
     } else {
       runs.push({ kind: 'text-ref', text: word.text, link: found?.link });
     }
@@ -74,7 +83,7 @@ export function qitsCommitMessageRuns(
 @Component({
   selector: 'qits-commit-message',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [QitsReleaseRequestRef, QitsTextRef, QitsWorkRef, WorkspaceRef],
+  imports: [AgentName, QitsReleaseRequestRef, QitsTextRef, QitsWorkRef, WorkspaceRef],
   template: `@for (run of runs(); track $index) {
     @if (run.kind === 'ref') {
       <qits-work-ref [project]="run.project" [qualifiedId]="run.text" />
@@ -82,6 +91,8 @@ export function qitsCommitMessageRuns(
       <qits-rr-ref [qualifiedId]="run.text" [link]="run.link" />
     } @else if (run.kind === 'workspace') {
       <app-workspace-ref [slotId]="run.slotId" [label]="run.text" [link]="run.link" />
+    } @else if (run.kind === 'agent') {
+      <app-agent-name [name]="run.text" [agentId]="run.agentId" [lazy]="true" [link]="run.link" />
     } @else if (run.kind === 'text-ref') {
       <qits-text-ref [text]="run.text" [link]="run.link" />
     } @else {

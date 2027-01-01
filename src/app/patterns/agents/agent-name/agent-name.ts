@@ -87,12 +87,11 @@ interface PopoverWaitLine {
         <span #panel class="app-agent-panel" popover="manual">
           <span [id]="panelId" role="group" [attr.aria-label]="shown()" class="app-agent-box">
             <span class="app-agent-head">
-              <a
-                class="app-agent-card-link"
-                [qitsExit]="opening.agent"
-                [exitParams]="{ agentId: id }"
-                >{{ shown() }}</a
-              >
+              @if (resolvedLink(); as to) {
+                <a class="app-agent-card-link" [qitsExit]="to.exit" [exitParams]="to.params">{{
+                  shown()
+                }}</a>
+              }
               @if (distinctIdentifier(); as ident) {
                 <span class="font-mono text-xs text-fg-muted">{{ ident }}</span>
               }
@@ -292,9 +291,22 @@ export class AgentName {
   /** The name as it was stored: a person's, a service's, or that of an agent's token. */
   readonly name = input.required<string>();
   /** The agent the name belongs to; null for anybody else. */
-  readonly agentId = input.required<string | null>();
+  readonly agentId = input<string | null>(null);
   /** False inside a link or a button, where no link may be: the readable name is then text. */
   readonly linked = input(true);
+  /**
+   * When true and `agentId` is non-null, skips eager `NAMED_AGENT` fetches on mount: checks
+   * `ActiveAgents` in memory first (zero HTTP calls) and renders the interactive trigger immediately
+   * with `name()`, lazily fetching `AGENT_DETAIL` only when the popover opens (qits-6103).
+   */
+  readonly lazy = input(false);
+  /**
+   * Opt-in in-memory resolution by `name()` against `ActiveAgents` when `agentId` is null and
+   * `name()` is not a user UUID (zero HTTP calls, qits-6103).
+   */
+  readonly resolveByName = input(false);
+  /** Optional caller exit override preserving page-declared outcomes on the popover card link. */
+  readonly link = input<RefLink | undefined>(undefined);
 
   protected readonly panelId = `app-agent-name-${nextPanelId++}`;
   private readonly hovered = signal(false);
@@ -305,28 +317,47 @@ export class AgentName {
   protected pressing = false;
   private restoringFocus = false;
 
+  private readonly activeByName = computed(() => {
+    if (this.agentId() || !this.resolveByName()) return undefined;
+    const stored = this.name();
+    if (!stored || isUserSubject(stored)) return undefined;
+    return this.names.findActiveByName(stored);
+  });
+
+  private readonly resolvedAgentId = computed(
+    () => this.agentId() || this.activeByName()?.agentId || null,
+  );
+
   protected readonly agent = computed(() => {
     const id = this.agentId();
-    return id ? this.names.of(id)() : undefined;
+    if (id) return this.lazy() ? this.names.activeById(id) : this.names.of(id)();
+    return this.activeByName()?.known;
   });
   protected readonly person = computed(() => {
-    if (this.agentId()) return undefined;
+    if (this.resolvedAgentId()) return undefined;
     const stored = this.name();
     return isUserSubject(stored) ? this.people.username(stored) : undefined;
   });
-  protected readonly shown = computed(() => this.agent()?.name ?? this.person() ?? this.name());
-  protected readonly tooltip = computed(() => this.agent()?.identifier ?? this.name());
 
   /** Non-null when this instance renders the interactive agent trigger + InfoCard popover. */
   protected readonly interactiveAgentId = computed(() => {
     if (!this.linked()) return null;
     const id = this.agentId();
-    return id && this.agent() ? id : null;
+    if (id) return this.lazy() || this.agent() ? id : null;
+    return this.activeByName()?.agentId ?? null;
+  });
+
+  /** Declared exit for the direct link inside the popover header. */
+  protected readonly resolvedLink = computed((): RefLink | undefined => {
+    const given = this.link();
+    if (given) return given;
+    const id = this.interactiveAgentId();
+    return id ? { exit: this.opening.agent, params: { agentId: id } } : undefined;
   });
 
   /** Non-null only for linked non-agent person UUIDs (`/people/:userId`). */
   protected readonly personLink = computed((): RefLink | undefined => {
-    if (!this.linked() || this.agentId()) return undefined;
+    if (!this.linked() || this.resolvedAgentId()) return undefined;
     const stored = this.name();
     if (isUserSubject(stored)) {
       return { exit: this.openingPerson.person, params: { userId: stored } };
@@ -354,6 +385,19 @@ export class AgentName {
     const state = this.preview();
     return state?.status === 'ready' ? state.info : undefined;
   });
+
+  private readonly previewName = computed((): string | undefined => {
+    const info = this.info();
+    if (!info) return undefined;
+    return (
+      info.displayName || info.name || (info.entityId ? `${info.entityId}'s agent` : undefined)
+    );
+  });
+
+  protected readonly shown = computed(
+    () => this.agent()?.name ?? this.previewName() ?? this.person() ?? this.name(),
+  );
+  protected readonly tooltip = computed(() => this.agent()?.identifier ?? this.name());
 
   protected readonly distinctIdentifier = computed((): string | undefined => {
     const shown = this.shown();
@@ -428,7 +472,7 @@ export class AgentName {
 
   constructor() {
     effect(() => {
-      if (!this.agentId() && isUserSubject(this.name())) {
+      if (!this.resolvedAgentId() && isUserSubject(this.name())) {
         this.people.wantUsernames();
       }
     });

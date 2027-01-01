@@ -7,7 +7,7 @@ import {
 import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { QITS_DOMAIN_EVENTS } from '@qits/angular';
+import { QITS_DOMAIN_EVENTS, exit, outcomes } from '@qits/angular';
 import { NEVER } from 'rxjs';
 import { client as idpClient } from '../../../api/idp/client.gen';
 import { provideHeyApiClient as provideIdpClient } from '../../../api/idp/client/client.gen';
@@ -213,11 +213,12 @@ describe('AgentName', () => {
     TestBed.tick();
     expect(activeAgents.agents()).toHaveLength(1);
 
-    const { fixture, trigger, panel, answer } = await render(active.agentId);
-    // Initial name resolution via AgentNames.
-    await answer((read) => read.flush(recorded(ON_ITEM)));
+    const { fixture, trigger, panel } = await render(active.agentId);
+    // Initial name resolution resolves synchronously from ActiveAgents — ZERO getAgent requests!
+    http.expectNone(`/workspaces/api/agents/${active.agentId}`);
+    expect(trigger()?.textContent?.trim()).toBe(`${active.entityId}'s agent`);
 
-    // Opening popover resolves synchronously from ActiveAgents — ZERO extra getAgent requests!
+    // Opening popover also resolves synchronously from ActiveAgents — ZERO extra getAgent requests!
     trigger()!.click();
     fixture.detectChanges();
     await settle();
@@ -467,5 +468,112 @@ describe('AgentName', () => {
       }),
     ).toBe('2026-01-01T00:04:00Z');
     expect(latestAgentChangeAt({ agentId: 'a-1' })).toBeNull();
+  });
+
+  it('lazy mode fires zero HTTP calls on mount for inactive agents and fetches AGENT_DETAIL only on popover open (qits-6103)', async () => {
+    const agentId = idIn(STANDING);
+    const fixture = TestBed.createComponent(AgentName);
+    fixture.componentRef.setInput('name', 'adhoc-red-fox');
+    fixture.componentRef.setInput('agentId', agentId);
+    fixture.componentRef.setInput('lazy', true);
+    fixture.detectChanges();
+    await settle();
+
+    const element = fixture.nativeElement as HTMLElement;
+    const trigger = element.querySelector<HTMLButtonElement>('button.app-agent-trigger');
+    expect(trigger?.textContent?.trim()).toBe('adhoc-red-fox');
+    http.expectNone(`/workspaces/api/agents/${agentId}`);
+
+    trigger!.click();
+    fixture.detectChanges();
+    await settle();
+
+    http.expectOne(`/workspaces/api/agents/${agentId}`).flush({
+      ...recorded(STANDING),
+      agentId,
+      name: 'adhoc-red-fox',
+      displayName: 'Ad hoc 4',
+    });
+    await settle();
+    fixture.detectChanges();
+
+    expect(trigger?.textContent?.trim()).toBe('Ad hoc 4');
+    expect(element.querySelector('.app-agent-panel')?.textContent).toContain('adhoc-red-fox');
+  });
+
+  it('resolveByName matches ACTIVE agents in memory with zero HTTP calls and leaves humans plain text (qits-6103)', async () => {
+    TestBed.resetTestingModule();
+    configure(true);
+
+    const activeAgents = TestBed.inject(ActiveAgents);
+    TestBed.tick();
+    await settle();
+    http.expectOne('/workspaces/api/agents?state=ACTIVE').flush({
+      agents: [
+        {
+          agentId: 'a-worker-40',
+          name: 'worker-40',
+          displayName: null,
+          harness: 'CLAUDE',
+          state: 'ACTIVE',
+          runState: 'RUNNING',
+          activity: 'BUSY',
+        },
+      ],
+    });
+    await settle();
+    TestBed.tick();
+    expect(activeAgents.agents()).toHaveLength(1);
+
+    const activeFixture = TestBed.createComponent(AgentName);
+    activeFixture.componentRef.setInput('name', 'worker-40');
+    activeFixture.componentRef.setInput('resolveByName', true);
+    activeFixture.detectChanges();
+    await settle();
+    const activeEl = activeFixture.nativeElement as HTMLElement;
+    const trigger = activeEl.querySelector<HTMLButtonElement>('button.app-agent-trigger');
+    expect(trigger?.textContent?.trim()).toBe('worker-40');
+    trigger!.click();
+    activeFixture.detectChanges();
+    expect(
+      activeEl.querySelector<HTMLAnchorElement>('a.app-agent-card-link')?.getAttribute('href'),
+    ).toBe('/agents/a-worker-40');
+    http.expectNone('/workspaces/api/agents/a-worker-40');
+
+    const humanFixture = TestBed.createComponent(AgentName);
+    humanFixture.componentRef.setInput('name', 'dana.weber');
+    humanFixture.componentRef.setInput('resolveByName', true);
+    humanFixture.detectChanges();
+    await settle();
+    const humanEl = humanFixture.nativeElement as HTMLElement;
+    expect(humanEl.textContent?.trim()).toBe('dana.weber');
+    expect(humanEl.querySelector('button.app-agent-trigger')).toBeNull();
+  });
+
+  it('uses an explicit [link] exit override on the popover card link (qits-6103)', async () => {
+    const custom = TestBed.runInInjectionContext(() =>
+      outcomes('open-replacement-agent', { open: exit('agents/:agentId') }),
+    );
+    const fixture = TestBed.createComponent(AgentName);
+    fixture.componentRef.setInput('name', 'worker-9');
+    fixture.componentRef.setInput('agentId', 'a-rep');
+    fixture.componentRef.setInput('lazy', true);
+    fixture.componentRef.setInput('link', { exit: custom.open, params: { agentId: 'a-rep' } });
+    fixture.detectChanges();
+    await settle();
+
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector<HTMLButtonElement>('button.app-agent-trigger')!.click();
+    fixture.detectChanges();
+    await settle();
+    http
+      .expectOne('/workspaces/api/agents/a-rep')
+      .flush({ ...recorded(STANDING), agentId: 'a-rep' });
+    await settle();
+    fixture.detectChanges();
+
+    const cardLink = el.querySelector<HTMLAnchorElement>('a.app-agent-card-link');
+    expect(cardLink?.getAttribute('href')).toBe('/agents/a-rep');
+    expect(cardLink?.getAttribute('data-qits-outcome')).toBe('open-replacement-agent:open');
   });
 });

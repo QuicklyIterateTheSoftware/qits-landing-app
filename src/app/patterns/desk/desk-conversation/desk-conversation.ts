@@ -19,7 +19,6 @@ import { choicesFor, effortOptions } from '$core/agent-configuration/harness-cho
 import { harnessName } from '$core/agent-configuration/harness-names';
 import { DELIVERY_DESK_PROJECT } from '$core/desk/delivery-desk';
 import {
-  askedInWords,
   choiceInWords,
   conversationInWords,
   DESK_CHANGE_POLL_MS,
@@ -38,6 +37,7 @@ import {
 import type {
   DeskConversationView,
   DeskHarnessOption,
+  DeskRequest,
 } from '$core/desk/desk-conversation.consumes';
 import {
   DESK_CONVERSATION,
@@ -53,8 +53,10 @@ import {
   NAMED_AGENT_STATE_LABELS,
   NAMED_AGENT_STATE_TONES,
 } from '$core/named-agents/named-agents';
+import { utcMinute } from '$core/projects/release-requests';
 import { loadState } from '$core/resources/load-state';
-import { sentence, workersReadFailure } from '$core/work/workers';
+import { readableName, sentence, workersReadFailure } from '$core/work/workers';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { Chip } from '$ui/components/chip/chip';
@@ -99,7 +101,7 @@ const DESK = { projectId: DELIVERY_DESK_PROJECT } as const;
 @Component({
   selector: 'app-desk-conversation',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, Chip, LoadFailure, QitsEntity, QitsField, Spinner],
+  imports: [ActionButton, AgentName, Chip, LoadFailure, QitsEntity, QitsField, Spinner],
   host: { class: 'block' },
   template: `
     <section aria-labelledby="the-desk-heading">
@@ -218,7 +220,13 @@ const DESK = { projectId: DELIVERY_DESK_PROJECT } as const;
                   [qitsField]="marks.asked"
                   data-asked
                 >
-                  {{ askedInWords(request) }}
+                  @let actor = askedActor(request);
+                  Asked for by
+                  <app-agent-name
+                    [name]="actor.name"
+                    [agentId]="null"
+                    [resolveByName]="actor.resolve"
+                  />, {{ askedAt(request) }}.
                 </p>
               </div>
             }
@@ -513,7 +521,7 @@ export class DeskConversation {
   protected readonly modelEffortInWords = modelEffortInWords;
   protected readonly neverBegan = neverBegan;
   protected readonly requestInWords = requestInWords;
-  protected readonly askedInWords = askedInWords;
+  protected readonly askedAt = (request: DeskRequest) => utcMinute(request.askedAt);
   protected readonly nextRunsInWords = nextRunsInWords;
   protected readonly choiceInWords = choiceInWords;
   protected readonly whyNotUsable = whyNotUsable;
@@ -624,6 +632,16 @@ export class DeskConversation {
       this.said.set('The desk has changed meanwhile, so nothing was sent.');
       this.focus(this.facts);
     });
+  }
+
+  protected askedActor(request: DeskRequest): {
+    readonly name: string;
+    readonly resolve: boolean;
+  } {
+    return {
+      name: readableName(request.askedBy),
+      resolve: !request.askedBy.startsWith('tok-'),
+    };
   }
 
   protected choose({ harness }: DeskHarnessOption): void {

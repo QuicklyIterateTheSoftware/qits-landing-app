@@ -27,6 +27,7 @@ import { formatInstant } from '$core/release-requests/release-request-model';
 import { isMissing } from '$core/resources/resource-family';
 import { loadState } from '$core/resources/load-state';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import { EventChain } from '$patterns/events/event-chain/event-chain';
 import { JsonBlock } from '$ui/components/json-block/json-block';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
@@ -93,6 +94,7 @@ const MARKS = {
   selector: 'app-project-event-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AgentName,
     EventChain,
     JsonBlock,
     LoadFailure,
@@ -182,6 +184,14 @@ const MARKS = {
                             [exitParams]="{ requestId: requestIdOf(subject) }"
                             >{{ subject.label }}</a
                           >
+                        } @else if (subject.kind === 'agent') {
+                          <span class="font-mono text-fg"
+                            ><app-agent-name
+                              [name]="subject.label"
+                              [agentId]="subject.agentId ?? null"
+                              [lazy]="true"
+                              [resolveByName]="true"
+                          /></span>
                         } @else {
                           <span class="font-mono text-fg">{{ subject.label }}</span>
                         }

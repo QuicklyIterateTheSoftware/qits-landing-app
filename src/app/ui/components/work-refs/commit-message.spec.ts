@@ -23,6 +23,14 @@ function find(word: RefWord): FoundRef | undefined {
       link: { exit: {} as never, params: { slotId: '812' } },
     };
   }
+  if (word.value === 'worker-40') {
+    return {
+      kind: 'agent',
+      agentId: 'a-40',
+      name: 'worker-40',
+      link: { exit: {} as never, params: { agentId: 'a-40' } },
+    };
+  }
   if (word.kind === 'release-request' && word.text === 'qlaka-rr-32') {
     return {
       kind: 'release-request',
@@ -39,6 +47,7 @@ const runs = (message: string, project?: string, rendered?: 'prose' | 'code') =>
   qitsCommitMessageRuns(message, project, find, rendered).map((run) => {
     if (run.kind === 'text') return run.text;
     if (run.kind === 'workspace') return [run.text, run.slotId, run.link.params];
+    if (run.kind === 'agent') return [run.text, 'agent', run.agentId, run.link.params];
     if (run.kind === 'release-request') return [run.text, 'release-request', run.link.params];
     return [run.text, run.kind === 'ref' ? run.project : run.link?.params];
   });
@@ -46,7 +55,10 @@ const runs = (message: string, project?: string, rendered?: 'prose' | 'code') =>
 describe('qitsCommitMessageRuns', () => {
   it('splits a text at the words that name something, each with where it leads', () => {
     expect(
-      runs('fix(qits-12): UTF-8 for nodes-4 in qlaka-rr-32, other-4 on ws-proof in ws-812', 'qits'),
+      runs(
+        'fix(qits-12): UTF-8 for nodes-4 in qlaka-rr-32, other-4 on ws-proof in ws-812 by worker-40',
+        'qits',
+      ),
     ).toEqual([
       'fix(',
       ['qits-12', 'qits'],
@@ -58,6 +70,8 @@ describe('qitsCommitMessageRuns', () => {
       ['ws-proof', { of: 'ws-proof' }],
       ' in ',
       ['ws-812', 812, { slotId: '812' }],
+      ' by ',
+      ['worker-40', 'agent', 'a-40', { agentId: 'a-40' }],
     ]);
   });
 

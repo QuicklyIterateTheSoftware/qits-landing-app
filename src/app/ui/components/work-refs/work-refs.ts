@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { RefKinds } from '$core/refs/ref-kinds';
 import { QitsWorkBriefs } from '$core/work/work-briefs';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import { WorkspaceRef } from '$patterns/workspaces/workspace-ref/workspace-ref';
 import { qitsCommitMessageRuns, type QitsCommitMessageRun } from './commit-message';
 import { QitsReleaseRequestRef } from './release-request-ref';
@@ -30,6 +31,7 @@ const NOT_LINKED = new Set([
   'QITS-RR-REF',
   'QITS-TEXT-REF',
   'APP-WORKSPACE-REF',
+  'APP-AGENT-NAME',
   'SCRIPT',
   'STYLE',
   'TEXTAREA',
@@ -105,7 +107,9 @@ function draw(
             ? 'qits-rr-ref'
             : run.kind === 'workspace'
               ? 'app-workspace-ref'
-              : 'qits-text-ref';
+              : run.kind === 'agent'
+                ? 'app-agent-name'
+                : 'qits-text-ref';
       const host = doc.createElement(tag);
       pieces.append(host);
       placed.push({ host, run });
@@ -131,6 +135,12 @@ function draw(
       ref = createComponent(WorkspaceRef, options);
       ref.setInput('slotId', run.slotId);
       ref.setInput('label', run.text);
+      ref.setInput('link', run.link);
+    } else if (run.kind === 'agent') {
+      ref = createComponent(AgentName, options);
+      ref.setInput('name', run.text);
+      ref.setInput('agentId', run.agentId);
+      ref.setInput('lazy', true);
       ref.setInput('link', run.link);
     } else {
       ref = createComponent(QitsTextRef, options);

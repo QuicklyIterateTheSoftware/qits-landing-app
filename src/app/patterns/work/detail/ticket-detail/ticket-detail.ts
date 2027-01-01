@@ -117,7 +117,7 @@ export class TicketDetail {
         workProject: this.slug(),
         marks: marks('impetus'),
       },
-      { label: 'Assignee', value: entity?.assignee ?? 'Nobody', marks: marks('assignee') },
+      assigneeField(entity, marks),
       {
         label: 'Blocked',
         value: blocked ? 'Yes. The reason is in the comments.' : 'No',
@@ -126,4 +126,29 @@ export class TicketDetail {
       },
     ];
   });
+}
+
+function assigneeField(
+  entity: EntityDetail | undefined,
+  marks: (mark: QitsFieldMark<EntityDetail>) => WorkField['marks'],
+): WorkField {
+  const name = entity?.assignee?.trim() || '';
+  const derived = marks({ derived: ['assignee', 'assigneeType', 'assigneeId'] });
+  if (entity?.assigneeType === 'AGENT' && entity.assigneeId) {
+    return {
+      label: 'Assignee',
+      value: name || entity.assigneeId,
+      agent: { agentId: entity.assigneeId, lazy: true },
+      marks: derived,
+    };
+  }
+  if (name && !entity?.assigneeType) {
+    return {
+      label: 'Assignee',
+      value: name,
+      agent: { agentId: null, resolveByName: true },
+      marks: derived,
+    };
+  }
+  return { label: 'Assignee', value: entity?.assignee ?? 'Nobody', marks: derived };
 }

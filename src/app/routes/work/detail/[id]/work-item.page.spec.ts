@@ -1055,4 +1055,52 @@ describe('WorkItemPage', () => {
     expect(element.textContent).toContain('There is no work item contract-00000001-999.');
     expect(element.querySelectorAll('button')).toHaveLength(0);
   });
+
+  it('renders an AGENT ticket assignee with <app-agent-name [lazy]="true"> and zero eager agent HTTP calls (qits-6103)', async () => {
+    const state = 'a reported ticket';
+    const list = goldenMaster('a project exists', 'listProjects');
+    const project = list.entries[0].project;
+    const work = goldenMaster(state, 'listProjectWork');
+    const entity = work.entities[0];
+    const harness = await RouterTestingHarness.create();
+    const navigated = harness.navigateByUrl(`/work/detail/${entity.qualifiedId}`);
+    await settle();
+    http.expectOne('/projects/api/projects').flush(list);
+    await navigated;
+    TestBed.tick();
+    await settle();
+    TestBed.tick();
+    await settle();
+    await answerProjectWork(http, project.slug, work);
+    http.expectOne(REGISTRY).flush(goldenMaster('the archetype registry', 'listWorkArchetypes'));
+
+    const agentId = '00000000-0000-4000-8000-000000000040';
+    http.expectOne(`/projects/api/work/${entity.qualifiedId}`).flush({
+      ...(goldenMaster(state, 'getWork') as object),
+      assignee: 'worker-40',
+      assigneeType: 'AGENT',
+      assigneeId: agentId,
+    });
+    http.expectOne(`/projects/api/work/${entity.qualifiedId}/comments`).flush({ entries: [] });
+    http
+      .expectOne(`/projects/api/work/${entity.qualifiedId}/attachments`)
+      .flush({ attachments: [] });
+    await settle();
+    TestBed.tick();
+    await settle();
+    http.expectOne(`/projects/api/work/${entity.qualifiedId}/dossier`).flush({ pages: [] });
+    http.expectOne(`/projects/api/work/${entity.qualifiedId}/dossier-assets`).flush({ assets: [] });
+    await answerWorkspaces();
+    await settle();
+    TestBed.tick();
+    await settle();
+    harness.fixture.detectChanges();
+
+    const element = harness.routeNativeElement as HTMLElement;
+    const trigger = element.querySelector<HTMLButtonElement>(
+      'app-work-fields app-agent-name button.app-agent-trigger',
+    );
+    expect(trigger?.textContent?.trim()).toBe('worker-40');
+    http.expectNone(`/workspaces/api/agents/${agentId}`);
+  });
 });

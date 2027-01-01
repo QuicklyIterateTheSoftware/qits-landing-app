@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { computed, inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { qitsResource } from '@qits/angular';
 import { followChanged, readSettled } from '$core/events/live-changes';
 import { isAway } from '$core/events/live-subjects';
@@ -8,6 +8,16 @@ import { followAgents } from './agents-live';
 import { ACTIVE_AGENTS } from './agents.operations';
 import { followSessionNames } from './session-names';
 import { AGENT_STATUS_EVENTS, WORKSPACE_REFRESH_DEBOUNCE_MS } from './workspace-events';
+
+/**
+ * Holds the root `ActiveAgents` instance once it has been instantiated (by `Shell` or another
+ * consumer), allowing zero-N+1 readers like `AgentNames` to look up live agents in memory without
+ * eagerly instantiating `ActiveAgents` where the shell is not mounted (qits-6103).
+ */
+@Injectable({ providedIn: 'root' })
+export class ActiveAgentsHandle {
+  readonly current = signal<ActiveAgents | null>(null);
+}
 
 /**
  * The ACTIVE agents of all projects with their waits and attention (epic qits-1681, qits-5418): one
@@ -42,6 +52,7 @@ export class ActiveAgents {
   );
 
   constructor() {
+    inject(ActiveAgentsHandle).current.set(this);
     followChanged(this.live, this.resource);
     followSessionNames(this.resource, () => this.agents().some((agent) => agent.sessionName));
   }

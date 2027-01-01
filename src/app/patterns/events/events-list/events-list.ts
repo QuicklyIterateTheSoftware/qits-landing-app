@@ -43,6 +43,7 @@ import {
 import { formatInstant } from '$core/release-requests/release-request-model';
 import { loadState } from '$core/resources/load-state';
 import { relativeSince } from '$core/workspaces/agent-labels';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import { Dropdown } from '$ui/components/dropdown/dropdown';
 import { JsonBlock } from '$ui/components/json-block/json-block';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
@@ -103,6 +104,7 @@ const NO_NAMES: EventNames = { names: [] };
   selector: 'app-events-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AgentName,
     Dropdown,
     EmptyText,
     JsonBlock,
@@ -302,7 +304,17 @@ const NO_NAMES: EventNames = { names: [] };
                         >
                       }
                       @default {
-                        <span class="font-mono text-fg">{{ subject.label }}</span>
+                        @if (subject.kind === 'agent') {
+                          <span class="font-mono text-fg"
+                            ><app-agent-name
+                              [name]="subject.label"
+                              [agentId]="subject.agentId ?? null"
+                              [lazy]="true"
+                              [resolveByName]="true"
+                          /></span>
+                        } @else {
+                          <span class="font-mono text-fg">{{ subject.label }}</span>
+                        }
                       }
                     }
                   </span>
@@ -613,7 +625,9 @@ export class EventsList {
       ? subjects
       : subjects
           .filter((subject) => subject.kind !== 'work-item')
-          .map(({ kind, label }) => ({ kind, label }));
+          .map(({ kind, label, agentId }) =>
+            agentId ? { kind, label, agentId } : { kind, label },
+          );
   }
 
   protected kindLabel(subject: EventSubject): string {

@@ -39,6 +39,7 @@ import type {
   WorkerQuota,
 } from '$core/work/workers.consumes';
 import { WORKER_END, WORKER_TRANSITION } from '$core/work/workers.operations';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import { QueueItems } from '$patterns/work/queue-items/queue-items';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
@@ -70,7 +71,7 @@ type Asking = 'end' | 'force' | 'transition' | null;
 @Component({
   selector: 'li[app-worker-entry]',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, Chip, EmptyText, QitsEntity, QitsField, QueueItems],
+  imports: [ActionButton, AgentName, Chip, EmptyText, QitsEntity, QitsField, QueueItems],
   host: { class: 'block rounded-md border border-line bg-surface p-3' },
   template: `
     <div
@@ -80,8 +81,12 @@ type Asking = 'end' | 'force' | 'transition' | null;
       [attr.data-worker]="worker().name"
     >
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h3 class="m-0 text-sm font-semibold" [fieldOf]="worker()" qitsField="name">
-          {{ worker().name }}
+        <h3
+          class="m-0 text-sm font-semibold"
+          [fieldOf]="worker()"
+          [qitsField]="{ derived: ['name', 'id'] }"
+        >
+          <app-agent-name [name]="worker().name" [agentId]="worker().id" [lazy]="true" />
         </h3>
         <!-- None from a service before qits-5618. -->
         @if (worker().harness) {
@@ -200,7 +205,13 @@ type Asking = 'end' | 'force' | 'transition' | null;
           [qitsField]="{ derived: ['endingAt', 'endingBy', 'heldBecause'] }"
           data-ending
         >
-          {{ ending() }}
+          @if (endingActor(); as actor) {
+            {{ endingPrefix() }}, asked by
+            <app-agent-name [name]="actor.name" [agentId]="null" [resolveByName]="actor.resolve" />.
+          } @else {
+            {{ endingPrefix() }}.
+          }
+          {{ endingHolds() }}
         </p>
       }
       @if (queued(); as known) {
@@ -374,7 +385,14 @@ type Asking = 'end' | 'force' | 'transition' | null;
         [qitsField]="{ derived: ['createdBy', 'createdAt', 'node', 'lastActivityAt'] }"
         data-facts
       >
-        {{ facts() }}
+        @if (createdActor(); as actor) {
+          Made by
+          <app-agent-name [name]="actor.name" [agentId]="null" [resolveByName]="actor.resolve" />{{
+            factsTail()
+          }}
+        } @else {
+          Made by the queue{{ factsTail() }}
+        }
       </p>
     </div>
   `,
@@ -483,23 +501,37 @@ export class WorkerEntry {
     return `Switching to ${target} — handing over its work before starting the replacement.`;
   });
 
-  protected readonly ending = computed(() => {
-    const { endingAt, endingBy, heldBecause } = this.worker();
-    const since = endingAt ? ` since ${utcMinute(endingAt)}` : '';
-    const by = endingBy ? `, asked by ${readableName(endingBy)}` : '';
-    const holds = heldBecause
-      ? `What still holds it: ${sentence(inTickets(heldBecause))}`
-      : 'It hands over its tickets and then goes.';
-    return `It is ending${since}${by}. ${holds}`;
+  protected readonly endingPrefix = computed(() => {
+    const { endingAt } = this.worker();
+    return `It is ending${endingAt ? ` since ${utcMinute(endingAt)}` : ''}`;
   });
 
-  protected readonly facts = computed(() => {
-    const { createdBy, createdAt, node, lastActivityAt } = this.worker();
-    return [
-      `Made by ${createdBy ? readableName(createdBy) : 'the queue'}, ${utcMinute(createdAt)}`,
+  protected readonly endingActor = computed(() => {
+    const { endingBy } = this.worker();
+    if (!endingBy) return null;
+    return { name: readableName(endingBy), resolve: !endingBy.startsWith('tok-') };
+  });
+
+  protected readonly endingHolds = computed(() => {
+    const { heldBecause } = this.worker();
+    return heldBecause
+      ? `What still holds it: ${sentence(inTickets(heldBecause))}`
+      : 'It hands over its tickets and then goes.';
+  });
+
+  protected readonly createdActor = computed(() => {
+    const { createdBy } = this.worker();
+    if (!createdBy) return null;
+    return { name: readableName(createdBy), resolve: !createdBy.startsWith('tok-') };
+  });
+
+  protected readonly factsTail = computed(() => {
+    const { createdAt, node, lastActivityAt } = this.worker();
+    return `, ${[
+      utcMinute(createdAt),
       node ? `on ${node}` : 'on no node yet',
       lastActivityAt ? `last sign of life ${utcMinute(lastActivityAt)}` : 'no sign of life yet',
-    ].join(' · ');
+    ].join(' · ')}`;
   });
 
   protected readonly confirm = computed((): Action => {

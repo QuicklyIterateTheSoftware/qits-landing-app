@@ -26,13 +26,19 @@ export interface RefLink {
 
 /**
  * What a word names: a work item of `project` (`<qits-work-ref>` draws it), a release request
- * (`<qits-rr-ref>` draws it), a workspace (`<app-workspace-ref>` draws it), or another thing with a
- * page (`<qits-text-ref>` draws it).
+ * (`<qits-rr-ref>` draws it), a workspace (`<app-workspace-ref>` draws it), an active agent
+ * (`<app-agent-name>` draws it), or another thing with a page (`<qits-text-ref>` draws it).
  */
 export type FoundRef =
   | { readonly kind: 'work-item'; readonly project: string }
   | { readonly kind: 'release-request'; readonly qualifiedId: string; readonly link: RefLink }
   | { readonly kind: 'workspace'; readonly slotId: number; readonly link: RefLink }
+  | {
+      readonly kind: 'agent';
+      readonly agentId: string;
+      readonly name: string;
+      readonly link: RefLink;
+    }
   | { readonly kind: 'link'; readonly link: RefLink };
 
 /** The text a word is in: one object for all its words. */
@@ -205,14 +211,21 @@ export class RefKinds {
       find: ({ text: slug }) =>
         this.toggles()?.has(slug) ? link(this.pages.toggle, { slug }) : undefined,
     },
-    // An active ad-hoc agent's name, `adhoc-<word>-<word>`, mentioned (`@`) or not.
+    // An active ad-hoc or worker agent's name, `adhoc-<word>-<word>` or `worker-<n>`, mentioned (`@`) or not.
     {
       candidate: ({ kind, value, place }) =>
-        (kind === 'mention' || (kind === 'word' && place === 'alone')) &&
-        /^adhoc-[a-z0-9]+-[a-z0-9]+$/.test(value),
+        (kind === 'mention' || ((kind === 'word' || kind === 'work-item') && place === 'alone')) &&
+        /^(?:adhoc-[a-z0-9]+-[a-z0-9]+|worker-\d+)$/.test(value),
       find: ({ value }) => {
-        const agentId = this.agents()?.adhoc.get(value);
-        return agentId ? link(this.pages.agent, { agentId }) : undefined;
+        const agentId = this.agents()?.byName.get(value);
+        return agentId
+          ? {
+              kind: 'agent',
+              agentId,
+              name: value,
+              link: { exit: this.pages.agent, params: { agentId } },
+            }
+          : undefined;
       },
     },
     // `@desk`: the platform's one Desk.
@@ -317,13 +330,13 @@ function repositoryIndex(answer: NamedRepositories) {
   };
 }
 
-/** The active agents: each one's workspace, and the ad-hoc ones by name. */
+/** The active agents: each one's workspace, and every named agent by name. */
 function agentIndex(answer: ReferableAgents) {
   const workspaces = new Set<string>();
-  const adhoc = new Map<string, string>();
+  const byName = new Map<string, string>();
   for (const { agentId, name, workspaceRowId } of answer.agents ?? []) {
     if (workspaceRowId != null) workspaces.add(`${workspaceRowId}`);
-    if (name && agentId) adhoc.set(name, agentId);
+    if (name && agentId) byName.set(name, agentId);
   }
-  return { workspaces, adhoc };
+  return { workspaces, byName };
 }

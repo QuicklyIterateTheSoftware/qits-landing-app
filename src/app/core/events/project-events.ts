@@ -225,6 +225,8 @@ export interface EventSubject {
   readonly kind: 'repository' | 'release-request' | 'work-item' | 'branch' | 'agent';
   readonly label: string;
   readonly link?: SubjectLink;
+  /** Internal agent UUID for interactive `<app-agent-name>` lookup; never displayed as text (epic qits-2909). */
+  readonly agentId?: string;
 }
 
 /** A work item's qualified id, `<project slug>-<number>`; undefined without a number. */
@@ -302,7 +304,14 @@ export function eventSubjects(
   const branch = nameOf(payload['branch']);
   if (branch) subjects.push({ kind: 'branch', label: branch });
   const agent = nameOf(payload['agentName']);
-  if (agent) subjects.push({ kind: 'agent', label: agent });
+  if (agent) {
+    const agentId = textOf(payload['agentId']);
+    subjects.push(
+      agentId && isUuid(agentId)
+        ? { kind: 'agent', label: agent, agentId }
+        : { kind: 'agent', label: agent },
+    );
+  }
   return subjects;
 }
 

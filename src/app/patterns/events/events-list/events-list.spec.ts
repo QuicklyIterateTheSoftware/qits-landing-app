@@ -56,7 +56,7 @@ describe('EventsList, live', () => {
     first.flush(eventsGoldenMaster('no events', 'listEvents'));
     await turn();
     const element = fixture.nativeElement as HTMLElement;
-    return { turn, text: () => element.textContent ?? '' };
+    return { element, turn, text: () => element.textContent ?? '' };
   }
 
   it('puts a frame naming the project at the top, and none naming another', async () => {
@@ -105,5 +105,21 @@ describe('EventsList, live', () => {
     reads()[0].flush(eventsGoldenMaster('no events', 'listEvents'));
     await turn();
     expect(text()).not.toContain('UntoldEvent');
+  });
+
+  it('renders an agent event subject with <app-agent-name [lazy]="true"> and zero eager agent HTTP calls (qits-6103)', async () => {
+    const agentId = '01a254c6-4744-7643-8573-8c7c75f826d5';
+    const { element, turn } = await render();
+    events.next({
+      id: 'e-agent',
+      name: 'AgentActivityChanged',
+      payload: JSON.stringify({ projectId: SLUG, agentName: 'worker-40', agentId }),
+    });
+    await turn();
+    const trigger = element.querySelector<HTMLButtonElement>(
+      'app-agent-name button.app-agent-trigger',
+    );
+    expect(trigger?.textContent?.trim()).toBe('worker-40');
+    http.expectNone(`/workspaces/api/agents/${agentId}`);
   });
 });

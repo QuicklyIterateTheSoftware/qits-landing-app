@@ -6,9 +6,13 @@ import {
 } from '@angular/common/http/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { QITS_DOMAIN_EVENTS } from '@qits/angular';
+import { NEVER } from 'rxjs';
 import { client as workspacesClient } from '../../api/workspaces/client.gen';
 import { provideHeyApiClient } from '../../api/workspaces/client/client.gen';
 import { workspacesGoldenMaster, workspacesGoldenMasters } from '../../../testing/golden-masters';
+import { FakeLiveStreams } from '../../../testing/live-release';
+import { ActiveAgents } from './active-agents';
 import { AGENT_NAME_READS, AgentNames } from './agent-names';
 
 const STANDING = 'a running standing agent';
@@ -109,5 +113,61 @@ describe('AgentNames', () => {
     const agent = setUp('server').of(idIn(STANDING));
     await settle();
     expect(agent()).toBeUndefined();
+  });
+
+  it('resolves ACTIVE agents synchronously from ActiveAgents by id, name, displayName, or entity with zero HTTP calls (qits-6103)', async () => {
+    const live = new FakeLiveStreams();
+    live.exist = false;
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'browser' },
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideHeyApiClient(workspacesClient),
+        live.provider,
+        { provide: QITS_DOMAIN_EVENTS, useValue: { on: () => NEVER } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    const activeAgents = TestBed.inject(ActiveAgents);
+    const names = TestBed.inject(AgentNames);
+    TestBed.tick();
+    await settle();
+    http.expectOne('/workspaces/api/agents?state=ACTIVE').flush({
+      agents: [
+        {
+          agentId: 'a-live-1',
+          name: 'adhoc-red-fox',
+          displayName: 'Ad hoc 4',
+          entityId: null,
+        },
+        {
+          agentId: 'a-live-2',
+          name: 'worker-40',
+          displayName: null,
+          entityId: 'qits-6103',
+        },
+      ],
+    });
+    await settle();
+    TestBed.tick();
+    expect(activeAgents.agents()).toHaveLength(2);
+
+    // of() resolves synchronously from ActiveAgents without scheduling NAMED_AGENT.
+    expect(names.of('a-live-1')()).toEqual({ name: 'Ad hoc 4', identifier: 'adhoc-red-fox' });
+    expect(names.activeById('a-live-2')).toEqual({ name: 'worker-40', identifier: undefined });
+    expect(names.findActiveByName('adhoc-red-fox')).toEqual({
+      agentId: 'a-live-1',
+      known: { name: 'Ad hoc 4', identifier: 'adhoc-red-fox' },
+    });
+    expect(names.findActiveByName('Ad hoc 4')?.agentId).toBe('a-live-1');
+    expect(names.findActiveByName('worker-40')?.agentId).toBe('a-live-2');
+    expect(names.findActiveByName('dana.weber')).toBeUndefined();
+    expect(names.findActiveByEntity('qits-6103')?.agentId).toBe('a-live-2');
+    expect(names.findActiveByEntity('qits-9999')).toBeUndefined();
+
+    await settle();
+    http.expectNone('/workspaces/api/agents/a-live-1');
+    http.expectNone('/workspaces/api/agents/a-live-2');
   });
 });

@@ -1,6 +1,14 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
 import type { ValueMarks } from '$ui/dom/value-marks';
+
+/** Agent identity for rendering a fact value through `<app-agent-name>` (qits-6103). */
+export interface WorkFieldAgent {
+  readonly agentId: string | null;
+  readonly lazy?: boolean;
+  readonly resolveByName?: boolean;
+}
 
 /** One fact about a work item: a label and its value. */
 export interface WorkField {
@@ -16,6 +24,8 @@ export interface WorkField {
    * value that is not prose (an id, a status, a name), which stays plain text.
    */
   readonly workProject?: string;
+  /** When set, renders `value` through `<app-agent-name>` with interactive InfoCard popover. */
+  readonly agent?: WorkFieldAgent;
   /**
    * The value's data marks (qits-2146), made where the row is built from the record (`valueMarks`):
    * the value is handed in as text, which `qits/data-through-fields` cannot trace, so they are set
@@ -28,7 +38,7 @@ export interface WorkField {
 @Component({
   selector: 'app-work-fields',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [QitsCommitMessage],
+  imports: [AgentName, QitsCommitMessage],
   host: { class: 'block' },
   template: `
     <dl class="m-0 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5 text-sm">
@@ -49,6 +59,14 @@ export interface WorkField {
           @if (field.workProject) {
             <span
               ><qits-commit-message [message]="field.value" [project]="field.workProject"
+            /></span>
+          } @else if (field.agent; as agent) {
+            <span
+              ><app-agent-name
+                [name]="field.value"
+                [agentId]="agent.agentId"
+                [lazy]="agent.lazy ?? false"
+                [resolveByName]="agent.resolveByName ?? false"
             /></span>
           } @else {
             <span>{{ field.value }}</span>

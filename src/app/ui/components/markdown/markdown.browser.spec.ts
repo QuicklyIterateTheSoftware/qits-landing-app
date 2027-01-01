@@ -154,7 +154,6 @@ const TEXT_REFS = [
   },
   { text: 'ws-proof', outcome: 'machine', page: '/nodes/ws-proof' },
   { text: 'desk-dark-mode', outcome: 'toggle', page: '/toggles/desk-dark-mode' },
-  { text: 'adhoc-amber-newt', outcome: 'agent', page: '/agents/a1' },
 ] as const;
 
 /** The lists the references are looked up in (a dumb component: synthetic input), by address. */
@@ -170,7 +169,10 @@ const LISTS: Record<string, object> = {
     ],
   },
   '/workspaces/api/agents': {
-    agents: [{ agentId: 'a1', name: 'adhoc-amber-newt', projectSlug: 'qits', workspaceRowId: 812 }],
+    agents: [
+      { agentId: 'a1', name: 'adhoc-amber-newt', projectSlug: 'qits', workspaceRowId: 812 },
+      { agentId: 'a2', name: 'worker-40', projectSlug: 'qits', workspaceRowId: 813 },
+    ],
   },
   '/nodes/api/nodes': [{ target: 'ws-proof' }],
   '/toggles/api/toggles': [{ slug: 'desk-dark-mode' }],
@@ -360,9 +362,12 @@ describe('Markdown with work references (browser)', () => {
     for (const { text } of TEXT_REFS) {
       await expect.element(view.getByRole('link', { name: text, exact: true })).toBeVisible();
     }
-    // Workspace id renders as an interactive popover trigger button, while ws-proof stays a link.
+    // Workspace and active agent ids render as interactive popover trigger buttons, while ws-proof stays a link.
     await expect
       .element(view.getByRole('button', { name: 'ws-812', exact: true }))
+      .toHaveAttribute('aria-expanded', 'false');
+    await expect
+      .element(view.getByRole('button', { name: 'adhoc-amber-newt', exact: true }))
       .toHaveAttribute('aria-expanded', 'false');
     // What names nothing stays text.
     expect(view.getByRole('link', { name: 'other-i-12', exact: true }).elements()).toEqual([]);
@@ -391,6 +396,58 @@ describe('Markdown with work references (browser)', () => {
     await userEvent.click(link);
     await expect.poll(() => outcomeRecords().map((r) => r.outcome)).toEqual(['workspace']);
     expect(TestBed.inject(Router).url).toBe('/workspaces/812');
+  });
+
+  it('opens the agent popover of adhoc-amber-newt and navigates via open-text-ref:agent (qits-6103)', async () => {
+    const { fixture, view } = await renderEveryKind();
+    const http = TestBed.inject(HttpTestingController);
+    const trigger = view.getByRole('button', { name: 'adhoc-amber-newt', exact: true });
+    await userEvent.click(trigger);
+    const detail = await goldenMaster(
+      'an adhoc agent that resolves its work before its removal',
+      'getAgent',
+      'qits-workspaces',
+    );
+    await expect
+      .poll(() => http.match('/workspaces/api/agents/a1').map((call) => call.flush(detail)))
+      .toHaveLength(1);
+    fixture.detectChanges();
+    const label = detail.displayName || detail.name || 'adhoc-amber-newt';
+    const card = view.getByRole('group', { name: label, exact: true });
+    await expect.element(card).toBeVisible();
+    const link = card.getByRole('link', { name: label, exact: true });
+    await expect.element(link).toHaveAttribute('href', '/agents/a1');
+    await expect.element(link).toHaveAttribute('data-qits-outcome', 'open-text-ref:agent');
+    await expect.element(view).toMatchScreenshot('agent-text-ref-open', { kind: 'DATA' });
+    await userEvent.click(link);
+    await expect.poll(() => outcomeRecords().map((r) => r.outcome)).toEqual(['agent']);
+    expect(TestBed.inject(Router).url).toBe('/agents/a1');
+  });
+
+  it('opens the agent popover of an inline worker-<n> reference with zero eager fetches (qits-6103)', async () => {
+    const { fixture, view } = await render('Assigned to worker-40 for implementation.');
+    const http = TestBed.inject(HttpTestingController);
+    await expect
+      .poll(() =>
+        http
+          .match((read) => read.url.split('?')[0] === '/workspaces/api/agents')
+          .map((read) => read.flush(LISTS['/workspaces/api/agents'])),
+      )
+      .toHaveLength(1);
+    const trigger = view.getByRole('button', { name: 'worker-40', exact: true });
+    await expect.element(trigger).toBeVisible();
+    http.expectNone('/workspaces/api/agents/a2');
+    await userEvent.click(trigger);
+    const detail = await goldenMaster('a running standing agent', 'getAgent', 'qits-workspaces');
+    await expect
+      .poll(() => http.match('/workspaces/api/agents/a2').map((call) => call.flush(detail)))
+      .toHaveLength(1);
+    fixture.detectChanges();
+    const card = view.getByRole('group', { name: 'developer', exact: true });
+    await expect.element(card).toBeVisible();
+    await expect
+      .element(card.getByRole('link', { name: 'developer', exact: true }))
+      .toHaveAttribute('href', '/agents/a2');
   });
 
   it('opens a release request reference popover and navigates via its link (open-text-ref:releaseRequest)', async () => {

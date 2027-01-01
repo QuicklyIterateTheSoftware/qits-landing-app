@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { QITS_DOMAIN_EVENTS } from '@qits/angular';
+import { QITS_DOMAIN_EVENTS, exit, outcomes } from '@qits/angular';
 import { NEVER } from 'rxjs';
 import { onTestFinished, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -25,14 +25,29 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
   template: `<p data-outside>Outside area</p>
     <p>
       <app-agent-name [name]="activeName" [agentId]="activeId" />,
-      <app-agent-name [name]="standingName" [agentId]="standingId" />
+      <app-agent-name [name]="standingName" [agentId]="standingId" />,
+      <app-agent-name [name]="lazyName" [agentId]="lazyId" [lazy]="true" />,
+      <app-agent-name [name]="byName" [resolveByName]="true" />,
+      <app-agent-name [name]="humanName" [resolveByName]="true" />,
+      <app-agent-name
+        [name]="customName"
+        [agentId]="standingId"
+        [lazy]="true"
+        [link]="{ exit: custom.open, params: { agentId: standingId } }"
+      />
     </p>`,
 })
 class Host {
+  readonly custom = outcomes('open-replacement-agent', { open: exit('agents/:agentId') });
   readonly activeId = '00000000-0000-4000-8000-0000000000a1';
   readonly activeName = 'tok-workspace-agent-00000000-0000-4000-sHaoh_5sgQq4iNj6TLG3lg';
   readonly standingId = '00000000-0000-4000-8000-0000000000a0';
   readonly standingName = 'tok-project-agent-contract-developer';
+  readonly lazyId = '00000000-0000-4000-8000-0000000000a9';
+  readonly lazyName = 'worker-99';
+  readonly byName = 'adhoc-named';
+  readonly humanName = 'dana.weber';
+  readonly customName = 'replacement-bot';
 }
 
 describe('AgentName (Chromium interactions)', () => {
@@ -139,5 +154,39 @@ describe('AgentName (Chromium interactions)', () => {
     await userEvent.keyboard('{Escape}');
     fixture.detectChanges();
     expect(element.querySelector('.app-agent-panel')).toBeNull();
+
+    // Lazy trigger renders immediately with zero eager requests, and fetches AGENT_DETAIL only on open.
+    http.expectNone('/workspaces/api/agents/00000000-0000-4000-8000-0000000000a9');
+    const lazyTrigger = view.getByRole('button', { name: 'worker-99', exact: true });
+    await expect.element(lazyTrigger).toBeVisible();
+    await lazyTrigger.click();
+    await settle();
+    const standingDto = await goldenMaster(
+      'a running standing agent',
+      'getAgent',
+      'qits-workspaces',
+    );
+    http
+      .expectOne('/workspaces/api/agents/00000000-0000-4000-8000-0000000000a9')
+      .flush(standingDto);
+    await settle();
+    fixture.detectChanges();
+    await expect.element(view.getByRole('group', { name: 'developer', exact: true })).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    fixture.detectChanges();
+
+    // Human name with resolveByName stays plain text (not a button).
+    expect(view.getByRole('button', { name: 'dana.weber', exact: true }).elements()).toEqual([]);
+
+    // Custom [link] preserves its declared exit outcome inside the popover card.
+    const customTrigger = view.getByRole('button', { name: 'replacement-bot', exact: true });
+    await customTrigger.click();
+    await settle();
+    fixture.detectChanges();
+    const customLink = element.querySelector<HTMLAnchorElement>(
+      '.app-agent-panel a.app-agent-card-link',
+    );
+    expect(customLink?.getAttribute('data-qits-outcome')).toBe('open-replacement-agent:open');
+    expect(customLink?.getAttribute('href')).toBe('/agents/00000000-0000-4000-8000-0000000000a0');
   });
 });

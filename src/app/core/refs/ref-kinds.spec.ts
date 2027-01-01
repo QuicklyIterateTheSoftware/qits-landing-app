@@ -52,6 +52,13 @@ const LISTS = {
         projectSlug: 'public',
         workspaceRowId: 813,
       },
+      {
+        agentId: 'a-4',
+        name: 'worker-40',
+        entityId: null,
+        projectSlug: 'qits',
+        workspaceRowId: 814,
+      },
       { agentId: 'a-3', entityId: null, workspaceRowId: null },
     ],
   },
@@ -71,19 +78,21 @@ class Text {
 
 /**
  * What the text draws: a link as `text → address`, a work item as `text → work item`, a release
- * request popover trigger as `text → release request`, and a workspace popover trigger as
- * `text → workspace`.
+ * request popover trigger as `text → release request`, a workspace popover trigger as
+ * `text → workspace`, and an agent popover trigger as `text → agent`.
  */
 function refsOf(element: HTMLElement): string[] {
   return [
     ...element.querySelectorAll<HTMLElement>(
-      'qits-work-ref, qits-rr-ref, app-workspace-ref button, qits-text-ref a',
+      'qits-work-ref, qits-rr-ref, app-workspace-ref button, app-agent-name button, qits-text-ref a',
     ),
   ].map((ref) => {
     const label = ref.textContent?.trim() ?? '';
     if (ref.tagName === 'QITS-WORK-REF') return `${label} → work item`;
     if (ref.tagName === 'QITS-RR-REF') return `${label} → release request`;
-    if (ref.tagName === 'BUTTON') return `${label} → workspace`;
+    if (ref.tagName === 'BUTTON') {
+      return ref.closest('app-agent-name') ? `${label} → agent` : `${label} → workspace`;
+    }
     return `${label} → ${ref.getAttribute('href')}`;
   });
 }
@@ -234,12 +243,17 @@ describe('RefKinds', () => {
       links: ['ws-812 → workspace', 'ws-813 → workspace'],
       unknown: 'ws-1',
     },
-    'an ad-hoc agent': {
+    'an active agent (ad-hoc or worker)': {
       list: AGENTS,
       read: `${AGENTS}?state=ACTIVE`,
-      text: 'adhoc-amber-newt, @adhoc-amber-newt',
-      links: ['adhoc-amber-newt → /agents/a-2', '@adhoc-amber-newt → /agents/a-2'],
-      unknown: 'adhoc-green-newt',
+      text: 'adhoc-amber-newt, @adhoc-amber-newt, worker-40, @worker-40',
+      links: [
+        'adhoc-amber-newt → agent',
+        '@adhoc-amber-newt → agent',
+        'worker-40 → agent',
+        '@worker-40 → agent',
+      ],
+      unknown: 'adhoc-green-newt and worker-99',
     },
     'a machine': {
       list: NODES,

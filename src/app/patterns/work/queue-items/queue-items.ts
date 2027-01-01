@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, signal } from '@an
 import { exit, outcomes, QitsEntity, QitsExit, QitsField } from '@qits/angular';
 import type { WorkQueueItem } from '../../../api/projects';
 import { projectOfItem } from '$core/work/work-ids';
-import { holderInWords } from '$core/work/workers';
+import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import { Chip } from '$ui/components/chip/chip';
 import { Tag } from '$ui/components/tag/tag';
 
@@ -19,7 +19,7 @@ export type QueueItem = Pick<WorkQueueItem, 'qualifiedId' | 'title' | 'status'> 
 @Component({
   selector: 'app-queue-items',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Chip, QitsEntity, QitsExit, QitsField, Tag],
+  imports: [AgentName, Chip, QitsEntity, QitsExit, QitsField, Tag],
   host: { class: 'block' },
   template: `
     <ul class="m-0 flex list-none flex-col p-0 text-sm" [id]="id()" [attr.aria-label]="label()">
@@ -53,9 +53,15 @@ export type QueueItem = Pick<WorkQueueItem, 'qualifiedId' | 'title' | 'status'> 
           @if (holders() && item.holder) {
             <span class="text-xs text-fg-soft"
               >with
-              <span [fieldOf]="item" [qitsField]="marks.holder">{{
-                holderOf(item.holder)
-              }}</span></span
+              <span [fieldOf]="item" [qitsField]="marks.holder">
+                @let holder = holderParts(item.holder);
+                {{ holder.prefix }}
+                @if (holder.resolve) {
+                  <app-agent-name [name]="holder.name" [agentId]="null" [resolveByName]="true" />
+                } @else {
+                  {{ holder.name }}
+                }
+              </span></span
             >
           }
           @if (item.note) {
@@ -114,7 +120,22 @@ export class QueueItems {
     holder: { derived: ['holder'] },
   } as const;
 
-  protected readonly holderOf = holderInWords;
+  protected holderParts(holder: string): {
+    readonly prefix: string;
+    readonly name: string;
+    readonly resolve: boolean;
+  } {
+    if (holder.startsWith('tok-')) {
+      return { prefix: '', name: 'an agent', resolve: false };
+    }
+    if (holder === 'the new worker') {
+      return { prefix: '', name: holder, resolve: false };
+    }
+    if (/^worker-\d+$/.test(holder)) {
+      return { prefix: '', name: holder, resolve: true };
+    }
+    return { prefix: 'the agent ', name: holder, resolve: true };
+  }
 
   protected projectOf(id: string): string {
     return projectOfItem(id) ?? '';
