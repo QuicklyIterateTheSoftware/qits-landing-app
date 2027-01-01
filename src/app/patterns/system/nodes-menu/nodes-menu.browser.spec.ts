@@ -80,7 +80,7 @@ describe('NodesMenu (screenshots)', () => {
     await expect.element(frame).toMatchScreenshot('closed', { kind: 'DATA' });
   });
 
-  it('shows each node’s CPU, memory, storage and memory for containers, open', async () => {
+  it('shows each node’s CPU, segmented memory, and storage, open', async () => {
     const { fixture, frame } = await render();
     http
       .expectOne(USAGE)
@@ -90,6 +90,14 @@ describe('NodesMenu (screenshots)', () => {
     await expect
       .element(page.getByRole('meter', { name: 'laptop CPU' }))
       .toHaveAttribute('aria-valuenow', '17');
+    await expect
+      .element(page.getByRole('meter', { name: 'laptop Memory' }))
+      .toHaveAttribute('aria-valuenow', '36');
+    await expect
+      .element(page.getByRole('meter', { name: 'laptop Containers', includeHidden: true }))
+      .not.toBeInTheDocument();
+    await expect.element(page.getByText('Releases 1.00 / 2.00 GiB')).toBeVisible();
+    await expect.element(page.getByText('Workspaces 512 MiB / 1.00 GiB')).toBeVisible();
     await expect.element(page.getByText('Out of date, received 2m ago')).toBeVisible();
     await expect.element(page.getByText('nothing received yet')).toBeVisible();
     await expect.element(frame).toMatchScreenshot('open', { kind: 'DATA' });

@@ -25765,9 +25765,23 @@
             {
               "ageSeconds": 5,
               "containerMemory": {
-                "freeBytes": 3221225472,
-                "limitsBytes": 0,
-                "othersBytes": 2962407424,
+                "consumers": [
+                  {
+                    "allottedBytes": 2473453158,
+                    "consumer": "qits-release",
+                    "limitsBytes": 2147483648,
+                    "usedBytes": 1073741824
+                  },
+                  {
+                    "allottedBytes": null,
+                    "consumer": "qits-workspaces",
+                    "limitsBytes": 1073741824,
+                    "usedBytes": 536870912
+                  }
+                ],
+                "freeBytes": 1610612736,
+                "limitsBytes": 3221225472,
+                "othersBytes": 1351794688,
                 "usableBytes": 6183632896
               },
               "cpu": {
@@ -25821,6 +25835,7 @@
             {
               "ageSeconds": 120,
               "containerMemory": {
+                "consumers": [],
                 "freeBytes": 3221225472,
                 "limitsBytes": 0,
                 "othersBytes": 2962407424,
@@ -25892,6 +25907,82 @@
                           "matchers": [
                             {
                               "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containerMemory.consumers": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "arrayContains",
+                              "variants": [
+                                {
+                                  "index": 0,
+                                  "rules": {
+                                    "$.allottedBytes": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.consumer": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.limitsBytes": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.usedBytes": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "index": 1,
+                                  "rules": {
+                                    "$.consumer": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.limitsBytes": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.usedBytes": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
                             }
                           ]
                         },
@@ -42255,9 +42346,23 @@
             {
               "ageSeconds": 5,
               "containerMemory": {
-                "freeBytes": 3221225472,
-                "limitsBytes": 0,
-                "othersBytes": 2962407424,
+                "consumers": [
+                  {
+                    "allottedBytes": 2473453158,
+                    "consumer": "qits-release",
+                    "limitsBytes": 2147483648,
+                    "usedBytes": 1073741824
+                  },
+                  {
+                    "allottedBytes": null,
+                    "consumer": "qits-workspaces",
+                    "limitsBytes": 1073741824,
+                    "usedBytes": 536870912
+                  }
+                ],
+                "freeBytes": 1610612736,
+                "limitsBytes": 3221225472,
+                "othersBytes": 1351794688,
                 "usableBytes": 6183632896
               },
               "cpu": {
@@ -42311,6 +42416,7 @@
             {
               "ageSeconds": 120,
               "containerMemory": {
+                "consumers": [],
                 "freeBytes": 3221225472,
                 "limitsBytes": 0,
                 "othersBytes": 2962407424,
@@ -42382,6 +42488,82 @@
                           "matchers": [
                             {
                               "match": "type"
+                            }
+                          ]
+                        },
+                        "$.containerMemory.consumers": {
+                          "combine": "AND",
+                          "matchers": [
+                            {
+                              "match": "arrayContains",
+                              "variants": [
+                                {
+                                  "index": 0,
+                                  "rules": {
+                                    "$.allottedBytes": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.consumer": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.limitsBytes": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.usedBytes": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "index": 1,
+                                  "rules": {
+                                    "$.consumer": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.limitsBytes": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    },
+                                    "$.usedBytes": {
+                                      "combine": "AND",
+                                      "matchers": [
+                                        {
+                                          "match": "type"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
                             }
                           ]
                         },

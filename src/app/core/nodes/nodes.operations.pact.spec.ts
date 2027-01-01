@@ -433,8 +433,16 @@ const CASES: readonly Case[] = [
       expect(nodes[0].cpu).toEqual({ cores: 4, busyPercent: 12.5 });
       expect(nodes[0].fileSystems).toHaveLength(2);
       expect(nodes[0].load?.waiting?.ioPercent).toBe(93.4);
+      expect(nodes[0].containerMemory?.consumers).toHaveLength(2);
+      expect(nodes[0].containerMemory?.consumers[0]).toEqual({
+        consumer: 'qits-release',
+        limitsBytes: 2147483648,
+        usedBytes: 1073741824,
+        allottedBytes: 2473453158,
+      });
       expect(nodes[1].load).toBeNull();
       expect(nodes[1].cpu?.busyPercent).toBeNull();
+      expect(nodes[1].containerMemory?.consumers).toEqual([]);
       expect(nodes[2].memory).toBeNull();
     },
   },
@@ -445,6 +453,7 @@ const CASES: readonly Case[] = [
     answers: (nodes: NodeResourcesEntry[]) => {
       expect(nodes.map(({ target }) => target)).toEqual(['laptop', 'platform', 'spare']);
       expect(busiestCpu(nodes.map((node) => resourcesView(node, 0)))).toBe(17);
+      expect(nodes[0].containerMemory?.consumers).toHaveLength(2);
     },
   },
   {
