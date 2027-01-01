@@ -53,6 +53,9 @@ const BOLD = 'font-semibold';
 const ESCAPE =
   /\u001b\[([0-?]*)[ -/]*([@-~])|\u001b\][^\u0007\u001b]*(?:\u0007|\u001b\\)?|\u001b[ -/]*[0-~]?/g;
 
+/** Control characters a terminal acts on and a page cannot show; ESC is `ansiSegments`'. */
+const CONTROL = /[\u0000-\u0008\u000b-\u001a\u001c-\u001f\u007f-\u009f]/g;
+
 interface State {
   bold: boolean;
   colour: string;
@@ -108,6 +111,14 @@ export function ansiSegments(text: string): readonly AnsiSegment[] {
   }
   push(text.slice(at));
   return segments;
+}
+
+/**
+ * What a program wrote, cut into styled segments: line endings normalised to `\n`, non-ESC control
+ * characters dropped, and ANSI SGR colours parsed by {@link ansiSegments}.
+ */
+export function outputSegments(text: string): readonly AnsiSegment[] {
+  return ansiSegments(text.replace(/\r\n?/g, '\n').replace(CONTROL, ''));
 }
 
 /** `text` without its escapes: what a person reads, for a title or a search. */

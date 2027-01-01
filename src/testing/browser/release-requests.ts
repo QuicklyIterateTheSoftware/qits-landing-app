@@ -647,7 +647,9 @@ export async function failedAutomationAnswer(): Promise<ReleaseAutomationsDto> {
         step: 'record the tapes',
         image: 'registry.example.test/qits/node-base:2026.1201.90000',
         exitCode: 1,
-        excerpt: 'help.tape: the recorded screen differs at line 12',
+        excerpt:
+          '\u001b[36mrecord\u001b[39m \u001b[90mhelp.tape\u001b[39m\n' +
+          '\u001b[1;31mFAIL\u001b[0m help.tape: the recorded screen differs at line 12',
       },
     })),
   });

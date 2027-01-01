@@ -1,4 +1,4 @@
-import { ansiSegments, stripAnsi } from './ansi';
+import { ansiSegments, outputSegments, stripAnsi } from './ansi';
 
 const ESC = '\u001b';
 
@@ -78,5 +78,30 @@ describe('ansiSegments', () => {
 
   it('strips the escapes for a plain reading', () => {
     expect(stripAnsi(`${ESC}[1;31mFAIL${ESC}[0m BillingIT`)).toBe('FAIL BillingIT');
+  });
+});
+
+describe('outputSegments', () => {
+  it('normalises CRLF and bare CR to LF, strips non-ESC control chars, and parses ANSI colours', () => {
+    expect(
+      outputSegments(
+        `${ESC}[36mRUN${ESC}[39m\r\n${ESC}[2mdim${ESC}[22m\r` +
+          `${ESC}[90mgray${ESC}[39m\u0000\u0007\t${ESC}[1;31mERR${ESC}[0m${ESC}[2J\u009b1m`,
+      ),
+    ).toEqual([
+      { text: 'RUN', classes: 'text-accent-muted' },
+      { text: '\ndim\n', classes: '' },
+      { text: 'gray', classes: 'text-fg-muted' },
+      { text: '\t', classes: '' },
+      { text: 'ERR', classes: 'text-danger font-semibold' },
+      { text: '1m', classes: '' },
+    ]);
+  });
+
+  it('keeps HTML markup as plain text', () => {
+    expect(outputSegments(`<b>bold</b>\r\n${ESC}[31m<script>x</script>${ESC}[0m`)).toEqual([
+      { text: '<b>bold</b>\n', classes: '' },
+      { text: '<script>x</script>', classes: 'text-danger' },
+    ]);
   });
 });
