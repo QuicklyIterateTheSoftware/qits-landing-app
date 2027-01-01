@@ -1,3 +1,5 @@
+import { isOpenRequest } from '$core/projects/release-request-states';
+import { NO_FOLD_NOTE, THREADS_NOTE } from '$core/release-requests/approval-requirements';
 import { releaseUrl } from '../../../../../testing/release-url';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -191,13 +193,17 @@ describe('ReleaseRequestPage (screenshots)', () => {
     await opened.settled();
     const at = (tail: string, query?: Record<string, string>) =>
       releaseUrl(recorded.request, tail, query);
-    // A request whose fold carries approval requirements has the page read what the viewer may
-    // approve (epic qits-1038).
-    if (recorded.request.approvalRequirements.length) {
+    // Every open unreleased request reads what the viewer may approve (epic qits-1038, qits-6100).
+    if (isOpenRequest(recorded.request)) {
+      const eligibilityState = recorded.request.approvalRequirements.length ? APPROVAL : FOLDED;
       http
         .expectOne(at('/approval-eligibility'))
         .flush(
-          await goldenMaster(APPROVAL, 'getReleaseRequestApprovalEligibility', 'qits-release'),
+          await goldenMaster(
+            eligibilityState,
+            'getReleaseRequestApprovalEligibility',
+            'qits-release',
+          ),
         );
     }
     http
@@ -819,6 +825,11 @@ describe('ReleaseRequestPage (screenshots)', () => {
     read.flush(recorded);
     await opened.settled();
     const at = (tail: string) => releaseUrl(recorded.request, tail);
+    if (isOpenRequest(recorded.request)) {
+      http
+        .expectOne(at('/approval-eligibility'))
+        .flush(await goldenMaster(FOLDED, 'getReleaseRequestApprovalEligibility', 'qits-release'));
+    }
     http
       .expectOne(at('/commits'))
       .flush(await goldenMaster(NESTED, 'listReleaseRequestCommits', 'qits-release'));
@@ -888,12 +899,103 @@ describe('ReleaseRequestPage (screenshots)', () => {
       .toMatchScreenshot('pending', { kind: 'DATA' });
   });
 
-  it('offers Approve and Decline while a person must approve', async () => {
+  it('offers top-right Approve fold / Approve whole request toggles and lifecycle Decline while a person must approve', async () => {
     const { view } = await shown('awaitingApproval');
-    // The requirement line, then both actions: the recorded viewer is eligible for it.
+    // The requirement line, lifecycle Decline without radios, and header dual toggle buttons.
     await expect.element(view).toMatchTextContent('asks a person to review every release');
-    await expect.element(view.getByRole('button', { name: 'Approve release' })).toBeVisible();
+    await expect
+      .element(view.getByRole('button', { name: 'Approve fold' }))
+      .toHaveAttribute('aria-pressed', 'false');
+    await expect
+      .element(view.getByRole('button', { name: 'Approve whole request' }))
+      .toHaveAttribute('aria-pressed', 'false');
     await expect.element(view.getByRole('button', { name: 'Decline release' })).toBeVisible();
+    expect(view.getByRole('button', { name: 'Approve release' }).elements()).toHaveLength(0);
+    expect(view.getByRole('radio').elements()).toHaveLength(0);
+  });
+
+  it('pre-approves a folded request without open requirements from the header', async () => {
+    const { request } = await releaseRequestAnswer('folded');
+    const { opened, view } = await shown('folded');
+    const foldBtn = view.getByRole('button', { name: 'Approve fold' });
+    await expect.element(foldBtn).toHaveAttribute('aria-pressed', 'false');
+    await foldBtn.click();
+    await commands.parkPointer();
+    const call = http.expectOne(releaseUrl(request, '/approve'));
+    expect(call.request.method).toBe('POST');
+    expect(call.request.body).toEqual({ mergedSha: request.mergedSha, kind: 'SHA' });
+    call.flush(await releaseRequestAnswer('preApproved', 'approveReleaseRequest'));
+    await opened.settled();
+    await expect.element(foldBtn).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('toggles fold approval, upgrades to whole request hiding Approve fold, and revokes on second click', async () => {
+    const { request } = await releaseRequestAnswer('awaitingApproval');
+    const { opened, view } = await shown('awaitingApproval');
+    const foldBtn = view.getByRole('button', { name: 'Approve fold' });
+    const reqBtn = view.getByRole('button', { name: 'Approve whole request' });
+
+    // Approve fold
+    await foldBtn.click();
+    await commands.parkPointer();
+    const shaCall = http.expectOne(releaseUrl(request, '/approve'));
+    expect(shaCall.request.method).toBe('POST');
+    expect(shaCall.request.body).toEqual({ mergedSha: request.mergedSha, kind: 'SHA' });
+    shaCall.flush(await releaseRequestAnswer('foldApproved', 'approveReleaseRequest'));
+    await opened.settled();
+    await expect.element(foldBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect.element(reqBtn).toHaveAttribute('aria-pressed', 'false');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('fold-approved', { kind: 'DATA' });
+
+    // Upgrade SHA -> REQUEST: hides Approve fold
+    await reqBtn.click();
+    await commands.parkPointer();
+    const reqCall = http.expectOne(releaseUrl(request, '/approve'));
+    expect(reqCall.request.method).toBe('POST');
+    expect(reqCall.request.body).toEqual({ mergedSha: request.mergedSha, kind: 'REQUEST' });
+    reqCall.flush(await releaseRequestAnswer('requestApproved', 'approveReleaseRequest'));
+    await opened.settled();
+    expect(foldBtn.elements()).toHaveLength(0);
+    await expect.element(reqBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('request-approved', { kind: 'DATA' });
+
+    // Single-click revoke restores both buttons unapproved
+    await reqBtn.click();
+    await commands.parkPointer();
+    const revokeCall = http.expectOne(releaseUrl(request, '/approve'));
+    expect(revokeCall.request.method).toBe('DELETE');
+    revokeCall.flush(await releaseRequestAnswer('approvalRevoked', 'revokeReleaseRequestApproval'));
+    await opened.settled();
+    await expect.element(foldBtn).toHaveAttribute('aria-pressed', 'false');
+    await expect.element(reqBtn).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('disables header approve buttons with reason when fold SHA is absent or threads are unresolved', async () => {
+    const { view: conflictedView } = await shown('conflicted');
+    await expect
+      .element(conflictedView.getByRole('button', { name: 'Approve fold' }))
+      .toBeDisabled();
+    await expect
+      .element(conflictedView.getByRole('button', { name: 'Approve fold' }))
+      .toHaveAttribute('title', NO_FOLD_NOTE);
+    await expect
+      .element(conflictedView.getByRole('button', { name: 'Approve whole request' }))
+      .toBeDisabled();
+  });
+
+  it('disables header approve buttons with reason while a review thread is unresolved', async () => {
+    const { view } = await shown('unresolvedThread');
+    await expect.element(view.getByRole('button', { name: 'Approve fold' })).toBeDisabled();
+    await expect
+      .element(view.getByRole('button', { name: 'Approve fold' }))
+      .toHaveAttribute('title', THREADS_NOTE);
+    await expect
+      .element(view.getByRole('button', { name: 'Approve whole request' }))
+      .toBeDisabled();
   });
 
   // qits-3087: the deploy hold, switched on with a reason before the request releases.
@@ -1081,6 +1183,9 @@ describe('ReleaseRequestPage (screenshots)', () => {
     const { opened, read } = await render(answer.request.qualifiedId);
     read.flush(answer);
     await opened.settled();
+    http
+      .expectOne(releaseUrl(answer.request, '/approval-eligibility'))
+      .flush(await goldenMaster(FOLDED, 'getReleaseRequestApprovalEligibility', 'qits-release'));
     http
       .expectOne(releaseUrl(answer.request, '/automations'))
       .flush(await failedAutomationAnswer());

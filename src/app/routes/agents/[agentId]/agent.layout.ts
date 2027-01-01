@@ -59,6 +59,7 @@ import { AgentNeeds } from '$patterns/workspaces/agent-needs/agent-needs';
 import { AgentDiscard } from '$patterns/workspaces/agent-discard/agent-discard';
 import { AgentRunActions } from '$patterns/workspaces/agent-run-actions/agent-run-actions';
 import { StartingLog } from '$patterns/workspaces/starting-log/starting-log';
+import { WorkspaceRef } from '$patterns/workspaces/workspace-ref/workspace-ref';
 import { AdminMark } from '$ui/components/admin-mark/admin-mark';
 import { AgentConfigurationWarning } from '$ui/components/agent-configuration-warning/agent-configuration-warning';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
@@ -138,6 +139,7 @@ import { projectOfItem } from '$core/work/work-ids';
     RouterOutlet,
     Spinner,
     StartingLog,
+    WorkspaceRef,
   ],
   providers: [{ provide: OPEN_AGENT, useExisting: forwardRef(() => AgentLayout) }],
   host: { class: 'block' },
@@ -312,14 +314,12 @@ import { projectOfItem } from '$core/work/work-ids';
                   </h2>
                   @if (agent.workspaceRowId; as rowId) {
                     <p class="m-0 flex flex-wrap items-baseline gap-x-2 text-sm text-fg-soft">
-                      <a
-                        class="font-mono text-accent no-underline hover:underline"
-                        [qitsExit]="workspace.open"
-                        [exitParams]="{ slotId: rowId }"
+                      <app-workspace-ref
+                        [slotId]="rowId"
+                        [link]="{ exit: workspace.open, params: { slotId: rowId } }"
                         [fieldOf]="agent"
                         qitsField="workspaceRowId"
-                        >ws-{{ rowId }}</a
-                      >
+                      />
                       <span
                         >its container, and the agents it hosts, are on the workspace’s page.</span
                       >

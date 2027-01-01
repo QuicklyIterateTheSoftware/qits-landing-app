@@ -9,6 +9,7 @@ import { join, resolve } from 'node:path';
 import { client as releaseClient } from '../../api/release/client.gen';
 import { provideHeyApiClient as provideReleaseClient } from '../../api/release/client/client.gen';
 import type { InteractionSlug } from '../../interactions';
+import { NOTHING } from '@qits/angular';
 import { addGoldenInteraction, exampleBody } from '@qits/angular/testing';
 import { assertPactPart, type OwnedOperation } from '../../../testing/pact-part';
 import { heldBy, releaseGoldenMasters } from '../../../testing/golden-masters';
@@ -27,6 +28,7 @@ import {
   RERUN_AUTOMATION,
   RELOCATE_RELEASE,
   RERUN_PHASE,
+  REVOKE_RELEASE_APPROVAL,
   SET_DEPLOY_HOLD,
   SET_SOURCE_PRIORITY,
   WAIVE_AUTOMATIONS,
@@ -43,6 +45,7 @@ import {
   relocateParams,
   rerunAutomationParams,
   rerunPhaseParams,
+  revokeApprovalParams,
   waiveParams,
   withdrawParams,
 } from './release-request-writes';
@@ -59,6 +62,7 @@ const STATES = {
   folded: 'a folded release request with two branches',
   nested: 'a folded release request with a branch merged into another',
   approval: 'a release request waiting for approval by a person',
+  approved: 'a release request approved by a person',
   bump: 'a release request carrying a dependency bump',
   upstreamHeld: 'a release request held by an upstream request',
   failed: 'a mirrored release request whose build failed',
@@ -83,6 +87,7 @@ const RELEASE_OPERATIONS: readonly OwnedOperation[] = [
   'setReleaseSourcePriority',
   'setReleaseRequestDeployHold',
   'approveReleaseRequest',
+  'revokeReleaseRequestApproval',
   'declineReleaseRequest',
   'withdrawReleaseRequest',
   'rerunReleasePipelinePhase',
@@ -170,7 +175,12 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
   let dir = '';
   let pact: PactV4;
 
-  const given = (slug: InteractionSlug, state: string, op: Bound) => {
+  const given = (
+    slug: InteractionSlug,
+    state: string,
+    op: Bound,
+    consumes: readonly string[] = op.consumes,
+  ) => {
     if (op.provider !== RELEASE_PROVIDER)
       throw new Error(`${op.operationId} is not ${RELEASE_PROVIDER}'s`);
     return addGoldenInteraction(pact, masters, {
@@ -178,7 +188,7 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
       state,
       operationId: op.operationId,
       trigger: { kind: 'ui', app: CONSUMER, interaction: slug },
-      consumes: heldBy(masters, state, op.operationId, op.consumes),
+      consumes: heldBy(masters, state, op.operationId, consumes),
     });
   };
 
@@ -330,6 +340,17 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
         const { address } = recorded(STATES.approval, 'getReleaseRequestApprovalEligibility');
         const { data } = await atRelease(server.url, () => APPROVAL_ELIGIBILITY.fetch(address));
         expect(data?.eligibility).toBeTruthy();
+        expect(data?.eligibility?.heldRoles).toContain('person');
+      },
+    ));
+
+  it('show-release-request: what the viewer may pre-approve on a folded request without requirements (qits-6100)', () =>
+    given('show-release-request', STATES.folded, APPROVAL_ELIGIBILITY).executeTest(
+      async (server) => {
+        const { address } = recorded(STATES.folded, 'getReleaseRequestApprovalEligibility');
+        const { data } = await atRelease(server.url, () => APPROVAL_ELIGIBILITY.fetch(address));
+        expect(data?.eligibility?.heldRoles).toContain('person');
+        expect(data?.eligibility?.eligibleRequirementIds).toEqual([]);
       },
     ));
 
@@ -369,6 +390,69 @@ describe('qits-landing-app → qits-release-service pact: one release request', 
           ),
         );
         expect(data?.request?.approvalState).toBe('APPROVED');
+        expect(data?.request?.approvedKind).toBe('SHA');
+      },
+    ));
+
+  it('approve-release-request: a person pre-approves a folded request without requirements (qits-6100)', () =>
+    given('approve-release-request', STATES.folded, APPROVE_RELEASE).executeTest(async (server) => {
+      const { address, body } = recorded(STATES.folded, 'approveReleaseRequest');
+      const { data } = await atRelease(server.url, () =>
+        APPROVE_RELEASE.fetch(
+          approveParams(
+            address,
+            body['mergedSha'],
+            body['note'],
+            body['kind'] as ApprovalKind | undefined,
+          ),
+        ),
+      );
+      expect(data?.request?.approvedKind).toBe('SHA');
+      expect(data?.request?.approvalState).toBe('NOT_REQUIRED');
+      expect(data?.request?.approvalRequired).toBe(false);
+    }));
+
+  it('approve-release-request: a person upgrades a fold approval to the whole request (qits-6100)', () =>
+    given('approve-release-request', STATES.approved, APPROVE_RELEASE).executeTest(
+      async (server) => {
+        const { address, body } = recorded(STATES.approved, 'approveReleaseRequest');
+        const { data } = await atRelease(server.url, () =>
+          APPROVE_RELEASE.fetch(
+            approveParams(
+              address,
+              body['mergedSha'],
+              body['note'],
+              body['kind'] as ApprovalKind | undefined,
+            ),
+          ),
+        );
+        expect(data?.request?.approvedKind).toBe('REQUEST');
+        expect(data?.request?.approvalState).toBe('APPROVED');
+      },
+    ));
+
+  it('revoke-release-approval: a person revokes an active approval (qits-6100)', () =>
+    given('revoke-release-approval', STATES.approved, REVOKE_RELEASE_APPROVAL).executeTest(
+      async (server) => {
+        const { address } = recorded(STATES.approved, 'revokeReleaseRequestApproval');
+        const { data } = await atRelease(server.url, () =>
+          REVOKE_RELEASE_APPROVAL.fetch(revokeApprovalParams(address)),
+        );
+        expect(data?.request?.state).toBe('FOLDED');
+        expect(data?.request?.approvedKind).toBeNull();
+        expect(data?.request?.approvalState).toBe('WAITING');
+      },
+    ));
+
+  it('revoke-release-approval: revoking an unapproved request answers 409 (qits-6100)', () =>
+    given('revoke-release-approval', STATES.folded, REVOKE_RELEASE_APPROVAL, NOTHING).executeTest(
+      async (server) => {
+        const { address } = recorded(STATES.folded, 'revokeReleaseRequestApproval');
+        const { data, response } = await atRelease(server.url, () =>
+          REVOKE_RELEASE_APPROVAL.fetch(revokeApprovalParams(address)),
+        );
+        expect(data).toBeUndefined();
+        expect(response?.status).toBe(409);
       },
     ));
 

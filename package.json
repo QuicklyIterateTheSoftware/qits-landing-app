@@ -1,6 +1,6 @@
 {
   "name": "qits-landing-app",
-  "version": "2026.1231.231739",
+  "version": "2027.101.1532",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -72,7 +72,7 @@
     "@qits/system-golden-masters": "2026.1231.165935",
     "@qits/toggles-golden-masters": "2026.1230.12652",
     "@qits/workspace-daemon-golden-masters": "^2026.1231.210652",
-    "@qits/workspaces-golden-masters": "2026.1231.201915",
+    "@qits/workspaces-golden-masters": "2026.1231.232701",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/express": "^5.0.1",
     "@types/node": "^26.6.5",

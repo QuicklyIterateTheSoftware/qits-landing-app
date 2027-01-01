@@ -797,6 +797,11 @@ describe('ReleaseRequestPage', () => {
         b.textContent?.trim(),
       );
 
+    const headerApprovalButtons = (element: HTMLElement) =>
+      Array.from(element.querySelectorAll('app-release-approval-actions button')).map((b) =>
+        b.textContent?.trim(),
+      );
+
     /** The page with `body` read, and the eligibility read it made (if any). */
     async function shownWith(body: { request: ReleaseRequest }) {
       const page = await render(request.qualifiedId);
@@ -856,22 +861,30 @@ describe('ReleaseRequestPage', () => {
       expect(manual.querySelector('[aria-label="Detail"]')).toBeNull();
     });
 
-    it('offers Approve and Decline when the viewer may satisfy an open requirement', async () => {
+    it('offers header Approve fold / Approve whole request and lifecycle Decline when eligible', async () => {
       const { element, eligibility, answered } = await shownWith(awaiting([MANUAL_REVIEW]));
-      eligibility()[0].flush({ eligibility: { eligibleRequirementIds: ['manual-review'] } });
+      eligibility()[0].flush({
+        eligibility: { heldRoles: ['person'], eligibleRequirementIds: ['manual-review'] },
+      });
       await answered();
-      expect(buttons(element)).toEqual(['Approve release', 'Decline release']);
+      expect(headerApprovalButtons(element)).toEqual(['Approve fold', 'Approve whole request']);
+      expect(buttons(element)).toEqual(['Decline release']);
+      expect(element.querySelectorAll('app-release-approval input[type="radio"]')).toHaveLength(0);
     });
 
-    it('offers Decline alone when every requirement the viewer may satisfy is satisfied', async () => {
+    it('offers Decline in lifecycle and header approval toggles when viewer satisfies an already-satisfied requirement', async () => {
       const { element, eligibility, answered } = await shownWith(
         awaiting([MANUAL_REVIEW, SCREENSHOTS]),
       );
       eligibility()[0].flush({
-        eligibility: { eligibleRequirementIds: ['automation:screenshot-baselines'] },
+        eligibility: {
+          heldRoles: ['agent'],
+          eligibleRequirementIds: ['automation:screenshot-baselines'],
+        },
       });
       await answered();
       expect(buttons(element)).toEqual(['Decline release']);
+      expect(headerApprovalButtons(element)).toEqual(['Approve fold', 'Approve whole request']);
     });
 
     it('offers neither, and says why, when the viewer may satisfy none', async () => {
@@ -881,16 +894,18 @@ describe('ReleaseRequestPage', () => {
       });
       await answered();
       expect(buttons(element)).toEqual([]);
+      expect(headerApprovalButtons(element)).toEqual([]);
       expect(element.querySelector('app-release-approval')?.textContent).toContain(
         'You hold none of the roles',
       );
     });
 
-    it('offers both, as before, when the eligibility read fails (an older service)', async () => {
+    it('offers Decline and header approvals, as before, when the eligibility read fails (an older service)', async () => {
       const { element, eligibility, answered } = await shownWith(awaiting([MANUAL_REVIEW]));
       eligibility()[0].flush(null, { status: 404, statusText: 'Not Found' });
       await answered();
-      expect(buttons(element)).toEqual(['Approve release', 'Decline release']);
+      expect(buttons(element)).toEqual(['Decline release']);
+      expect(headerApprovalButtons(element)).toEqual(['Approve fold', 'Approve whole request']);
     });
 
     it('reads the ids under `eligibility`, never at the top of the answer', async () => {
@@ -899,65 +914,105 @@ describe('ReleaseRequestPage', () => {
       const { element, eligibility, answered } = await shownWith(awaiting([MANUAL_REVIEW]));
       eligibility()[0].flush({ eligibleRequirementIds: [] });
       await answered();
-      expect(buttons(element)).toEqual(['Approve release', 'Decline release']);
+      expect(buttons(element)).toEqual(['Decline release']);
       expect(element.querySelector('app-release-approval')?.textContent).not.toContain(
         'You hold none of the roles',
       );
     });
 
-    it('draws the approval as before, reading no eligibility, without requirements', async () => {
-      const { element, eligibility } = await shownWith(awaiting([]));
-      expect(eligibility()).toHaveLength(0);
+    it('reads eligibility and shows header pre-approval toggles even without requirements (qits-6100)', async () => {
+      const { element, eligibility, answered } = await shownWith(awaiting([]));
+      const calls = eligibility();
+      expect(calls).toHaveLength(1);
+      calls[0].flush({
+        eligibility: { heldRoles: ['person'], eligibleRequirementIds: [] },
+      });
+      await answered();
       expect(element.querySelector('[data-requirement]')).toBeNull();
-      expect(buttons(element)).toEqual(['Approve release', 'Decline release']);
+      expect(buttons(element)).toEqual(['Decline release']);
+      expect(headerApprovalButtons(element)).toEqual(['Approve fold', 'Approve whole request']);
     });
 
-    describe('what an approval holds for (qits-4032)', () => {
-      /** Approve pressed twice, with "Whole request" chosen first when `whole`; the POST it made. */
-      async function approve(whole: boolean) {
+    describe('header dual approval toggles and revocation (qits-6100)', () => {
+      it('approves fold with single click, upgrades to whole request hiding Approve fold, and revokes', async () => {
         const body = awaiting([MANUAL_REVIEW]);
         const { element, eligibility, answered } = await shownWith(body);
-        eligibility()[0].flush({ eligibility: { eligibleRequirementIds: ['manual-review'] } });
+        eligibility()[0].flush({
+          eligibility: { heldRoles: ['person'], eligibleRequirementIds: ['manual-review'] },
+        });
         await answered();
-        const approval = element.querySelector('app-release-approval')!;
-        const radios = Array.from(
-          approval.querySelectorAll<HTMLInputElement>('input[type="radio"]'),
-        );
-        expect(radios.map((radio) => radio.parentElement?.textContent?.trim())).toEqual([
-          'This fold',
-          'Whole request',
-        ]);
-        expect(radios.map((radio) => radio.checked)).toEqual([true, false]);
-        expect(approval.textContent).toContain(
-          'A whole-request approval carries to later folds of this request',
-        );
-        if (whole) {
-          radios[1].click();
-          await answered();
-        }
-        const button = () =>
-          Array.from(approval.querySelectorAll('button')).find((b) =>
-            b.textContent?.includes('pprove'),
-          )!;
-        button().click();
-        await answered();
-        button().click();
+
+        const foldBtn = () =>
+          element.querySelector<HTMLButtonElement>(
+            'app-release-approval-actions button[data-approval-action="fold"]',
+          );
+        const reqBtn = () =>
+          element.querySelector<HTMLButtonElement>(
+            'app-release-approval-actions button[data-approval-action="request"]',
+          );
+
+        expect(foldBtn()!.getAttribute('aria-pressed')).toBe('false');
+        expect(reqBtn()!.getAttribute('aria-pressed')).toBe('false');
+
+        // Single-click Approve fold sends kind: 'SHA'
+        foldBtn()!.click();
         await settle();
-        const [call] = http.match(releaseUrl(body.request, '/approve'));
-        expect(call.request.method).toBe('POST');
-        call.flush(body);
+        const [shaCall] = http.match(releaseUrl(body.request, '/approve'));
+        expect(shaCall.request.method).toBe('POST');
+        expect(shaCall.request.body).toEqual({
+          mergedSha: body.request.mergedSha,
+          kind: 'SHA',
+        });
+        shaCall.flush({
+          request: {
+            ...body.request,
+            state: 'READY',
+            approvalState: 'APPROVED',
+            approvedKind: 'SHA',
+          },
+        });
         await answered();
-        return { body: call.request.body as Record<string, unknown>, sha: body.request.mergedSha };
-      }
+        expect(foldBtn()!.getAttribute('aria-pressed')).toBe('true');
+        expect(reqBtn()!.getAttribute('aria-pressed')).toBe('false');
 
-      it('approves this fold by default, sending no kind', async () => {
-        const { body, sha } = await approve(false);
-        expect(body).toEqual({ mergedSha: sha });
-      });
+        // Clicking Approve whole request upgrades to REQUEST and hides Approve fold
+        reqBtn()!.click();
+        await settle();
+        const [upgradeCall] = http.match(releaseUrl(body.request, '/approve'));
+        expect(upgradeCall.request.method).toBe('POST');
+        expect(upgradeCall.request.body).toEqual({
+          mergedSha: body.request.mergedSha,
+          kind: 'REQUEST',
+        });
+        upgradeCall.flush({
+          request: {
+            ...body.request,
+            state: 'READY',
+            approvalState: 'APPROVED',
+            approvedKind: 'REQUEST',
+          },
+        });
+        await answered();
+        expect(foldBtn()).toBeNull();
+        expect(reqBtn()!.getAttribute('aria-pressed')).toBe('true');
 
-      it('approves the whole request when the approver chooses it', async () => {
-        const { body, sha } = await approve(true);
-        expect(body).toEqual({ mergedSha: sha, kind: 'REQUEST' });
+        // Clicking active Approve whole request revokes via DELETE and restores both buttons
+        reqBtn()!.click();
+        await settle();
+        const [revokeCall] = http.match(releaseUrl(body.request, '/approve'));
+        expect(revokeCall.request.method).toBe('DELETE');
+        revokeCall.flush({
+          request: {
+            ...body.request,
+            state: 'FOLDED',
+            approvalState: 'WAITING',
+            approvedKind: null,
+          },
+        });
+        await answered();
+        expect(foldBtn()).not.toBeNull();
+        expect(foldBtn()!.getAttribute('aria-pressed')).toBe('false');
+        expect(reqBtn()!.getAttribute('aria-pressed')).toBe('false');
       });
 
       it('names the kind of each approval, and marks one carried from an earlier fold', async () => {
@@ -1346,17 +1401,25 @@ describe('ReleaseRequestPage', () => {
       await answered();
     });
 
-    it('hold the approval back: neither button, and a link to the Comments tab', async () => {
+    it('hold the approval back: neither button in lifecycle, header approve disabled, and a link to the Comments tab', async () => {
       const { element, answered } = await render(request.qualifiedId);
       read(request.qualifiedId).flush(ONE);
       await answered();
-      http
-        .expectOne(releaseUrl(request, '/approval-eligibility'))
-        .flush({ eligibility: { eligibleRequirementIds: ['threads-resolved'] } });
+      http.expectOne(releaseUrl(request, '/approval-eligibility')).flush({
+        eligibility: { heldRoles: ['person'], eligibleRequirementIds: ['threads-resolved'] },
+      });
       await answered();
       const approval = element.querySelector('app-release-approval')!;
       expect(approval.querySelectorAll('button')).toHaveLength(0);
       expect(approval.textContent).toContain('Resolve the review threads first');
+      const headerButtons = Array.from(
+        element.querySelectorAll<HTMLButtonElement>('app-release-approval-actions button'),
+      );
+      expect(headerButtons).toHaveLength(2);
+      expect(headerButtons.every((b) => b.disabled)).toBe(true);
+      expect(headerButtons.every((b) => b.title.includes('Resolve the review threads first'))).toBe(
+        true,
+      );
       const panel = element.querySelector('[data-requirement="threads-resolved"]')!;
       expect(panel.querySelector('a')?.getAttribute('href')).toContain(
         '?tab=comments#thread-00000000-0000-4000-8000-000000000031',

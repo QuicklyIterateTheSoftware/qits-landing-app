@@ -546,8 +546,16 @@ export const INTERACTIONS = {
   'show-commit-changes': 'Opening a commit on a release request shows the files it changed',
   /** `release-lane-header.ts` via `SET_SOURCE_PRIORITY`: a branch's priority select. */
   'set-release-source-priority': 'Choosing a branch’s priority on a release request sets it',
-  /** `release-approval.ts` via `APPROVE_RELEASE`: Approve on a request awaiting a person. */
-  'approve-release-request': 'Approve on a release request signs its fold off',
+  /**
+   * `release-approval-actions.ts` via `APPROVE_RELEASE`: Approve fold or Approve whole request in
+   * the release request header, including pre-approval and SHA → REQUEST upgrade (qits-6100).
+   */
+  'approve-release-request': 'Approve on a release request signs its fold or whole request off',
+  /**
+   * `release-approval-actions.ts` via `REVOKE_RELEASE_APPROVAL`: clicking an active approval
+   * button in the release request header revokes the standing approval (qits-6100).
+   */
+  'revoke-release-approval': 'Revoking an active approval on a release request takes it back',
   /** `release-approval.ts` via `DECLINE_RELEASE`: Decline on a request awaiting a person. */
   'decline-release-request': 'Decline on a release request refuses its fold',
   /** `release-lifecycle.ts` via `RERUN_PHASE`: run a failed or stuck phase again. */
@@ -765,9 +773,9 @@ export const INTERACTIONS = {
   'open-rr-ref': 'A release request reference popover opens the release request’s page',
   /**
    * `core/refs/ref-kinds.ts` (`RefKinds`, for `<qits-commit-message>` and the `[qitsWorkRefs]`
-   * markdown): a release request, an idea, a repository, a workspace, a machine, a toggle, an
-   * ad-hoc agent or `@desk` named in a text opens its page. Navigates only, and names no pact
-   * (qits-3668, qits-5272).
+   * markdown): a release request, an idea, a repository, a workspace (via `<app-workspace-ref>`'s
+   * popover link, qits-6106), a machine, a toggle, an ad-hoc agent or `@desk` named in a text
+   * opens its page. Navigates only, and names no pact (qits-3668, qits-5272).
    */
   'open-text-ref':
     'A thing named in a text or commit subject, such as a release request, opens its page',
@@ -1556,10 +1564,17 @@ export const INTERACTIONS = {
   'show-adhoc-leader':
     'An ad-hoc agent or workspace of somebody else names the person who leads it',
   /**
-   * `agents.page.ts`: a slot's row under the Agents page's Workspaces heading opens the
-   * slot's page. Navigates only, and names no pact (epic qits-2000).
+   * `agents.page.ts`: a slot's workspace reference (`<app-workspace-ref>`, qits-6106) under the
+   * Agents page's Workspaces heading opens the slot's page from its popover. Navigates only, and
+   * names no pact (epic qits-2000).
    */
   'open-agents-slot': 'A slot on the Agents page opens the slot’s page',
+  /**
+   * `workspace-ref.ts` (`<app-workspace-ref>`, qits-6106): the link inside a workspace reference's
+   * InfoCard popover opens the slot's page (`workspaces/:slotId`) when no caller exit override is
+   * passed. Navigates only, and names no pact.
+   */
+  'open-workspace-ref': 'A workspace reference popover opens the workspace’s page',
   /**
    * `agent-row.ts`: an agent's name in a row (the Agents page, a slot's page) opens the agent's
    * page. Navigates only, and names no pact (epic qits-2000).
@@ -1579,8 +1594,8 @@ export const INTERACTIONS = {
   'act-on-agent-attention':
     'The action beside an agent needing a person opens its chat, its item or its request',
   /**
-   * `agent.layout.ts`: the agent page's `ws-<slot>` link opens the slot's page. Navigates only, and
-   * names no pact (epic qits-2000).
+   * `agent.layout.ts`: the agent page's `ws-<slot>` reference (`<app-workspace-ref>`, qits-6106)
+   * opens the slot's page from its popover. Navigates only, and names no pact (epic qits-2000).
    */
   'open-agent-workspace': 'The workspace on an agent’s page opens the slot’s page',
   /**

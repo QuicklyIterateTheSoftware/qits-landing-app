@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { commands, page } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { workLink } from '$core/work/work-briefs';
 import { EVENT_SOURCE } from '$core/events/domain-events';
 import { WEB_SOCKET } from '$core/platform/web-socket';
@@ -147,8 +147,8 @@ describe('AgentLayout (screenshots)', () => {
     await expect.element(view.getByRole('button', { name: ITEM })).toBeVisible();
     await expect.element(view).not.toMatchTextContent('waiting on you');
     await expect
-      .element(view.getByRole('link', { name: `ws-${slot}` }))
-      .toHaveAttribute('href', `/workspaces/${slot}`);
+      .element(view.getByRole('button', { name: `ws-${slot}`, exact: true }))
+      .toHaveAttribute('aria-expanded', 'false');
     await expect.element(view.getByRole('region', { name: 'Starting' })).toBeVisible();
     // The start's log, beside the app's one domain-event stream (which the item's needs follow,
     // qits-2494).
@@ -197,15 +197,27 @@ describe('AgentLayout (screenshots)', () => {
     expect(TestBed.inject(Router).url).toBe(`/work/detail/${ITEM}`);
   });
 
-  it('open-agent-workspace open: the agent’s workspace opens the slot’s page', async () => {
+  it('open-agent-workspace open: the agent’s workspace popover opens and leads to the slot’s page', async () => {
     const { opened, agent } = await render();
     await answerAgent(opened, agent.agentId, agent);
     await answerStart(opened, agent.agentId);
     const slot = agent.workspaceRowId;
-    await page
-      .elementLocator(layoutOf(opened))
-      .getByRole('link', { name: `ws-${slot}` })
-      .click();
+    const view = page.elementLocator(layoutOf(opened));
+    await userEvent.click(view.getByRole('button', { name: `ws-${slot}`, exact: true }));
+    http
+      .expectOne(`/workspaces/api/workspaces/${slot}`)
+      .flush(await goldenMaster(STARTING, 'getWorkspace', 'qits-workspaces'));
+    await opened.settled();
+    const region = view.getByRole('region', { name: 'Workspace ws-contract' });
+    await expect.element(region).toBeVisible();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('starting-workspace-popover', {
+        kind: 'DATA',
+        viewports: ['DESKTOP'],
+        reason: "workspace popover widths are workspace-ref.browser.spec.ts's",
+      });
+    await userEvent.click(region.getByRole('link', { name: 'ws-contract', exact: true }));
     await leftFor(opened);
     expect(reached()).toEqual(['open-agent-workspace:open']);
     expect(TestBed.inject(Router).url).toBe(`/workspaces/${slot}`);

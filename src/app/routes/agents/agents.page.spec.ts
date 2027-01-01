@@ -121,8 +121,17 @@ describe('AgentsPage', () => {
     }
     for (const { workspace } of slots.entries) {
       const slot = row(`id=${workspace.id}`);
-      expect(slot?.querySelector('a')?.getAttribute('href')).toBe(`/workspaces/${workspace.id}`);
+      const trigger = slot?.querySelector<HTMLButtonElement>('app-workspace-ref button');
+      expect(trigger?.textContent?.trim()).toBe(workspace.workspaceId);
       expect(text(slot)).toContain(workspace.projectSlug);
+      // Clicking opens the workspace InfoCard popover with a link to the slot (zero extra HTTP calls).
+      trigger?.click();
+      harness.fixture.detectChanges();
+      const popoverLink = slot?.querySelector<HTMLAnchorElement>('[popover] a');
+      expect(popoverLink?.getAttribute('href')).toBe(`/workspaces/${workspace.id}`);
+      expect(popoverLink?.getAttribute('data-qits-outcome')).toBe('open-agents-slot:slot');
+      trigger?.click();
+      harness.fixture.detectChanges();
     }
 
     // The System section's Targets page, in this app (qits-2351): the old cross-origin link 404ed.

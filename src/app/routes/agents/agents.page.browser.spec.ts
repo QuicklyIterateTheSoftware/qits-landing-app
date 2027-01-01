@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords, visibleDataMarks } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { goldenMaster } from '../../../testing/browser/golden-master';
 import { answerItemNeeds } from '../../../testing/browser/item-needs';
 import { releaseRequestAnswer } from '../../../testing/browser/release-requests';
@@ -67,7 +67,7 @@ describe('AgentsPage (screenshots)', () => {
     await opened.settled();
   }
 
-  it.each(['slots-and-agents', 'shell menus'])(
+  it.each(['slots-and-agents', 'workspace popover', 'shell menus'])(
     'lists the agents and the workspaces of all projects, with what each waits on (%s)',
     async (picture) => {
       const opened = await render();
@@ -88,14 +88,18 @@ describe('AgentsPage (screenshots)', () => {
           .element(view.getByRole('link', { name: request }).first())
           .toHaveAttribute('href', `/releases/requests/${request}`);
       }
-      for (const [name, id, project] of [
-        [/^ws-contract contract-qits/, 1, 'contract-qits'],
-        [/^ws-contract-2/, 2, 'contract-second'],
+      for (const [label, id, project] of [
+        ['ws-contract', 1, 'contract-qits'],
+        ['ws-contract-2', 2, 'contract-second'],
       ] as const) {
-        const slot = view.getByRole('link', { name });
-        await expect.element(slot).toHaveAttribute('href', `/workspaces/${id}`);
-        await expect.element(slot).toMatchTextContent(project);
-        await expect.element(slot).toMatchTextContent('1 active agent');
+        const slot = opened.page.querySelector<HTMLElement>(`li[data-qits-item="id=${id}"]`);
+        expect(slot).not.toBeNull();
+        const row = page.elementLocator(slot!);
+        await expect
+          .element(row.getByRole('button', { name: label, exact: true }))
+          .toHaveAttribute('aria-expanded', 'false');
+        await expect.element(row).toMatchTextContent(project);
+        await expect.element(row).toMatchTextContent('1 active agent');
       }
 
       // The data marks (qits-2141): each list names its read, each row its record.
@@ -123,6 +127,22 @@ describe('AgentsPage (screenshots)', () => {
         await expect
           .element(page.elementLocator(opened.frame))
           .toMatchScreenshot('slots-and-agents', { kind: 'DATA' });
+      }
+      if (picture === 'workspace popover') {
+        await userEvent.click(view.getByRole('button', { name: 'ws-contract', exact: true }));
+        const region = view.getByRole('region', { name: 'Workspace ws-contract' });
+        await expect.element(region).toBeVisible();
+        await expect
+          .element(region.getByRole('link', { name: 'ws-contract', exact: true }))
+          .toHaveAttribute('href', '/workspaces/1');
+        http.expectNone('/workspaces/api/workspaces/1');
+        await expect
+          .element(page.elementLocator(opened.frame))
+          .toMatchScreenshot('slots-and-agents-workspace-popover', {
+            kind: 'DATA',
+            viewports: ['DESKTOP'],
+            reason: "workspace popover widths are workspace-ref.browser.spec.ts's",
+          });
       }
       if (picture === 'shell menus') {
         await shootShellMenus(opened, 'slots-and-agents');
@@ -191,11 +211,15 @@ describe('AgentsPage (screenshots)', () => {
     }
   }
 
-  it('open-agents-slot slot: a slot’s row opens the slot’s page', async () => {
+  it('open-agents-slot slot: a slot’s workspace popover opens the slot’s page with zero extra HTTP requests', async () => {
     const opened = await render();
     await answerSlots(opened);
     const view = page.elementLocator(opened.page);
-    await view.getByRole('link', { name: /^ws-contract contract-qits/ }).click();
+    await userEvent.click(view.getByRole('button', { name: 'ws-contract', exact: true }));
+    http.expectNone('/workspaces/api/workspaces/1');
+    const region = view.getByRole('region', { name: 'Workspace ws-contract' });
+    await expect.element(region).toBeVisible();
+    await userEvent.click(region.getByRole('link', { name: 'ws-contract', exact: true }));
     await leftFor(opened);
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
       'open-agents-slot:slot',

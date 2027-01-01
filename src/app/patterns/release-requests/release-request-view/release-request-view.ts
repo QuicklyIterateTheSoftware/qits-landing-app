@@ -54,6 +54,7 @@ import {
   RELEASE_REQUEST_EVENTS,
   RELEASE_THREAD_EVENTS,
 } from '$core/projects/release-request-events';
+import { isOpenRequest } from '$core/projects/release-request-states';
 import {
   FROZEN_TITLE,
   freezeFact,
@@ -123,6 +124,7 @@ import {
   queueChip,
   queueForecastAt,
 } from '$core/release/release-steps';
+import { ReleaseApprovalActions } from '$patterns/release-requests/release-approval-actions/release-approval-actions';
 import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
 import { ReleaseDeployHold } from '$patterns/release-requests/release-deploy-hold/release-deploy-hold';
 import { ReleaseRelocate } from '$patterns/release-requests/release-relocate/release-relocate';
@@ -312,6 +314,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
     QitsField,
     QitsReleaseRequestRef,
     QitsWorkRef,
+    ReleaseApprovalActions,
     ReleaseBuilds,
     ReleaseChangesView,
     ReleaseContracts,
@@ -342,6 +345,7 @@ const AUTOMATIONS_EVENTS: readonly string[] = [
           <ng-container uiPageActions>
             <app-release-relocate [request]="request" />
             <app-release-withdraw [request]="request" />
+            <app-release-approval-actions [request]="request" [eligibility]="eligibility()" />
           </ng-container>
         }
         <div uiPageHeader class="flex min-w-0 flex-wrap items-baseline gap-2">
@@ -1430,25 +1434,27 @@ export class ReleaseRequestView implements OpenReleaseRequest {
   );
 
   /**
-   * The fold and the requirement ids what the viewer may approve depends on (epic qits-1038); `''`
-   * while the request carries no requirements, and then nothing is read.
+   * The open request's fold and requirement ids what the viewer may approve depends on (epic
+   * qits-1038, qits-6100); `''` once the request is no longer open, and then nothing is read.
    */
   private readonly eligibilityOf = computed(() => {
-    const requirements = this.row()?.approvalRequirements;
-    return Array.isArray(requirements) && requirements.length > 0
-      ? [this.fold(), ...requirements.map((requirement) => requirement.id ?? '')].join(' ')
-      : '';
+    const request = this.row();
+    if (!request || !isOpenRequest(request)) return '';
+    const requirements = Array.isArray(request.approvalRequirements)
+      ? request.approvalRequirements.map((requirement) => requirement.id ?? '')
+      : [];
+    return ['open', this.fold(), ...requirements].join(' ');
   });
 
-  /** What the viewer may approve, read once per fold and set of requirements. */
+  /** What the viewer may approve, read for every open unreleased request. */
   private readonly eligibilityRead = qitsResource(APPROVAL_ELIGIBILITY, () => {
     const address = this.address();
     return this.eligibilityOf() && address ? { ...address } : undefined;
   });
 
   /**
-   * The eligibility as the lifecycle takes it: none while the request carries no requirements; an
-   * answer without an eligibility (an older qits-projects) is a failed read, drawn as before.
+   * The eligibility as the header actions and lifecycle take it: none once the request is closed;
+   * an answer without an eligibility (an older qits-projects) is a failed read, drawn as before.
    */
   protected readonly eligibility = computed((): EligibilityRead => {
     if (!this.eligibilityOf()) return undefined;

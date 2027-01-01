@@ -73,6 +73,7 @@ export const GET_RELEASE_REQUEST = [
   'request.approvedByAgentId',
   'request.approvedAt',
   'request.approvalNote',
+  'request.approvedKind',
   'request.approvalRequirements[].id',
   'request.approvalRequirements[].reason',
   'request.approvalRequirements[].admits',
@@ -237,11 +238,14 @@ export type ApprovalRequirement = NonNullable<ReleaseRequest['approvalRequiremen
 
 /**
  * What the viewer may approve on a request (`GET …/{requestId}/approval-eligibility`, epic
- * qits-1038): the ids of the requirements on its current fold whose roles the viewer holds. The
- * door answers them under `eligibility`; the page reads nothing else of it (`viewer`,
- * `heldRoles`).
+ * qits-1038, qits-6100): the ids of the requirements on its current fold whose roles the viewer
+ * holds, and the approval roles the viewer holds on the request (for pre-approval when no
+ * requirement is open yet). The door answers them under `eligibility`.
  */
-export const GET_APPROVAL_ELIGIBILITY = ['eligibility.eligibleRequirementIds'] as const;
+export const GET_APPROVAL_ELIGIBILITY = [
+  'eligibility.eligibleRequirementIds',
+  'eligibility.heldRoles',
+] as const;
 
 /** The eligibility answer's `eligibility`, cut to what the page reads. */
 export type ApprovalEligibility = NonNullable<

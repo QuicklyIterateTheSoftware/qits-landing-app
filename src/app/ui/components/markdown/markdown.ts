@@ -160,7 +160,7 @@ export class Markdown {
     if (
       !anchor ||
       anchor.hasAttribute('data-qits-outcome') ||
-      anchor.closest('qits-work-ref, qits-rr-ref, qits-text-ref')
+      anchor.closest('qits-work-ref, qits-rr-ref, qits-text-ref, app-workspace-ref')
     ) {
       return;
     }

@@ -159,6 +159,26 @@ describe('NodeContainers', () => {
     expect(element().querySelector('[data-inspect]')).toBeNull();
   });
 
+  it('renders <app-workspace-ref> for qits-workspaces containers whose reference is ws-<digits> (qits-6106)', async () => {
+    const [base] = running();
+    await open([
+      { ...base, id: 'c-ws', consumer: 'qits-workspaces', reference: 'ws-1000178' },
+      { ...base, id: 'c-other', consumer: 'qits-deployments', reference: 'ws-1000178' },
+      { ...base, id: 'c-node', consumer: 'qits-workspaces', reference: 'ws-proof' },
+    ]);
+    const wsButton = element().querySelector<HTMLButtonElement>(
+      '[data-container="c-ws"] app-workspace-ref button',
+    );
+    expect(wsButton?.textContent?.trim()).toBe('ws-1000178');
+    expect(
+      element()
+        .querySelector('[data-container="c-ws"] app-workspace-ref')
+        ?.getAttribute('data-qits-field'),
+    ).toBe('reference');
+    expect(element().querySelector('[data-container="c-other"] app-workspace-ref')).toBeNull();
+    expect(element().querySelector('[data-container="c-node"] app-workspace-ref')).toBeNull();
+  });
+
   it('opens a bash/sh terminal in a running container and shows refusals inline', async () => {
     await open();
     const go = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);

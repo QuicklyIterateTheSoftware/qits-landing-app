@@ -308,10 +308,15 @@ describe('qits-landing-app → qits-workspaces-service pact: the Agents page’s
     ));
 
   it('show-workspace-slot: the slot', () =>
-    given(SLOT_DETAIL, SLOT, 'show-workspace-slot').executeTest(async (server) => {
+    given(SLOT_DETAIL, SLOT, 'show-workspace-slot', [
+      ...always(SLOT_DETAIL.consumes),
+      'workspace.projectSlug',
+    ]).executeTest(async (server) => {
       const id = Number(param(SLOT, 'getWorkspace', 'workspaceId'));
       const { data } = await at(server.url, () => SLOT_DETAIL.fetch({ path: { id } }));
       expect(data?.workspace?.runtimeStatus).toBe('RUNNING');
+      expect(data?.workspace?.projectSlug).toBeTruthy();
+      expect(data?.workspace?.repository).toBeTruthy();
     }));
 
   it('show-workspace-slot: the agents it hosts', () =>
@@ -423,10 +428,15 @@ describe('qits-landing-app → qits-workspaces-service pact: the Agents page’s
   }
 
   it('show-workspace-slot: a slot whose container is coming up', () =>
-    given(SLOT_DETAIL, STARTING, 'show-workspace-slot').executeTest(async (server) => {
+    given(SLOT_DETAIL, STARTING, 'show-workspace-slot', [
+      ...always(SLOT_DETAIL.consumes),
+      'workspace.projectSlug',
+    ]).executeTest(async (server) => {
       const id = Number(param(STARTING, 'getWorkspace', 'workspaceId'));
       const { data } = await at(server.url, () => SLOT_DETAIL.fetch({ path: { id } }));
       expect(data?.workspace?.runtimeStatus).toBe('PROVISIONING');
+      expect(data?.workspace?.projectSlug).toBeTruthy();
+      expect(data?.workspace?.repository).toBeTruthy();
     }));
 
   it('show-workspace-slot: the start running against it', () =>

@@ -4052,7 +4052,7 @@
       "response": {
         "body": {
           "content": {
-            "grantable": 1
+            "grantable": 2
           },
           "contentType": "application/json",
           "encoded": false
@@ -7651,10 +7651,15 @@
               {
                 "workspace": {
                   "admin": false,
+                  "daemonConnectedAt": null,
+                  "daemonOutdated": null,
+                  "daemonVersion": null,
                   "id": 1,
                   "placement": "TARGET",
                   "projectSlug": "contract-qits",
                   "queuedAt": null,
+                  "repository": "contract-qits",
+                  "runtimeError": null,
                   "runtimeStatus": "STOPPED",
                   "workspaceId": "ws-contract"
                 }
@@ -7662,10 +7667,15 @@
               {
                 "workspace": {
                   "admin": false,
+                  "daemonConnectedAt": null,
+                  "daemonOutdated": null,
+                  "daemonVersion": null,
                   "id": 1,
                   "placement": "TARGET",
                   "projectSlug": "contract-qits",
                   "queuedAt": null,
+                  "repository": "contract-qits",
+                  "runtimeError": null,
                   "runtimeStatus": "STOPPED",
                   "workspaceId": "ws-contract"
                 }
@@ -7726,6 +7736,17 @@
               ]
             },
             "$.entries[*].workspace.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                },
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.entries[*].workspace.repository": {
               "combine": "AND",
               "matchers": [
                 {
@@ -8591,7 +8612,9 @@
               "daemonVersion": null,
               "id": 1,
               "placement": "TARGET",
+              "projectSlug": "contract-qits",
               "queuedAt": null,
+              "repository": "invoices",
               "runtimeError": null,
               "runtimeStatus": "RUNNING",
               "workspaceId": "ws-contract"
@@ -8624,6 +8647,22 @@
               ]
             },
             "$.workspace.placement": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workspace.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workspace.repository": {
               "combine": "AND",
               "matchers": [
                 {
@@ -8724,7 +8763,9 @@
               "daemonVersion": null,
               "id": 1,
               "placement": "TARGET",
+              "projectSlug": "contract-qits",
               "queuedAt": null,
+              "repository": "invoices",
               "runtimeError": null,
               "runtimeStatus": "PROVISIONING",
               "workspaceId": "ws-contract"
@@ -8757,6 +8798,22 @@
               ]
             },
             "$.workspace.placement": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workspace.projectSlug": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.workspace.repository": {
               "combine": "AND",
               "matchers": [
                 {
@@ -9336,7 +9393,7 @@
       "response": {
         "body": {
           "content": {
-            "technicalProcessId": "00000000-0000-4000-8000-000000000101"
+            "technicalProcessId": "00000000-0000-4000-8000-000000000100"
           },
           "contentType": "application/json",
           "encoded": false

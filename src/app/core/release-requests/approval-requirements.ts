@@ -1,10 +1,12 @@
+import type { ApprovalKind } from '../../api/release';
+import { isOpenRequest } from '$core/projects/release-request-states';
 import type {
   ApprovalEligibility,
   ApprovalRequirement,
   ReleaseRequest,
 } from './release-request.consumes';
 import { formatInstant, formatRelativeTime, shortShaOrNone } from './release-request-model';
-import { THREADS_RESOLVED } from './release-threads';
+import { THREADS_RESOLVED, unresolvedThreads } from './release-threads';
 
 /**
  * Pure rules about a request's approval requirements (epic qits-1038): one line per requirement,
@@ -177,7 +179,100 @@ export interface ApprovalOffer {
 const AS_BEFORE: ApprovalOffer = { approve: true, decline: true, note: null };
 
 /** Why Approve is held back while a review thread is unresolved (the service's 409). */
-const THREADS_NOTE = 'Resolve the review threads first: nobody can approve while one is open.';
+export const THREADS_NOTE =
+  'Resolve the review threads first: nobody can approve while one is open.';
+
+/** Why Approve is held back before the request has a fold commit (qits-6100). */
+export const NO_FOLD_NOTE = 'Waiting for a fold commit before approving';
+
+/** State of the top-right header dual approval toggle controls (`app-release-approval-actions`). */
+export interface ApprovalActionsState {
+  readonly visible: boolean;
+  /** Currently active approval covering the fold (`SHA` | `REQUEST`), or `null` when unapproved. */
+  readonly activeKind: ApprovalKind | null;
+  /** Whether the Approve fold button is shown (hidden when whole-request approval is active). */
+  readonly showFold: boolean;
+  /** Why approving (new approval or upgrade) is disabled; `null` when allowed. */
+  readonly approveDisabledReason: string | null;
+}
+
+const HIDDEN_ACTIONS: ApprovalActionsState = {
+  visible: false,
+  activeKind: null,
+  showFold: false,
+  approveDisabledReason: null,
+};
+
+/** Active approval scope covering the current fold, with fallback for an older service answer. */
+export function activeApprovalKind(
+  request: Pick<ReleaseRequest, 'approvedKind' | 'approvalState' | 'approvalRequirements'>,
+): ApprovalKind | null {
+  if (request.approvedKind === 'SHA' || request.approvedKind === 'REQUEST') {
+    return request.approvedKind;
+  }
+  if (request.approvedKind === null) return null;
+  if (request.approvalState !== 'APPROVED') return null;
+  const approvals = (request.approvalRequirements ?? []).filter(
+    (requirement) => requirement.id !== THREADS_RESOLVED,
+  );
+  if (
+    approvals.length > 0 &&
+    approvals.every(
+      (requirement) =>
+        requirement.satisfied === true && requirement.satisfiedBy?.kind === 'REQUEST',
+    )
+  ) {
+    return 'REQUEST';
+  }
+  return 'SHA';
+}
+
+/**
+ * Pure state of the header dual approval toggle controls (qits-6100):
+ * - Visible only on open unreleased requests (`isOpenRequest`) once eligibility has resolved and
+ *   admits the viewer (`eligibleRequirementIds` covers a non-thread requirement when requirements
+ *   exist on a folded request, or `heldRoles.length > 0` otherwise, or fallback when eligibility
+ *   failed).
+ * - Hidden while eligibility is loading or on concluded/released/tagged requests.
+ * - `showFold` is false while whole-request approval (`REQUEST`) is active.
+ * - `approveDisabledReason` disables new/upgraded approvals when no fold SHA exists or review
+ *   threads remain unresolved, while leaving revocation of an active approval enabled.
+ */
+export function approvalActionsState(
+  request: ReleaseRequest,
+  eligibility: EligibilityRead,
+): ApprovalActionsState {
+  if (!isOpenRequest(request)) return HIDDEN_ACTIONS;
+  if (!eligibility || eligibility.status === 'loading') return HIDDEN_ACTIONS;
+
+  if (eligibility.status === 'loaded' && eligibility.value) {
+    const requirements = request.approvalRequirements;
+    const approvals = Array.isArray(requirements)
+      ? requirements.filter((requirement) => requirement.id !== THREADS_RESOLVED)
+      : [];
+    const eligible =
+      approvals.length > 0 && !!request.mergedSha
+        ? approvals.some((requirement) =>
+            (eligibility.value?.eligibleRequirementIds ?? []).includes(requirement.id ?? ''),
+          )
+        : (eligibility.value.heldRoles ?? []).length > 0;
+    if (!eligible) return HIDDEN_ACTIONS;
+  }
+
+  const activeKind = activeApprovalKind(request);
+  const approveDisabledReason = !request.mergedSha
+    ? NO_FOLD_NOTE
+    : (unresolvedThreads(request) ?? 0) > 0
+      ? THREADS_NOTE
+      : null;
+
+  return {
+    visible: true,
+    activeKind,
+    showFold: activeKind !== 'REQUEST',
+    approveDisabledReason,
+  };
+}
 
 /**
  * Approve only when the eligibility read names an open (unsatisfied) requirement; Decline only
