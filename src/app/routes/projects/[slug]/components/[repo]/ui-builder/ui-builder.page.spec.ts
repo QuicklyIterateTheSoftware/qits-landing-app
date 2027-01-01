@@ -1726,7 +1726,7 @@ describe('UiBuilderPage', () => {
     });
   });
 
-  /** The project's named agents, as qits-projects recorded them: ui-builder IDLE (qits-2157). */
+  /** The project's named agents, as qits-projects recorded them: refiner IDLE (qits-2157). */
   const AGENT_STATE = 'a project whose agents qits-workspaces runs';
 
   /**
@@ -1746,8 +1746,8 @@ describe('UiBuilderPage', () => {
     // Opened, the dialog starts the agent (qits-2499), then reads the list.
     const list = goldenMaster<{ agents: { name: string }[] }>(AGENT_STATE, 'listAgents');
     http
-      .expectOne(`/projects/api/projects/${SLUG}/agents/ui-builder/start`)
-      .flush(list.agents.find((agent) => agent.name === 'ui-builder')!);
+      .expectOne(`/projects/api/projects/${SLUG}/agents/refiner/start`)
+      .flush(list.agents.find((agent) => agent.name === 'refiner')!);
     for (let i = 0; i < 3; i++) await settle();
     fixture.detectChanges();
     http.expectOne(`/projects/api/projects/${SLUG}/agents`).flush(list);
@@ -1775,7 +1775,7 @@ describe('UiBuilderPage', () => {
       await openAgent(fixture, element);
       const dialog = element.querySelector('dialog');
       expect(dialog?.hasAttribute('open')).toBe(true);
-      expect(dialog?.querySelector('h2')?.textContent).toBe('UI builder agent');
+      expect(dialog?.querySelector('h2')?.textContent).toBe('Refiner agent');
       expect(dialog?.querySelector('.agent-state')?.textContent?.trim()).toBe('Idle');
       expect(sockets).toEqual(['/workspaces/agent/00000000-0000-4000-8000-000000000005/tui']);
 

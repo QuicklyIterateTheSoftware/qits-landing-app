@@ -84,7 +84,7 @@ interface ShownAgent {
 
 /**
  * A named agent's dialog (qits-2157, qits-2499, qits-2495): one of the platform's named agents
- * (qits-2154, one for all projects since qits-5404, `agent`: `ui-builder` from the UI builder,
+ * (qits-2154, one for all projects since qits-5404, `agent`: `refiner` from the UI builder,
  * `desk` from the Desk page), its state and its live terminal, typed into directly. It is the UI of
  * `qits projects agents list` and the agent's terminal; there is no prompt field.
  *
@@ -271,7 +271,7 @@ export class AgentDialog {
    * view is created, which can come before its inputs are set; empty reads nothing.
    */
   readonly projectId = input('');
-  /** The named agent's name (`ui-builder`, `desk`); empty starts and shows nothing. */
+  /** The named agent's name (`refiner`, `desk`); empty starts and shows nothing. */
   readonly agent = input('');
   /** The dialog's heading, and its terminal's label with ` terminal` after it. */
   readonly title = input.required<string>();

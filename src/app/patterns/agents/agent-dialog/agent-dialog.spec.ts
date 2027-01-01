@@ -17,7 +17,7 @@ import { AgentDialog } from './agent-dialog';
 
 /**
  * The agent dialog over qits-projects' recording "a project whose agents qits-workspaces runs":
- * the project's `ui-builder` agent IDLE on `ui-builder-command-1`, beside the desk, each with its
+ * the project's `refiner` agent IDLE on `refiner-command-1`, beside the desk, each with its
  * agent, opened from another project; its start answers its entry of that list. The terminal's socket is a fake (`WEB_SOCKET`),
  * and so is the event stream (`EVENT_SOURCE`), which a case feeds `NamedAgentStateChanged` frames by
  * hand.
@@ -44,12 +44,12 @@ function withoutAgent(): Agents {
   return { agents: body.agents.map(({ agentId: _, ...agent }) => agent) };
 }
 
-/** The recorded list, the ui-builder agent STARTING with no command yet (no recording holds it). */
+/** The recorded list, the refiner agent STARTING with no command yet (no recording holds it). */
 function starting(): Agents {
   const body = goldenMaster<Agents>(STATE, 'listAgents');
   return {
     agents: body.agents.map((agent) =>
-      agent.name === 'ui-builder' ? { ...agent, state: 'STARTING', commandId: null } : agent,
+      agent.name === 'refiner' ? { ...agent, state: 'STARTING', commandId: null } : agent,
     ),
   };
 }
@@ -100,7 +100,7 @@ interface FakeStream {
     <app-agent-dialog
       [projectId]="projectId"
       [agent]="agent()"
-      title="UI builder agent"
+      title="Refiner agent"
       [context]="context()"
       [contextLoading]="contextLoading()"
       (closed)="closedOnce()"
@@ -110,7 +110,7 @@ interface FakeStream {
 class Host {
   readonly open = signal(true);
   readonly projectId = ID;
-  readonly agent = signal('ui-builder');
+  readonly agent = signal('refiner');
   readonly context = signal<OpenedContextFields | null>(CONTEXT);
   readonly contextLoading = signal(false);
   closed = 0;
@@ -186,7 +186,7 @@ describe('AgentDialog', () => {
   async function open(
     fixture: ComponentFixture<Host>,
     agents: object = goldenMaster(STATE, 'listAgents'),
-    started: object = entry('ui-builder'),
+    started: object = entry('refiner'),
   ) {
     await settle(fixture);
     http.expectNone(LIST_URL);
@@ -215,7 +215,7 @@ describe('AgentDialog', () => {
     return { fixture, host: fixture.componentInstance, element, dialog, text, insert };
   }
 
-  /** Sends a `NamedAgentStateChanged` of the ui-builder agent down the stream. */
+  /** Sends a `NamedAgentStateChanged` of the refiner agent down the stream. */
   async function announce(payload: object) {
     // The stream opens after `DomainEvents`' reopen debounce.
     await wait(250);
@@ -223,15 +223,15 @@ describe('AgentDialog', () => {
     stream.onmessage?.({
       data: JSON.stringify({
         name: 'NamedAgentStateChanged',
-        payload: JSON.stringify({ projectId: 'qits', agentName: 'ui-builder', ...payload }),
+        payload: JSON.stringify({ projectId: 'qits', agentName: 'refiner', ...payload }),
       }),
     });
   }
 
-  it('opens, reads the agents and attaches to the ui-builder agent’s command', async () => {
+  it('opens, reads the agents and attaches to the refiner agent’s command', async () => {
     const { dialog, text } = await render();
     expect(dialog()?.hasAttribute('open')).toBe(true);
-    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('ui-builder')]);
+    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('refiner')]);
     expect(text('.agent-state')).toBe('Idle');
     expect(text('.link')).toBe('Attaching…');
     sockets[0].open();
@@ -241,7 +241,7 @@ describe('AgentDialog', () => {
 
   it('keeps the terminal over a state event, which names no agent', async () => {
     await render();
-    await announce({ state: 'BUSY', commandId: 'ui-builder-command-1' });
+    await announce({ state: 'BUSY', commandId: 'refiner-command-1' });
     TestBed.tick();
     expect(sockets).toHaveLength(1);
     expect(sockets[0].closed).toBe(false);
@@ -251,7 +251,7 @@ describe('AgentDialog', () => {
     const { text } = await render(
       withoutAgent(),
       undefined,
-      withoutAgent().agents.find((agent) => agent.name === 'ui-builder'),
+      withoutAgent().agents.find((agent) => agent.name === 'refiner'),
     );
     expect(sockets).toEqual([]);
     expect(text('.agent-state')).toBe('Idle');
@@ -300,10 +300,7 @@ describe('AgentDialog', () => {
     await settle(fixture);
     host.open.set(true);
     await open(fixture);
-    expect(sockets.map((socket) => socket.url)).toEqual([
-      TERMINAL('ui-builder'),
-      TERMINAL('ui-builder'),
-    ]);
+    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('refiner'), TERMINAL('refiner')]);
     expect(sockets[0].closed).toBe(true);
     expect(sockets[1].closed).toBe(false);
   });
@@ -415,22 +412,22 @@ describe('AgentDialog', () => {
     const fixture = TestBed.createComponent(Host);
     await settle(fixture);
     http
-      .expectOne(START_URL('ui-builder'))
-      .flush({ reason: 'No named agent ui-builder' }, { status: 404, statusText: 'Not Found' });
+      .expectOne(START_URL('refiner'))
+      .flush({ reason: 'No named agent refiner' }, { status: 404, statusText: 'Not Found' });
     await settle(fixture);
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('.start-failure')?.textContent).toBe(
-      'Could not start the agent (404): No named agent ui-builder.',
+      'Could not start the agent (404): No named agent refiner.',
     );
     // The list is read all the same.
     http.expectOne(LIST_URL).flush(goldenMaster(STATE, 'listAgents'));
     await settle(fixture);
-    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('ui-builder')]);
+    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('refiner')]);
   });
 
   it('shows a starting agent without a terminal, and attaches when an event brings its command', async () => {
     const { fixture, text } = await render(starting(), undefined, {
-      ...entry('ui-builder'),
+      ...entry('refiner'),
       state: 'STARTING',
       commandId: null,
     });
@@ -440,9 +437,9 @@ describe('AgentDialog', () => {
       'The agent is starting: its terminal shows here once it is up.',
     );
 
-    await announce({ state: 'IDLE', commandId: 'ui-builder-command-1' });
+    await announce({ state: 'IDLE', commandId: 'refiner-command-1' });
     await settle(fixture);
-    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('ui-builder')]);
+    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('refiner')]);
     expect(text('.agent-state')).toBe('Idle');
 
     // The list is read again after the event; the same command keeps the same socket.
@@ -456,17 +453,14 @@ describe('AgentDialog', () => {
 
   it('attaches anew when the session relaunches on a new command, and follows the state', async () => {
     const { fixture, text } = await render();
-    await announce({ state: 'BUSY', commandId: 'ui-builder-command-1' });
+    await announce({ state: 'BUSY', commandId: 'refiner-command-1' });
     await settle(fixture);
     expect(text('.agent-state')).toBe('Working');
     expect(sockets).toHaveLength(1);
 
-    await announce({ state: 'IDLE', commandId: 'ui-builder-command-2' });
+    await announce({ state: 'IDLE', commandId: 'refiner-command-2' });
     await settle(fixture);
-    expect(sockets.map((socket) => socket.url)).toEqual([
-      TERMINAL('ui-builder'),
-      TERMINAL('ui-builder'),
-    ]);
+    expect(sockets.map((socket) => socket.url)).toEqual([TERMINAL('refiner'), TERMINAL('refiner')]);
     expect(sockets[0].closed).toBe(true);
     // The list read again after the burst; its answer is left open.
     await wait(1_100);
@@ -479,8 +473,8 @@ describe('AgentDialog', () => {
     const LIVE = '/projects/api/live';
     const row = (state: string, commandId: string | null) => ({
       kind: 'agent',
-      id: 'ui-builder',
-      row: { agentName: 'ui-builder', state, commandId, sessionId: null },
+      id: 'refiner',
+      row: { agentName: 'refiner', state, commandId, sessionId: null },
     });
     const list = async (fixture: ComponentFixture<Host>) => {
       await settle(fixture);
@@ -491,17 +485,17 @@ describe('AgentDialog', () => {
     };
     const fixture = TestBed.createComponent(Host);
     await settle(fixture);
-    expect(live.open(LIVE).map(({ url }) => url.split('?')[1])).toEqual(['agent=ui-builder']);
+    expect(live.open(LIVE).map(({ url }) => url.split('?')[1])).toEqual(['agent=refiner']);
     // What the agent was before its start is not shown over what the start answers.
     live.open(LIVE)[0].tell(row('STOPPED', null), { kind: 'ready' });
     await settle(fixture);
-    http.expectOne(START_URL('ui-builder')).flush(entry('ui-builder'));
+    http.expectOne(START_URL('refiner')).flush(entry('refiner'));
     await settle(fixture);
     const text = () => fixture.nativeElement.querySelector('.agent-state')?.textContent.trim();
     expect(await list(fixture)).toBe(1);
     expect(text()).toBe('Idle');
 
-    live.open(LIVE)[0].tell(row('BUSY', 'ui-builder-command-1'));
+    live.open(LIVE)[0].tell(row('BUSY', 'refiner-command-1'));
     await settle(fixture);
     expect(text()).toBe('Working');
     await wait(LIVE_READ_EVERY_MS);
@@ -512,7 +506,7 @@ describe('AgentDialog', () => {
     await settle(fixture);
     expect(text()).toBe('Idle');
 
-    live.reconnect(LIVE, row('BUSY', 'ui-builder-command-1'));
+    live.reconnect(LIVE, row('BUSY', 'refiner-command-1'));
     await settle(fixture);
     expect(text()).toBe('Working');
     expect(await list(fixture)).toBeGreaterThan(0);
@@ -536,7 +530,7 @@ describe('AgentDialog', () => {
 
   it('reads the list again after its agent’s event, which names `qits` and not the open project', async () => {
     const { fixture, text } = await render();
-    await announce({ projectId: 'qits', state: 'BUSY', commandId: 'ui-builder-command-1' });
+    await announce({ projectId: 'qits', state: 'BUSY', commandId: 'refiner-command-1' });
     await settle(fixture);
     expect(text('.agent-state')).toBe('Working');
     await wait(1_100);
@@ -548,7 +542,7 @@ describe('AgentDialog', () => {
 
   it('says when no such agent is listed', async () => {
     const { text } = await render({ agents: [] }, undefined, entry('desk'));
-    expect(text('.no-terminal')).toBe('There is no ui-builder agent.');
+    expect(text('.no-terminal')).toBe('There is no refiner agent.');
   });
 
   it('keeps the dialog open on Escape inside an attached terminal, and closes on Escape outside (qits-6045)', async () => {
@@ -579,7 +573,7 @@ describe('AgentDialog', () => {
     await settle(fixture);
 
     const upload = http.expectOne(
-      `https://workspaces.qits.example/workspaces/agent/${entry('ui-builder').agentId}/images`,
+      `https://workspaces.qits.example/workspaces/agent/${entry('refiner').agentId}/images`,
     );
     expect(upload.request.method).toBe('POST');
     expect(upload.request.headers.get('Content-Type')).toBe('image/png');
@@ -605,7 +599,7 @@ describe('AgentDialog', () => {
     const dialogCmp = fixture.debugElement.children[0].componentInstance as unknown as {
       tui: { openImagePreview(id: string): void };
     };
-    const agentId = entry('ui-builder').agentId!;
+    const agentId = entry('refiner').agentId!;
     dialogCmp.tui.openImagePreview(agentId);
     await settle(fixture);
 

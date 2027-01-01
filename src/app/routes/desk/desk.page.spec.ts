@@ -182,7 +182,7 @@ describe('DeskPage', () => {
     };
     await run();
     const agents = 'a project whose named agent is running';
-    // The recorded start is the ui-builder's: the desk's dialog sets it aside for the list.
+    // The recorded start is the refiner's: the desk's dialog sets it aside for the list.
     http
       .expectOne('/projects/api/projects/qits/agents/desk/start')
       .flush(goldenMaster(agents, 'startAgent'));

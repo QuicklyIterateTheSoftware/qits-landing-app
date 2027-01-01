@@ -575,7 +575,7 @@ describe('UiBuilderPage (screenshots)', () => {
     }
   });
 
-  it('opens the ui-builder agent’s dialog from the Agent action (qits-2157)', async () => {
+  it('opens the Refiner agent’s dialog from the Agent action (qits-2157)', async () => {
     const { opened, sites } = await render('qits-landing-app');
     await answerBundle(opened, sites);
     const view = page.elementLocator(opened.page);
@@ -583,16 +583,16 @@ describe('UiBuilderPage (screenshots)', () => {
     await opened.settled();
     // Opened, the dialog starts the agent (qits-2499), which the recording leaves running...
     http
-      .expectOne(`/projects/api/projects/${opened.project.slug}/agents/ui-builder/start`)
+      .expectOne(`/projects/api/projects/${opened.project.slug}/agents/refiner/start`)
       .flush(await goldenMaster('a project whose named agent is running', 'startAgent'));
     await opened.settled();
-    // ...then reads the project's named agents, as recorded: ui-builder IDLE on its command.
+    // ...then reads the project's named agents, as recorded: refiner IDLE on its command.
     http
       .expectOne(`/projects/api/projects/${opened.project.slug}/agents`)
       .flush(await goldenMaster('a project whose agents qits-workspaces runs', 'listAgents'));
     await opened.settled();
     await commands.parkPointer();
-    const dialog = view.getByRole('dialog', { name: 'UI builder agent' });
+    const dialog = view.getByRole('dialog', { name: 'Refiner agent' });
     await expect.element(dialog).toBeVisible();
     await expect.element(dialog.getByText('Idle', { exact: true })).toBeVisible();
     await expect.element(dialog.getByRole('button', { name: 'Insert page context' })).toBeVisible();
@@ -604,7 +604,7 @@ describe('UiBuilderPage (screenshots)', () => {
     await dialog.getByRole('button', { name: 'Close the agent dialog' }).click();
     await opened.settled();
     await expect
-      .element(view.getByRole('dialog', { name: 'UI builder agent' }))
+      .element(view.getByRole('dialog', { name: 'Refiner agent' }))
       .not.toBeInTheDocument();
   });
 
