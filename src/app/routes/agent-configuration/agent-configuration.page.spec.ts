@@ -54,39 +54,53 @@ describe('AgentConfigurationPage', () => {
     await redraw();
   }
 
-  it('lists each surface by name with its key, chip and summary', async () => {
+  it('lists each surface by name with its key and summary, read-only with no Edited chip', async () => {
     await render(surfaceList());
     const text = element().textContent ?? '';
+    expect(text).toContain('defined in code and read-only here');
+    expect(text).not.toContain('an edit applies to the next one');
+    expect(text).not.toContain('Edited');
+    expect(text).not.toContain('Shipped default');
     expect(text).toContain('Front desk agent');
     expect(text).toContain('project.work');
-    expect(text).toContain('Edited');
     expect(text).toContain('Claude Code · opus · skips permissions · 2 MCP servers');
     expect(text).toContain('Agent dispatched for a ticket');
-    expect(text).toContain('Shipped default');
     expect(text).toContain('Antigravity · the harness’s default model · asks before acting');
+    expect(text).toContain('Worker agent');
+    expect(text).toContain('project.agent');
     expect(text).toContain('Harness logins');
     expect(links()).toEqual([
       '/agent-configuration/surfaces/project.work',
       '/agent-configuration/surfaces/ticket.dispatch',
+      '/agent-configuration/surfaces/project.agent',
     ]);
     const catalog = element().querySelector('[data-catalog-link]');
     expect(catalog?.getAttribute('href')).toBe('/agent-configuration/mcp-catalog');
   });
 
-  it('says which roles may read agent configuration on a 403, and still lists the known surfaces', async () => {
+  it('says which roles may read agent configuration on a 403, and still lists all 10 known surfaces with sentences', async () => {
     await render(null, 403);
+    const text = element().textContent ?? '';
     expect(element().querySelector('[data-admin-only]')?.textContent).toContain(
       'Reading agent configuration needs qits:admin, qits:admin-agent, qits:desk-admin or qits:agent.',
     );
     expect(links()).toContain('/agent-configuration/surfaces/project.work');
-    expect(links()).toHaveLength(7);
-    expect(element().textContent).not.toContain('The session surfaces could not be read.');
+    expect(links()).toContain('/agent-configuration/surfaces/project.delivery');
+    expect(links()).toContain('/agent-configuration/surfaces/project.ui-builder');
+    expect(links()).toContain('/agent-configuration/surfaces/project.agent');
+    expect(links()).toHaveLength(10);
+    expect(text).toContain('Delivery desk');
+    expect(text).toContain('UI builder agent');
+    expect(text).toContain('Worker agent');
+    expect(text).not.toContain('This build has no sentence for this surface yet');
+    expect(text).not.toContain('Edited');
+    expect(text).not.toContain('The session surfaces could not be read.');
   });
 
   it('offers Retry on any other failure', async () => {
     await render(null, 500);
     expect(element().textContent).toContain('The session surfaces could not be read.');
     expect(element().querySelector('[data-admin-only]')).toBeNull();
-    expect(links()).toHaveLength(7);
+    expect(links()).toHaveLength(10);
   });
 });

@@ -12,7 +12,7 @@ export interface SurfaceName {
  * is what a launch sends and a log spells.
  *
  * qits-projects owns the list (`AgentSurfaceDefaults.SURFACES`); a key with no entry here shows
- * under its own key (`surfaceName`), so a new surface is visible and configurable at once.
+ * under its own key (`surfaceName`), so a new surface is visible at once.
  */
 export const SURFACE_NAMES: Readonly<Record<string, SurfaceName>> = {
   'project.work': {
@@ -47,6 +47,21 @@ export const SURFACE_NAMES: Readonly<Record<string, SurfaceName>> = {
     title: 'Agent dispatched for a ticket',
     where:
       'Nobody presses a button for this one either: it is the agent that starts in the workspace a ticket dispatch cuts.',
+  },
+  'project.delivery': {
+    title: 'Delivery desk',
+    where:
+      'At a project’s Delivery desk, coordinating work across epics, tickets, release requests and workers.',
+  },
+  'project.ui-builder': {
+    title: 'UI builder agent',
+    where:
+      'The long-running agent behind the UI builder, working on page designs and frontend refinements.',
+  },
+  'project.agent': {
+    title: 'Worker agent',
+    where:
+      'A long-running worker agent assigned to epics and tickets on the platform, supervising subagents across worktrees.',
   },
 };
 

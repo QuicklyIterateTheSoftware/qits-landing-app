@@ -35,8 +35,27 @@ describe('surfaceSummary', () => {
 });
 
 describe('surfaceName', () => {
-  it('names a known surface by where it is, an unknown one by its key', () => {
-    expect(surfaceName('project.work')).toBe(SURFACE_NAMES['project.work']);
+  it('names every shipped surface by where it is, and an unknown one by its key', () => {
+    const shipped = [
+      'project.work',
+      'epic.chat',
+      'epic.agent',
+      'workspace.chat',
+      'workspace.agent',
+      'epic.autonomous',
+      'ticket.dispatch',
+      'project.delivery',
+      'project.ui-builder',
+      'project.agent',
+    ];
+    for (const key of shipped) {
+      const named = surfaceName(key);
+      expect(named).toBe(SURFACE_NAMES[key]);
+      expect(named.where).not.toContain('This build has no sentence for this surface yet');
+    }
+    expect(surfaceName('project.delivery').title).toBe('Delivery desk');
+    expect(surfaceName('project.ui-builder').title).toBe('UI builder agent');
+    expect(surfaceName('project.agent').title).toBe('Worker agent');
     expect(surfaceName('new.surface').title).toBe('new.surface');
   });
 });

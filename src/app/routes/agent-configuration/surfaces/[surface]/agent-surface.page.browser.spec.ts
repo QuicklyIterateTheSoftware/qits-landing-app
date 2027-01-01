@@ -18,12 +18,12 @@ const FORBIDDEN = { status: 403, statusText: 'Forbidden' } as const;
 const REPORTED = 'a container reported its harness capabilities';
 
 /**
- * Screenshots of one session surface's page (qits-3054), `/agent-configuration/surfaces/
- * project.work`, inside the shell with no project open. qits-projects records no answer of
- * `listAgentSurfaces` or `listAgentMcpCatalog` yet, so the surface is shown refused (403: the
- * administrators' notice), failed (500, Retry) or still loading; its capabilities read is answered
- * with the recording "a container reported its harness capabilities". The filled form, its save
- * and its refusal are the plain spec's.
+ * Screenshots of one session surface's read-only page (qits-3054, qits-6154),
+ * `/agent-configuration/surfaces/project.work`, inside the shell with no project open.
+ * qits-projects records no answer of `listAgentSurfaces` yet, so the surface is shown refused
+ * (403: the administrators' notice), failed (500, Retry) or still loading; its capabilities read is
+ * answered with the recording "a container reported its harness capabilities". The loaded read-only
+ * fields are covered by the plain spec.
  *
  * Its links (back to the list, Skills and subagents, External MCP servers) show in every state,
  * and each is followed once.
@@ -49,7 +49,6 @@ describe('AgentSurfacePage (screenshots)', () => {
   async function answer(opened: OpenedRoute, surfaces: { status: number; statusText: string }) {
     http.expectOne(SURFACES).flush(null, surfaces);
     http.expectOne(CAPABILITIES).flush(await goldenMaster(REPORTED, 'getAgentCapabilities'));
-    http.expectOne(CATALOG).flush(null, FORBIDDEN);
     await opened.settled();
   }
 
@@ -69,6 +68,9 @@ describe('AgentSurfacePage (screenshots)', () => {
         .toHaveTextContent('Front desk agent');
       await expect.element(view.getByRole('status')).toMatchTextContent('qits:admin');
       await expect.element(view).toMatchTextContent('project.work');
+      await expect.element(view).toMatchTextContent('defined in code and read-only here');
+      await expect.element(view).not.toMatchTextContent('Edited');
+      expect(opened.page.querySelector('form')).toBeNull();
       if (picture === 'refused') {
         await expect
           .element(page.elementLocator(opened.frame))
