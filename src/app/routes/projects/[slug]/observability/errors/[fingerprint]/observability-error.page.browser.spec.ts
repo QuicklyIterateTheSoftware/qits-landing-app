@@ -3,7 +3,8 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
+import { workLink } from '$core/work/work-briefs';
 import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute } from '../../../../../../../testing/browser/app-route';
 import { leftFor } from '../../../../../../../testing/browser/contracts-bundles';
@@ -29,7 +30,7 @@ describe('ObservabilityErrorPage (screenshots)', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideAppRoute()] });
+    TestBed.configureTestingModule({ providers: [provideAppRoute(), workLink] });
     http = TestBed.inject(HttpTestingController);
   });
 
@@ -129,8 +130,8 @@ describe('ObservabilityErrorPage (screenshots)', () => {
         );
       const tickets = view.getByRole('region', { name: 'Tickets' });
       await expect
-        .element(tickets.getByRole('link', { name: 'contract-00000001-1' }))
-        .toHaveAttribute('href', `/work/detail/contract-00000001-1`);
+        .element(tickets.getByRole('button', { name: 'contract-00000001-1' }))
+        .toBeVisible();
       await expect.element(tickets).toMatchTextContent('Export answers 500 for an empty quarter');
       await expect.element(tickets).toMatchTextContent('reported');
       await view.getByText('Stack trace').click();
@@ -217,15 +218,22 @@ describe('ObservabilityErrorPage (screenshots)', () => {
       .toMatchScreenshot('no-tickets', { kind: 'DATA' });
   });
 
-  it('open-error-issue-ticket open: a ticket opens its page', async () => {
+  it('open-work-ref opened: a ticket opens its page via the popover', async () => {
     const { opened, view } = await loaded();
-    await view
-      .getByRole('region', { name: 'Tickets' })
-      .getByRole('link', { name: 'contract-00000001-1' })
-      .click();
+    const region = view.getByRole('region', { name: 'Tickets' });
+    await region.getByRole('button', { name: 'contract-00000001-1' }).click();
+    await commands.parkPointer();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('work-item-popover-open', {
+        kind: 'DATA',
+        viewports: ['DESKTOP'],
+        reason: 'work-ref popover layout is covered in work-ref.browser.spec.ts',
+      });
+    await region.getByRole('tooltip').getByRole('link', { name: 'contract-00000001-1' }).click();
     await leftFor(opened);
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
-      'open-error-issue-ticket:open',
+      'open-work-ref:opened',
     ]);
     expect(TestBed.inject(Router).url).toBe(`/work/detail/contract-00000001-1`);
   });

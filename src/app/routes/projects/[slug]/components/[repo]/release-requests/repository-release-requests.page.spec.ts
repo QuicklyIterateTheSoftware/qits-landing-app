@@ -72,7 +72,14 @@ describe('RepositoryReleaseRequestsPage', () => {
       );
     await answered();
     const element = harness.routeNativeElement as HTMLElement;
-    const link = [...element.querySelectorAll('[data-items] a')].find(
+    const trigger = [
+      ...element.querySelectorAll<HTMLButtonElement>(
+        '[data-items] qits-work-ref button.qits-work-ref',
+      ),
+    ].find((b) => b.textContent?.trim() === 'qits-12')!;
+    trigger.click();
+    TestBed.tick();
+    const link = [...element.querySelectorAll('[data-items] a.qits-work-ref-link')].find(
       (a) => a.textContent?.trim() === 'qits-12',
     );
     expect(link?.getAttribute('href')).toBe('/work/detail/qits-12');

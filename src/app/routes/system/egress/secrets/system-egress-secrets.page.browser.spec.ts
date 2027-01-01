@@ -2,7 +2,7 @@ import { HttpTestingController, type TestRequest } from '@angular/common/http/te
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 import { goldenMaster } from '../../../../../testing/browser/golden-master';
 import {
   openRoute,
@@ -127,6 +127,13 @@ describe('SystemEgressSecretsPage (screenshots)', () => {
 
       if (picture === 'secrets') {
         await expect.element(frame(opened)).toMatchScreenshot('secrets', { kind: 'DATA' });
+        await view.getByRole('button', { name: 'qits-42', exact: true }).click();
+        await commands.parkPointer();
+        await expect.element(frame(opened)).toMatchScreenshot('work-item-popover-open', {
+          kind: 'DATA',
+          viewports: ['DESKTOP'],
+          reason: 'work-ref popover layout is covered in work-ref.browser.spec.ts',
+        });
       }
       if (picture === 'shell menus') {
         await shootShellMenus(opened, 'egress-secrets');

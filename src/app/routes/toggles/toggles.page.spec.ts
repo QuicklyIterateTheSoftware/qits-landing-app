@@ -106,8 +106,15 @@ describe('TogglesPage', () => {
   it('shows when a deployed pact last used a toggle, and links its removal ticket', async () => {
     const element = await shown((request) => request.flush(retiring()));
     expect(text(element.querySelector('[data-last-used]'))).toBe('1 Jan 2026 00:00:00Z');
-    const ticket = element.querySelector('[data-removal-ticket] a');
-    expect(text(ticket)).toBe('qits-1');
+    const trigger = element.querySelector<HTMLButtonElement>(
+      '[data-removal-ticket] qits-work-ref button.qits-work-ref',
+    );
+    expect(text(trigger)).toBe('qits-1');
+    trigger!.click();
+    TestBed.tick();
+    const ticket = element.querySelector(
+      '[data-removal-ticket] qits-work-ref a.qits-work-ref-link',
+    );
     expect(ticket?.getAttribute('href')).toBe('/work/detail/qits-1');
   });
 

@@ -104,6 +104,8 @@ describe('RepositoryParityPage', () => {
     );
     // Ignored entries stay listed, without actions.
     expect(ignored.querySelector('[data-parity-actions]')).toBeNull();
+    rows[0].querySelector<HTMLButtonElement>('qits-work-ref button.qits-work-ref')!.click();
+    TestBed.tick();
     const ticket = rows[0].querySelector<HTMLAnchorElement>('a[href*="/work/detail/"]');
     expect(ticket?.getAttribute('href')).toBe(`/work/detail/qits-3830`);
   });

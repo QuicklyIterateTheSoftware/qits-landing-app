@@ -32,6 +32,7 @@ import { Chip, chipClass } from '$ui/components/chip/chip';
 import { LifecycleLine } from '$ui/components/lifecycle-line/lifecycle-line';
 import { TestCountView } from '$ui/components/test-count/test-count';
 import { QitsReleaseRequestRef } from '$ui/components/work-refs/release-request-ref';
+import { QitsWorkRef } from '$ui/components/work-refs/work-ref';
 import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
 
 /**
@@ -73,6 +74,7 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
     QitsExit,
     QitsField,
     QitsReleaseRequestRef,
+    QitsWorkRef,
     ReleaseWithdraw,
     TestCountView,
   ],
@@ -158,13 +160,13 @@ import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/rel
               [qitsField]="itemsMark"
             >
               @if (item.qualifiedId) {
-                <a
-                  class="font-mono text-sm wrap-anywhere text-accent no-underline hover:underline"
-                  [qitsExit]="opening.workItem"
-                  [exitParams]="{ id: item.qualifiedId }"
+                <qits-work-ref
+                  lazy
+                  class="font-mono text-sm wrap-anywhere text-accent"
+                  [qualifiedId]="item.qualifiedId"
+                  [label]="item.text"
                   data-work-item
-                  >{{ item.text }}</a
-                >
+                />
               } @else {
                 <a
                   class="wrap-anywhere text-fg no-underline hover:underline"
@@ -378,15 +380,15 @@ export class ReleaseRequestRow {
   protected readonly needs = computed(() => attentionOf(this.request()));
 
   /**
-   * Where a row leads (epic qits-2000): the request's page (its name, a branch it carries), the request
-   * it is queued behind, the check that needs a person (the request's page at that check's
-   * anchor), and the work item an item names.
+   * Where a row leads (epic qits-2000): the request's page (its name, a non-work branch it
+   * carries), the request it is queued behind, and the check that needs a person (the request's
+   * page at that check's anchor). Work items open through `<qits-work-ref lazy>`
+   * (`open-work-ref:opened`).
    */
   protected readonly opening = outcomes('open-listed-release-request', {
     request: exit('releases/requests/:requestId'),
     queuedBehind: exit('releases/requests/:requestId'),
     attention: exit('releases/requests/:requestId'),
-    workItem: exit('work/detail/:id'),
   });
 
   protected watched(request: ReleaseRequestEntry): boolean {

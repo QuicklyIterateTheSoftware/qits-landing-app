@@ -69,7 +69,15 @@ describe('ReleaseParity', () => {
     expect(entries).toHaveLength(7);
     expect(text(entries[0])).toContain('qits-release-service getReleaseRequestReports');
     expect(text(entries[1])).toContain('now matched');
-    const ticket = entries[0].querySelector<HTMLAnchorElement>('a');
+    const trigger = entries[0].querySelector<HTMLButtonElement>(
+      'qits-work-ref button.qits-work-ref',
+    )!;
+    expect(trigger.textContent).toBe('qits-3721');
+    trigger.click();
+    TestBed.tick();
+    const ticket = entries[0].querySelector<HTMLAnchorElement>(
+      'qits-work-ref a.qits-work-ref-link',
+    );
     expect(ticket?.getAttribute('href')).toBe('/work/detail/qits-3721');
     // Unmatched first, then ignored with its reason.
     expect(text(entries[6])).toContain('the qits CLI has no command for the daemon versions yet');

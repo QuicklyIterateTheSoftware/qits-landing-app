@@ -2,16 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import {
-  exit,
-  outcomes,
-  QitsApiError,
-  QitsEntity,
-  QitsEntityList,
-  QitsExit,
-  QitsField,
-  qitsResource,
-} from '@qits/angular';
+import { QitsApiError, QitsEntity, QitsEntityList, QitsField, qitsResource } from '@qits/angular';
 import {
   aboutRule,
   comparison,
@@ -38,6 +29,7 @@ import { Chip } from '$ui/components/chip/chip';
 import { LineChart } from '$ui/components/line-chart/line-chart';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { QitsWorkRef } from '$ui/components/work-refs/work-ref';
 
 /**
  * One metric rule, at `/projects/<slug>/observability/rules/<repository>/<ruleId>` (qits-3215), the
@@ -49,7 +41,7 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
  * It reads `METRIC_RULE` (`getMetricRule`) by the repository's name and the rule's id in the path
  * and the project's slug (`project`): the state, since when and the value
  * against the thresholds; the warming-up note (its data covers less than its window), the error
- * and the note where set; the open issue, linking its work item (`open-metric-rule-issue`); the
+ * and the note where set; the open issue, opening its work item through `<qits-work-ref lazy>` (`open-work-ref:opened`); the
  * definition (repository, application, metric, where, aggregation, window, thresholds and
  * direction, and the release it was read from); a line graph of the window's aggregated value over
  * time (`ui-line-chart`), WARN and CRIT drawn as lines and each point marked in its state's colour,
@@ -72,8 +64,8 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
     PageLayoutComponent,
     QitsEntity,
     QitsEntityList,
-    QitsExit,
     QitsField,
+    QitsWorkRef,
     Spinner,
   ],
   host: { class: 'block' },
@@ -180,18 +172,17 @@ import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
                     {{ rule.note }}
                   </p>
                 }
-                @if (rule.openIssue) {
+                @if (rule.openIssue; as issue) {
                   <p class="m-0 text-sm text-fg">
                     Open issue
-                    <a
-                      class="font-mono font-semibold text-accent no-underline hover:underline"
-                      [qitsExit]="issuing.issue"
-                      [exitParams]="{ id: rule.openIssue }"
+                    <qits-work-ref
+                      lazy
+                      class="font-mono font-semibold text-accent"
+                      [qualifiedId]="issue"
                       [fieldOf]="rule"
                       qitsField="openIssue"
                       data-open-issue
-                      >{{ rule.openIssue }}</a
-                    >
+                    />
                   </p>
                 }
               </header>
@@ -388,11 +379,6 @@ export class ObservabilityRulePage {
     if (this.read.status() !== 'error') return false;
     const error = this.read.error();
     return error instanceof QitsApiError && error.status === 404;
-  });
-
-  /** The rule's open issue: its work item's page (qits-3215), a declared exit (epic qits-2000). */
-  protected readonly issuing = outcomes('open-metric-rule-issue', {
-    issue: exit('work/detail/:id'),
   });
 
   /** Refresh: the points move without an event (qits-1270), so it reads the rule again. */

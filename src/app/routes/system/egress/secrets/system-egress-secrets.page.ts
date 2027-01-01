@@ -325,6 +325,7 @@ const EMPTY_LIST: EgressSecretList = { secrets: [], inventory: [] };
                                 data-open-issue
                               >
                                 <qits-work-ref
+                                  lazy
                                   [project]="issueProject(issue, secret.projectSlug)"
                                   [qualifiedId]="issue"
                                 />

@@ -123,9 +123,11 @@ describe.skipIf(!isRecorded(STORED, 'getErrorIssue', observabilityGoldenMasters)
       expect(rows).toHaveLength(1);
       expect(rows[0].textContent).toContain('Export answers 500 for an empty quarter');
       expect(rows[0].textContent).toContain('reported');
-      expect(rows[0].querySelector('a')?.getAttribute('href')).toBe(
-        '/work/detail/contract-00000001-1',
-      );
+      rows[0].querySelector<HTMLButtonElement>('qits-work-ref button.qits-work-ref')!.click();
+      TestBed.tick();
+      expect(
+        rows[0].querySelector('qits-work-ref a.qits-work-ref-link')?.getAttribute('href'),
+      ).toBe('/work/detail/contract-00000001-1');
       expect(element.querySelector('[data-no-tickets]')?.classList).toContain('hidden');
     });
 

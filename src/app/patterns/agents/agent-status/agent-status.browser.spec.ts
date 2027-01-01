@@ -10,6 +10,7 @@ import { client as projectsClient } from '../../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../../api/projects/client/client.gen';
 import { client as releaseClient } from '../../../api/release/client.gen';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
+import { provideQitsWorkBriefs, workLink } from '$core/work/work-briefs';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
 import {
@@ -78,6 +79,8 @@ describe('AgentStatus (screenshots)', () => {
         provideHeyApiClient(projectsClient),
         provideHeyApiClient(releaseClient),
         provideTestPlatformOrigins(),
+        workLink,
+        provideQitsWorkBriefs(async () => []),
         // No live stream in a screenshot: the real DomainEvents, on a stream that never connects.
         {
           provide: EVENT_SOURCE,
@@ -149,7 +152,7 @@ describe('AgentStatus (screenshots)', () => {
       .element(agent('contract-00000001-4'))
       .toMatchTextContent('Step run 00000000-0000-4000-8000-0000000000c2');
     await expect
-      .element(agent('contract-00000001-10').getByRole('link', { name: 'contract-00000001-4' }))
+      .element(agent('contract-00000001-10').getByRole('button', { name: 'contract-00000001-4' }))
       .toBeVisible();
     await commands.parkPointer();
     await expect.element(locator).toMatchScreenshot('needing-attention', { kind: 'DATA' });
@@ -203,22 +206,26 @@ describe('AgentStatus (screenshots)', () => {
     expect(reached).toEqual(['open-agent-wait:releaseRequest']);
   });
 
-  it('open-agent-wait workItem: a wait on an item opens the item', async () => {
+  it('open-work-ref opened: a wait on an item opens the item', async () => {
     const { agent } = await shown(NEEDING_ATTENTION);
+    const card = agent('contract-00000001-10');
+    await userEvent.click(card.getByRole('button', { name: 'contract-00000001-4' }));
     const { url, reached } = await follow(
-      agent('contract-00000001-10').getByRole('link', { name: 'contract-00000001-4' }),
+      card.getByRole('tooltip').getByRole('link', { name: 'contract-00000001-4' }),
     );
     expect(url).toBe(`/work/detail/contract-00000001-4`);
-    expect(reached).toEqual(['open-agent-wait:workItem']);
+    expect(reached).toEqual(['open-work-ref:opened']);
   });
 
-  it('open-agent-wait comments: a wait on an item’s comments opens the item', async () => {
+  it('open-work-ref opened: a wait on an item’s comments opens the item', async () => {
     const { agent } = await shown(OVERDUE);
+    const card = agent('contract-00000001-11');
+    await userEvent.click(card.getByRole('button', { name: 'Comments on contract-00000001-11' }));
     const { url, reached } = await follow(
-      agent('contract-00000001-11').getByRole('link', { name: 'Comments on contract-00000001-11' }),
+      card.getByRole('tooltip').getByRole('link', { name: 'contract-00000001-11' }),
     );
     expect(url).toBe(`/work/detail/contract-00000001-11`);
-    expect(reached).toEqual(['open-agent-wait:comments']);
+    expect(reached).toEqual(['open-work-ref:opened']);
   });
 
   it('open-agent-wait step: a wait on a CI run opens the step', async () => {

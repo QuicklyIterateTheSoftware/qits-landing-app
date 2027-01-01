@@ -2,7 +2,8 @@ import { HttpTestingController, type TestRequest } from '@angular/common/http/te
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
+import { workLink } from '$core/work/work-briefs';
 import { answerActingAgents } from '../../../../../../../testing/browser/acting-agents';
 import { goldenMaster } from '../../../../../../../testing/browser/golden-master';
 import {
@@ -36,7 +37,7 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
-    TestBed.configureTestingModule({ providers: [provideAppRoute()] });
+    TestBed.configureTestingModule({ providers: [provideAppRoute(), workLink] });
     http = TestBed.inject(HttpTestingController);
   });
 
@@ -164,7 +165,10 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
   it('offers Withdraw on each open request, asking twice', async () => {
     const opened = await render('?state=open', 'frozen');
     const list = page.elementLocator(opened.page).getByRole('list', { name: 'Release requests' });
-    expect(opened.page.querySelectorAll('ul[aria-label="Release requests"] button').length).toBe(2);
+    expect(
+      opened.page.querySelectorAll('ul[aria-label="Release requests"] app-release-withdraw button')
+        .length,
+    ).toBe(2);
     await list.getByRole('button', { name: 'Withdraw' }).first().click();
     await opened.settled();
     await expect.element(list.getByRole('button', { name: 'Confirm withdraw?' })).toBeVisible();
@@ -235,17 +239,25 @@ describe('RepositoryReleaseRequestsPage (screenshots)', () => {
     expect(reached()).toEqual(['open-repository-release-request:request']);
   });
 
-  it('open-repository-release-request workItem: a work item a request carries opens in its own project', async () => {
+  it('open-work-ref opened: a work item a request carries opens in its own project', async () => {
     const reads = await open('?state=open');
     const answer = await goldenMaster(STEPS, 'listRepositoryReleaseRequests', 'qits-release');
     reads.requests().flush(answer);
     await reads.opened.settled();
-    await userEvent.click(
-      page.elementLocator(reads.opened.page).getByRole('link', { name: 'qits-12' }).first(),
-    );
+    const view = page.elementLocator(reads.opened.page);
+    await userEvent.click(view.getByRole('button', { name: 'qits-12' }).first());
+    await commands.parkPointer();
+    await expect
+      .element(page.elementLocator(reads.opened.frame))
+      .toMatchScreenshot('work-item-popover-open', {
+        kind: 'DATA',
+        viewports: ['DESKTOP'],
+        reason: 'work-ref popover layout is covered in work-ref.browser.spec.ts',
+      });
+    await userEvent.click(view.getByRole('tooltip').getByRole('link', { name: 'qits-12' }));
     await leftFor(reads.opened);
     expect(TestBed.inject(Router).url).toBe('/work/detail/qits-12');
-    expect(reached()).toEqual(['open-repository-release-request:workItem']);
+    expect(reached()).toEqual(['open-work-ref:opened']);
   });
 
   it.each([

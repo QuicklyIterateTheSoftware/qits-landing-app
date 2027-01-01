@@ -160,8 +160,12 @@ describe('TogglePage', () => {
     expect(text(element.querySelector('[data-usage]'))).toBe(
       'Last used: 1 Jan 2026 00:00:00Z · removal ticket qits-1',
     );
-    const ticket = element.querySelector('a[data-removal-ticket]');
-    expect(ticket?.getAttribute('href')).toBe('/work/detail/qits-1');
+    const ticket = element.querySelector('qits-work-ref[data-removal-ticket]')!;
+    ticket.querySelector<HTMLButtonElement>('button.qits-work-ref')!.click();
+    TestBed.tick();
+    expect(ticket.querySelector('a.qits-work-ref-link')?.getAttribute('href')).toBe(
+      '/work/detail/qits-1',
+    );
   });
 
   it('shows a removal ticket that is an entity uuid as text, without a link', async () => {

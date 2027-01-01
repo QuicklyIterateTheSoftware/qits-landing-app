@@ -49,6 +49,7 @@ import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
+import { QitsWorkRef } from '$ui/components/work-refs/work-ref';
 
 /**
  * One stored error issue, at `/projects/<slug>/observability/errors/<fingerprint>` (qits-2538): a
@@ -77,7 +78,7 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
  * Tickets (qits-2538): the tickets made from the issue, read once the issue is in through
  * `ERROR_ISSUE_TICKETS` (`listProjectWork?errorIssue=<fingerprint>` of the open project, by its slug;
  * a list entry does not carry `errorIssue`, the filter is the whole of it), each its qualified id,
- * status and title (the ids in it references), linking its page (`open-error-issue-ticket`); none says so. Make ticket opens
+ * status and title (the ids in it references), linking its page (`open-work-ref:opened` via `<qits-work-ref lazy>`); none says so. Make ticket opens
  * the work create form as a new ticket (`make-ticket-from-error-issue`), its query
  * `archetype=TICKET`, `errorIssue`, and `title` and `description` from `ticketDraft` (service,
  * location, versions, first and last seen, occurrences and the first 40 lines of the stack trace);
@@ -103,6 +104,7 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
     QitsEntityList,
     QitsExit,
     QitsField,
+    QitsWorkRef,
     Spinner,
   ],
   host: { class: 'block' },
@@ -361,14 +363,14 @@ import { QitsCommitMessage } from '$ui/components/work-refs/commit-message';
                       entityKey="qualifiedId"
                       data-ticket
                     >
-                      <a
-                        class="font-mono text-xs font-semibold text-accent no-underline hover:underline"
-                        [qitsExit]="ticketing.open"
-                        [exitParams]="{ id: ticket.qualifiedId ?? '' }"
+                      <qits-work-ref
+                        lazy
+                        class="font-mono text-xs font-semibold text-accent"
+                        [project]="slug() || undefined"
+                        [qualifiedId]="ticket.qualifiedId ?? ''"
                         [fieldOf]="ticket"
                         qitsField="qualifiedId"
-                        >{{ ticket.qualifiedId }}</a
-                      >
+                      />
                       <ui-chip
                         [label]="(ticket.status ?? '').toLowerCase()"
                         [fieldOf]="ticket"
@@ -499,11 +501,6 @@ export class ObservabilityErrorPage {
   /** Make ticket: the work create form, filled from the issue (qits-2538). */
   protected readonly making = outcomes('make-ticket-from-error-issue', {
     ticket: exit('projects/:slug/work/create'),
-  });
-
-  /** A ticket made from the issue: its page. */
-  protected readonly ticketing = outcomes('open-error-issue-ticket', {
-    open: exit('work/detail/:id'),
   });
 
   /** Make ticket's query: a new ticket naming the issue, filled from it (`ticketDraft`). */

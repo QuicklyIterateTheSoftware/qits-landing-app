@@ -133,6 +133,10 @@ describe('AgentLayout', () => {
     const link = (name: string) =>
       [...element.querySelectorAll('a')].find((a) => a.textContent?.trim() === name);
     expect(element.querySelector('h1')?.textContent).toContain('Agent contract-00000001-9');
+    const itemRef = element.querySelector<HTMLButtonElement>('qits-work-ref button.qits-work-ref')!;
+    expect(itemRef.textContent?.trim()).toBe('contract-00000001-9');
+    itemRef.click();
+    harness.fixture.detectChanges();
     expect(link('contract-00000001-9')?.getAttribute('href')).toBe(
       `/work/detail/contract-00000001-9`,
     );
@@ -339,7 +343,12 @@ describe('AgentLayout', () => {
 
   it('links the item of another project in that project (qits-5428)', async () => {
     const element = await openRecorded({ entityId: 'nodes-32' });
-    const link = [...element.querySelectorAll('a')].find(
+    const trigger = [
+      ...element.querySelectorAll<HTMLButtonElement>('qits-work-ref button.qits-work-ref'),
+    ].find((b) => b.textContent?.trim() === 'nodes-32')!;
+    trigger.click();
+    TestBed.tick();
+    const link = [...element.querySelectorAll('a.qits-work-ref-link')].find(
       (a) => a.textContent?.trim() === 'nodes-32',
     );
     expect(link?.getAttribute('href')).toBe('/work/detail/nodes-32');

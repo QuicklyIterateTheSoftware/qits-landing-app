@@ -3,7 +3,8 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
+import { workLink } from '$core/work/work-briefs';
 import { goldenMaster } from '../../../../../../../../testing/browser/golden-master';
 import { openRoute, provideAppRoute } from '../../../../../../../../testing/browser/app-route';
 import { shootShellMenus } from '../../../../../../../../testing/browser/shell-menus';
@@ -17,7 +18,7 @@ import { shootShellMenus } from '../../../../../../../../testing/browser/shell-m
  * its transitions (none → NO_DATA → CRIT) and its points (two NO_DATA, then CRIT at 1.275). The
  * recording freezes every instant to one, so the chart spaces the points by their order. No
  * recording holds a 404: that is the plain spec's. "a metric rule with an open issue" is the same rule
- * with its issue, which the link opens (`open-metric-rule-issue`). The address
+ * with its issue, which opens via `<qits-work-ref lazy>` (`open-work-ref:opened`). The address
  * of qits-observability's older ISSUEs, the project's id in place of its slug and the repository's
  * id in place of its name, is opened too: the guards replace both. Every test skips itself until the
  * `@qits/observability-golden-masters` pin records the state.
@@ -26,7 +27,7 @@ describe('ObservabilityRulePage (screenshots)', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideAppRoute()] });
+    TestBed.configureTestingModule({ providers: [provideAppRoute(), workLink] });
     http = TestBed.inject(HttpTestingController);
   });
 
@@ -89,7 +90,7 @@ describe('ObservabilityRulePage (screenshots)', () => {
     },
   );
 
-  it('open-metric-rule-issue issue: the open issue opens its work item', async () => {
+  it('open-work-ref opened: the open issue opens its work item via the popover', async () => {
     await page.viewport(1140, 1100);
     const opened = await openRoute((project) => `/projects/${project.slug}/${PATH}`);
     await answerRule(
@@ -97,14 +98,22 @@ describe('ObservabilityRulePage (screenshots)', () => {
       'a metric rule with an open issue asked for by the names of project and repository',
     );
     await opened.settled();
-    const issue = page
-      .elementLocator(opened.page)
-      .getByRole('link', { name: 'contract-00000001-9' });
+    const view = page.elementLocator(opened.page);
+    const issue = view.getByRole('button', { name: 'contract-00000001-9' });
     await expect.element(issue).toBeVisible();
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('open-issue', { kind: 'DATA' });
     await issue.click();
+    await commands.parkPointer();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('work-item-popover-open', {
+        kind: 'DATA',
+        viewports: ['DESKTOP'],
+        reason: 'work-ref popover layout is covered in work-ref.browser.spec.ts',
+      });
+    await view.getByRole('tooltip').getByRole('link', { name: 'contract-00000001-9' }).click();
     // The work item's page is its own spec's: its reads are answered with a 404.
     for (let round = 0, quiet = 0; round < 20 && quiet < 2; round++) {
       await opened.idle();
@@ -114,7 +123,7 @@ describe('ObservabilityRulePage (screenshots)', () => {
     }
     expect(TestBed.inject(Router).url).toBe(`/work/detail/contract-00000001-9`);
     expect(outcomeRecords().map((r) => `${r.interaction}:${r.outcome}`)).toEqual([
-      'open-metric-rule-issue:issue',
+      'open-work-ref:opened',
     ]);
   });
 

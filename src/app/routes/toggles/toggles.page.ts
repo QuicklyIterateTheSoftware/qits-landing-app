@@ -9,7 +9,6 @@ import {
   QitsField,
   qitsResource,
 } from '@qits/angular';
-import { QITS_WORK_LINK, type QitsWorkExitLink } from '$core/work/work-briefs';
 import { plural } from '$core/artifacts/artifact-listings';
 import { loadState } from '$core/resources/load-state';
 import type { ToggleRow, ToggleRows } from '$core/toggles/toggles.consumes';
@@ -21,6 +20,7 @@ import type { Action } from '$ui/components/action-button/action';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { EmptyText } from '$ui/components/spinner/empty-text';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
+import { QitsWorkRef } from '$ui/components/work-refs/work-ref';
 
 /** The answer while the read has none. */
 const NO_TOGGLES: ToggleRows = [];
@@ -36,9 +36,8 @@ const NO_TOGGLES: ToggleRows = [];
  *   (`user alice → on`, `from <instant> → on`, `else off`): the first that matches decides; when a
  *   retirement run last saw a deployed pact evaluate it (`lastUsedAt`, `1 Jan 2026 00:00:00Z`, or
  *   "never by a deployed pact"), and its open removal ticket (`removalTicket`, qits-2726): a
- *   qualified id of project qits links to the item's page through the app's work link
- *   (`QITS_WORK_LINK`, the exit `open-work-ref:opened`; no brief is read, so nothing per row), an
- *   entity uuid is text, none is nothing.
+ *   qualified id of project qits opens through `<qits-work-ref lazy>` (`open-work-ref:opened`;
+ *   no brief is read on initial render, so nothing per row), an entity uuid is text, none is nothing.
  * - **No create control.** A toggle exists only by its declaration in qits-toggles-service's code;
  *   the lede says so, and so does the empty list.
  *
@@ -57,6 +56,7 @@ const NO_TOGGLES: ToggleRows = [];
     QitsEntityList,
     QitsExit,
     QitsField,
+    QitsWorkRef,
     Spinner,
   ],
   host: { class: 'block' },
@@ -141,15 +141,15 @@ const NO_TOGGLES: ToggleRows = [];
                         {{ lastUsed(row) }}
                       </td>
                       <td class="py-1.5 whitespace-nowrap" data-removal-ticket>
-                        @if (ticketLink(row); as link) {
-                          <a
-                            class="font-mono text-accent no-underline hover:underline"
-                            [qitsExit]="link.exit"
-                            [exitParams]="link.params"
+                        @if (ticketId(row); as id) {
+                          <qits-work-ref
+                            lazy
+                            class="font-mono text-accent"
+                            [project]="removalTicketProject"
+                            [qualifiedId]="id"
                             [fieldOf]="row"
                             qitsField="removalTicket"
-                            >{{ row.removalTicket }}</a
-                          >
+                          />
                         } @else if (row.removalTicket) {
                           <span
                             class="font-mono text-xs text-fg-soft"
@@ -172,8 +172,6 @@ const NO_TOGGLES: ToggleRows = [];
 })
 export class TogglesPage {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
-  /** Where a work id leads: `open-work-ref:opened`, `provideWorkReferences()`'s. */
-  private readonly workLink = inject(QITS_WORK_LINK);
 
   /** A row's slug: that toggle's rule editor. */
   protected readonly opening = outcomes('open-toggle', { toggle: exit('toggles/:slug') });
@@ -202,18 +200,7 @@ export class TogglesPage {
   ];
 
   protected readonly marks = MARKS;
-
-  /** Each row's removal ticket link, by slug: only a qualified id of project qits has one. */
-  private readonly ticketLinks = computed(() => {
-    const links = new Map<string, QitsWorkExitLink>();
-    for (const row of this.rows()) {
-      const id = removalTicketId(row.removalTicket);
-      if (!id) continue;
-      const link = this.workLink(REMOVAL_TICKET_PROJECT, id);
-      if ('exit' in link) links.set(row.slug ?? '', link);
-    }
-    return links;
-  });
+  protected readonly removalTicketProject = REMOVAL_TICKET_PROJECT;
 
   protected brief(rule: NonNullable<ToggleRow['rules']>[number]): string {
     return ruleInBrief(rule);
@@ -223,8 +210,8 @@ export class TogglesPage {
     return lastUsedText(row.lastUsedAt);
   }
 
-  protected ticketLink(row: ToggleRow): QitsWorkExitLink | undefined {
-    return this.ticketLinks().get(row.slug ?? '');
+  protected ticketId(row: ToggleRow): string | undefined {
+    return removalTicketId(row.removalTicket);
   }
 }
 

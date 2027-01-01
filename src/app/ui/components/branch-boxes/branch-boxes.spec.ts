@@ -71,12 +71,17 @@ describe('BranchBoxesView', () => {
   }
 
   it('draws a subject’s work ids as references, truncated, with the subject as its title', async () => {
-    const { subject } = await render();
+    const { fixture, subject } = await render();
     expect(asked).toEqual([[TICKET.qualifiedId]]);
     expect(subject.getAttribute('title')).toBe(SUBJECT);
     expect(subject.classList).toContain('truncate');
-    const ref = subject.querySelector('qits-commit-message qits-work-ref .qits-work-ref')!;
+    const ref = subject.querySelector<HTMLElement>(
+      'qits-commit-message qits-work-ref .qits-work-ref',
+    )!;
     expect(ref.textContent).toBe(TICKET.qualifiedId);
+    expect(subject.querySelector('[role="tooltip"]')).toBeNull();
+    ref.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, pointerType: 'mouse' }));
+    fixture.detectChanges();
     const panel = subject.querySelector('[role="tooltip"]')!;
     expect(panel.textContent).toContain(TICKET.title);
   });
@@ -88,20 +93,30 @@ describe('BranchBoxesView', () => {
     expect(subject.textContent).toBe(SUBJECT);
   });
 
-  it('leaves a mouse click on a reference to the card, and a tap opens the brief instead', async () => {
+  it('pins the brief on mouse click and tap without toggling the card', async () => {
     const { fixture, subject } = await render();
     const ref = subject.querySelector<HTMLElement>('.qits-work-ref')!;
 
     ref.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    ref.dispatchEvent(click);
+    fixture.detectChanges();
+    expect(click.defaultPrevented).toBe(true);
+    expect(fixture.componentInstance.toggled).toEqual([]);
+    expect(subject.querySelector('.qits-work-ref-panel-open')).not.toBeNull();
+
+    // Second click closes it again.
+    ref.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
     ref.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-    expect(fixture.componentInstance.toggled).toEqual(['b']);
+    fixture.detectChanges();
+    expect(subject.querySelector('.qits-work-ref-panel-open')).toBeNull();
 
     ref.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
     const tap = new MouseEvent('click', { bubbles: true, cancelable: true });
     ref.dispatchEvent(tap);
     fixture.detectChanges();
     expect(tap.defaultPrevented).toBe(true);
-    expect(fixture.componentInstance.toggled).toEqual(['b']);
+    expect(fixture.componentInstance.toggled).toEqual([]);
     expect(subject.querySelector('.qits-work-ref-panel-open')).not.toBeNull();
   });
 });

@@ -325,11 +325,6 @@ export const INTERACTIONS = {
    */
   'show-error-issue-tickets': 'An error issue’s page lists the tickets made from it',
   /**
-   * `observability-error.page.ts` (qits-2538): a ticket in an error issue's Tickets list opens the
-   * ticket's page. Navigates only, and names no pact.
-   */
-  'open-error-issue-ticket': 'A ticket listed on an error issue’s page opens the ticket’s page',
-  /**
    * `observability-error.page.ts` (qits-2538): Make ticket opens the work create form as a new bug
    * ticket, filled from the issue and naming it as the ticket's `errorIssue` (query params). The
    * form's Create sends it (`create-work-item`). Navigates only, and names no pact.
@@ -382,11 +377,6 @@ export const INTERACTIONS = {
    * and its transitions.
    */
   'open-metric-rule': 'A rule’s row on the Rules page opens the rule’s page',
-  /**
-   * `observability-rule.page.ts` (qits-3215): the rule's open issue (the ISSUE qits-observability
-   * opened when it went CRIT) opens that work item's page. Navigates only, and names no pact.
-   */
-  'open-metric-rule-issue': 'The open issue on a rule’s page opens that work item’s page',
   /**
    * `observability-memory.page.ts` via `MEMORY_REPORT` (qits-3830): the Memory page shows each
    * service's peak container memory over a window against its limit, its OOM kills and limit hits,
@@ -717,10 +707,10 @@ export const INTERACTIONS = {
    */
   'ignore-parity-entry': 'The confirmed Ignore excludes a parity entry, with its reason',
   /**
-   * `repository-parity.page.ts` and `release-parity.ts`: the ticket that introduced an entry, or
-   * the ticket an action filed, opens its work item; an ignore's request opens that request.
+   * `repository-parity.page.ts`: an ignore's request opens that request (`request`). Parity
+   * tickets open through `<qits-work-ref lazy>` (`open-work-ref:opened`, qits-6105).
    */
-  'open-parity-work': 'A parity entry’s ticket or request opens it',
+  'open-parity-work': 'A parity entry’s ignore request opens that release request',
   /**
    * `release-changes.ts` via `RELEASE_DEPENDENCY_CHANGES` (qits-2913): choosing a manifest the
    * fold's dependency bumps moved shows each moved dependency, its two versions and the upstream
@@ -740,17 +730,12 @@ export const INTERACTIONS = {
   'ask-move-release-source': 'Move to next request asks why before it moves the branch',
   /**
    * `release-request-row.ts`: a row of the Release Requests page opens the request (its name, an
-   * item's text), the request it is queued behind, the check that needs a person (the request's
-   * page at that check's anchor), or the work item an item names. Navigates only, and names no
-   * pact (epic qits-2000).
+   * item's non-work branch text), the request it is queued behind, or the check that needs a person
+   * (the request's page at that check's anchor). Work items open through `<qits-work-ref lazy>`
+   * (`open-work-ref:opened`, qits-6105). Navigates only, and names no pact (epic qits-2000).
    */
   'open-listed-release-request':
-    'A row on the Release Requests page opens the request, its queue, its check or its work item',
-  /**
-   * `release-request.page.ts`: a request's page opens the work item an item of its head names.
-   * Navigates only, and names no pact (epic qits-2000).
-   */
-  'open-release-request-work': 'A release request’s page opens the work item it carries',
+    'A row on the Release Requests page opens the request, its queue or its check',
   /**
    * `release-request.page.ts`: "← Release requests" on a request's page goes back to the list.
    * Navigates only, and names no pact (epic qits-2000).
@@ -775,12 +760,11 @@ export const INTERACTIONS = {
   'show-commit-work-briefs':
     'A commit subject or a work item’s text shows the status and title of each work item it names',
   /**
-   * `core/work/work-briefs.ts` (`QITS_WORK_LINK`, for `<qits-commit-message>` and the
-   * `[qitsWorkRefs]` markdown): the link in a work reference's popover opens the item's page.
-   * Navigates only, and names no pact (qits-2042).
+   * `core/work/work-briefs.ts` (`QITS_WORK_LINK`, for `<qits-work-ref>` across markdown, commit
+   * subjects, and structured work item displays): the link in a work reference's popover opens the
+   * item's page. Navigates only, and names no pact (qits-2042, qits-6105).
    */
-  'open-work-ref':
-    'A work reference in a title, description, comment or commit subject opens the item’s page',
+  'open-work-ref': 'A work reference opens the work item’s page',
   /**
    * `ui/components/work-refs/release-request-ref.ts` (`<qits-rr-ref>`, qits-6104): the link in a
    * release request reference's popover opens the request's page when the caller supplies no exit
@@ -1012,12 +996,12 @@ export const INTERACTIONS = {
    */
   'show-event-names': 'The Events page’s type filter offers every stored event name',
   /**
-   * `project-events.page.ts`: a release request or a work item an event names opens its page;
-   * `project-event.page.ts` (qits-2338): a release request the event names opens its page.
-   * Navigates only, and names no pact (epic qits-2000).
+   * `project-events.page.ts` and `project-event.page.ts` (qits-2338): a release request an event
+   * names opens its page (`releaseRequest`). Work items open through `<qits-work-ref lazy>`
+   * (`open-work-ref:opened`, qits-6105). Navigates only, and names no pact (epic qits-2000).
    */
   'open-project-event-subject':
-    'A release request or work item an event names on the Events page or its own page opens its page',
+    'A release request an event names on the Events page or its own page opens its page',
   /**
    * `project-events.page.ts` (qits-2338): a row's Open link opens the event's page. Navigates only,
    * and names no pact.
@@ -1597,11 +1581,11 @@ export const INTERACTIONS = {
    */
   'open-agent-row': 'An agent’s name in its row opens the agent’s page',
   /**
-   * `agent-status.ts`: a wait's subject opens its page, one exit per kind: the release request, the
-   * work item, the item whose comments it waits on, or a CI run's step (qits-4063).
-   * Navigates only, and names no pact (epic qits-2000).
+   * `agent-wait.ts`: a wait's subject opens its page: the release request (`releaseRequest`) or a
+   * CI run's step (`step`, qits-4063). Work-item and comments waits open through `<qits-work-ref lazy>`
+   * (`open-work-ref:opened`, qits-6105). Navigates only, and names no pact (epic qits-2000).
    */
-  'open-agent-wait': 'What an agent waits on opens its release request or work item',
+  'open-agent-wait': 'What an agent waits on opens its release request or CI step',
   /**
    * `agent-status.ts`: what to do about an agent needing a person: Prompt agent opens its Chat tab,
    * Open item its work item, an overdue release request the request, an overdue CI run its step
@@ -1609,11 +1593,6 @@ export const INTERACTIONS = {
    */
   'act-on-agent-attention':
     'The action beside an agent needing a person opens its chat, its item or its request',
-  /**
-   * `agent.layout.ts`: the agent page's item id opens the agent's work item. Navigates only, and
-   * names no pact (epic qits-2000).
-   */
-  'open-agent-item': 'The item on an agent’s page opens the work item',
   /**
    * `agent.layout.ts`: the agent page's `ws-<slot>` reference (`<app-workspace-ref>`, qits-6106)
    * opens the slot's page from its popover. Navigates only, and names no pact (epic qits-2000).
@@ -1830,11 +1809,6 @@ export const INTERACTIONS = {
    * names no pact (epic qits-2000).
    */
   'open-enabled-idea': 'An idea under “Enables” opens that idea',
-  /**
-   * `idea.page.ts`: a work item under "Inspired work" on an idea's page opens the item. Navigates
-   * only, and names no pact (epic qits-2000).
-   */
-  'open-inspired-work': 'A work item an idea inspired opens from the idea’s page',
   /**
    * `idea.page.ts`: Edit on an idea's page opens its edit form. Navigates only, and names no pact
    * (epic qits-2000).
@@ -2157,22 +2131,17 @@ export const INTERACTIONS = {
    */
   'open-project-card': 'A project card in the picker opens its project, its work or its components',
   /**
-   * `desk.page.ts`: a trigger line's item on the Desk page opens the release request's
-   * page (`releaseRequest`) or the work item's (`workItem`), at the comment the line came from
-   * when it names one. Navigates only, and names no pact (epic qits-2000).
+   * `desk.page.ts`: a trigger line's release request on the Desk page opens its page
+   * (`releaseRequest`). Work items open through `<qits-work-ref lazy>` (`open-work-ref:opened`,
+   * qits-6105). Navigates only, and names no pact (epic qits-2000).
    */
-  'open-desk-line': 'A trigger line’s item on the Desk page opens its release request or work item',
+  'open-desk-line': 'A trigger line’s release request on the Desk page opens its page',
   /**
    * `open-issues.ts` via `OPEN_ISSUES` and `issue-description.ts` via `WORK_ITEM` (qits-2146): the
    * Desk page lists the open issues of all projects, each with its description (qits-1819).
    */
   'show-open-issues':
     'The Desk page lists the open issues of all projects, each with its description',
-  /**
-   * `open-issues.ts`: an open issue's id on the Desk page opens the issue's page (`issue`).
-   * Navigates only, and names no pact (epic qits-2000).
-   */
-  'open-open-issue': 'An open issue’s id on the Desk page opens the issue’s page',
   /** `network-access.page.ts` via `PEER_LIST`: the Network access page's peers table. */
   'show-network-peers': 'The Network access page lists every peer of the platform network',
   /**
@@ -2947,10 +2916,11 @@ export const INTERACTIONS = {
    */
   'show-flaky-tests': 'The Flaky tests page lists the flaky tests with their tickets',
   /**
-   * `flaky-tests.page.ts`: a flaky test's ticket opens its work item, the request it failed in opens
-   * that request (qits-4741). Navigates only, and names no pact.
+   * `flaky-tests.page.ts`: the request a flaky test failed in opens that request (`request`,
+   * qits-4741). Its ticket opens through `<qits-work-ref lazy>` (`open-work-ref:opened`,
+   * qits-6105). Navigates only, and names no pact.
    */
-  'open-flaky-test-work': 'A flaky test’s ticket or request opens it',
+  'open-flaky-test-work': 'A flaky test’s release request opens that request',
   /**
    * `build-step.page.ts` via `PROJECT_RELEASE_STEP` (qits-3953, `getReleaseStep`): one step
    * run with its request, target, memory, times and place in the queue.

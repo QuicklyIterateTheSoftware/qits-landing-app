@@ -196,9 +196,13 @@ describe('ReleaseRequestsPage', () => {
     const row = element.querySelector(ROW)!;
     const items = Array.from(row.querySelectorAll('[data-item]'));
     expect(items).toHaveLength(2);
-    const linked = items[0].querySelector('a[data-work-item]')!;
+    const linked = items[0].querySelector('qits-work-ref[data-work-item]')!;
     expect(linked.textContent?.trim()).toBe('qits-1673');
-    expect(linked.getAttribute('href')).toBe('/work/detail/qits-1673');
+    linked.querySelector<HTMLButtonElement>('button.qits-work-ref')!.click();
+    TestBed.tick();
+    expect(linked.querySelector('a.qits-work-ref-link')?.getAttribute('href')).toBe(
+      '/work/detail/qits-1673',
+    );
     // A branch of no work item shows its name, linking to the request like the rest.
     expect(items[1].querySelector('[data-work-item]')).toBeNull();
     expect(items[1].textContent?.trim()).toBe('fix/rounding');

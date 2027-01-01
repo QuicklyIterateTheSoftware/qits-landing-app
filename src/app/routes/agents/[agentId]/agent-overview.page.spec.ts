@@ -232,11 +232,16 @@ describe('AgentOverviewPage', () => {
     });
     await run(fixture);
     const waitsSection = section(fixture, 'agent-waits');
-    const triggers = [
+    for (const trigger of waitsSection.querySelectorAll<HTMLButtonElement>(
+      'qits-work-ref button.qits-work-ref',
+    )) {
+      trigger.click();
+    }
+    const rrTriggers = [
       ...waitsSection.querySelectorAll<HTMLButtonElement>('qits-rr-ref button.qits-rr-ref'),
     ];
-    expect(triggers.map((button) => button.textContent?.trim())).toEqual(['napp-rr-1']);
-    triggers[0].click();
+    expect(rrTriggers.map((button) => button.textContent?.trim())).toEqual(['napp-rr-1']);
+    rrTriggers[0].click();
     fixture.detectChanges();
     const links = [...waitsSection.querySelectorAll('a')];
     expect(links.map((a) => a.getAttribute('href'))).toEqual([

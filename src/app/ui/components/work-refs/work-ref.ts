@@ -1,5 +1,6 @@
 import {
   afterRenderEffect,
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -7,6 +8,7 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
@@ -16,7 +18,9 @@ import {
   QitsWorkBriefs,
   qitsWorkDetailPath,
   type QitsWorkBrief,
+  type QitsWorkBriefState,
 } from '$core/work/work-briefs';
+import { projectOfItem } from '$core/work/work-ids';
 import { QitsBadge, type QitsBadgeTone } from '$ui/components/badge/badge';
 
 /** The shared entity status palette — neutral otherwise. */
@@ -61,74 +65,102 @@ const EDGE = 8;
 
 let nextPanelId = 0;
 
-type PointerKind = 'mouse' | 'coarse';
-
 /**
- * A work item's qualified id — `qits-1897` — and, once its brief is known, a reference to it with a
- * compact popover: the id as a link to the item's page, its status and when it last changed, then
- * its title.
+ * A work item's qualified id — `qits-1897` — with a compact InfoCard popover: the id as a link to
+ * the item's page, its status and when it last changed, then its title.
+ *
+ * - Default (`lazy = false`, prose / markdown / commit subjects): asks `QitsWorkBriefs` eagerly and
+ *   draws plain text until a brief is known, so unknown prose tokens (such as `utf-8`) stay text.
+ * - Structured (`lazy = true`, structured UI surfaces): always draws the dotted-underline trigger
+ *   immediately with zero initial HTTP requests, asking `QitsWorkBriefs` only when the popover
+ *   first opens, showing `Loading…` while pending, and degrading cleanly to the clickable link if
+ *   no brief is available.
+ *
+ * The panel mounts lazily while `open()` is true so closed references emit no hidden DOM or exit
+ * outcomes.
  */
 @Component({
   selector: 'qits-work-ref',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [QitsBadge, QitsExit],
   host: {
-    '(pointerdown)': 'onPointerDown($event)',
-    '(pointercancel)': 'pressing = undefined',
+    '(pointerdown)': 'onPointerDown()',
+    '(pointercancel)': 'pressing = false',
     '(pointerenter)': 'onPointerEnter($event)',
     '(pointerleave)': 'onPointerLeave($event)',
     '(focusin)': 'onFocusIn()',
     '(focusout)': 'onFocusOut($event)',
     '(click)': 'onClick($event)',
+    '(document:pointerup)': 'pressing = false',
     '(document:keydown.escape)': 'onEscape()',
     '(document:pointerdown)': 'onDocumentPointerDown($event)',
   },
-  template: `@if (shown(); as brief) {
-      <span
+  template: `@if (interactive()) {
+      <button
         #trigger
+        type="button"
         class="qits-work-ref"
-        tabindex="0"
+        data-qits-state="work-ref"
         [class.qits-work-ref-open]="open()"
-        [attr.aria-describedby]="panelId"
-        >{{ qualifiedId() }}</span
-      ><span
-        #panel
-        class="qits-work-ref-panel"
-        popover="manual"
-        [class.qits-work-ref-panel-open]="open()"
-      >
-        <span [id]="panelId" role="tooltip" class="qits-work-ref-box">
-          <span class="qits-work-ref-head">
-            @if (exit(); as to) {
-              <a class="qits-work-ref-link" [qitsExit]="to.exit" [exitParams]="to.params">{{
-                qualifiedId()
-              }}</a>
-            } @else {
-              <a class="qits-work-ref-link" [href]="href()">{{ qualifiedId() }}</a>
+        [attr.aria-expanded]="open()"
+        [attr.aria-controls]="open() ? panelId : null"
+        [attr.aria-describedby]="open() ? panelId : null"
+        [textContent]="triggerText()"
+      ></button>
+      @if (open()) {
+        <span #panel class="qits-work-ref-panel qits-work-ref-panel-open" popover="manual">
+          <span [id]="panelId" role="tooltip" class="qits-work-ref-box">
+            <span class="qits-work-ref-head">
+              @if (exit(); as to) {
+                <a
+                  class="qits-work-ref-link"
+                  [qitsExit]="to.exit"
+                  [exitParams]="to.params"
+                  [exitFragment]="fragment()"
+                  >{{ qualifiedId() }}</a
+                >
+              } @else {
+                <a class="qits-work-ref-link" [href]="href()">{{ qualifiedId() }}</a>
+              }
+              @if (shown(); as brief) {
+                <qits-badge [label]="statusLabel()" [tone]="statusTone()" />
+                <time
+                  class="qits-work-ref-time"
+                  [attr.datetime]="brief.updatedAt"
+                  [title]="brief.updatedAt"
+                  >{{ ago() }}</time
+                >
+              } @else if (loading()) {
+                <span class="qits-work-ref-loading">Loading…</span>
+              }
+            </span>
+            @if (shown(); as brief) {
+              <span class="qits-work-ref-title">{{ brief.title }}</span>
             }
-            <qits-badge [label]="statusLabel()" [tone]="statusTone()" />
-            <time
-              class="qits-work-ref-time"
-              [attr.datetime]="brief.updatedAt"
-              [title]="brief.updatedAt"
-              >{{ ago() }}</time
-            >
           </span>
-          <span class="qits-work-ref-title">{{ brief.title }}</span>
         </span>
-      </span>
+      }
     } @else {
-      <ng-container>{{ qualifiedId() }}</ng-container>
+      <ng-container>{{ triggerText() }}</ng-container>
     }`,
   styles: `
     :host {
       display: inline;
     }
     .qits-work-ref {
+      display: inline;
       text-decoration: underline dotted;
       text-decoration-thickness: 1px;
       text-underline-offset: 2px;
-      cursor: help;
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      font: inherit;
+      color: inherit;
+      letter-spacing: inherit;
+      text-align: inherit;
       border-radius: 2px;
     }
     .qits-work-ref:focus-visible {
@@ -196,7 +228,8 @@ type PointerKind = 'mouse' | 'coarse';
     .qits-work-ref-link:focus-visible {
       text-decoration: underline;
     }
-    .qits-work-ref-time {
+    .qits-work-ref-time,
+    .qits-work-ref-loading {
       font-size: 12px;
       color: var(--color-fg-muted);
     }
@@ -210,12 +243,21 @@ type PointerKind = 'mouse' | 'coarse';
 export class QitsWorkRef {
   /** The item's project: a slug or an id, as the briefs door takes it — a slug for a link. */
   readonly project = input<string | undefined>(undefined);
-  /** The item's qualified id, e.g. `qits-1897`; also the text drawn. */
+  /** The item's qualified id, e.g. `qits-1897`; also the default trigger text. */
   readonly qualifiedId = input.required<string>();
   /** The brief, when the caller has it already: shown as given, and nothing is asked for. */
   readonly brief = input<QitsWorkBrief | undefined>(undefined);
+  /**
+   * Structured mode: render the dotted-underline trigger immediately with zero initial HTTP
+   * requests, fetching the brief strictly on first open.
+   */
+  readonly lazy = input(false, { transform: booleanAttribute });
+  /** Optional trigger text, e.g. `ticket/qits-123/part2` or `comments on qits-123`. */
+  readonly label = input<string | undefined>(undefined);
+  /** Optional URL fragment for the popover link, e.g. `comment-<id>`. */
+  readonly fragment = input<string | undefined>(undefined);
 
-  /** The panel's id, for the id's `aria-describedby`. */
+  /** The panel's id, for the trigger's `aria-controls` and `aria-describedby`. */
   protected readonly panelId = `qits-work-ref-${nextPanelId++}`;
 
   private readonly briefs = inject(QitsWorkBriefs);
@@ -227,34 +269,62 @@ export class QitsWorkRef {
 
   private readonly hovered = signal(false);
   private readonly focused = signal(false);
-  private readonly tapped = signal(false);
+  private readonly pinned = signal(false);
   private readonly dismissed = signal(false);
   private readonly now = signal(Date.now());
-  /** The kind of the press in progress, from its `pointerdown` until its `click`. */
-  protected pressing: PointerKind | undefined;
+  /** Whether a press is in progress, from its `pointerdown` until its `pointerup` / `click`. */
+  protected pressing = false;
+  /** Suppresses `focusin` reopening while Escape returns focus to the trigger. */
+  private returningFocus = false;
+
+  /** The project slug inferred from the explicit input or from `qualifiedId`. */
+  private readonly resolvedProject = computed(
+    () => this.project() || projectOfItem(this.qualifiedId()),
+  );
+
+  /** Whether this reference has been opened at least once in `lazy` mode. */
+  private readonly activated = linkedSignal({
+    source: () => `${this.resolvedProject() ?? ''}\u0000${this.qualifiedId()}`,
+    computation: () => false,
+  });
+
+  /** The text shown on the trigger (or plain text when not interactive). */
+  protected readonly triggerText = computed(() => this.label() || this.qualifiedId());
 
   /** The project the link names: as given, else the slug the qualified id spells. */
-  private readonly linkProject = computed(
-    () => this.project() || this.qualifiedId().replace(/-\d+$/, ''),
-  );
+  private readonly linkProject = computed(() => this.resolvedProject() ?? '');
 
   private readonly requested = computed(() => {
     if (this.brief()) return undefined;
-    const project = this.project();
+    if (this.lazy() && !this.activated()) return undefined;
+    const project = this.lazy() ? this.resolvedProject() : this.project();
     return project ? this.briefs.request(project, this.qualifiedId()) : undefined;
   });
 
-  /** The brief to show, or `undefined` for plain text. */
-  protected readonly shown = computed<QitsWorkBrief | undefined>(() => {
+  /** The brief read state: the brief, `'pending'` while fetching, or `undefined`. */
+  protected readonly briefState = computed<QitsWorkBriefState>(() => {
     const given = this.brief();
     if (given) return given;
-    const state = this.requested()?.();
+    return this.requested()?.();
+  });
+
+  /** The loaded brief to show, or `undefined` when pending / unavailable. */
+  protected readonly shown = computed<QitsWorkBrief | undefined>(() => {
+    const state = this.briefState();
     return state === 'pending' ? undefined : state;
   });
 
+  /** Whether the brief is currently being fetched. */
+  protected readonly loading = computed(() => this.briefState() === 'pending');
+
+  /** Whether the trigger is rendered as an interactive button. */
+  protected readonly interactive = computed(() => this.lazy() || !!this.shown());
+
   protected readonly open = computed(
     () =>
-      !!this.shown() && !this.dismissed() && (this.hovered() || this.focused() || this.tapped()),
+      this.interactive() &&
+      !this.dismissed() &&
+      (this.pinned() || this.hovered() || this.focused()),
   );
 
   private readonly link = computed(() => this.linkFor(this.linkProject(), this.qualifiedId()));
@@ -264,7 +334,9 @@ export class QitsWorkRef {
   });
   protected readonly href = computed(() => {
     const link = this.link();
-    return 'href' in link ? link.href : qitsWorkDetailPath(this.qualifiedId());
+    const base = 'href' in link ? link.href : qitsWorkDetailPath(this.qualifiedId());
+    const fragment = this.fragment();
+    return fragment ? `${base}#${encodeURIComponent(fragment)}` : base;
   });
   protected readonly statusLabel = computed(() =>
     (this.shown()?.status ?? '').toLowerCase().replace(/_/g, ' '),
@@ -277,11 +349,7 @@ export class QitsWorkRef {
   constructor() {
     afterRenderEffect((onCleanup) => {
       const panel = this.panel()?.nativeElement;
-      if (!panel) return;
-      if (!this.open()) {
-        hidePopover(panel);
-        return;
-      }
+      if (!panel || !this.open()) return;
       showPopover(panel);
       const place = () => this.place(panel);
       place();
@@ -291,16 +359,23 @@ export class QitsWorkRef {
       onCleanup(() => {
         view?.removeEventListener('scroll', place, { capture: true });
         view?.removeEventListener('resize', place);
+        hidePopover(panel);
       });
+    });
+    afterRenderEffect(() => {
+      const panel = this.panel()?.nativeElement;
+      if (!panel || !this.open()) return;
+      this.briefState();
+      this.place(panel);
     });
   }
 
-  protected onPointerDown(event: PointerEvent): void {
-    this.pressing = event.pointerType === 'mouse' ? 'mouse' : 'coarse';
+  protected onPointerDown(): void {
+    this.pressing = true;
   }
 
   protected onPointerEnter(event: PointerEvent): void {
-    if (event.pointerType !== 'mouse' || !this.shown()) return;
+    if (event.pointerType !== 'mouse' || !this.interactive()) return;
     this.dismissed.set(false);
     this.reveal();
     this.hovered.set(true);
@@ -310,9 +385,9 @@ export class QitsWorkRef {
     if (event.pointerType === 'mouse') this.hovered.set(false);
   }
 
-  /** Focus opens for the keyboard; focus that a press gave is the press's business. */
+  /** Focus opens for the keyboard; focus that a press or Escape return gave does not. */
   protected onFocusIn(): void {
-    if (this.pressing || !this.shown()) return;
+    if (this.pressing || this.returningFocus || !this.interactive()) return;
     this.dismissed.set(false);
     this.reveal();
     this.focused.set(true);
@@ -324,9 +399,8 @@ export class QitsWorkRef {
   }
 
   protected onClick(event: MouseEvent): void {
-    const kind = this.pressing ?? (this.coarseDevice() ? 'coarse' : 'mouse');
-    this.pressing = undefined;
-    if (!this.shown()) return;
+    this.pressing = false;
+    if (!this.interactive()) return;
     const target = event.target as Node | null;
     if (target && this.panel()?.nativeElement.contains(target)) {
       event.stopPropagation();
@@ -334,22 +408,33 @@ export class QitsWorkRef {
       else event.preventDefault();
       return;
     }
-    if (kind !== 'coarse') return;
     event.preventDefault();
     event.stopPropagation();
-    if (this.open()) {
+    if (this.pinned()) {
       this.close();
     } else {
       this.dismissed.set(false);
       this.reveal();
-      this.tapped.set(true);
+      this.pinned.set(true);
     }
   }
 
   protected onEscape(): void {
     if (!this.open()) return;
-    this.tapped.set(false);
+    const active = this.doc.activeElement;
+    const inPanel = !!(active && this.panel()?.nativeElement.contains(active));
+    this.pinned.set(false);
+    this.hovered.set(false);
+    this.focused.set(false);
     this.dismissed.set(true);
+    if (inPanel) {
+      this.returningFocus = true;
+      try {
+        this.trigger()?.nativeElement.focus();
+      } finally {
+        this.returningFocus = false;
+      }
+    }
   }
 
   protected onDocumentPointerDown(event: PointerEvent): void {
@@ -360,17 +445,14 @@ export class QitsWorkRef {
   }
 
   private close(): void {
-    this.tapped.set(false);
+    this.pinned.set(false);
     this.focused.set(false);
     this.hovered.set(false);
   }
 
   private reveal(): void {
     if (!this.open()) this.now.set(Date.now());
-  }
-
-  private coarseDevice(): boolean {
-    return !!this.doc.defaultView?.matchMedia?.('(pointer: coarse)').matches;
+    this.activated.set(true);
   }
 
   private place(panel: HTMLElement): void {

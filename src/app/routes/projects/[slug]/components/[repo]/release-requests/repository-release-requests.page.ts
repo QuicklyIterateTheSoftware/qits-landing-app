@@ -52,7 +52,7 @@ import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
 import { AgentName } from '$patterns/agents/agent-name/agent-name';
 import { ReleaseWithdraw } from '$patterns/release-requests/release-withdraw/release-withdraw';
-import { projectOfItem } from '$core/work/work-ids';
+import { QitsWorkRef } from '$ui/components/work-refs/work-ref';
 
 /** No requests yet. */
 const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
@@ -98,6 +98,7 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
     QitsEntityList,
     QitsExit,
     QitsField,
+    QitsWorkRef,
     ReleaseWithdraw,
     RouterLink,
     Spinner,
@@ -193,12 +194,12 @@ const NO_REQUESTS: RepositoryReleaseRequests = { requests: [] };
                       <span>, </span>
                     }
                     @if (item.qualifiedId) {
-                      <a
-                        class="text-accent no-underline hover:underline"
-                        [qitsExit]="opening.workItem"
-                        [exitParams]="{ id: item.qualifiedId }"
-                        >{{ item.text }}</a
-                      >
+                      <qits-work-ref
+                        lazy
+                        class="text-accent"
+                        [qualifiedId]="item.qualifiedId"
+                        [label]="item.text"
+                      />
                     } @else {
                       <span>{{ item.text }}</span>
                     }
@@ -296,11 +297,6 @@ export class RepositoryReleaseRequestsPage {
     () => this.selected.slug() ?? this.paramMap().get('slug') ?? '',
   );
 
-  /** The slug of the item's own project, for its link; the open one's when the id names none. */
-  protected itemSlug(qualifiedId: string): string {
-    return projectOfItem(qualifiedId) ?? this.slug();
-  }
-
   /** The state filter (`?state=`). */
   protected readonly filter = computed(() => requestFilterOf(this.query().get('state')));
 
@@ -309,12 +305,11 @@ export class RepositoryReleaseRequestsPage {
   protected readonly off = 'border-line bg-surface text-fg-soft';
 
   /**
-   * Where a row leads: the request, under the repository (qits-2506), and the work item a branch it
-   * carries names (qits-5158).
+   * Where a row leads: the request, under the repository (qits-2506). Work items open through
+   * `<qits-work-ref lazy>` (`open-work-ref:opened`).
    */
   protected readonly opening = outcomes('open-repository-release-request', {
     request: exit('projects/:slug/components/:repo/release-requests/:requestId'),
-    workItem: exit('work/detail/:id'),
   });
 
   private readonly projectSlug = computed(() =>

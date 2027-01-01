@@ -471,10 +471,11 @@ describe('ReleaseRequestView', () => {
     );
     const items = [...element.querySelectorAll('h1 [data-item]')];
     expect(items.map(words)).toEqual(['qits-12', 'maintenance/dependencies']);
-    expect(items.map((item) => item.querySelector('a')?.getAttribute('href') ?? null)).toEqual([
-      '/work/detail/qits-12',
-      null,
-    ]);
+    items[0].querySelector<HTMLButtonElement>('qits-work-ref button.qits-work-ref')!.click();
+    TestBed.tick();
+    expect(
+      items.map((item) => item.querySelector('a.qits-work-ref-link')?.getAttribute('href') ?? null),
+    ).toEqual(['/work/detail/qits-12', null]);
   });
 
   it.each([
