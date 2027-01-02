@@ -77,8 +77,8 @@ importers:
         specifier: ^1.43.0
         version: 1.43.0
       '@qits/angular':
-        specifier: 2027.101.232113
-        version: 2027.101.232113(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.2.2)(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(@angular/router@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(@angular/platform-browser@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)))(rxjs@7.8.2))(@ngrx/signals@22.0.1(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@pact-foundation/pact@17.1.4(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(eslint@10.11.0(jiti@2.7.0)(supports-color@8.1.1))(rxjs@7.8.2)(supports-color@8.1.1)(typescript@6.0.3)(vitest@5.0.3)
+        specifier: 2027.102.81021
+        version: 2027.102.81021(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.2.2)(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(@angular/router@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(@angular/platform-browser@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)))(rxjs@7.8.2))(@ngrx/signals@22.0.1(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@pact-foundation/pact@17.1.4(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(eslint@10.11.0(jiti@2.7.0)(supports-color@8.1.1))(rxjs@7.8.2)(supports-color@8.1.1)(typescript@6.0.3)(vitest@5.0.3)
       '@xterm/addon-fit':
         specifier: 0.11.0
         version: 0.11.0
@@ -159,8 +159,8 @@ importers:
         specifier: 2027.101.143042
         version: 2027.101.143042
       '@qits/toggles-golden-masters':
-        specifier: 2026.1230.12652
-        version: 2026.1230.12652
+        specifier: 2027.102.35126
+        version: 2027.102.35126
       '@qits/workspace-daemon-golden-masters':
         specifier: ^2027.101.14105
         version: 2027.101.14105
@@ -1601,8 +1601,8 @@ packages:
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
 
-  '@qits/angular@2027.101.232113':
-    resolution: {integrity: sha512-5+y8e96v2CYiz9+j2ZI/DuQItkQB2+55o7HF3KZZrXaUOujd7Y4jhIeMmPxfftFhsKNkr12NBTPSD4qQvYd0ug==}
+  '@qits/angular@2027.102.81021':
+    resolution: {integrity: sha512-+28XTG7Ce4+WUDXc1hX6oCnrcjN0dazDtKwG8dn/OLOLa51K7ksy8f6lO/Ug+7iEkCKKH0kJdb/hKmKeKjAFWQ==}
     hasBin: true
     peerDependencies:
       '@angular/common': ^21.2.0 || ^22.1.0
@@ -1661,8 +1661,8 @@ packages:
   '@qits/release-golden-masters@2027.101.143042':
     resolution: {integrity: sha512-7BJU2E4AV+Sef9UCe8LdnbXDHPoTrdKO3z0DADqZQ5nV56Kk2QpSG+iJbRsV9hangPmTaT130MaPj6nYhvRuwg==}
 
-  '@qits/toggles-golden-masters@2026.1230.12652':
-    resolution: {integrity: sha512-WPgAgoNbom6iRGPlr3peOEx58UwBVBIvqYq07pj43YuYx5TFXUUOfs8ki9EXcNbsrV1qn34xXc+XfBELNynFTA==}
+  '@qits/toggles-golden-masters@2027.102.35126':
+    resolution: {integrity: sha512-jKCs77Hu5ATzPlD1IDi4PkA9yUMEeWLEj9nZYSGXnRy1GOhWguw44DrtnZh54VvG0hP6jrQVx/3+/4Gwq7oRSw==}
 
   '@qits/workspace-daemon-golden-masters@2027.101.14105':
     resolution: {integrity: sha512-Sa4cYEd7nCGtrMOYNlQ8dFnc+eHYTtdXKJFvmhQ2223Co5dYlS3YfM2kBvJt4CVFiSz2XDnJRW0QzUvIvFvQmw==}
@@ -5574,7 +5574,7 @@ snapshots:
 
   '@polka/url@1.0.0-next.29': {}
 
-  '@qits/angular@2027.101.232113(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.2.2)(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(@angular/router@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(@angular/platform-browser@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)))(rxjs@7.8.2))(@ngrx/signals@22.0.1(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@pact-foundation/pact@17.1.4(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(eslint@10.11.0(jiti@2.7.0)(supports-color@8.1.1))(rxjs@7.8.2)(supports-color@8.1.1)(typescript@6.0.3)(vitest@5.0.3)':
+  '@qits/angular@2027.102.81021(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.2.2)(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(@angular/router@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(@angular/platform-browser@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)))(rxjs@7.8.2))(@ngrx/signals@22.0.1(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@pact-foundation/pact@17.1.4(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(eslint@10.11.0(jiti@2.7.0)(supports-color@8.1.1))(rxjs@7.8.2)(supports-color@8.1.1)(typescript@6.0.3)(vitest@5.0.3)':
     dependencies:
       '@angular/common': 22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2)
       '@angular/compiler': 22.2.2
@@ -5625,7 +5625,7 @@ snapshots:
 
   '@qits/release-golden-masters@2027.101.143042': {}
 
-  '@qits/toggles-golden-masters@2026.1230.12652': {}
+  '@qits/toggles-golden-masters@2027.102.35126': {}
 
   '@qits/workspace-daemon-golden-masters@2027.101.14105': {}
 
