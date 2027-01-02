@@ -40,7 +40,7 @@
     "@opentelemetry/sdk-metrics": "^2.11.0",
     "@opentelemetry/sdk-trace-node": "^2.11.0",
     "@opentelemetry/semantic-conventions": "^1.43.0",
-    "@qits/angular": "2027.102.120158",
+    "@qits/angular": "2027.102.133536",
     "express": "^5.1.0",
     "marked": "^18.0.14",
     "mermaid": "^11.17.2",
