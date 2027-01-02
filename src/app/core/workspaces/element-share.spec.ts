@@ -194,6 +194,54 @@ describe('element-share pure helpers', () => {
       'UI element screenshot from /projects/qits/work (button, 320x180px): /var/tmp/qits-agent-images/a1/1.png\n' +
         'Please inspect this image.',
     );
+    expect(
+      formatElementSharePrompt(
+        makeScreenshot({ scope: 'element' }),
+        '/var/tmp/qits-agent-images/a1/1.png',
+        '',
+      ),
+    ).toBe(
+      'UI element screenshot from /projects/qits/work (button, 320x180px): /var/tmp/qits-agent-images/a1/1.png\n' +
+        'Please inspect this image.',
+    );
+  });
+
+  it('formats whole-page prompts cleanly with and without a user note or frozen HTML path (qits-6217)', () => {
+    const pageShot = makeScreenshot({
+      scope: 'page',
+      tag: 'page',
+      selector: 'viewport',
+      width: 1280,
+      height: 720,
+    });
+    expect(formatElementSharePrompt(pageShot, '/var/tmp/qits-agent-images/a1/page.png', '')).toBe(
+      'Whole-page screenshot from /projects/qits/work (1280x720px): /var/tmp/qits-agent-images/a1/page.png\n' +
+        'Please inspect this image.',
+    );
+    expect(
+      formatElementSharePrompt(
+        pageShot,
+        '/var/tmp/qits-agent-images/a1/page.png',
+        '  Review overall layout  ',
+      ),
+    ).toBe(
+      'Review overall layout\n\n' +
+        'Whole-page screenshot from /projects/qits/work (1280x720px): /var/tmp/qits-agent-images/a1/page.png\n' +
+        'Please inspect this image.',
+    );
+    expect(
+      formatElementSharePrompt(
+        pageShot,
+        '/var/tmp/qits-agent-images/a1/0195a000-0000-7000-8000-000000000002.png',
+        'Check header spacing',
+        '/var/tmp/qits-agent-images/a1/0195a000-0000-7000-8000-000000000002.html',
+      ),
+    ).toBe(
+      'Check header spacing\n\n' +
+        'Whole-page screenshot from /projects/qits/work (1280x720px): /var/tmp/qits-agent-images/a1/0195a000-0000-7000-8000-000000000002.png\n' +
+        'Frozen HTML snapshot: /var/tmp/qits-agent-images/a1/0195a000-0000-7000-8000-000000000002.html\n' +
+        'Please inspect this image. To pitch a modified revision in F7, run: qits agents images pitch --image 0195a000-0000-7000-8000-000000000002.png --html <file> --note "..."',
+    );
   });
 });
 
@@ -609,6 +657,68 @@ describe('provideElementShare (QITS_ELEMENT_SHARE)', () => {
       text:
         'Tighten spacing\n\n' +
         `UI element screenshot from /projects/qits/work (button, 320x180px): ${pngPath}\n` +
+        `Frozen HTML snapshot: ${htmlPath}\n` +
+        `Please inspect this image. To pitch a modified revision in F7, run: qits agents images pitch --image ${imageId} --html <file> --note "..."`,
+    });
+    promptReq.flush({ agentId: 'agent-1', delivered: true });
+
+    await expect(sendPromise).resolves.toEqual({
+      summary: 'Sent screenshot to agent-1',
+      agentId: 'agent-1',
+      imageId,
+      agentLabel: 'agent-1',
+    });
+  });
+
+  it('uploads PNG and frozen HTML and formats whole-page prompt when scope is page (qits-6217)', async () => {
+    const handler = configure();
+    const imageId = '0195a000-0000-7000-8000-000000000099.png';
+    const pngPath = `/var/tmp/qits-agent-images/agent-1/${imageId}`;
+    const htmlPath = '/var/tmp/qits-agent-images/agent-1/0195a000-0000-7000-8000-000000000099.html';
+    const htmlDoc = '<!doctype html><html><body><main>Page</main></body></html>';
+    const shot = makeScreenshot({
+      scope: 'page',
+      tag: 'page',
+      selector: 'viewport',
+      width: 1280,
+      height: 720,
+      html: htmlDoc,
+      backdropColor: '#ffffff',
+      colorScheme: 'light',
+    });
+
+    const sendPromise = handler.send({
+      targetId: 'agent-1',
+      screenshot: shot,
+      note: 'Whole page spacing',
+    });
+    await settle();
+
+    http
+      .expectOne('https://workspaces.qits.example/workspaces/agent/agent-1/images')
+      .flush({ path: pngPath }, { status: 201, statusText: 'Created' });
+    await settle();
+
+    const htmlReq = http.expectOne(
+      `https://workspaces.qits.example/workspaces/agent/agent-1/images/${imageId}/html`,
+    );
+    expect(htmlReq.request.method).toBe('PUT');
+    expect(htmlReq.request.body).toEqual({
+      html: htmlDoc,
+      width: 1280,
+      height: 720,
+      backdropColor: '#ffffff',
+      colorScheme: 'light',
+    });
+    htmlReq.flush({ id: imageId, htmlPath, htmlBytes: htmlDoc.length });
+    await settle();
+
+    const promptReq = http.expectOne('/workspaces/api/agents/agent-1/prompt');
+    expect(promptReq.request.body).toEqual({
+      compactFirst: false,
+      text:
+        'Whole page spacing\n\n' +
+        `Whole-page screenshot from /projects/qits/work (1280x720px): ${pngPath}\n` +
         `Frozen HTML snapshot: ${htmlPath}\n` +
         `Please inspect this image. To pitch a modified revision in F7, run: qits agents images pitch --image ${imageId} --html <file> --note "..."`,
     });

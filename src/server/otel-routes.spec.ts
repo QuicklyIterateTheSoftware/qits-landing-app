@@ -61,7 +61,7 @@ describe('otelRoutes', () => {
   it('relays the capture section when there is one, even with telemetry off', async () => {
     target = null;
     capture = {
-      ingestUrl: 'https://workspaces.qits.example.com/workspaces/api/capture',
+      workspacesOrigin: 'https://workspaces.qits.example.com',
       resourceAttributes: { 'qits.repository.id': 'r-1' },
     };
     expect(await (await fetch(`${base}/api/config.json`)).json()).toEqual({

@@ -133,14 +133,14 @@ describe('configRelay', () => {
 describe('captureTarget', () => {
   const REPO = 'qits.repository.id=0b6e6c52-8c3a-4a43-9d0f-2f6f8d5d4a11';
 
-  it('is the workspaces edge ingest with the deployer’s identity', () => {
+  it('is the workspaces edge origin with the deployer’s identity', () => {
     expect(
       captureTarget({
         QITS_DOMAIN: ' .example.com. ',
         OTEL_RESOURCE_ATTRIBUTES: `${REPO},service.version=1`,
       }),
     ).toEqual({
-      ingestUrl: 'https://workspaces.qits.example.com/workspaces/api/capture',
+      workspacesOrigin: 'https://workspaces.qits.example.com',
       resourceAttributes: {
         'qits.repository.id': '0b6e6c52-8c3a-4a43-9d0f-2f6f8d5d4a11',
         'service.version': '1',
@@ -148,14 +148,47 @@ describe('captureTarget', () => {
     });
   });
 
-  it('lets QITS_CAPTURE_URL win over the domain, used whole', () => {
+  it('prefers QITS_WORKSPACES_URL trimmed without trailing slashes over legacy QITS_CAPTURE_URL and QITS_DOMAIN', () => {
+    expect(
+      captureTarget({
+        QITS_WORKSPACES_URL: ' https://workspaces.custom.test/// ',
+        QITS_CAPTURE_URL: 'http://ingest:9/x/capture',
+        QITS_DOMAIN: 'example.com',
+        OTEL_RESOURCE_ATTRIBUTES: REPO,
+      })?.workspacesOrigin,
+    ).toBe('https://workspaces.custom.test');
+  });
+
+  it('normalizes legacy QITS_CAPTURE_URL to its origin when QITS_WORKSPACES_URL is absent', () => {
     expect(
       captureTarget({
         QITS_CAPTURE_URL: ' http://ingest:9/x/capture ',
         QITS_DOMAIN: 'example.com',
         OTEL_RESOURCE_ATTRIBUTES: REPO,
-      })?.ingestUrl,
-    ).toBe('http://ingest:9/x/capture');
+      })?.workspacesOrigin,
+    ).toBe('http://ingest:9');
+    expect(
+      captureTarget({
+        QITS_CAPTURE_URL: 'https://workspaces.qits.legacy.test/workspaces/api/capture',
+        OTEL_RESOURCE_ATTRIBUTES: REPO,
+      })?.workspacesOrigin,
+    ).toBe('https://workspaces.qits.legacy.test');
+  });
+
+  it('ignores malformed legacy QITS_CAPTURE_URL and falls back to QITS_DOMAIN or null', () => {
+    expect(
+      captureTarget({
+        QITS_CAPTURE_URL: 'not-a-url',
+        QITS_DOMAIN: 'example.com',
+        OTEL_RESOURCE_ATTRIBUTES: REPO,
+      })?.workspacesOrigin,
+    ).toBe('https://workspaces.qits.example.com');
+    expect(
+      captureTarget({
+        QITS_CAPTURE_URL: 'not-a-url',
+        OTEL_RESOURCE_ATTRIBUTES: REPO,
+      }),
+    ).toBeNull();
   });
 
   it('is null without a domain or a URL', () => {
@@ -187,6 +220,12 @@ describe('captureTarget', () => {
 
   it('is relayed by configRelay next to a dark telemetry', () => {
     const capture = captureTarget({ QITS_DOMAIN: 'example.com', OTEL_RESOURCE_ATTRIBUTES: REPO });
-    expect(configRelay(null, capture)).toEqual({ telemetry: null, capture });
+    expect(configRelay(null, capture)).toEqual({
+      telemetry: null,
+      capture: {
+        workspacesOrigin: 'https://workspaces.qits.example.com',
+        resourceAttributes: { 'qits.repository.id': '0b6e6c52-8c3a-4a43-9d0f-2f6f8d5d4a11' },
+      },
+    });
   });
 });

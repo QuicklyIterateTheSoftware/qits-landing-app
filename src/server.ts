@@ -103,8 +103,9 @@ app.use(missingAssets());
 let telemetry: TelemetryTarget | null = null;
 let exportHeaders: AuthHeaders = NO_AUTH;
 /**
- * The capture target (qits-5088) is decided at start too, for the same reason, but apart from
- * telemetry: `OTEL_SDK_DISABLED=true` leaves it lit. The browser posts to the ingest itself.
+ * The capture target (qits-5088, qits-6217) is decided at start too, for the same reason, but
+ * apart from telemetry: `OTEL_SDK_DISABLED=true` leaves it lit. The browser dock reads its
+ * `workspacesOrigin` and `resourceAttributes` from the relay.
  */
 let capture: CaptureTarget | null = null;
 

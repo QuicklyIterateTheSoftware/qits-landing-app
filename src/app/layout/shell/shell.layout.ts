@@ -127,6 +127,7 @@ export type GlobalPath =
   | 'toggles'
   | 'nodes'
   | 'nodes/-/add'
+  | 'nodes/-/network-access'
   | 'nodes/-/orphans'
   | 'nodes/-/services'
   | 'public'
@@ -233,10 +234,9 @@ export interface NavNote {
  * foot on every page, in the Nodes and Public UIs too (qits-5418), and below them, while a project is
  * open, Settings (the gear's exit); a choice in the agents menu closes the burger's navigation as a sidebar link does (qits-2493). The theme
  * (`app-theme-choices`, qits-2086) is in neither bar: with a project open it is on the project's
- * Setup page, which Settings opens; with none open it sits in the sidebar below Network access.
- * Network access is in the sidebar with no project open only (qits-2262, qits-2485): it opens this
- * app's Network access page, `network-access` (qits-3060; qits-2361 had sent it to
- * qits-network-access' own frontend).
+ * Setup page, which Settings opens; with none open it sits in the sidebar below Agent configuration
+ * (or below the UI's pages in the Nodes and Public UIs). Network access lives in the Nodes UI
+ * sidebar (`nodes/-/network-access`, qits-6223).
  *
  * Who scrolls (qits-2050): from 768px up the shell is exactly the window's height and the window
  * never scrolls; the sidebar and the page (`<main>`) each scroll on their own, with their own
@@ -265,13 +265,13 @@ export interface NavNote {
  * System's own pages below it while it is open, `open-sidebar-system-page`, and Mirror's,
  * `open-sidebar-mirror-page`; IdP admin, `open-sidebar-idp`, with its pages below it,
  * `open-sidebar-idp-page`, qits-2481; Toggles, `open-sidebar-toggles`, qits-2704; Events, `open-sidebar-events`,
- * after Projects, the events across every project, qits-2906) and Network access below them (`open-sidebar-network-access`,
- * qits-3060), then Agent configuration (`open-sidebar-agent-configuration`, qits-3054), the desk icon (`open-project-desk`), the sidebar's Settings
+ * after Projects, the events across every project, qits-2906) and Agent configuration below them
+ * (`open-sidebar-agent-configuration`, qits-3054), the desk icon (`open-project-desk`), the sidebar's Settings
  * (`open-project-settings`), and the trail's brand and crumbs (`follow-breadcrumb`: home,
  * the project and the repository, one per layer of the sidebar, qits-2570), handed to
  * `ui-breadcrumbs` as each crumb's exit and params. The agents and release menus declare
- * their own, being patterns (app-wide too). Settings, the sidebar's Artifacts, Orchestrator and
- * Network access, a work page and a global section's page are marked current by `[qitsExit]`; a section keeps its own rule
+ * their own, being patterns (app-wide too). Settings, the sidebar's Artifacts and Orchestrator,
+ * a work page and a global section's page are marked current by `[qitsExit]`; a section keeps its own rule
  * (`currentOf`: `true` while one of its pages below it is open), and so
  * does a global section with pages of its own (`globalCurrentOf`, the same rule: System is `true`
  * on Services, Nodes, Configs or Secrets, qits-2346, and Mirror on Caches or OCI upstreams,
@@ -352,8 +352,7 @@ export interface NavNote {
              navigation, qits-6087, scoped on a project, Work, or Releases, hidden only on an unknown
              project slug) and the Desk (always: it is no project's, qits-5417).
              The agents menu and Settings are the sidebar's, the theme the Setup page's or the
-             root sidebar's. Network access is no project's concern: only the sidebar without a
-             project links it (qits-2485). -->
+             root sidebar's. -->
         <div class="ml-auto flex items-center gap-1">
           <!-- Compact global logical-ID search in the desktop header (>= 768px, qits-6187); on
                mobile (< 768px) it moves into the burger menu below so breadcrumbs stay readable. -->
@@ -585,11 +584,11 @@ export interface NavNote {
             </li>
           }
         </ul>
-        <!-- The platform's own pages, with no project open only: Network access (qits-2262,
-             qits-3060) and Agent configuration (qits-3054), which are no project's concern
-             (qits-2485); then the theme (qits-2792), the browser's and no project's, whose place
-             with a project open is the project's Setup page. In the Nodes UI (qits-5015) and
-             the Public UI (qits-5261) only the theme stays: the sidebar shows that UI's pages and none of Qits'. -->
+        <!-- The platform's own pages, with no project open only: Agent configuration (qits-3054),
+             which is no project's concern (qits-2485); then the theme (qits-2792), the browser's
+             and no project's, whose place with a project open is the project's Setup page. In the
+             Nodes UI (qits-5015) and the Public UI (qits-5261) only the theme stays: the sidebar
+             shows that UI's pages and none of Qits'. -->
         @if (!slug()) {
           <ul
             class="m-0 list-none px-2 py-3"
@@ -597,14 +596,6 @@ export interface NavNote {
             [class.border-line]="globalShown()"
           >
             @if (ui() === 'qits') {
-              <li>
-                <a
-                  class="block rounded-md px-3 py-[0.4rem] text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
-                  [qitsExit]="platformPages.networkAccess"
-                  (click)="closeNav()"
-                  >Network access</a
-                >
-              </li>
               <li>
                 <a
                   class="block rounded-md px-3 py-[0.4rem] text-fg-soft no-underline hover:bg-surface-muted aria-[current=page]:bg-surface-active aria-[current=page]:font-semibold aria-[current=page]:text-fg"
@@ -845,16 +836,8 @@ export class ShellLayout {
   });
 
   /**
-   * The sidebar's platform pages, below the global sections, with no project open only: Network
-   * access (qits-2262), this app's page again (qits-3060); no project's concern (qits-2485).
-   */
-  protected readonly platformPages = outcomes('open-sidebar-network-access', {
-    networkAccess: exit('network-access'),
-  });
-
-  /**
-   * The sidebar's Agent configuration (qits-3054), below Network access with no project open: the
-   * platform-wide session surfaces.
+   * The sidebar's Agent configuration (qits-3054), below the global sections with no project open:
+   * the platform-wide session surfaces.
    */
   protected readonly agentConfiguration = outcomes('open-sidebar-agent-configuration', {
     open: exit('agent-configuration'),
@@ -995,7 +978,7 @@ export class ShellLayout {
   protected readonly globalLinks = computed((): readonly GlobalLink[] => {
     if (this.selected.slug() !== undefined) return [];
     if (this.ui() === 'nodes') {
-      const { overview, services, serviceNode, add, orphans } = this.nodesPages;
+      const { overview, services, serviceNode, orphans, networkAccess, add } = this.nodesPages;
       const url = this.selected.url();
       const path = this.path();
       const servicesUrl = services.url();
@@ -1012,7 +995,7 @@ export class ShellLayout {
           exit: overview,
           // The entry of a node's page too: only the other entries are pages of their own.
           current:
-            inServices || [add.url(), orphans.url()].includes(path)
+            inServices || [add.url(), orphans.url(), networkAccess.url()].includes(path)
               ? null
               : path === '/nodes'
                 ? 'page'
@@ -1039,6 +1022,7 @@ export class ShellLayout {
           })),
         },
         { kind: 'exit', label: 'Orphans', exit: orphans },
+        { kind: 'exit', label: 'Network access', exit: networkAccess },
         { kind: 'exit', label: 'Add a node', exit: add },
       ];
     }
@@ -1192,13 +1176,14 @@ export class ShellLayout {
     ];
   });
 
-  /** The pages of the Nodes UI (qits-5015, qits-6098), the sidebar's only entries while the page is in it. */
+  /** The pages of the Nodes UI (qits-5015, qits-6098, qits-6223), the sidebar's only entries while the page is in it. */
   private readonly nodesPages = outcomes('open-sidebar-nodes-page', {
     overview: exit('nodes'),
     services: exit('nodes/-/services'),
     serviceNode: exit('nodes/-/services'),
-    add: exit('nodes/-/add'),
     orphans: exit('nodes/-/orphans'),
+    networkAccess: exit('nodes/-/network-access'),
+    add: exit('nodes/-/add'),
   });
 
   /** The page of the Public UI (qits-5261), the sidebar's only entry while the page is in it. */

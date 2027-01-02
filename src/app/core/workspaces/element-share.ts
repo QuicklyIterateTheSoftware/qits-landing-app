@@ -180,7 +180,7 @@ export function imageIdFromPath(path: string): string {
  * and, when capture HTML was also stored (qits-6095), the frozen HTML path and pitch CLI hint.
  */
 export function formatElementSharePrompt(
-  screenshot: Pick<QitsElementScreenshot, 'url' | 'tag' | 'width' | 'height'>,
+  screenshot: Pick<QitsElementScreenshot, 'url' | 'tag' | 'width' | 'height' | 'scope'>,
   path: string,
   note: string,
   htmlPath?: string,
@@ -188,15 +188,18 @@ export function formatElementSharePrompt(
   const pathname = pathnameOf(screenshot.url);
   const trimmedHtmlPath = htmlPath?.trim();
   const imageId = imageIdFromPath(path);
+  const header =
+    screenshot.scope === 'page'
+      ? `Whole-page screenshot from ${pathname} ` +
+        `(${screenshot.width}x${screenshot.height}px): ${path}`
+      : `UI element screenshot from ${pathname} ` +
+        `(${screenshot.tag}, ${screenshot.width}x${screenshot.height}px): ${path}`;
   const base = trimmedHtmlPath
-    ? `UI element screenshot from ${pathname} ` +
-      `(${screenshot.tag}, ${screenshot.width}x${screenshot.height}px): ${path}\n` +
+    ? `${header}\n` +
       `Frozen HTML snapshot: ${trimmedHtmlPath}\n` +
       `Please inspect this image. To pitch a modified revision in F7, run: ` +
       `qits agents images pitch --image ${imageId || path} --html <file> --note "..."`
-    : `UI element screenshot from ${pathname} ` +
-      `(${screenshot.tag}, ${screenshot.width}x${screenshot.height}px): ${path}\n` +
-      'Please inspect this image.';
+    : `${header}\nPlease inspect this image.`;
   const trimmedNote = note.trim();
   return trimmedNote ? `${trimmedNote}\n\n${base}` : base;
 }
