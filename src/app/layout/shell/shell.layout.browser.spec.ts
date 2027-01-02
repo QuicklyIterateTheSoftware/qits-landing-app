@@ -17,6 +17,7 @@ import { client as githostClient } from '../../api/githost/client.gen';
 import { client as projectsClient } from '../../api/projects/client.gen';
 import { provideHeyApiClient } from '../../api/projects/client/client.gen';
 import { client as releaseClient } from '../../api/release/client.gen';
+import { client as searchClient } from '../../api/search/client.gen';
 import { client as workspacesClient } from '../../api/workspaces/client.gen';
 import { client as maintenanceClient } from '../../api/maintenance/client.gen';
 import { client as eventsClient } from '../../api/events/client.gen';
@@ -25,6 +26,7 @@ import { REFRESH_DEBOUNCE_MS } from '$core/events/refresh-on';
 import { DomainEvents, EVENT_SOURCE } from '$core/events/domain-events';
 import { hostOrigin } from '$core/platform/platform-origins';
 import { PageLayoutComponent } from '$layout/page-layout/page-layout';
+import { ENTITY_SEARCH_DEBOUNCE_MS } from '$patterns/shell/entity-search/entity-search';
 import { Board } from '$ui/components/board/board';
 import { BoardCard } from '$ui/components/board/board-card';
 import { uiAt } from './platform-uis';
@@ -205,6 +207,7 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'orchestrator', component: TestPage },
           { path: 'idp', component: TestPage },
           { path: 'toggles', component: TestPage },
+          { path: 'toggles/:slug', component: TestPage },
           { path: 'idp/clients', component: TestPage },
           { path: 'idp/users', component: TestPage },
           { path: 'idp/devices', component: TestPage },
@@ -257,6 +260,7 @@ describe('ShellLayout (screenshots)', () => {
         provideHttpClientTesting(),
         provideHeyApiClient(projectsClient),
         provideHeyApiClient(releaseClient),
+        provideHeyApiClient(searchClient),
         provideHeyApiClient(githostClient),
         provideHeyApiClient(workspacesClient),
         provideHeyApiClient(maintenanceClient),
@@ -792,7 +796,7 @@ describe('ShellLayout (screenshots)', () => {
   });
 
   it('opens the sidebar over the page’s pinned content on a phone', async () => {
-    await page.viewport(390, 1000);
+    await page.viewport(390, 1080);
     const { fixture, layout } = await renderAll('/work/refinement');
     await userEvent.click(page.getByRole('button', { name: 'Navigation' }));
     fixture.detectChanges();
@@ -2807,5 +2811,122 @@ describe('ShellLayout (screenshots)', () => {
     } finally {
       window.scrollTo(0, 0);
     }
+  });
+
+  it('shows compact global logical-ID search in desktop header (>= 768px) with single API call and unique DOM IDs (qits-6187)', async () => {
+    const advance = movableClock();
+    await page.viewport(1280, 800);
+    const { fixture, layout } = await render();
+    const root = fixture.nativeElement as HTMLElement;
+
+    const headerInput = root.querySelector<HTMLInputElement>(
+      'header input[role="combobox"][aria-controls="header-entity-search-list"]',
+    );
+    const navInput = root.querySelector<HTMLInputElement>(
+      '#layout-nav input[role="combobox"][aria-controls="nav-entity-search-list"]',
+    );
+    expect(headerInput).not.toBeNull();
+    expect(navInput).not.toBeNull();
+    await expect.element(page.elementLocator(headerInput!)).toBeVisible();
+    await expect.element(page.elementLocator(navInput!)).not.toBeVisible();
+
+    // No duplicate IDs anywhere in the rendered shell (axe-core requirement).
+    const ids = [...root.querySelectorAll('[id]')].map((el) => el.id);
+    expect(new Set(ids).size).toBe(ids.length);
+
+    const field = page.elementLocator(headerInput!);
+    await userEvent.type(field, 'qits');
+    await advance(ENTITY_SEARCH_DEBOUNCE_MS + 20);
+    await settle();
+    const req = http.expectOne('/search/api/entities?q=qits');
+    req.flush(
+      await goldenMaster('indexed platform entities exist', 'searchEntities', 'qits-search'),
+    );
+    await settle();
+    fixture.detectChanges();
+
+    const list = page.elementLocator(
+      root.querySelector<HTMLElement>('#header-entity-search-list')!,
+    );
+    await expect.element(list).toBeVisible();
+    await userEvent.keyboard('{ArrowDown}');
+    fixture.detectChanges();
+    await expect.element(field).toHaveAttribute('aria-expanded', 'true');
+    await expect.element(list.getByRole('option').first()).toHaveAttribute('aria-selected', 'true');
+    await expect.element(layout).toMatchScreenshot('entity-search-desktop', { kind: 'DATA' });
+
+    const ticketOption = list
+      .getByRole('option')
+      .elements()
+      .find((el) => el.querySelector('[data-hit-id]')?.textContent?.trim() === 'qits-1337');
+    expect(ticketOption).toBeDefined();
+    await userEvent.click(page.elementLocator(ticketOption!));
+    await settle();
+    for (const read of http.match('/projects/api/projects')) {
+      read.flush(await goldenMaster('a project exists', 'listProjects'));
+    }
+    await settle();
+    await fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/work/detail/qits-1337');
+  });
+
+  it('places global logical-ID search inside mobile burger menu (< 768px) and closes menu on selection (qits-6187)', async () => {
+    const advance = movableClock();
+    await page.viewport(400, 800);
+    const { fixture, layout } = await render();
+    const root = fixture.nativeElement as HTMLElement;
+
+    const headerInput = root.querySelector<HTMLInputElement>(
+      'header input[role="combobox"][aria-controls="header-entity-search-list"]',
+    );
+    expect(headerInput).not.toBeNull();
+    await expect.element(page.elementLocator(headerInput!)).not.toBeVisible();
+
+    const burger = page.getByRole('button', { name: 'Navigation', exact: true });
+    await userEvent.click(burger);
+    fixture.detectChanges();
+    await expect.element(burger).toHaveAttribute('aria-expanded', 'true');
+
+    const navInput = root.querySelector<HTMLInputElement>(
+      '#layout-nav input[role="combobox"][aria-controls="nav-entity-search-list"]',
+    );
+    expect(navInput).not.toBeNull();
+    const field = page.elementLocator(navInput!);
+    await expect.element(field).toBeVisible();
+
+    await userEvent.type(field, 'qits');
+    await advance(ENTITY_SEARCH_DEBOUNCE_MS + 20);
+    await settle();
+    const req = http.expectOne('/search/api/entities?q=qits');
+    req.flush(
+      await goldenMaster('indexed platform entities exist', 'searchEntities', 'qits-search'),
+    );
+    await settle();
+    fixture.detectChanges();
+
+    const list = page.elementLocator(root.querySelector<HTMLElement>('#nav-entity-search-list')!);
+    await expect.element(list).toBeVisible();
+    await userEvent.keyboard('{ArrowDown}');
+    fixture.detectChanges();
+    await expect.element(field).toHaveAttribute('aria-expanded', 'true');
+    await expect.element(list.getByRole('option').first()).toHaveAttribute('aria-selected', 'true');
+    await expect.element(layout).toMatchScreenshot('entity-search-mobile', { kind: 'DATA' });
+
+    const ticketOption = list
+      .getByRole('option')
+      .elements()
+      .find((el) => el.querySelector('[data-hit-id]')?.textContent?.trim() === 'qits-1337');
+    expect(ticketOption).toBeDefined();
+    await userEvent.click(page.elementLocator(ticketOption!));
+    await settle();
+    for (const read of http.match('/projects/api/projects')) {
+      read.flush(await goldenMaster('a project exists', 'listProjects'));
+    }
+    await settle();
+    await fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/work/detail/qits-1337');
+    await expect.element(burger).toHaveAttribute('aria-expanded', 'false');
+    expect(root.querySelector('#layout-nav')!.classList.contains('hidden')).toBe(true);
   });
 });

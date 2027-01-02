@@ -40,6 +40,8 @@ const services = [
   // The Egress secrets page (qits-5777): declared egress secrets, their health state, and admin
   // stored-secret probing.
   'qits-egress/qits-egress-goservice',
+  // Global logical-ID search (qits-6187): ranked substring search across indexed platform entities.
+  'qits-search/qits-search-goservice',
 ];
 
 /** The service's document. */

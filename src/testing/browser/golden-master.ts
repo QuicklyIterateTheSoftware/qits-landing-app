@@ -17,6 +17,7 @@ const REPOSITORY = {
   'qits-toggles': 'qits-toggles-service',
   'qits-idp': 'qits-idp-service',
   'qits-release': 'qits-release-service',
+  'qits-search': 'qits-search-goservice',
   'nodes-control': 'nodes-control-goservice',
 } as const;
 

@@ -2331,6 +2331,18 @@ export const INTERACTIONS = {
    */
   'search-components': 'The Components search lists the project’s repositories matching the text',
   /**
+   * `entity-search.ts` via `SEARCH_ENTITIES` (qits-6187): the shell's global logical-ID search
+   * queries `qits-search-goservice` (`GET /search/api/entities`) after typing and renders ranked
+   * typed entity tiles across all 10 platform entity kinds.
+   */
+  'search-entities': 'Global search queries indexed platform logical IDs and aliases',
+  /**
+   * `entity-search.ts` (qits-6187): choosing a typed entity tile from the shell's global search
+   * opens that entity's landing page across all 10 entity kinds (including `/desk` for the Desk).
+   * Navigates only, and names no pact.
+   */
+  'open-global-search': 'Choosing a global search result opens the matching entity’s page',
+  /**
    * `shell.layout.ts`: a Deployments page listed below Deployments in the sidebar opens it, one
    * exit per page (qits-2315: Requests). Navigates only, and names no pact.
    */

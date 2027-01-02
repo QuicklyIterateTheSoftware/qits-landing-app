@@ -25,6 +25,7 @@ import {
   orchestratorGoldenMasters,
   projectsGoldenMasters,
   releaseGoldenMasters,
+  searchGoldenMasters,
   togglesGoldenMasters,
   workspaceDaemonGoldenMasters,
   workspacesGoldenMasters,
@@ -81,6 +82,7 @@ const READERS = {
     mergedDoors(releaseGoldenMasters),
     pactWith('qits-release-service'),
   ),
+  'qits-search': pactedGoldenMasters(searchGoldenMasters, pactWith('qits-search-goservice')),
   'nodes-control': pactedGoldenMasters(nodesGoldenMasters, pactWith('nodes-control-goservice')),
   // The one reader no pact of this app gates (qits-2044): the sign-in's code swap (`issueToken`)
   // is `@qits/angular`'s `QitsTokens` calling the idp through `QITS_SIGN_IN_FETCH`, not a store of
