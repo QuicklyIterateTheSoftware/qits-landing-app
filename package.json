@@ -40,7 +40,7 @@
     "@opentelemetry/sdk-metrics": "^2.11.0",
     "@opentelemetry/sdk-trace-node": "^2.11.0",
     "@opentelemetry/semantic-conventions": "^1.43.0",
-    "@qits/angular": "2027.102.110645",
+    "@qits/angular": "2027.102.120158",
     "@xterm/addon-fit": "0.11.0",
     "@xterm/xterm": "6.0.0",
     "express": "^5.1.0",

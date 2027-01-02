@@ -420,7 +420,13 @@ function createElementShareHandler(): QitsElementShareHandler {
         throw new Error(`Could not send prompt to agent: ${sentence(describeRefusal(refusal))}`);
       }
 
-      return { summary: `Sent screenshot to ${labelFor(targetId)}` };
+      const agentLabel = labelFor(targetId);
+      return {
+        summary: `Sent screenshot to ${agentLabel}`,
+        agentId: targetId,
+        ...(imageId ? { imageId } : {}),
+        agentLabel,
+      };
     },
   };
 }
