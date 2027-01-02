@@ -9030,6 +9030,7 @@
               "maxWorkerWorkspaces": 3,
               "newWorkerAt": 6,
               "perWorker": 12,
+              "targetPerWorker": 12,
               "workersPerWorkspace": 2
             },
             "waiting": 0,
@@ -9129,6 +9130,14 @@
               ]
             },
             "$.settings.perWorker": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.targetPerWorker": {
               "combine": "AND",
               "matchers": [
                 {
@@ -9271,11 +9280,13 @@
               "maxWorkerWorkspaces": 2,
               "newWorkerAt": 0,
               "perWorker": 1,
+              "targetPerWorker": 1,
               "workersPerWorkspace": 1
             },
             "waiting": 1,
             "workers": [
               {
+                "had": 1,
                 "id": "00000000-0000-4000-8000-000000000002",
                 "note": "it has had its 1 item",
                 "transitionStatus": null,
@@ -9563,6 +9574,14 @@
                 }
               ]
             },
+            "$.settings.targetPerWorker": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.settings.workersPerWorkspace": {
               "combine": "AND",
               "matchers": [
@@ -9586,6 +9605,14 @@
                   "match": "type",
                   "max": 1,
                   "min": 1
+                }
+              ]
+            },
+            "$.workers[*].had": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -35600,11 +35627,13 @@
               "maxWorkerWorkspaces": 2,
               "newWorkerAt": 0,
               "perWorker": 2,
+              "targetPerWorker": 2,
               "workersPerWorkspace": 1
             },
             "waiting": 0,
             "workers": [
               {
+                "had": 2,
                 "id": "",
                 "note": "it has had its 2 items",
                 "transitionStatus": null,
@@ -35861,6 +35890,14 @@
                 }
               ]
             },
+            "$.settings.targetPerWorker": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.settings.workersPerWorkspace": {
               "combine": "AND",
               "matchers": [
@@ -35884,6 +35921,14 @@
                   "match": "type",
                   "max": 1,
                   "min": 1
+                }
+              ]
+            },
+            "$.workers[*].had": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -35976,6 +36021,7 @@
               "maxWorkerWorkspaces": 2,
               "newWorkerAt": 5,
               "perWorker": 10,
+              "targetPerWorker": 20,
               "workersPerWorkspace": 1
             },
             "waiting": 0,
@@ -36058,6 +36104,14 @@
               ]
             },
             "$.settings.perWorker": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.settings.targetPerWorker": {
               "combine": "AND",
               "matchers": [
                 {
@@ -36241,11 +36295,13 @@
               "maxWorkerWorkspaces": 2,
               "newWorkerAt": 0,
               "perWorker": 1,
+              "targetPerWorker": 1,
               "workersPerWorkspace": 1
             },
             "waiting": 1,
             "workers": [
               {
+                "had": 1,
                 "id": "00000000-0000-4000-8000-000000000002",
                 "note": "it has had its 1 item",
                 "transitionStatus": null,
@@ -36839,6 +36895,14 @@
                 }
               ]
             },
+            "$.settings.targetPerWorker": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.settings.workersPerWorkspace": {
               "combine": "AND",
               "matchers": [
@@ -36862,6 +36926,14 @@
                   "match": "type",
                   "max": 1,
                   "min": 1
+                }
+              ]
+            },
+            "$.workers[*].had": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -37003,11 +37075,13 @@
               "maxWorkerWorkspaces": 2,
               "newWorkerAt": 0,
               "perWorker": 1,
+              "targetPerWorker": 1,
               "workersPerWorkspace": 1
             },
             "waiting": 1,
             "workers": [
               {
+                "had": 1,
                 "id": "00000000-0000-4000-8000-000000000002",
                 "note": "It is at work, and hands its items over at the end of its turn.",
                 "transitionStatus": null,
@@ -37295,6 +37369,14 @@
                 }
               ]
             },
+            "$.settings.targetPerWorker": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.settings.workersPerWorkspace": {
               "combine": "AND",
               "matchers": [
@@ -37318,6 +37400,14 @@
                   "match": "type",
                   "max": 1,
                   "min": 1
+                }
+              ]
+            },
+            "$.workers[*].had": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -37442,11 +37532,13 @@
               "maxWorkerWorkspaces": 2,
               "newWorkerAt": 0,
               "perWorker": 1,
+              "targetPerWorker": 1,
               "workersPerWorkspace": 1
             },
             "waiting": 1,
             "workers": [
               {
+                "had": 1,
                 "id": "00000000-0000-4000-8000-000000000002",
                 "note": "it has had its 1 item",
                 "transitionStatus": null,
@@ -37734,6 +37826,14 @@
                 }
               ]
             },
+            "$.settings.targetPerWorker": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.settings.workersPerWorkspace": {
               "combine": "AND",
               "matchers": [
@@ -37757,6 +37857,14 @@
                   "match": "type",
                   "max": 1,
                   "min": 1
+                }
+              ]
+            },
+            "$.workers[*].had": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },
@@ -37904,11 +38012,13 @@
               "maxWorkerWorkspaces": 2,
               "newWorkerAt": 0,
               "perWorker": 1,
+              "targetPerWorker": 1,
               "workersPerWorkspace": 1
             },
             "waiting": 1,
             "workers": [
               {
+                "had": 1,
                 "id": "00000000-0000-4000-8000-000000000002",
                 "note": "it has had its 1 item",
                 "transitionStatus": null,
@@ -38224,6 +38334,14 @@
                 }
               ]
             },
+            "$.settings.targetPerWorker": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
             "$.settings.workersPerWorkspace": {
               "combine": "AND",
               "matchers": [
@@ -38247,6 +38365,14 @@
                   "match": "type",
                   "max": 1,
                   "min": 1
+                }
+              ]
+            },
+            "$.workers[*].had": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
                 }
               ]
             },

@@ -18,6 +18,7 @@ import {
   PER_WORKER_RANGE,
   PER_WORKSPACE_RANGE,
   QUEUE_MODES,
+  TARGET_PER_WORKER_RANGE,
   turnsInWords,
   WORKER_HARNESSES,
   workersRefusal,
@@ -35,6 +36,7 @@ import { ActionButton } from '$ui/components/action-button/action-button';
 type Setting =
   | 'mode'
   | 'perWorker'
+  | 'targetPerWorker'
   | 'newWorkerAt'
   | 'workersPerWorkspace'
   | 'maxWorkerWorkspaces'
@@ -56,6 +58,7 @@ type Draft = Readonly<Partial<Record<Setting, Typed>>>;
 interface Change {
   readonly mode?: QueueMode;
   readonly perWorker?: number;
+  readonly targetPerWorker?: number;
   readonly newWorkerAt?: number;
   readonly workersPerWorkspace?: number;
   readonly maxWorkerWorkspaces?: number;
@@ -66,6 +69,7 @@ interface Change {
 const SET: Readonly<Record<Setting, (queue: WorkQueueView) => string>> = {
   mode: (queue) => queue.mode,
   perWorker: (queue) => String(queue.settings.perWorker),
+  targetPerWorker: (queue) => String(queue.settings.targetPerWorker ?? queue.settings.perWorker),
   newWorkerAt: (queue) => String(queue.settings.newWorkerAt),
   workersPerWorkspace: (queue) => String(queue.settings.workersPerWorkspace),
   maxWorkerWorkspaces: (queue) => String(queue.settings.maxWorkerWorkspaces),
@@ -216,39 +220,75 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
       </div>
 
       <div class="flex flex-col gap-3">
-        <div>
-          <label class="block text-sm font-semibold" for="queue-per-worker"
-            >Tickets per worker</label
-          >
-          <p id="queue-per-worker-hint" class="mt-0 mb-1 text-xs text-fg-soft">
-            {{ perWorkerRange.min }} to {{ perWorkerRange.max }}.
-          </p>
-          <input
-            id="queue-per-worker"
-            type="number"
-            inputmode="numeric"
-            [class]="field"
-            [min]="perWorkerRange.min"
-            [max]="perWorkerRange.max"
-            [value]="perWorkerText()"
-            [disabled]="locked()"
-            [attr.aria-invalid]="perWorker() === undefined"
-            aria-describedby="queue-per-worker-hint queue-batches"
-            [fieldOf]="queue()"
-            [qitsField]="{ derived: ['settings.perWorker'] }"
-            (input)="change('perWorker', text($event))"
-          />
-          @if (meanwhile().perWorker; as said) {
-            <p
-              class="mt-1 mb-0 text-sm text-warning-strong wrap-anywhere"
-              role="status"
-              [fieldOf]="queue()"
-              [qitsField]="setNow"
-              data-meanwhile="perWorker"
+        <div class="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+          <div>
+            <label class="block text-sm font-semibold" for="queue-per-worker"
+              >Tickets per worker</label
             >
-              {{ said }}
+            <p id="queue-per-worker-hint" class="mt-0 mb-1 text-xs text-fg-soft">
+              {{ perWorkerRange.min }} to {{ perWorkerRange.max }} at once.
             </p>
-          }
+            <input
+              id="queue-per-worker"
+              type="number"
+              inputmode="numeric"
+              [class]="field"
+              [min]="perWorkerRange.min"
+              [max]="perWorkerRange.max"
+              [value]="perWorkerText()"
+              [disabled]="locked()"
+              [attr.aria-invalid]="perWorker() === undefined"
+              aria-describedby="queue-per-worker-hint queue-batches"
+              [fieldOf]="queue()"
+              [qitsField]="{ derived: ['settings.perWorker'] }"
+              (input)="change('perWorker', text($event))"
+            />
+            @if (meanwhile().perWorker; as said) {
+              <p
+                class="mt-1 mb-0 text-sm text-warning-strong wrap-anywhere"
+                role="status"
+                [fieldOf]="queue()"
+                [qitsField]="setNow"
+                data-meanwhile="perWorker"
+              >
+                {{ said }}
+              </p>
+            }
+          </div>
+          <div>
+            <label class="block text-sm font-semibold" for="queue-target-per-worker"
+              >Target tickets per worker</label
+            >
+            <p id="queue-target-per-worker-hint" class="mt-0 mb-1 text-xs text-fg-soft">
+              {{ targetPerWorkerRange.min }} to {{ targetPerWorkerRange.max }} in total.
+            </p>
+            <input
+              id="queue-target-per-worker"
+              type="number"
+              inputmode="numeric"
+              [class]="field"
+              [min]="targetPerWorkerRange.min"
+              [max]="targetPerWorkerRange.max"
+              [value]="targetPerWorkerText()"
+              [disabled]="locked()"
+              [attr.aria-invalid]="targetPerWorker() === undefined || targetTooLow()"
+              aria-describedby="queue-target-per-worker-hint queue-batches"
+              [fieldOf]="queue()"
+              [qitsField]="{ derived: ['settings.targetPerWorker'] }"
+              (input)="change('targetPerWorker', text($event))"
+            />
+            @if (meanwhile().targetPerWorker; as said) {
+              <p
+                class="mt-1 mb-0 text-sm text-warning-strong wrap-anywhere"
+                role="status"
+                [fieldOf]="queue()"
+                [qitsField]="setNow"
+                data-meanwhile="targetPerWorker"
+              >
+                {{ said }}
+              </p>
+            }
+          </div>
         </div>
         <div>
           <label class="block text-sm font-semibold" for="queue-new-worker-at"
@@ -289,7 +329,9 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
           id="queue-batches"
           class="m-0 min-h-10 text-sm text-fg"
           [fieldOf]="queue()"
-          [qitsField]="{ derived: ['settings.perWorker', 'settings.newWorkerAt'] }"
+          [qitsField]="{
+            derived: ['settings.perWorker', 'settings.targetPerWorker', 'settings.newWorkerAt'],
+          }"
           data-batches
         >
           {{ batches() }}
@@ -378,6 +420,7 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
             [qitsField]="{
               derived: [
                 'settings.perWorker',
+                'settings.targetPerWorker',
                 'settings.newWorkerAt',
                 'settings.workersPerWorkspace',
                 'settings.maxWorkerWorkspaces',
@@ -406,6 +449,7 @@ function numberIn(text: string, { min, max }: { readonly min: number; readonly m
                 derived: [
                   'mode',
                   'settings.perWorker',
+                  'settings.targetPerWorker',
                   'settings.newWorkerAt',
                   'settings.workersPerWorkspace',
                   'settings.maxWorkerWorkspaces',
@@ -462,6 +506,7 @@ export class QueueSettings {
     derived: [
       'mode',
       'settings.perWorker',
+      'settings.targetPerWorker',
       'settings.newWorkerAt',
       'settings.workersPerWorkspace',
       'settings.maxWorkerWorkspaces',
@@ -472,6 +517,7 @@ export class QueueSettings {
 
   protected readonly modes = QUEUE_MODES;
   protected readonly perWorkerRange = PER_WORKER_RANGE;
+  protected readonly targetPerWorkerRange = TARGET_PER_WORKER_RANGE;
   protected readonly newWorkerAtRange = NEW_WORKER_AT_RANGE;
   protected readonly perWorkspaceRange = PER_WORKSPACE_RANGE;
   protected readonly maxWorkerWorkspacesRange = MAX_WORKER_WORKSPACES_RANGE;
@@ -495,6 +541,9 @@ export class QueueSettings {
   protected readonly perWorkerText = computed(
     () => this.draft().perWorker?.text ?? String(this.queue().settings.perWorker),
   );
+  protected readonly targetPerWorkerText = computed(
+    () => this.draft().targetPerWorker?.text ?? SET.targetPerWorker(this.queue()),
+  );
   protected readonly newWorkerAtText = computed(
     () => this.draft().newWorkerAt?.text ?? String(this.queue().settings.newWorkerAt),
   );
@@ -507,6 +556,9 @@ export class QueueSettings {
       this.draft().maxWorkerWorkspaces?.text ?? String(this.queue().settings.maxWorkerWorkspaces),
   );
   protected readonly perWorker = computed(() => numberIn(this.perWorkerText(), PER_WORKER_RANGE));
+  protected readonly targetPerWorker = computed(() =>
+    numberIn(this.targetPerWorkerText(), TARGET_PER_WORKER_RANGE),
+  );
   protected readonly newWorkerAt = computed(() =>
     numberIn(this.newWorkerAtText(), NEW_WORKER_AT_RANGE),
   );
@@ -517,12 +569,26 @@ export class QueueSettings {
     return perWorker !== undefined && newWorkerAt !== undefined && newWorkerAt >= perWorker;
   });
 
-  /** What both numbers do, as typed; empty while they are none. */
+  /** A worker takes at least its initial concurrent tickets in its life. */
+  protected readonly targetTooLow = computed(() => {
+    const [perWorker, targetPerWorker] = [this.perWorker(), this.targetPerWorker()];
+    return perWorker !== undefined && targetPerWorker !== undefined && targetPerWorker < perWorker;
+  });
+
+  /** What the numbers do, as typed; empty while they are invalid. */
   protected readonly batches = computed(() => {
-    const [perWorker, newWorkerAt] = [this.perWorker(), this.newWorkerAt()];
-    return perWorker === undefined || newWorkerAt === undefined || this.tooMany()
+    const [perWorker, targetPerWorker, newWorkerAt] = [
+      this.perWorker(),
+      this.targetPerWorker(),
+      this.newWorkerAt(),
+    ];
+    return perWorker === undefined ||
+      targetPerWorker === undefined ||
+      newWorkerAt === undefined ||
+      this.tooMany() ||
+      this.targetTooLow()
       ? ''
-      : batchesInWords(perWorker, newWorkerAt);
+      : batchesInWords(perWorker, newWorkerAt, targetPerWorker);
   });
 
   protected readonly perWorkspace = computed(() =>
@@ -547,11 +613,19 @@ export class QueueSettings {
 
   /** What was changed; undefined for nothing. */
   private readonly body = computed((): Change | undefined => {
-    const { mode, perWorker, newWorkerAt, workersPerWorkspace, maxWorkerWorkspaces, harnesses } =
-      this.draft();
+    const {
+      mode,
+      perWorker,
+      targetPerWorker,
+      newWorkerAt,
+      workersPerWorkspace,
+      maxWorkerWorkspaces,
+      harnesses,
+    } = this.draft();
     const body: Change = {
       ...(mode ? { mode: mode.text as QueueMode } : {}),
       ...(perWorker ? { perWorker: this.perWorker() } : {}),
+      ...(targetPerWorker ? { targetPerWorker: this.targetPerWorker() } : {}),
       ...(newWorkerAt ? { newWorkerAt: this.newWorkerAt() } : {}),
       ...(workersPerWorkspace ? { workersPerWorkspace: this.perWorkspace() } : {}),
       ...(maxWorkerWorkspaces ? { maxWorkerWorkspaces: this.maxWorkerWorkspaces() } : {}),
@@ -566,6 +640,7 @@ export class QueueSettings {
     const valid = {
       mode: true,
       perWorker: this.perWorker() !== undefined,
+      targetPerWorker: this.targetPerWorker() !== undefined,
       newWorkerAt: this.newWorkerAt() !== undefined,
       workersPerWorkspace: this.perWorkspace() !== undefined,
       maxWorkerWorkspaces: this.maxWorkerWorkspaces() !== undefined,
@@ -589,6 +664,15 @@ export class QueueSettings {
         ? [
             `Tickets per worker: a whole number from ${PER_WORKER_RANGE.min} to ${PER_WORKER_RANGE.max}.`,
           ]
+        : []),
+      ...(draft.targetPerWorker !== undefined && this.targetPerWorker() === undefined
+        ? [
+            `Target tickets per worker: a whole number from ${TARGET_PER_WORKER_RANGE.min} to ${TARGET_PER_WORKER_RANGE.max}.`,
+          ]
+        : []),
+      ...((draft.perWorker !== undefined || draft.targetPerWorker !== undefined) &&
+      this.targetTooLow()
+        ? ['Target tickets per worker must be at least the tickets per worker.']
         : []),
       ...(draft.newWorkerAt !== undefined && this.newWorkerAt() === undefined
         ? [

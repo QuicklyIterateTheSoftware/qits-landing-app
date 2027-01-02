@@ -312,6 +312,7 @@ import { Spinner } from '$ui/components/spinner/spinner';
                       [worker]="worker"
                       [mode]="mode()"
                       [queued]="queued().get(worker.id)"
+                      [targetPerWorker]="queue()?.settings?.targetPerWorker"
                       [readOnly]="readOnly()"
                       [signedOut]="signedOut()"
                       [quotas]="queue()?.quotas ?? []"

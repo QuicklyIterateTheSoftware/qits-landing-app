@@ -369,7 +369,7 @@ export const updateProject = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * The platform's named agents: the desk, then every other, prompted or not
  *
- * There is one desk and one UI builder for all projects, so every project's list is the same.
+ * There is one desk and one Refiner for all projects, so every project's list is the same.
  */
 export const listAgents = <ThrowOnError extends boolean = false>(options: Options<ListAgentsData, ThrowOnError>): RequestResult<ListAgentsResponses, ListAgentsErrors, ThrowOnError> => (options.client ?? client).get<ListAgentsResponses, ListAgentsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -404,7 +404,7 @@ export const promptAgent = <ThrowOnError extends boolean = false>(options: Optio
 /**
  * Start a named agent if it is not running
  *
- * Asks for the agent's session without a prompt (qits-2499): the agent's demand is stamped, and qits-workspaces is told which agents to run in the workspace of the project qits, which has the one desk and the one UI builder of all projects. The desk runs there only while that project keeps it (ALWAYS_ON, or delivery on). A running agent is left as it is. Answers the agent as the listing does, at once: STARTING while it comes up.
+ * Asks for the agent's session without a prompt (qits-2499): the agent's demand is stamped, and qits-workspaces is told which agents to run in the workspace of the project qits, which has the one desk and the one Refiner of all projects. The desk runs there only while that project keeps it (ALWAYS_ON, or delivery on). A running agent is left as it is. Answers the agent as the listing does, at once: STARTING while it comes up.
  */
 export const startAgent = <ThrowOnError extends boolean = false>(options: Options<StartAgentData, ThrowOnError>): RequestResult<StartAgentResponses, StartAgentErrors, ThrowOnError> => (options.client ?? client).post<StartAgentResponses, StartAgentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -1083,7 +1083,7 @@ export const setWorkBlocked = <ThrowOnError extends boolean = false>(options: Op
 /**
  * The queue that gives work to the workers
  *
- * What the last pass of the queue saw and did, or would do (qits-5422). The queue gives the epics and tickets of all projects that can start to the platform's workers, returned items first, then bugs, then by priority, then the oldest. Each worker gets up to perWorker items at once; the next worker is created when at most newWorkerAt items are in work. A worker that is done is ended. It is off until somebody sets another mode.
+ * What the last pass of the queue saw and did, or would do (qits-5422). The queue gives the epics and tickets of all projects that can start to the platform's workers, returned items first, then bugs, then by priority, then the oldest. Each worker holds up to perWorker open items concurrently and takes up to targetPerWorker items over its life; the next worker is created when at most newWorkerAt items are in work. A worker that is done is ended. It is off until somebody sets another mode.
  */
 export const getWorkQueue = <ThrowOnError extends boolean = false>(options?: Options<GetWorkQueueData, ThrowOnError>): RequestResult<GetWorkQueueResponses, GetWorkQueueErrors, ThrowOnError> => (options?.client ?? client).get<GetWorkQueueResponses, GetWorkQueueErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

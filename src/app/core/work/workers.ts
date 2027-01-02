@@ -23,19 +23,28 @@ export const QUEUE_MODES: readonly {
 
 /** What each number may be, as qits-projects takes it. */
 export const PER_WORKER_RANGE = { min: 1, max: 50 } as const;
+export const TARGET_PER_WORKER_RANGE = { min: 1, max: 100 } as const;
 export const NEW_WORKER_AT_RANGE = { min: 0, max: 49 } as const;
 export const PER_WORKSPACE_RANGE = { min: 1, max: 10 } as const;
 export const MAX_WORKER_WORKSPACES_RANGE = { min: 1, max: 50 } as const;
 
-/** When the next worker comes and what it gets: `newWorkerAt` and `perWorker` in one sentence. */
-export function batchesInWords(perWorker: number, newWorkerAt: number): string {
+/** When the next worker comes and what it gets: `newWorkerAt`, `perWorker`, and `targetPerWorker` in one sentence. */
+export function batchesInWords(
+  perWorker: number,
+  newWorkerAt: number,
+  targetPerWorker?: number,
+): string {
   const when =
     newWorkerAt === 0
       ? 'When no ticket is in work'
       : newWorkerAt === 1
         ? 'When 1 ticket or none is in work'
         : `When ${newWorkerAt} tickets or fewer are in work`;
-  return `${when}, a new worker starts with the next ${perWorker === 1 ? 'one' : perWorker}.`;
+  const initial = perWorker === 1 ? 'one' : String(perWorker);
+  if (targetPerWorker !== undefined && targetPerWorker > perWorker) {
+    return `${when}, a new worker starts with the next ${initial} and takes up to ${targetPerWorker} in total.`;
+  }
+  return `${when}, a new worker starts with the next ${initial}.`;
 }
 
 /** A harness a worker can run. */

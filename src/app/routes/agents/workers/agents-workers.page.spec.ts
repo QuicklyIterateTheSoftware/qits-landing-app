@@ -342,6 +342,7 @@ describe('AgentsWorkersPage', () => {
     expect(listed('Open tickets of worker-1', entry('worker-1'))).toHaveLength(2);
     expect(shown('[data-changed]')).toContain('these are the defaults');
     expect(element().querySelector<HTMLInputElement>('#queue-per-worker')!.value).toBe('10');
+    expect(element().querySelector<HTMLInputElement>('#queue-target-per-worker')!.value).toBe('20');
     expect(element().querySelector<HTMLInputElement>('#queue-new-worker-at')!.value).toBe('5');
     expect(element().querySelector<HTMLInputElement>('#queue-per-workspace')!.value).toBe('1');
     expect(element().querySelector<HTMLInputElement>('#queue-max-worker-workspaces')!.value).toBe(
@@ -362,6 +363,9 @@ describe('AgentsWorkersPage', () => {
       'Waiting since 2026-12-27 17:55 UTC for: the release of shop-41',
     );
     expect(shown('[data-waits]', entry('worker-2'))).toBeUndefined();
+    expect(shown('[data-progress]', entry('worker-1'))).toBe('10/20 tickets');
+    expect(shown('[data-progress]', entry('worker-2'))).toBe('4/20 tickets');
+    expect(shown('[data-progress]', entry('worker-3'))).toBeUndefined();
     expect(shown('[data-note]', entry('worker-1'))).toBe(
       'It gets no more tickets: it has had its 10 tickets.',
     );
@@ -446,7 +450,7 @@ describe('AgentsWorkersPage', () => {
     await open('on');
     const batches = () => textOf(element().querySelector('[data-batches]'));
     expect(batches()).toBe(
-      'When 5 tickets or fewer are in work, a new worker starts with the next 10.',
+      'When 5 tickets or fewer are in work, a new worker starts with the next 10 and takes up to 20 in total.',
     );
     await type('#queue-per-worker', '51');
     expect(alerts()).toEqual(['Tickets per worker: a whole number from 1 to 50.']);
@@ -459,9 +463,38 @@ describe('AgentsWorkersPage', () => {
     await type('#queue-new-worker-at', '50');
     expect(alerts()).toEqual(['Start the next worker: a whole number from 0 to 49.']);
     await type('#queue-new-worker-at', '3');
-    // The sentence goes by what is typed.
+    await type('#queue-target-per-worker', '0');
+    expect(alerts()).toEqual(['Target tickets per worker: a whole number from 1 to 100.']);
+    expect(
+      element()
+        .querySelector<HTMLInputElement>('#queue-target-per-worker')!
+        .getAttribute('aria-invalid'),
+    ).toBe('true');
+    expect(batches()).toBe('');
+    expect(button('Save')!.disabled).toBe(true);
+    await type('#queue-target-per-worker', '101');
+    expect(alerts()).toEqual(['Target tickets per worker: a whole number from 1 to 100.']);
+    expect(button('Save')!.disabled).toBe(true);
+    await type('#queue-target-per-worker', '7');
+    expect(alerts()).toEqual([
+      'Target tickets per worker must be at least the tickets per worker.',
+    ]);
+    expect(
+      element()
+        .querySelector<HTMLInputElement>('#queue-target-per-worker')!
+        .getAttribute('aria-invalid'),
+    ).toBe('true');
+    expect(batches()).toBe('');
+    expect(button('Save')!.disabled).toBe(true);
+    await type('#queue-target-per-worker', '8');
+    expect(alerts()).toEqual([]);
     expect(batches()).toBe(
       'When 3 tickets or fewer are in work, a new worker starts with the next 8.',
+    );
+    await type('#queue-target-per-worker', '16');
+    // The sentence goes by what is typed.
+    expect(batches()).toBe(
+      'When 3 tickets or fewer are in work, a new worker starts with the next 8 and takes up to 16 in total.',
     );
     await type('#queue-per-workspace', '2');
     await type('#queue-max-worker-workspaces', '0');
@@ -476,6 +509,7 @@ describe('AgentsWorkersPage', () => {
     const save = write('PATCH', QUEUE);
     expect(save.request.body).toEqual({
       perWorker: 8,
+      targetPerWorker: 16,
       newWorkerAt: 3,
       workersPerWorkspace: 2,
       maxWorkerWorkspaces: 4,
@@ -484,6 +518,7 @@ describe('AgentsWorkersPage', () => {
     expect(alerts()[0]).toContain('not known whether the settings were saved');
     // What was typed stays.
     expect(element().querySelector<HTMLInputElement>('#queue-per-worker')!.value).toBe('8');
+    expect(element().querySelector<HTMLInputElement>('#queue-target-per-worker')!.value).toBe('16');
     expect(element().querySelector<HTMLInputElement>('#queue-max-worker-workspaces')!.value).toBe(
       '4',
     );
@@ -663,12 +698,33 @@ describe('AgentsWorkersPage', () => {
 
   it('says beside the setting that workers of one workspace can interrupt each other', async () => {
     await open('off');
+    expect(textOf(element().querySelector('#queue-per-worker-hint'))).toBe('1 to 50 at once.');
+    expect(textOf(element().querySelector('#queue-target-per-worker-hint'))).toBe(
+      '1 to 100 in total.',
+    );
     expect(textOf(element().querySelector('#queue-per-workspace-hint'))).toBe(
       '1 to 10. They share the workspace’s memory, so two big builds at the same time can interrupt both.',
     );
     expect(textOf(element().querySelector('#queue-max-worker-workspaces-hint'))).toBe(
       '1 to 50. Limits how many worker workspaces may run in parallel.',
     );
+  });
+
+  it('tracks meanwhile changes and patch-only save for target tickets per worker (qits-6222)', async () => {
+    await open('on');
+    await type('#queue-target-per-worker', '30');
+    await refresh(setBy('kim.lee', 'ON', { targetPerWorker: 25 }));
+    expect(shown('[data-meanwhile=targetPerWorker]')).toBe(
+      'kim.lee changed this to 25 meanwhile. Save sets it to 30.',
+    );
+    await press('Save');
+    const save = write('PATCH', QUEUE);
+    expect(save.request.body).toEqual({ targetPerWorker: 30 });
+    save.flush(setBy('dana.weber', 'ON', { targetPerWorker: 30 }));
+    await redraw();
+    expect(shown('[data-meanwhile=targetPerWorker]')).toBeUndefined();
+    expect(element().querySelector<HTMLInputElement>('#queue-target-per-worker')!.value).toBe('30');
+    await answer('on', 'several');
   });
 
   it('tracks meanwhile changes and patch-only save for max parallel worker workspaces (qits-6150)', async () => {

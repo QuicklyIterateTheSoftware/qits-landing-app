@@ -99,7 +99,9 @@ describe('qits-landing-app → qits-projects-goservice pact: the workers and the
     }).executeTest(async (server) => {
       const { data } = await at(server.url, () => WORK_QUEUE.fetch({}));
       expect(data?.mode).toBe('ON');
+      expect(data?.settings.targetPerWorker).toBe(1);
       expect(data?.settings.maxWorkerWorkspaces).toBe(2);
+      expect(data?.workers[0].had).toBe(1);
       expect(data?.heldUp[0].note).toBeTruthy();
     }));
 
@@ -144,6 +146,7 @@ describe('qits-landing-app → qits-projects-goservice pact: the workers and the
         }),
       );
       expect(data?.settings.perWorker).toBe(12);
+      expect(data?.settings.targetPerWorker).toBe(12);
       expect(data?.settings.maxWorkerWorkspaces).toBe(3);
     }));
 

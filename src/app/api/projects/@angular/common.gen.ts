@@ -356,7 +356,7 @@ export const updateProjectRequest = <ThrowOnError extends boolean = false>(optio
 /**
  * The platform's named agents: the desk, then every other, prompted or not
  *
- * There is one desk and one UI builder for all projects, so every project's list is the same.
+ * There is one desk and one Refiner for all projects, so every project's list is the same.
  */
 export const listAgentsRequest = <ThrowOnError extends boolean = false>(options: Options<ListAgentsData, ThrowOnError>): HttpRequest<ListAgentsResponse> => (options?.client ?? client).requestOptions<ListAgentsResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -390,7 +390,7 @@ export const promptAgentRequest = <ThrowOnError extends boolean = false>(options
 /**
  * Start a named agent if it is not running
  *
- * Asks for the agent's session without a prompt (qits-2499): the agent's demand is stamped, and qits-workspaces is told which agents to run in the workspace of the project qits, which has the one desk and the one UI builder of all projects. The desk runs there only while that project keeps it (ALWAYS_ON, or delivery on). A running agent is left as it is. Answers the agent as the listing does, at once: STARTING while it comes up.
+ * Asks for the agent's session without a prompt (qits-2499): the agent's demand is stamped, and qits-workspaces is told which agents to run in the workspace of the project qits, which has the one desk and the one Refiner of all projects. The desk runs there only while that project keeps it (ALWAYS_ON, or delivery on). A running agent is left as it is. Answers the agent as the listing does, at once: STARTING while it comes up.
  */
 export const startAgentRequest = <ThrowOnError extends boolean = false>(options: Options<StartAgentData, ThrowOnError>): HttpRequest<StartAgentResponse> => (options?.client ?? client).requestOptions<StartAgentResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1064,7 +1064,7 @@ export const setWorkBlockedRequest = <ThrowOnError extends boolean = false>(opti
 /**
  * The queue that gives work to the workers
  *
- * What the last pass of the queue saw and did, or would do (qits-5422). The queue gives the epics and tickets of all projects that can start to the platform's workers, returned items first, then bugs, then by priority, then the oldest. Each worker gets up to perWorker items at once; the next worker is created when at most newWorkerAt items are in work. A worker that is done is ended. It is off until somebody sets another mode.
+ * What the last pass of the queue saw and did, or would do (qits-5422). The queue gives the epics and tickets of all projects that can start to the platform's workers, returned items first, then bugs, then by priority, then the oldest. Each worker holds up to perWorker open items concurrently and takes up to targetPerWorker items over its life; the next worker is created when at most newWorkerAt items are in work. A worker that is done is ended. It is off until somebody sets another mode.
  */
 export const getWorkQueueRequest = <ThrowOnError extends boolean = false>(options?: Options<GetWorkQueueData, ThrowOnError>): HttpRequest<GetWorkQueueResponse> => (options?.client ?? client).requestOptions<GetWorkQueueResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -1685,7 +1685,7 @@ export const updateProjectResource = <ThrowOnError extends boolean = false>(opti
 /**
  * The platform's named agents: the desk, then every other, prompted or not
  *
- * There is one desk and one UI builder for all projects, so every project's list is the same.
+ * There is one desk and one Refiner for all projects, so every project's list is the same.
  */
 export const listAgentsResource = <ThrowOnError extends boolean = false>(options: () => Options<ListAgentsData, ThrowOnError> | undefined) => httpResource<ListAgentsResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1713,7 +1713,7 @@ export const promptAgentResource = <ThrowOnError extends boolean = false>(option
 /**
  * Start a named agent if it is not running
  *
- * Asks for the agent's session without a prompt (qits-2499): the agent's demand is stamped, and qits-workspaces is told which agents to run in the workspace of the project qits, which has the one desk and the one UI builder of all projects. The desk runs there only while that project keeps it (ALWAYS_ON, or delivery on). A running agent is left as it is. Answers the agent as the listing does, at once: STARTING while it comes up.
+ * Asks for the agent's session without a prompt (qits-2499): the agent's demand is stamped, and qits-workspaces is told which agents to run in the workspace of the project qits, which has the one desk and the one Refiner of all projects. The desk runs there only while that project keeps it (ALWAYS_ON, or delivery on). A running agent is left as it is. Answers the agent as the listing does, at once: STARTING while it comes up.
  */
 export const startAgentResource = <ThrowOnError extends boolean = false>(options: () => Options<StartAgentData, ThrowOnError> | undefined) => httpResource<StartAgentResponse>(() => {
     const opts = options ? options() : undefined;
@@ -2269,7 +2269,7 @@ export const setWorkBlockedResource = <ThrowOnError extends boolean = false>(opt
 /**
  * The queue that gives work to the workers
  *
- * What the last pass of the queue saw and did, or would do (qits-5422). The queue gives the epics and tickets of all projects that can start to the platform's workers, returned items first, then bugs, then by priority, then the oldest. Each worker gets up to perWorker items at once; the next worker is created when at most newWorkerAt items are in work. A worker that is done is ended. It is off until somebody sets another mode.
+ * What the last pass of the queue saw and did, or would do (qits-5422). The queue gives the epics and tickets of all projects that can start to the platform's workers, returned items first, then bugs, then by priority, then the oldest. Each worker holds up to perWorker open items concurrently and takes up to targetPerWorker items over its life; the next worker is created when at most newWorkerAt items are in work. A worker that is done is ended. It is off until somebody sets another mode.
  */
 export const getWorkQueueResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetWorkQueueData, ThrowOnError> | undefined) => httpResource<GetWorkQueueResponse>(() => {
     const opts = options ? options() : undefined;

@@ -1188,7 +1188,7 @@ export type Membership = {
 
 export type NamedAgent = {
     /**
-     * The agent's name: desk, ui-builder
+     * The agent's name: desk, refiner
      */
     name: string;
     /**
@@ -2349,9 +2349,13 @@ export type WorkQueueSettings = {
     changedBy: string | null;
     changedAt: string | null;
     /**
-     * How many items the queue gives one worker in its life, finished ones too, those it gave back not. It gets them at once, as far as there are any.
+     * How many open items a worker starts with and holds concurrently. As items finish, the queue tops the worker up until its lifetime total reaches targetPerWorker.
      */
     perWorker: number;
+    /**
+     * Lifetime target of items the queue gives one worker over its life, finished ones included, those it gave back not.
+     */
+    targetPerWorker: number;
     /**
      * A new worker is created when at most this many items are in work, over all workers and projects. It is lower than perWorker.
      */
@@ -2368,9 +2372,13 @@ export type WorkQueueSettings = {
 export type WorkQueueChange = {
     mode?: WorkQueueMode;
     /**
-     * How many items the queue gives one worker, 1 to 50. A lower number takes nothing from anybody.
+     * How many open items a worker holds concurrently, 1 to 50. Omitting targetPerWorker while raising perWorker above it lifts targetPerWorker to perWorker. A lower number takes nothing from anybody.
      */
     perWorker?: number;
+    /**
+     * Lifetime target of items the queue gives one worker, 1 to 100, and at least perWorker. Omitting targetPerWorker while raising perWorker above it lifts targetPerWorker to perWorker. A lower number takes nothing from anybody.
+     */
+    targetPerWorker?: number;
     /**
      * At how many items in work the next worker is created, 0 to 49, and lower than perWorker.
      */
@@ -2529,14 +2537,18 @@ export type CreatePlatformWorker = {
 };
 
 /**
- * How many open epics and tickets (not VERIFIED, DONE or DROPPED) each holder has across all projects, together with the configured worker limit (qits-5414).
+ * How many open epics and tickets (not VERIFIED, DONE or DROPPED) each holder has across all projects, together with the configured worker limits (qits-5414, qits-6222).
  */
 export type HolderLoadList = {
     holders: Array<HolderLoad>;
     /**
-     * How many items the queue gives one worker in its life.
+     * How many open items the queue gives one worker concurrently.
      */
     perWorker: number;
+    /**
+     * Lifetime target of items the queue gives one worker over its life.
+     */
+    targetPerWorker: number;
 };
 
 export type HolderLoad = {
@@ -3820,7 +3832,7 @@ export type StreamLiveData = {
          */
         refinement?: string;
         /**
-         * The named agent to follow: desk or ui-builder. Not for qits:agent alone.
+         * The named agent to follow: desk or refiner. Not for qits:agent alone.
          */
         agent?: string;
     };
@@ -4156,7 +4168,7 @@ export type GetAgentLastAnswerData = {
     body?: never;
     path: {
         /**
-         * The named agent: desk, ui-builder, or another the project declares.
+         * The named agent: desk, refiner, or another the project declares.
          */
         name: string;
         /**
@@ -4206,7 +4218,7 @@ export type PromptAgentData = {
     body: NamedAgentPromptRequest;
     path: {
         /**
-         * The named agent: desk, ui-builder, or another the project declares.
+         * The named agent: desk, refiner, or another the project declares.
          */
         name: string;
         /**
@@ -4276,7 +4288,7 @@ export type StartAgentData = {
     body?: never;
     path: {
         /**
-         * The named agent: desk, ui-builder, or another the project declares.
+         * The named agent: desk, refiner, or another the project declares.
          */
         name: string;
         /**
@@ -7076,7 +7088,7 @@ export type SetWorkQueueData = {
 
 export type SetWorkQueueErrors = {
     /**
-     * Nothing to set, a number out of its range, newWorkerAt not lower than perWorker, or harnesses without one or with one twice
+     * Nothing to set, a number out of its range, targetPerWorker lower than perWorker, newWorkerAt not lower than perWorker, or harnesses without one or with one twice
      */
     400: Refusal;
     /**

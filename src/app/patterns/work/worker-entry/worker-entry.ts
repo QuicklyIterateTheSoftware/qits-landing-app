@@ -113,6 +113,17 @@ type Asking = 'end' | 'force' | 'transition' | null;
             ],
           }"
         />
+        @if (queued(); as known) {
+          @if (targetPerWorker(); as target) {
+            <span
+              class="text-sm text-fg-soft"
+              [fieldOf]="known"
+              [qitsField]="{ derived: ['had'] }"
+              data-progress
+              >{{ known.had }}/{{ target }} tickets</span
+            >
+          }
+        }
         @if (memory(); as size) {
           <span
             class="text-sm text-fg-soft"
@@ -402,6 +413,9 @@ export class WorkerEntry {
 
   /** What the queue's last pass knew of it: why it gets no more, and what it waits for. */
   readonly queued = input<QueuedWorker | undefined>(undefined);
+
+  /** Lifetime target of tickets per worker from queue settings; undefined while not known. */
+  readonly targetPerWorker = input<number | undefined>(undefined);
 
   /** The queue's mode; undefined while it is not known. */
   readonly mode = input<QueueMode | undefined>(undefined);

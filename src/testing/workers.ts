@@ -203,6 +203,7 @@ const off: WorkQueue = {
     changedBy: null,
     changedAt: null,
     perWorker: 10,
+    targetPerWorker: 20,
     newWorkerAt: 5,
     startAt: 'REPORTED',
     harnesses: ['CLAUDE'],

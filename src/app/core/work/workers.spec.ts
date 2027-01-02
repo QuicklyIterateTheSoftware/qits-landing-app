@@ -40,12 +40,40 @@ describe('workerState', () => {
 
 describe('batchesInWords', () => {
   it.each([
-    [10, 5, 'When 5 tickets or fewer are in work, a new worker starts with the next 10.'],
-    [2, 1, 'When 1 ticket or none is in work, a new worker starts with the next 2.'],
-    [1, 0, 'When no ticket is in work, a new worker starts with the next one.'],
-  ])('says %i per worker and the next at %i', (perWorker, newWorkerAt, sentence) => {
-    expect(batchesInWords(perWorker, newWorkerAt)).toBe(sentence);
-  });
+    [
+      10,
+      5,
+      undefined,
+      'When 5 tickets or fewer are in work, a new worker starts with the next 10.',
+    ],
+    [10, 5, 10, 'When 5 tickets or fewer are in work, a new worker starts with the next 10.'],
+    [
+      10,
+      5,
+      20,
+      'When 5 tickets or fewer are in work, a new worker starts with the next 10 and takes up to 20 in total.',
+    ],
+    [2, 1, undefined, 'When 1 ticket or none is in work, a new worker starts with the next 2.'],
+    [
+      2,
+      1,
+      6,
+      'When 1 ticket or none is in work, a new worker starts with the next 2 and takes up to 6 in total.',
+    ],
+    [1, 0, undefined, 'When no ticket is in work, a new worker starts with the next one.'],
+    [1, 0, 1, 'When no ticket is in work, a new worker starts with the next one.'],
+    [
+      1,
+      0,
+      4,
+      'When no ticket is in work, a new worker starts with the next one and takes up to 4 in total.',
+    ],
+  ])(
+    'says %i per worker, next at %i, target %s',
+    (perWorker, newWorkerAt, targetPerWorker, sentence) => {
+      expect(batchesInWords(perWorker, newWorkerAt, targetPerWorker)).toBe(sentence);
+    },
+  );
 });
 
 describe('nextWorkerInWords', () => {

@@ -79,7 +79,9 @@ describe('AgentsWorkersPage (screenshots)', () => {
       await expect
         .element(element.getByRole('heading', { level: 1 }))
         .toMatchTextContent('Workers');
+      await expect.element(element.getByLabelText('Target tickets per worker')).toHaveValue(1);
       await expect.element(element.getByLabelText('Max parallel worker workspaces')).toHaveValue(2);
+      await expect.element(element.getByText('1/1 tickets')).toBeVisible();
       await expect.element(element.getByText('What still holds it')).toBeVisible();
       await expect.element(element.getByText('it has a refinement room')).toBeVisible();
       if (picture === 'ending') {
@@ -124,6 +126,14 @@ describe('AgentsWorkersPage (screenshots)', () => {
 
   it('says that the queue is off, and still shows the workers', async () => {
     const { element, frame } = await shown(OFF, ON, 1040, 1000);
+    await expect.element(element.getByLabelText('Target tickets per worker')).toHaveValue(20);
+    await expect
+      .element(
+        element.getByText(
+          'When 5 tickets or fewer are in work, a new worker starts with the next 10 and takes up to 20 in total.',
+        ),
+      )
+      .toBeVisible();
     await expect.element(element.getByText('The queue is off, so it plans nothing')).toBeVisible();
     await expect.element(element.getByRole('list', { name: 'Workers', exact: true })).toBeVisible();
     await expect.element(frame).toMatchScreenshot('off', { kind: 'DATA' });
