@@ -3,12 +3,16 @@ import { TestBed } from '@angular/core/testing';
 import { commands, page, userEvent } from 'vitest/browser';
 import { ANDROID_APP_FETCH } from '$core/network-access/android-app';
 import { WIREGUARD_KEYS } from '$core/network-access/wireguard-keys';
-import { goldenMaster } from '../../../testing/browser/golden-master';
-import { provideTestPlatformOrigins } from '../../../testing/platform-origins';
-import { openRoute, provideAppRoute, type OpenedRoute } from '../../../testing/browser/app-route';
-import { shootShellMenus } from '../../../testing/browser/shell-menus';
-import { signedInAs, signOut } from '../../../testing/browser/signed-in-as';
-import { fixedWireGuardKeys } from '../../../testing/wireguard-keys';
+import { goldenMaster } from '../../../../../testing/browser/golden-master';
+import { provideTestPlatformOrigins } from '../../../../../testing/platform-origins';
+import {
+  openRoute,
+  provideAppRoute,
+  type OpenedRoute,
+} from '../../../../../testing/browser/app-route';
+import { shootShellMenus } from '../../../../../testing/browser/shell-menus';
+import { signedInAs, signOut } from '../../../../../testing/browser/signed-in-as';
+import { fixedWireGuardKeys } from '../../../../../testing/wireguard-keys';
 
 /** nodes-control's recorded states: the entrance for devices on, and off. */
 const OPEN = 'an entrance for devices, asked by the person';
@@ -18,9 +22,9 @@ const DEVICES = 'a device of a person, asked by an admin';
 const NODES_CONTROL = 'nodes-control';
 
 /**
- * Screenshots of the Network access page inside the shell (`openRoute`), with no project open.
- * Every answer is nodes-control's (or qits-idp's for user subjects and device tokens) golden
- * master.
+ * Screenshots of the Network access page inside the shell (`openRoute`), in the Nodes UI
+ * (`/nodes/-/network-access`, qits-6223). Every answer is nodes-control's (or qits-idp's for user
+ * subjects and device tokens) golden master.
  */
 describe('NetworkAccessPage (screenshots)', () => {
   let http: HttpTestingController;
@@ -61,11 +65,13 @@ describe('NetworkAccessPage (screenshots)', () => {
     readonly entrance?: string;
     /** The state whose devices are listed; null when the list cannot be read. */
     readonly devices?: string | null;
+    /** The frame's `listNodes` state (`ActiveSwarmNodes`); `'refused'` tests a non-admin 403. */
+    readonly nodeList?: string;
   }
 
-  async function render({ entrance = OPEN, devices = DEVICES }: NetworkState = {}) {
+  async function render({ entrance = OPEN, devices = DEVICES, nodeList }: NetworkState = {}) {
     await page.viewport(1140, 900);
-    const opened = await openRoute('/network-access');
+    const opened = await openRoute('/nodes/-/network-access', nodeList ? { nodeList } : {});
     const list = http.expectOne('/nodes/api/devices?removed=true');
     if (devices === null) list.flush(null, { status: 502, statusText: 'Bad Gateway' });
     else list.flush(await goldenMaster(devices, 'listDevices', NODES_CONTROL));
@@ -259,5 +265,20 @@ describe('NetworkAccessPage (screenshots)', () => {
     await expect
       .element(page.elementLocator(opened.frame))
       .toMatchScreenshot('device-link', { kind: 'DATA' });
+  });
+
+  it('renders cleanly for a non-admin when /nodes/api/nodes returns 403 (qits-6223)', async () => {
+    const opened = await render({ nodeList: 'refused' });
+    const view = page.elementLocator(opened.page);
+    await expect.element(view.getByRole('list', { name: 'Devices' })).toBeVisible();
+    await expect.element(view.getByRole('heading', { name: 'Add device' })).toBeVisible();
+    const sidebar = page.getByRole('navigation', { name: 'qits' });
+    await expect
+      .element(sidebar.getByRole('link', { name: 'Network access', exact: true }))
+      .toHaveAttribute('aria-current', 'page');
+    await expect
+      .element(sidebar.getByRole('link', { name: 'Overview', exact: true }))
+      .not.toHaveAttribute('aria-current');
+    await expect.element(view.getByRole('alert', { includeHidden: true })).not.toBeInTheDocument();
   });
 });

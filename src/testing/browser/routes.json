@@ -847,74 +847,6 @@
       "route": "mirror/upstreams"
     }
   ],
-  "src/app/routes/network-access/network-access.page.browser.spec.ts": [
-    {
-      "provider": "nodes-control-goservice",
-      "state": "a device of a person, asked by an admin",
-      "operationId": "listDevices",
-      "route": "network-access"
-    },
-    {
-      "provider": "nodes-control-goservice",
-      "state": "a person without devices, asked by the person",
-      "operationId": "getDeviceEntrance",
-      "route": "network-access"
-    },
-    {
-      "provider": "nodes-control-goservice",
-      "state": "a person without devices, asked by the person",
-      "operationId": "listDevices",
-      "route": "network-access"
-    },
-    {
-      "provider": "nodes-control-goservice",
-      "state": "an entrance for devices, asked by the person",
-      "operationId": "createDevice",
-      "route": "network-access"
-    },
-    {
-      "provider": "nodes-control-goservice",
-      "state": "an entrance for devices, asked by the person",
-      "operationId": "getDeviceConnection",
-      "route": "network-access"
-    },
-    {
-      "provider": "nodes-control-goservice",
-      "state": "an entrance for devices, asked by the person",
-      "operationId": "getDeviceEntrance",
-      "route": "network-access"
-    },
-    {
-      "provider": "nodes-control-goservice",
-      "state": "the resources of nodes, asked by an agent of the platform",
-      "operationId": "listNodeResources",
-      "route": "network-access"
-    },
-    {
-      "provider": "qits-idp-service",
-      "state": "a token for a device, read by its user signed in to the CLI",
-      "operationId": "mintDeviceToken",
-      "route": "network-access"
-    },
-    {
-      "provider": "qits-idp-service",
-      "state": "an admin signed in to the CLI",
-      "operationId": "listUserSubjects",
-      "route": "network-access"
-    },
-    {
-      "provider": "qits-projects-goservice",
-      "state": "a project with no work",
-      "operationId": "listWork",
-      "route": "network-access"
-    },
-    {
-      "provider": "qits-workspaces-goservice",
-      "state": "a work item with no workspaces",
-      "operationId": "listAgents",
-      "route": "network-access"
-    }
-  ],
   "src/app/routes/nodes/-/add/node-add.page.browser.spec.ts": [
     {
       "provider": "nodes-control-goservice",
@@ -963,6 +895,80 @@
       "state": "a work item with no workspaces",
       "operationId": "listAgents",
       "route": "nodes/-/add"
+    }
+  ],
+  "src/app/routes/nodes/-/network-access/network-access.page.browser.spec.ts": [
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a device of a person, asked by an admin",
+      "operationId": "listDevices",
+      "route": "nodes/-/network-access"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a person without devices, asked by the person",
+      "operationId": "getDeviceEntrance",
+      "route": "nodes/-/network-access"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "a person without devices, asked by the person",
+      "operationId": "listDevices",
+      "route": "nodes/-/network-access"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "an entrance for devices, asked by the person",
+      "operationId": "createDevice",
+      "route": "nodes/-/network-access"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "an entrance for devices, asked by the person",
+      "operationId": "getDeviceConnection",
+      "route": "nodes/-/network-access"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "an entrance for devices, asked by the person",
+      "operationId": "getDeviceEntrance",
+      "route": "nodes/-/network-access"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "nodes, asked by an admin",
+      "operationId": "listNodes",
+      "route": "nodes/-/network-access"
+    },
+    {
+      "provider": "nodes-control-goservice",
+      "state": "the resources of nodes, asked by an agent of the platform",
+      "operationId": "listNodeResources",
+      "route": "nodes/-/network-access"
+    },
+    {
+      "provider": "qits-idp-service",
+      "state": "a token for a device, read by its user signed in to the CLI",
+      "operationId": "mintDeviceToken",
+      "route": "nodes/-/network-access"
+    },
+    {
+      "provider": "qits-idp-service",
+      "state": "an admin signed in to the CLI",
+      "operationId": "listUserSubjects",
+      "route": "nodes/-/network-access"
+    },
+    {
+      "provider": "qits-projects-goservice",
+      "state": "a project with no work",
+      "operationId": "listWork",
+      "route": "nodes/-/network-access"
+    },
+    {
+      "provider": "qits-workspaces-goservice",
+      "state": "a work item with no workspaces",
+      "operationId": "listAgents",
+      "route": "nodes/-/network-access"
     }
   ],
   "src/app/routes/nodes/-/orphans/node-orphans.page.browser.spec.ts": [

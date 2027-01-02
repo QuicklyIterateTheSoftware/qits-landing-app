@@ -709,7 +709,7 @@ In tests `mergedDoors` (`src/testing/merged-doors.ts`) answers these doors from 
 project, and `src/testing/browser/two-projects.ts` makes the lists of two.
 
 With no project open, the sidebar shows its global sections in the project's sections' place
-(`globalLinks` in `layout/shell/shell.layout.ts`), above Network access: the sections that belong
+(`globalLinks` in `layout/shell/shell.layout.ts`), above Agent configuration: the sections that belong
 to no project. A `GlobalLink` is one of two kinds. `kind: 'exit'` is a section of this app, a
 router link through its declared exit (`[qitsExit]`, a `GlobalPath` with no params), current on
 every page below it (the root Artifacts of qits-2316 is gone, qits-2477): first Projects
@@ -1313,12 +1313,12 @@ the kind's from the recording. Every
 interaction and screenshot skips itself until the `@qits/orchestrator-golden-masters` pin records
 these states.
 
-The Network access page (epic qits-1977): `network-access` (`NetworkAccessPage`), under the shell
-with no project open. qits-2361 moved it to qits-network-access' own frontend; qits-3060 (epic
+The Network access page (epic qits-1977): `nodes/-/network-access` (`NetworkAccessPage`), under the
+Nodes UI sidebar (moved from `/network-access` in qits-6223; `open-sidebar-nodes-page`
+`networkAccess`). qits-2361 moved it to qits-network-access' own frontend; qits-3060 (epic
 qits-3038) brought it back, because network access is commissioned from inside the platform, where
-this app answers. The sidebar's Network access entry below the global sections (with no project
-open only, phones included: it is no project's concern, qits-2485; `open-sidebar-network-access`,
-qits-2262) is its exit, marked current on the page. The page reads through `qitsResource` and
+this app answers. The old `network-access` and `onboarding` addresses redirect to
+`nodes/-/network-access` via `replacedBy`. The page reads through `qitsResource` and
 writes through `qitsMutation` (qits-2146), over `core/network-access/peers.operations.ts`:
 qits-network-access' peers (`getPeers`), nodes (`getNodes`, naming a machine's node) and
 private edge (`getPrivateEdge`; its 404 is "No private edge has announced itself yet.").
@@ -1401,7 +1401,7 @@ is opened again, and a failed read again keeps the last figures and says so in t
 its read as a frame read (`nodes`), which on the Nodes pages answers the page's own read of the same too. The agents menu sits at the
 sidebar's foot on every page (qits-5418), below it, while a project is open, in every layer, Settings (the gear's
 `open-project-settings` exit); the theme is on the project's Setup page,
-or, with no project open, in the sidebar below Network access.
+or, with no project open, in the sidebar below Agent configuration.
 
 The Events list (`app-events-list`, `patterns/events/events-list/`, qits-2906) is what both Events
 pages mount: a project's (`scope` its id and slug) and the root's (`/events`, `EventsPage`, `scope`
@@ -1579,7 +1579,7 @@ keeps the form with the service's `detail` (`refused`). Setup's Reconcile from t
 wrapper's `.gitmodules` and lists each entry's outcome; it deletes nothing.
 
 The agent configuration (qits-3054, from qits-projects-frontend), with no project open, from the
-sidebar's Agent configuration below Network access (`open-sidebar-agent-configuration`):
+sidebar's Agent configuration (`open-sidebar-agent-configuration`):
 `agent-configuration` lists the session surfaces (`AGENT_SURFACES`, `GET /agent-surfaces`), each
 named by where it is (`core/agent-configuration/surface-names.ts`); `agent-configuration/surfaces/
 <surface>` edits one surface (harness, model, effort, remote control, MCP servers, prompts,
@@ -2351,7 +2351,7 @@ TS string, so keep those clean by hand. The one computed colour is `tagColour()`
 assumes a dark background.
 
 **Light, dark or System** is the reader's choice, from the Theme radios (`app-theme-choices`) on
-the project's Setup page, or in the sidebar below Network access with no project open (qits-2792;
+the project's Setup page, or in the sidebar below Agent configuration with no project open (qits-2792;
 the top bar's theme menu is gone) (`$core/appearance/theme-preference`, `localStorage` key `qits.appearance.theme`): it sets
 `data-theme` on `<html>`, and System removes it so `prefers-color-scheme` decides. The inline
 script in `src/index.html` applies a stored choice before the first paint; the server render is

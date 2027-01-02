@@ -138,17 +138,16 @@ import { repositoryIdToName } from '$core/repositories/repository-id-redirect';
  * item's page still lead, is `WorkAgentLayout`: it finds the item's ACTIVE agent and goes to its
  * page on the same tab, or to the item.
  *
- * The Network access page (epic qits-1977) is at `network-access` (`NetworkAccessPage`): the
- * platform's peers, nodes and private edge, and Add device, with no project open. qits-2361 moved
- * it to qits-network-access' own frontend; qits-3060 brought it back, as the platform is reached
- * from inside it, where this app answers (epic qits-3038). The old `onboarding` leads there (qits-5483).
- *
  * The Nodes pages (qits-5015, epic qits-4986) are a UI of their own in the heading's menu, with their
  * own sidebar: `nodes` (`NodesPage`) the private network's nodes and connections, `nodes/<node>`
  * (`NodePage`) one of them, `nodes/-/add` (`NodeAddPage`) the invite of a new one,
  * `nodes/-/services` (`NodeServicesPage`, qits-5769) the services in the Docker swarms of the nodes,
- * `nodes/-/services/<id>` (`NodeServicePage`) one of them and `nodes/-/orphans` (`NodeOrphansPage`,
- * qits-5341) the containers, volumes and services nobody has a placement for. `-` can be no node's name, and the routes are declared before `nodes/:node`.
+ * `nodes/-/services/<id>` (`NodeServicePage`) one of them, `nodes/-/orphans` (`NodeOrphansPage`,
+ * qits-5341) the containers, volumes and services nobody has a placement for, and
+ * `nodes/-/network-access` (`NetworkAccessPage`, epic qits-1977, moved under Nodes in qits-6223)
+ * personal WireGuard devices and enrollment. `-` can be no node's name, and the routes are declared
+ * before `nodes/:node`. The old `network-access` and `onboarding` (qits-5483) addresses redirect to
+ * `nodes/-/network-access`.
  *
  * The Public page (qits-5261) is a UI of its own in the same menu: `public` (`PublicPage`), what the
  * platform's public ingress serves, by public host.
@@ -1234,18 +1233,18 @@ export const routes: Routes = [
         ],
       },
       {
-        // The platform's private network (epic qits-1977, qits-3060): not a project's, so no
-        // project opens.
+        // Network access moved under the Nodes UI (qits-6223): preserve bookmarks and outside links.
         path: 'network-access',
-        loadComponent: () =>
-          import('./routes/network-access/network-access.page').then((m) => m.NetworkAccessPage),
+        pathMatch: 'full',
+        data: { qitsEntry: true },
+        redirectTo: replacedBy('nodes/-/network-access'),
       },
       {
         // The Onboarding page is gone with its service (qits-5483): Add device gives the link now.
         path: 'onboarding',
         pathMatch: 'full',
         data: { qitsEntry: true },
-        redirectTo: replacedBy('network-access'),
+        redirectTo: replacedBy('nodes/-/network-access'),
       },
       {
         // The Nodes UI (qits-5015, epic qits-4986): the private network of machines.
@@ -1256,6 +1255,13 @@ export const routes: Routes = [
         path: 'nodes/-/add',
         loadComponent: () =>
           import('./routes/nodes/-/add/node-add.page').then((m) => m.NodeAddPage),
+      },
+      {
+        path: 'nodes/-/network-access',
+        loadComponent: () =>
+          import('./routes/nodes/-/network-access/network-access.page').then(
+            (m) => m.NetworkAccessPage,
+          ),
       },
       {
         path: 'nodes/-/orphans',

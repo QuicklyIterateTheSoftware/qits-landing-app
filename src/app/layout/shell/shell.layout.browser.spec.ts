@@ -141,7 +141,7 @@ class PinnedPage {}
  * wide screen, its reads answered with the golden masters its own browser spec uses, to show where
  * its panel lies. The top bar holds the same five menus at every width (the nodes, bumps,
  * notifications, release requests, the desk icon); the agents menu (on every page, qits-5418) and Settings sit at the sidebar's foot; the
- * theme radios are the root sidebar's, below Network access (with a project open, the Setup
+ * theme radios are the root sidebar's, below Agent configuration (with a project open, the Setup
  * page's).
  *
  * The shell's navigation is declared in the layout (epic qits-2000), and each exit is followed once
@@ -159,9 +159,9 @@ class PinnedPage {}
  * to a stand-in route, with System's own pages below it
  * while it is open, `open-sidebar-system-page`, qits-2346, Mirror's, `open-sidebar-mirror-page`,
  * qits-2479, and IdP admin, `open-sidebar-idp`, qits-2481, with its pages,
- * `open-sidebar-idp-page`), and Network access, `open-sidebar-network-access`, qits-2262, shown with
- * no project open only (qits-2485), to a stand-in route for this app's page (qits-3060), and Agent
- * configuration below it, `open-sidebar-agent-configuration`, qits-3054. A page's own navigation (qits-2493) is a
+ * `open-sidebar-idp-page`), and Agent configuration below them,
+ * `open-sidebar-agent-configuration`, qits-3054. Network access lives in the Nodes UI sidebar
+ * (`open-sidebar-nodes-page:networkAccess`, qits-6223). A page's own navigation (qits-2493) is a
  * stand-in page holding a template (`NavHoldingPage`), shown in the repository sidebar's place and
  * followed back once (`leave-sidebar-ui-builder`). The
  * page origins are under `PLATFORM_DOMAIN`, and `QITS_LEAVE_APP` is a spy, so the tab stays.
@@ -191,10 +191,10 @@ describe('ShellLayout (screenshots)', () => {
           { path: 'system/egress/secrets', component: TestPage },
           { path: 'system/backups', component: TestPage },
           { path: 'mirror', component: TestPage },
-          { path: 'network-access', component: TestPage },
           { path: 'agent-configuration', component: TestPage },
           { path: 'nodes', component: TestPage },
           { path: 'nodes/-/add', component: TestPage },
+          { path: 'nodes/-/network-access', component: TestPage },
           { path: 'nodes/-/orphans', component: TestPage },
           { path: 'nodes/-/services', component: TestPage },
           { path: 'nodes/-/services/:service', component: TestPage },
@@ -374,8 +374,8 @@ describe('ShellLayout (screenshots)', () => {
   it('shows the sidebar beside the page on a wide screen', async () => {
     const { layout } = await render();
     await expect.element(layout).toMatchTextContent('Page content');
-    // No project open: the theme's radios sit in the sidebar below Network access, at every width
-    // (qits-2792); the top bar has no theme menu any more.
+    // No project open: the theme's radios sit in the sidebar below Agent configuration, at every
+    // width (qits-2792); the top bar has no theme menu any more.
     await expect
       .element(page.getByRole('button', { name: 'Theme', exact: true, includeHidden: true }))
       .not.toBeInTheDocument();
@@ -400,7 +400,7 @@ describe('ShellLayout (screenshots)', () => {
     // At the root the navigation holds no project's sections: Projects (qits-2532), Events (the events
     // across every project, qits-2906), the global sections (System,
     // qits-2344; Mirror, qits-2357; Orchestrator, qits-2359; IdP admin,
-    // qits-2481; Toggles, qits-2704), then Network access, the phone's way there (qits-2262); the
+    // qits-2481; Toggles, qits-2704), then Agent configuration; the
     // "qits" brand leads home.
     const links = page.getByRole('navigation', { name: 'qits' }).getByRole('link');
     expect(links.elements().map((link) => link.textContent?.trim())).toEqual([
@@ -414,11 +414,10 @@ describe('ShellLayout (screenshots)', () => {
       'Orchestrator',
       'IdP admin',
       'Toggles',
-      'Network access',
       'Agent configuration',
     ]);
     await expect.element(links.first()).toBeVisible();
-    // The theme's radios sit below Network access, as from 768px up (qits-2792), so System, Light
+    // The theme's radios sit below Agent configuration, as from 768px up (qits-2792), so System, Light
     // and Dark are reachable at every width with no project open.
     await expect
       .element(page.getByRole('button', { name: 'Theme', exact: true, includeHidden: true }))
@@ -1551,34 +1550,20 @@ describe('ShellLayout (screenshots)', () => {
     });
   }
 
-  it('chooses the theme in the root sidebar, below Network access (qits-2792)', async () => {
+  it('chooses the theme in the root sidebar, below Agent configuration (qits-2792)', async () => {
     await page.viewport(1280, 800);
     await render();
     const navigation = page.getByRole('navigation', { name: 'qits' });
     const theme = navigation.getByRole('group', { name: 'Theme' });
     await expect.element(theme).toBeVisible();
-    const access = navigation.getByRole('link', { name: 'Network access' }).element();
+    const config = navigation.getByRole('link', { name: 'Agent configuration' }).element();
     expect(
-      access.compareDocumentPosition(theme.element()) & Node.DOCUMENT_POSITION_FOLLOWING,
+      config.compareDocumentPosition(theme.element()) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     await userEvent.click(theme.getByRole('radio', { name: 'Light' }));
     expect(document.documentElement.dataset['theme']).toBe('light');
     await userEvent.click(theme.getByRole('radio', { name: 'System' }));
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
-  });
-
-  it('open-sidebar-network-access networkAccess: the sidebar’s Network access opens its page with no project open, marked current there', async () => {
-    await page.viewport(1280, 800);
-    const { fixture } = await render();
-    const entry = page
-      .getByRole('navigation', { name: 'qits' })
-      .getByRole('link', { name: 'Network access' });
-    await expect.element(entry).toHaveAttribute('href', '/network-access');
-    await expect.element(entry).not.toHaveAttribute('aria-current');
-    expect(await follow(fixture, entry)).toBe('/network-access');
-    expect(leave).not.toHaveBeenCalled();
-    expect(reached()).toEqual(['open-sidebar-network-access:networkAccess']);
-    await expect.element(entry).toHaveAttribute('aria-current', 'page');
   });
 
   /** The menu of applications: its button and its links (qits-5015). */
@@ -1617,7 +1602,7 @@ describe('ShellLayout (screenshots)', () => {
         .getByRole('link')
         .elements()
         .map((link) => link.textContent?.trim()),
-    ).toEqual(['Overview', 'Services', 'Orphans', 'Add a node']);
+    ).toEqual(['Overview', 'Services', 'Orphans', 'Network access', 'Add a node']);
     await expect.element(sidebar.getByRole('group', { name: 'Theme' })).toBeVisible();
     await userEvent.click(button);
     fixture.detectChanges();
@@ -1625,7 +1610,7 @@ describe('ShellLayout (screenshots)', () => {
     expect(reached()).toEqual(['switch-ui:nodes', 'switch-ui:qits']);
   });
 
-  it('open-sidebar-nodes-page: Overview, Services, Orphans and Add a node, the open one marked current (qits-5015)', async () => {
+  it('open-sidebar-nodes-page: Overview, Services, Orphans, Network access and Add a node, the open one marked current (qits-5015, qits-6223)', async () => {
     await page.viewport(1280, 800);
     const { fixture, layout } = await render('/nodes');
     const sidebar = page.getByRole('navigation', { name: 'qits' });
@@ -1635,6 +1620,14 @@ describe('ShellLayout (screenshots)', () => {
     );
     expect(markedOf(fixture)).toEqual(['Add a node']);
     await expect.element(layout).toMatchScreenshot('nodes-add', { kind: 'DATA' });
+    expect(await follow(fixture, sidebar.getByRole('link', { name: 'Network access' }))).toBe(
+      '/nodes/-/network-access',
+    );
+    expect(markedOf(fixture)).toEqual(['Network access']);
+    await expect
+      .element(sidebar.getByRole('link', { name: 'Overview', exact: true }))
+      .not.toHaveAttribute('aria-current');
+    expect(trailOf(fixture)).toEqual({ labels: ['Nodes'], links: [], current: 'location' });
     expect(await follow(fixture, sidebar.getByRole('link', { name: 'Orphans' }))).toBe(
       '/nodes/-/orphans',
     );
@@ -1646,6 +1639,7 @@ describe('ShellLayout (screenshots)', () => {
     expect(await follow(fixture, sidebar.getByRole('link', { name: 'Overview' }))).toBe('/nodes');
     expect(reached()).toEqual([
       'open-sidebar-nodes-page:add',
+      'open-sidebar-nodes-page:networkAccess',
       'open-sidebar-nodes-page:orphans',
       'open-sidebar-nodes-page:services',
       'open-sidebar-nodes-page:overview',
@@ -1678,7 +1672,7 @@ describe('ShellLayout (screenshots)', () => {
         .getByRole('link')
         .elements()
         .map((link) => link.textContent?.trim()),
-    ).toEqual(['Overview', 'Services', 'laptop', 'Orphans', 'Add a node']);
+    ).toEqual(['Overview', 'Services', 'laptop', 'Orphans', 'Network access', 'Add a node']);
 
     const services = sidebar.getByRole('link', { name: 'Services', exact: true });
     const laptop = sidebar.getByRole('link', { name: 'laptop', exact: true });
@@ -1777,7 +1771,7 @@ describe('ShellLayout (screenshots)', () => {
     await expect.element(entry).toHaveAttribute('aria-current', 'page');
   });
 
-  it('lists the global sections, then Network access and Agent configuration, with no project open', async () => {
+  it('lists the global sections, then Agent configuration, with no project open', async () => {
     const { layout } = await render();
     const labels = page
       .getByRole('navigation', { name: 'qits' })
@@ -1795,7 +1789,6 @@ describe('ShellLayout (screenshots)', () => {
       'Orchestrator',
       'IdP admin',
       'Toggles',
-      'Network access',
       'Agent configuration',
     ]);
     await expect.element(layout).toMatchScreenshot('root-sidebar', { kind: 'DATA' });
@@ -1976,7 +1969,6 @@ describe('ShellLayout (screenshots)', () => {
       'Orchestrator',
       'IdP admin',
       'Toggles',
-      'Network access',
       'Agent configuration',
     ]);
     await expect
@@ -2054,7 +2046,6 @@ describe('ShellLayout (screenshots)', () => {
       'Orchestrator',
       'IdP admin',
       'Toggles',
-      'Network access',
       'Agent configuration',
     ]);
     await expect
@@ -2172,7 +2163,6 @@ describe('ShellLayout (screenshots)', () => {
       'Users',
       'Signed-in devices',
       'Toggles',
-      'Network access',
       'Agent configuration',
     ]);
     await expect

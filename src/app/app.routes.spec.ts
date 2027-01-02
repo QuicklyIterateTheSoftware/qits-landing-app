@@ -32,7 +32,7 @@ import { WorkIdeasPage } from './routes/work/ideas/work-ideas.page';
 import { IdeaCreatePage } from './routes/projects/[slug]/ideas/create/idea-create.page';
 import { IdeaPage } from './routes/work/ideas/detail/[ideaId]/idea.page';
 import { IdeaEditPage } from './routes/work/ideas/detail/[ideaId]/edit/idea-edit.page';
-import { NetworkAccessPage } from './routes/network-access/network-access.page';
+import { NetworkAccessPage } from './routes/nodes/-/network-access/network-access.page';
 import { DocsReadRedirectPage } from './routes/projects/[slug]/docs/read/[site]/docs-read-redirect.page';
 import { RepositoryDependsOnPage } from './routes/projects/[slug]/components/[repo]/depends-on/repository-depends-on.page';
 import { RepositoryDependentsPage } from './routes/projects/[slug]/components/[repo]/dependents/repository-dependents.page';
@@ -253,9 +253,19 @@ describe('agents and workspaces routes', () => {
     },
   );
 
-  it('leads the old Onboarding page to Network access, the query dropped (qits-5483)', async () => {
+  it('opens Network access under the Nodes UI at nodes/-/network-access (qits-6223)', async () => {
+    expect(await opened('/nodes/-/network-access')).toEqual([NetworkAccessPage]);
+    expect(TestBed.inject(Router).url).toBe('/nodes/-/network-access');
+  });
+
+  it('redirects the old network-access address to nodes/-/network-access, the query dropped (qits-6223)', async () => {
+    expect(await opened('/network-access?filter=mine')).toEqual([NetworkAccessPage]);
+    expect(TestBed.inject(Router).url).toBe('/nodes/-/network-access');
+  });
+
+  it('leads the old Onboarding page to Network access under Nodes, the query dropped (qits-5483, qits-6223)', async () => {
     expect(await opened('/onboarding?state=ACTIVE')).toEqual([NetworkAccessPage]);
-    expect(TestBed.inject(Router).url).toBe('/network-access');
+    expect(TestBed.inject(Router).url).toBe('/nodes/-/network-access');
   });
 
   it.each([
@@ -690,6 +700,7 @@ describe('entry points (qits-2049)', () => {
       'mirror/repositories',
       'mirror/repositories/:repository',
       'orchestrator/processes/:kind',
+      'network-access',
       'onboarding',
     ]);
   });

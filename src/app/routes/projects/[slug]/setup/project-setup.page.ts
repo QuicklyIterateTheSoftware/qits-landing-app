@@ -36,7 +36,7 @@ import { githostAddress, repositoryRef } from '$core/repositories/repository-ref
  * names the project, and holds the theme (qits-2792, the top bar's theme menu until then): System,
  * Light or Dark, under Appearance (`app-theme-choices`). The theme is the browser's, not the
  * project's, so it is shown whether or not the project could be read; with no project open, the
- * same radios sit in the sidebar below Network access. Under Git host, Orphaned repositories opens
+ * same radios sit in the sidebar below Agent configuration. Under Git host, Orphaned repositories opens
  * the repositories the git host stores and no project names (qits-3051); under Repositories, New
  * repository opens the form that adds one to the project, and Reconcile from the wrapper
  * (`RECONCILE_REPOSITORIES`) matches the project's repositories to its `.gitmodules` and reports
