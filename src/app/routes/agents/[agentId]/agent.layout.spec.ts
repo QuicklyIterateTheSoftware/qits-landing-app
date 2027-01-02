@@ -376,6 +376,7 @@ describe('AgentLayout', () => {
       a.textContent?.trim(),
     );
     expect(tabs).toEqual(['Overview', 'Chat']);
+    expect(element.querySelector('app-agent-harness-pin')).toBeNull();
   });
 
   it('hides Files and Terminal tabs for an OBSOLETE agent (qits-6022)', async () => {
@@ -397,5 +398,82 @@ describe('AgentLayout', () => {
       a.textContent?.trim(),
     );
     expect(tabs).toEqual(['Overview', 'Chat']);
+    expect(element.querySelector('app-agent-harness-pin')).toBeNull();
+  });
+
+  it('pins and unpins an active agent’s harness and reflects harnessPinned in the header (qits-6209)', async () => {
+    const harness = await open(AGENT_ID);
+    const unpinned = workspacesGoldenMaster(AGENT, 'getAgent');
+    const pinned = { ...(unpinned as object), harnessPinned: true };
+    http.expectOne(`/workspaces/api/agents/${AGENT_ID}`).flush(unpinned);
+    http.expectOne(`/workspaces/api/agents?state=ACTIVE`).flush(listed);
+    await answered(harness);
+    http
+      .expectOne(`/workspaces/api/agents/${AGENT_ID}/active-process`)
+      .flush(workspacesGoldenMaster('a workspace slot hosting agents', 'getAgentActiveProcess'));
+    await answered(harness);
+
+    const element = harness.routeNativeElement as HTMLElement;
+    expect(element.querySelector('[data-qits-derived=harnessPinned]')).toBeNull();
+    const pinButton = () =>
+      element.querySelector<HTMLButtonElement>('app-agent-harness-pin button');
+    expect(pinButton()?.textContent?.trim()).toBe('Pin harness');
+
+    pinButton()?.click();
+    await answered(harness);
+    const pinRequest = http.expectOne(`/workspaces/api/agents/${AGENT_ID}/harness-pin`);
+    expect(pinRequest.request.method).toBe('PUT');
+    expect(pinRequest.request.body).toEqual({ pinned: true });
+    pinRequest.flush(pinned);
+    await answered(harness);
+    http.expectOne(`/workspaces/api/agents/${AGENT_ID}`).flush(pinned);
+    await answered(harness);
+    http
+      .expectOne(`/workspaces/api/agents/${AGENT_ID}/active-process`)
+      .flush(workspacesGoldenMaster('a workspace slot hosting agents', 'getAgentActiveProcess'));
+    await answered(harness);
+
+    expect(element.querySelector('[data-qits-derived=harnessPinned]')?.textContent?.trim()).toBe(
+      'harness pinned',
+    );
+    expect(pinButton()?.textContent?.trim()).toBe('Unpin harness');
+
+    pinButton()?.click();
+    await answered(harness);
+    const unpinRequest = http.expectOne(`/workspaces/api/agents/${AGENT_ID}/harness-pin`);
+    expect(unpinRequest.request.method).toBe('PUT');
+    expect(unpinRequest.request.body).toEqual({ pinned: false });
+    unpinRequest.flush(unpinned);
+    await answered(harness);
+    http.expectOne(`/workspaces/api/agents/${AGENT_ID}`).flush(unpinned);
+    await answered(harness);
+    http
+      .expectOne(`/workspaces/api/agents/${AGENT_ID}/active-process`)
+      .flush(workspacesGoldenMaster('a workspace slot hosting agents', 'getAgentActiveProcess'));
+    await answered(harness);
+
+    expect(element.querySelector('[data-qits-derived=harnessPinned]')).toBeNull();
+    expect(pinButton()?.textContent?.trim()).toBe('Pin harness');
+  });
+
+  it('offers Pin harness to an ad-hoc agent’s leader and hides it from non-leaders (qits-6209)', async () => {
+    const leader = await openAdhoc({ harnessPinned: false });
+    expect(
+      leader.element
+        .querySelector<HTMLButtonElement>('app-agent-harness-pin button')
+        ?.textContent?.trim(),
+    ).toBe('Pin harness');
+  });
+
+  it('hides Pin harness for non-leaders of an ad-hoc agent while showing the pinned badge (qits-6209)', async () => {
+    const { harness, element } = await openAdhoc({ leader: SOMEBODY, harnessPinned: true });
+    http
+      .expectOne(SUBJECTS_URL)
+      .flush({ error: 'access_denied' }, { status: 403, statusText: 'Forbidden' });
+    await answered(harness);
+    expect(element.querySelector('app-agent-harness-pin')).toBeNull();
+    expect(element.querySelector('[data-qits-derived=harnessPinned]')?.textContent?.trim()).toBe(
+      'harness pinned',
+    );
   });
 });

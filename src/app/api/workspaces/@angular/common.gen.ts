@@ -4,7 +4,7 @@ import { type HttpRequest, httpResource } from '@angular/common/http';
 
 import { client } from '../client.gen';
 import type { Options } from '../sdk.gen';
-import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentResponse, CancelAdhocTransitionData, CancelAdhocTransitionResponse, CancelAgentTokenRenewalData, CancelAgentTokenRenewalResponse, CancelAgentWaitData, CancelAgentWaitResponse, CancelDeskWaitData, CancelDeskWaitResponse, CancelProjectAgentWaitData, CancelProjectAgentWaitResponse, CancelSignInData, CancelSignInResponse, CancelWaitData, CancelWaitResponse, CaptureWorkData, CaptureWorkResponse, ClaimAdhocLeaseData, ClaimAdhocLeaseResponse, CleanupBranchData, CleanupBranchResponse, CreateAdhocAgentData, CreateAdhocAgentResponse, CreateAgentWaitData, CreateAgentWaitResponse, CreateDeskWaitData, CreateDeskWaitResponse, CreateProjectAgentWaitData, CreateProjectAgentWaitResponse, CreateWaitData, CreateWaitResponse, CreateWorkerData, CreateWorkerResponse, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentResponse, DeleteAgentPromptDraftData, DeleteAgentPromptDraftResponse, DeleteWorkspaceContainerData, DeleteWorkspaceContainerResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectAgentFilesData, DetectAgentFilesResponse, DiscardAgentData, DiscardAgentResponse, DiscardWorkspaceData, DiscardWorkspaceResponse, EndWorkerData, EndWorkerResponse, EnsureWorkspaceContainerData, EnsureWorkspaceContainerResponse, GetAdhocAgentData, GetAdhocAgentResponse, GetAgentActiveProcessData, GetAgentActiveProcessResponse, GetAgentData, GetAgentPromptAttachmentContentData, GetAgentPromptDraftData, GetAgentPromptDraftResponse, GetAgentResponse, GetAgentTranscriptData, GetAgentTranscriptResponse, GetAgentUsageData, GetAgentUsageResponse, GetMeData, GetMeResponse, GetProjectAgentLastAnswerData, GetProjectAgentLastAnswerResponse, GetSignInData, GetSignInResponse, GetWorkerMemoryStatusData, GetWorkerMemoryStatusResponse, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessResponse, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptResponse, GetWorkspaceCapacityData, GetWorkspaceCapacityResponse, GetWorkspaceData, GetWorkspaceHistoryData, GetWorkspaceHistoryResponse, GetWorkspaceResponse, GrantWorkerMemoryRequestData, GrantWorkerMemoryRequestResponse, InstallWorkspacePluginData, InstallWorkspacePluginResponse, InterruptAgentData, InterruptAgentResponse, KeepAdhocAgentData, KeepAdhocAgentResponse, ListAdhocAgentsData, ListAdhocAgentsResponse, ListAgentDispatchReferencesData, ListAgentDispatchReferencesResponse, ListAgentFilesData, ListAgentFilesResponse, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsResponse, ListAgentsData, ListAgentSessionsData, ListAgentSessionsResponse, ListAgentsResponse, ListAgentWaitsData, ListAgentWaitsResponse, ListDeskWaitsData, ListDeskWaitsResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListLoginsData, ListLoginsResponse, ListOpenWorkspacesData, ListOpenWorkspacesResponse, ListPlacementNodesData, ListPlacementNodesResponse, ListProjectAgentsData, ListProjectAgentsResponse, ListProjectAgentWaitsData, ListProjectAgentWaitsResponse, ListQuotaHistoryData, ListQuotaHistoryResponse, ListQuotasData, ListQuotasResponse, ListRemovedAdhocLeasesData, ListRemovedAdhocLeasesResponse, ListWaitsData, ListWaitsResponse, ListWorkerMemoryRequestsData, ListWorkerMemoryRequestsResponse, ListWorkersData, ListWorkersResponse, ListWorkItemWorkspacesData, ListWorkItemWorkspacesResponse, ListWorkspaceAgentsData, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsResponse, ListWorkspaceAgentsResponse, ListWorkspaceHarnessesData, ListWorkspaceHarnessesResponse, ListWorkspaceHistoryData, ListWorkspaceHistoryResponse, ListWorkspacePluginsData, ListWorkspacePluginsResponse, ListWorkspacesData, ListWorkspacesResponse, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedResponse, MarkAgentDispatchEntityData, MarkAgentDispatchEntityResponse, MergeBranchData, MergeBranchResponse, PromptAgentData, PromptAgentResponse, PutPlacementNodesData, PutPlacementNodesResponse, PutProjectAgentsData, PutProjectAgentsResponse, ReadAgentFileData, ReadAgentFileResponse, RecreateWorkspaceContainerData, RecreateWorkspaceContainerResponse, RefineWorkspacePromptData, RefineWorkspacePromptResponse, RefuseWorkerMemoryRequestData, RefuseWorkerMemoryRequestResponse, ReleaseWorkerMemoryData, ReleaseWorkerMemoryResponse, RemoveAdhocAgentData, RemoveAdhocAgentResponse, RenewAgentTokenData, RenewAgentTokenResponse, ReplaceAdhocAgentData, ReplaceAdhocAgentResponse, ReportAdhocLeaseData, ReportAdhocLeaseResponse, ReportQuotaData, ReportQuotaResponse, RequestWorkerMemoryData, RequestWorkerMemoryResponse, ResolveAdhocRemovalData, ResolveAdhocRemovalResponse, ResolveReleasedBranchData, ResolveReleasedBranchResponse, RestartAgentData, RestartAgentResponse, SaveAgentPromptDraftData, SaveAgentPromptDraftResponse, SayNodeIsSameMachineData, SayNodeIsSameMachineResponse, StartAdhocAgentData, StartAdhocAgentResponse, StartSignInData, StartSignInResponse, StopAdhocAgentData, StopAdhocAgentResponse, StopAgentData, StopAgentResponse, StopWorkspaceContainerData, StopWorkspaceContainerResponse, StreamEventsData, StreamEventsResponse, StreamLiveData, StreamLiveResponse, StreamTechnicalProcessData, StreamTechnicalProcessResponse, StreamWorkspaceEventsData, StreamWorkspaceEventsResponse, SubmitSignInCodeData, SubmitSignInCodeResponse, SweepBranchesData, SweepBranchesResponse, TransitionAdhocAgentData, TransitionAdhocAgentResponse, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentResponse, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryResponse, UploadAgentImageData, UploadAgentImageResponse } from '../types.gen';
+import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentResponse, CancelAdhocTransitionData, CancelAdhocTransitionResponse, CancelAgentTokenRenewalData, CancelAgentTokenRenewalResponse, CancelAgentWaitData, CancelAgentWaitResponse, CancelDeskWaitData, CancelDeskWaitResponse, CancelProjectAgentWaitData, CancelProjectAgentWaitResponse, CancelSignInData, CancelSignInResponse, CancelWaitData, CancelWaitResponse, CaptureWorkData, CaptureWorkResponse, ClaimAdhocLeaseData, ClaimAdhocLeaseResponse, CleanupBranchData, CleanupBranchResponse, CreateAdhocAgentData, CreateAdhocAgentResponse, CreateAgentImagePitchData, CreateAgentImagePitchResponse, CreateAgentWaitData, CreateAgentWaitResponse, CreateDeskWaitData, CreateDeskWaitResponse, CreateProjectAgentWaitData, CreateProjectAgentWaitResponse, CreateWaitData, CreateWaitResponse, CreateWorkerData, CreateWorkerResponse, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentResponse, DeleteAgentPromptDraftData, DeleteAgentPromptDraftResponse, DeleteWorkspaceContainerData, DeleteWorkspaceContainerResponse, DeliverAgentTurnData, DeliverAgentTurnResponse, DetectAgentFilesData, DetectAgentFilesResponse, DiscardAgentData, DiscardAgentResponse, DiscardWorkspaceData, DiscardWorkspaceResponse, EndWorkerData, EndWorkerResponse, EnsureWorkspaceContainerData, EnsureWorkspaceContainerResponse, GetAdhocAgentData, GetAdhocAgentResponse, GetAgentActiveProcessData, GetAgentActiveProcessResponse, GetAgentData, GetAgentImageData, GetAgentImageHtmlData, GetAgentImagePitchHtmlData, GetAgentImagePitchImageData, GetAgentPromptAttachmentContentData, GetAgentPromptDraftData, GetAgentPromptDraftResponse, GetAgentResponse, GetAgentTranscriptData, GetAgentTranscriptResponse, GetAgentUsageData, GetAgentUsageResponse, GetMeData, GetMeResponse, GetProjectAgentLastAnswerData, GetProjectAgentLastAnswerResponse, GetSignInData, GetSignInResponse, GetWorkerMemoryStatusData, GetWorkerMemoryStatusResponse, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessResponse, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptResponse, GetWorkspaceCapacityData, GetWorkspaceCapacityResponse, GetWorkspaceData, GetWorkspaceHistoryData, GetWorkspaceHistoryResponse, GetWorkspaceResponse, GrantWorkerMemoryRequestData, GrantWorkerMemoryRequestResponse, InstallWorkspacePluginData, InstallWorkspacePluginResponse, InterruptAgentData, InterruptAgentResponse, KeepAdhocAgentData, KeepAdhocAgentResponse, ListAdhocAgentsData, ListAdhocAgentsResponse, ListAgentDispatchReferencesData, ListAgentDispatchReferencesResponse, ListAgentFilesData, ListAgentFilesResponse, ListAgentImagesData, ListAgentImagesResponse, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsResponse, ListAgentsData, ListAgentSessionsData, ListAgentSessionsResponse, ListAgentsResponse, ListAgentWaitsData, ListAgentWaitsResponse, ListDeskWaitsData, ListDeskWaitsResponse, ListLaunchPinsData, ListLaunchPinsResponse, ListLoginsData, ListLoginsResponse, ListOpenWorkspacesData, ListOpenWorkspacesResponse, ListPlacementNodesData, ListPlacementNodesResponse, ListProjectAgentsData, ListProjectAgentsResponse, ListProjectAgentWaitsData, ListProjectAgentWaitsResponse, ListQuotaHistoryData, ListQuotaHistoryResponse, ListQuotasData, ListQuotasResponse, ListRemovedAdhocLeasesData, ListRemovedAdhocLeasesResponse, ListWaitsData, ListWaitsResponse, ListWorkerMemoryRequestsData, ListWorkerMemoryRequestsResponse, ListWorkersData, ListWorkersResponse, ListWorkItemWorkspacesData, ListWorkItemWorkspacesResponse, ListWorkspaceAgentsData, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsResponse, ListWorkspaceAgentsResponse, ListWorkspaceHarnessesData, ListWorkspaceHarnessesResponse, ListWorkspaceHistoryData, ListWorkspaceHistoryResponse, ListWorkspacePluginsData, ListWorkspacePluginsResponse, ListWorkspacesData, ListWorkspacesResponse, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedResponse, MarkAgentDispatchEntityData, MarkAgentDispatchEntityResponse, MergeBranchData, MergeBranchResponse, PromptAgentData, PromptAgentResponse, PutAgentImageHtmlData, PutAgentImageHtmlResponse, PutPlacementNodesData, PutPlacementNodesResponse, PutProjectAgentsData, PutProjectAgentsResponse, ReadAgentFileData, ReadAgentFileResponse, RecreateWorkspaceContainerData, RecreateWorkspaceContainerResponse, RefineWorkspacePromptData, RefineWorkspacePromptResponse, RefuseWorkerMemoryRequestData, RefuseWorkerMemoryRequestResponse, ReleaseWorkerMemoryData, ReleaseWorkerMemoryResponse, RemoveAdhocAgentData, RemoveAdhocAgentResponse, RenewAgentTokenData, RenewAgentTokenResponse, ReplaceAdhocAgentData, ReplaceAdhocAgentResponse, ReportAdhocLeaseData, ReportAdhocLeaseResponse, ReportQuotaData, ReportQuotaResponse, RequestWorkerMemoryData, RequestWorkerMemoryResponse, ResolveAdhocRemovalData, ResolveAdhocRemovalResponse, ResolveReleasedBranchData, ResolveReleasedBranchResponse, RestartAgentData, RestartAgentResponse, SaveAgentPromptDraftData, SaveAgentPromptDraftResponse, SayNodeIsSameMachineData, SayNodeIsSameMachineResponse, SetAgentHarnessPinData, SetAgentHarnessPinResponse, StartAdhocAgentData, StartAdhocAgentResponse, StartSignInData, StartSignInResponse, StopAdhocAgentData, StopAdhocAgentResponse, StopAgentData, StopAgentResponse, StopWorkspaceContainerData, StopWorkspaceContainerResponse, StreamEventsData, StreamEventsResponse, StreamLiveData, StreamLiveResponse, StreamTechnicalProcessData, StreamTechnicalProcessResponse, StreamWorkspaceEventsData, StreamWorkspaceEventsResponse, SubmitSignInCodeData, SubmitSignInCodeResponse, SweepBranchesData, SweepBranchesResponse, TransitionAdhocAgentData, TransitionAdhocAgentResponse, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentResponse, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryResponse, UploadAgentImageData, UploadAgentImageResponse } from '../types.gen';
 
 /**
  * List your ad-hoc agents
@@ -307,6 +307,18 @@ export const discardAgentRequest = <ThrowOnError extends boolean = false>(option
     responseStyle: 'data',
     method: 'POST',
     url: '/workspaces/api/agents/{id}/discard',
+    ...options
+});
+
+/**
+ * Set harness pin
+ *
+ * Pin or unpin an ACTIVE agent's harness to opt out of automatic weekly-quota transitions (qits-6209). Idempotent when already set to the requested value. Manual transitions remain allowed.
+ */
+export const setAgentHarnessPinRequest = <ThrowOnError extends boolean = false>(options: Options<SetAgentHarnessPinData, ThrowOnError>): HttpRequest<SetAgentHarnessPinResponse> => (options?.client ?? client).requestOptions<SetAgentHarnessPinResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/workspaces/api/agents/{id}/harness-pin',
     ...options
 });
 
@@ -666,7 +678,7 @@ export const listLaunchPinsRequest = <ThrowOnError extends boolean = false>(opti
 /**
  * How many more workspaces can start now
  *
- * The desk's capacity (qits-5341), in the shape of qits-system's GET /system/api/targets/capacity?slotType=WORKSPACE. Without placement nodes it is qits-system's WORKSPACE capacity. With them a new workspace goes only to a node, so only the nodes grant: the lease targets no placement node names stay rows with their own numbers and held, marked as not used for new workspaces, and a target a placement node names (every node nodes-control has, with *) is that node's row instead. A placement node counts when it has Docker and its resources are current: its available memory less, for each container on it that takes memory, what the container may still take up to its limit (nodes-control's own rule), divided by memoryMb.
+ * The desk's capacity from nodes-control (qits-5341, qits-5398). Each placement node counts when it has Docker and its resources are current: its available memory less, for each container on it that takes memory, what the container may still take up to its limit (nodes-control's own rule), divided by memoryMb (or its allotment room where allotments apply).
  */
 export const getWorkspaceCapacityRequest = <ThrowOnError extends boolean = false>(options?: Options<GetWorkspaceCapacityData, ThrowOnError>): HttpRequest<GetWorkspaceCapacityResponse> => (options?.client ?? client).requestOptions<GetWorkspaceCapacityResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -678,7 +690,7 @@ export const getWorkspaceCapacityRequest = <ThrowOnError extends boolean = false
 /**
  * The nodes new workspace placements go to
  *
- * In the order they are tried (qits-5341). Empty: every new placement is a lease of qits-system, as before. * alone is every node nodes-control has.
+ * In the order they are tried (qits-5341). Empty: new placements are refused with NO_SPACE_AVAILABLE. * alone is every node nodes-control has.
  */
 export const listPlacementNodesRequest = <ThrowOnError extends boolean = false>(options?: Options<ListPlacementNodesData, ThrowOnError>): HttpRequest<ListPlacementNodesResponse> => (options?.client ?? client).requestOptions<ListPlacementNodesResponse, ThrowOnError>({
     responseStyle: 'data',
@@ -960,6 +972,23 @@ export const detectAgentFilesRequest = <ThrowOnError extends boolean = false>(op
 });
 
 /**
+ * List images stored for the agent
+ *
+ * The daemon of the agent's slot lists the images stored for the agent, newest first. Returns
+ * an empty list when no images have been stored.
+ *
+ * A daemon from before this operation answers `404` with the message `No such endpoint` and no
+ * `code`, or `405` when it only accepts `POST`.
+ *
+ */
+export const listAgentImagesRequest = <ThrowOnError extends boolean = false>(options: Options<ListAgentImagesData, ThrowOnError>): HttpRequest<ListAgentImagesResponse> => (options?.client ?? client).requestOptions<ListAgentImagesResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/agent/{agentId}/images',
+    ...options
+});
+
+/**
  * Store an image that a person pastes into the agent's terminal
  *
  * The daemon of the agent's slot stores the image and answers its path in the container, to
@@ -975,6 +1004,97 @@ export const uploadAgentImageRequest = <ThrowOnError extends boolean = false>(op
     responseStyle: 'data',
     method: 'POST',
     url: '/workspaces/agent/{agentId}/images',
+    ...options
+});
+
+/**
+ * Read one image stored for the agent
+ *
+ * The daemon of the agent's slot streams the stored PNG or JPEG bytes with
+ * `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`.
+ *
+ */
+export const getAgentImageRequest = <ThrowOnError extends boolean = false>(options: Options<GetAgentImageData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/agent/{agentId}/images/{imageId}',
+    ...options
+});
+
+/**
+ * Read stored capture HTML for an agent image
+ *
+ * The daemon of the agent's slot streams the stored capture HTML (`text/html; charset=utf-8`)
+ * with `Content-Security-Policy: sandbox; default-src 'none'`, `Cache-Control: private, no-store`,
+ * and `X-Content-Type-Options: nosniff`.
+ *
+ */
+export const getAgentImageHtmlRequest = <ThrowOnError extends boolean = false>(options: Options<GetAgentImageHtmlData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/agent/{agentId}/images/{imageId}/html',
+    ...options
+});
+
+/**
+ * Store redacted scriptless capture HTML for an agent image
+ *
+ * The daemon of the agent's slot validates and stores redacted scriptless capture HTML and
+ * optional viewport/theme metadata alongside an existing capture image (qits-6095). Whoever
+ * may open the agent's terminal may call it; the desk is refused.
+ *
+ */
+export const putAgentImageHtmlRequest = <ThrowOnError extends boolean = false>(options: Options<PutAgentImageHtmlData, ThrowOnError>): HttpRequest<PutAgentImageHtmlResponse> => (options?.client ?? client).requestOptions<PutAgentImageHtmlResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'PUT',
+    url: '/workspaces/agent/{agentId}/images/{imageId}/html',
+    ...options
+});
+
+/**
+ * Submit a versioned pitch revision for an agent image
+ *
+ * The daemon of the agent's slot validates scriptless HTML (rasterizing it to PNG when
+ * `imageBase64` is omitted) and persists version `v<N>` under the capture image's pitch store
+ * (capped at 50 pitches per image; qits-6095). Whoever may open the agent's terminal may call
+ * it; the desk is refused.
+ *
+ */
+export const createAgentImagePitchRequest = <ThrowOnError extends boolean = false>(options: Options<CreateAgentImagePitchData, ThrowOnError>): HttpRequest<CreateAgentImagePitchResponse> => (options?.client ?? client).requestOptions<CreateAgentImagePitchResponse, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'POST',
+    url: '/workspaces/agent/{agentId}/images/{imageId}/pitches',
+    ...options
+});
+
+/**
+ * Read the rendered PNG image of one pitch version
+ *
+ * The daemon of the agent's slot streams the stored PNG bytes of pitch `version` (positive
+ * integer or `latest`) with `Content-Type: image/png`, `Cache-Control: private, no-store`, and
+ * `X-Content-Type-Options: nosniff`.
+ *
+ */
+export const getAgentImagePitchImageRequest = <ThrowOnError extends boolean = false>(options: Options<GetAgentImagePitchImageData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/agent/{agentId}/images/{imageId}/pitches/{version}/image',
+    ...options
+});
+
+/**
+ * Read the scriptless HTML source of one pitch version
+ *
+ * The daemon of the agent's slot streams the stored pitch HTML (`text/html; charset=utf-8`)
+ * for `version` (positive integer or `latest`) with
+ * `Content-Security-Policy: sandbox; default-src 'none'`, `Cache-Control: private, no-store`,
+ * and `X-Content-Type-Options: nosniff`. Returns `404` for PNG-only pitches.
+ *
+ */
+export const getAgentImagePitchHtmlRequest = <ThrowOnError extends boolean = false>(options: Options<GetAgentImagePitchHtmlData, ThrowOnError>): HttpRequest<unknown> => (options?.client ?? client).requestOptions<unknown, ThrowOnError>({
+    responseStyle: 'data',
+    method: 'GET',
+    url: '/workspaces/agent/{agentId}/images/{imageId}/pitches/{version}/html',
     ...options
 });
 
@@ -1485,6 +1605,16 @@ export const discardAgentResource = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
+ * Set harness pin
+ *
+ * Pin or unpin an ACTIVE agent's harness to opt out of automatic weekly-quota transitions (qits-6209). Idempotent when already set to the requested value. Manual transitions remain allowed.
+ */
+export const setAgentHarnessPinResource = <ThrowOnError extends boolean = false>(options: () => Options<SetAgentHarnessPinData, ThrowOnError> | undefined) => httpResource<SetAgentHarnessPinResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? setAgentHarnessPinRequest(opts) : undefined;
+});
+
+/**
  * Interrupt the agent's current turn
  *
  * ESC into its running TERMINAL harness, as a person at the terminal would press it. Never changes its run state.
@@ -1774,7 +1904,7 @@ export const listLaunchPinsResource = <ThrowOnError extends boolean = false>(opt
 /**
  * How many more workspaces can start now
  *
- * The desk's capacity (qits-5341), in the shape of qits-system's GET /system/api/targets/capacity?slotType=WORKSPACE. Without placement nodes it is qits-system's WORKSPACE capacity. With them a new workspace goes only to a node, so only the nodes grant: the lease targets no placement node names stay rows with their own numbers and held, marked as not used for new workspaces, and a target a placement node names (every node nodes-control has, with *) is that node's row instead. A placement node counts when it has Docker and its resources are current: its available memory less, for each container on it that takes memory, what the container may still take up to its limit (nodes-control's own rule), divided by memoryMb.
+ * The desk's capacity from nodes-control (qits-5341, qits-5398). Each placement node counts when it has Docker and its resources are current: its available memory less, for each container on it that takes memory, what the container may still take up to its limit (nodes-control's own rule), divided by memoryMb (or its allotment room where allotments apply).
  */
 export const getWorkspaceCapacityResource = <ThrowOnError extends boolean = false>(options?: () => Options<GetWorkspaceCapacityData, ThrowOnError> | undefined) => httpResource<GetWorkspaceCapacityResponse>(() => {
     const opts = options ? options() : undefined;
@@ -1784,7 +1914,7 @@ export const getWorkspaceCapacityResource = <ThrowOnError extends boolean = fals
 /**
  * The nodes new workspace placements go to
  *
- * In the order they are tried (qits-5341). Empty: every new placement is a lease of qits-system, as before. * alone is every node nodes-control has.
+ * In the order they are tried (qits-5341). Empty: new placements are refused with NO_SPACE_AVAILABLE. * alone is every node nodes-control has.
  */
 export const listPlacementNodesResource = <ThrowOnError extends boolean = false>(options?: () => Options<ListPlacementNodesData, ThrowOnError> | undefined) => httpResource<ListPlacementNodesResponse>(() => {
     const opts = options ? options() : undefined;
@@ -2014,6 +2144,21 @@ export const detectAgentFilesResource = <ThrowOnError extends boolean = false>(o
 });
 
 /**
+ * List images stored for the agent
+ *
+ * The daemon of the agent's slot lists the images stored for the agent, newest first. Returns
+ * an empty list when no images have been stored.
+ *
+ * A daemon from before this operation answers `404` with the message `No such endpoint` and no
+ * `code`, or `405` when it only accepts `POST`.
+ *
+ */
+export const listAgentImagesResource = <ThrowOnError extends boolean = false>(options: () => Options<ListAgentImagesData, ThrowOnError> | undefined) => httpResource<ListAgentImagesResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? listAgentImagesRequest(opts) : undefined;
+});
+
+/**
  * Store an image that a person pastes into the agent's terminal
  *
  * The daemon of the agent's slot stores the image and answers its path in the container, to
@@ -2028,6 +2173,85 @@ export const detectAgentFilesResource = <ThrowOnError extends boolean = false>(o
 export const uploadAgentImageResource = <ThrowOnError extends boolean = false>(options: () => Options<UploadAgentImageData, ThrowOnError> | undefined) => httpResource<UploadAgentImageResponse>(() => {
     const opts = options ? options() : undefined;
     return opts ? uploadAgentImageRequest(opts) : undefined;
+});
+
+/**
+ * Read one image stored for the agent
+ *
+ * The daemon of the agent's slot streams the stored PNG or JPEG bytes with
+ * `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`.
+ *
+ */
+export const getAgentImageResource = <ThrowOnError extends boolean = false>(options: () => Options<GetAgentImageData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getAgentImageRequest(opts) : undefined;
+});
+
+/**
+ * Read stored capture HTML for an agent image
+ *
+ * The daemon of the agent's slot streams the stored capture HTML (`text/html; charset=utf-8`)
+ * with `Content-Security-Policy: sandbox; default-src 'none'`, `Cache-Control: private, no-store`,
+ * and `X-Content-Type-Options: nosniff`.
+ *
+ */
+export const getAgentImageHtmlResource = <ThrowOnError extends boolean = false>(options: () => Options<GetAgentImageHtmlData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getAgentImageHtmlRequest(opts) : undefined;
+});
+
+/**
+ * Store redacted scriptless capture HTML for an agent image
+ *
+ * The daemon of the agent's slot validates and stores redacted scriptless capture HTML and
+ * optional viewport/theme metadata alongside an existing capture image (qits-6095). Whoever
+ * may open the agent's terminal may call it; the desk is refused.
+ *
+ */
+export const putAgentImageHtmlResource = <ThrowOnError extends boolean = false>(options: () => Options<PutAgentImageHtmlData, ThrowOnError> | undefined) => httpResource<PutAgentImageHtmlResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? putAgentImageHtmlRequest(opts) : undefined;
+});
+
+/**
+ * Submit a versioned pitch revision for an agent image
+ *
+ * The daemon of the agent's slot validates scriptless HTML (rasterizing it to PNG when
+ * `imageBase64` is omitted) and persists version `v<N>` under the capture image's pitch store
+ * (capped at 50 pitches per image; qits-6095). Whoever may open the agent's terminal may call
+ * it; the desk is refused.
+ *
+ */
+export const createAgentImagePitchResource = <ThrowOnError extends boolean = false>(options: () => Options<CreateAgentImagePitchData, ThrowOnError> | undefined) => httpResource<CreateAgentImagePitchResponse>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? createAgentImagePitchRequest(opts) : undefined;
+});
+
+/**
+ * Read the rendered PNG image of one pitch version
+ *
+ * The daemon of the agent's slot streams the stored PNG bytes of pitch `version` (positive
+ * integer or `latest`) with `Content-Type: image/png`, `Cache-Control: private, no-store`, and
+ * `X-Content-Type-Options: nosniff`.
+ *
+ */
+export const getAgentImagePitchImageResource = <ThrowOnError extends boolean = false>(options: () => Options<GetAgentImagePitchImageData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getAgentImagePitchImageRequest(opts) : undefined;
+});
+
+/**
+ * Read the scriptless HTML source of one pitch version
+ *
+ * The daemon of the agent's slot streams the stored pitch HTML (`text/html; charset=utf-8`)
+ * for `version` (positive integer or `latest`) with
+ * `Content-Security-Policy: sandbox; default-src 'none'`, `Cache-Control: private, no-store`,
+ * and `X-Content-Type-Options: nosniff`. Returns `404` for PNG-only pitches.
+ *
+ */
+export const getAgentImagePitchHtmlResource = <ThrowOnError extends boolean = false>(options: () => Options<GetAgentImagePitchHtmlData, ThrowOnError> | undefined) => httpResource<unknown>(() => {
+    const opts = options ? options() : undefined;
+    return opts ? getAgentImagePitchHtmlRequest(opts) : undefined;
 });
 
 /**
