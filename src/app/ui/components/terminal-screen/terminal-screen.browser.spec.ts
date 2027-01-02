@@ -1,16 +1,18 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { page } from 'vitest/browser';
-import { TerminalScreen, type ScreenFrames, type ScreenSize } from './terminal-screen';
+import { QitsTerminalScreen, type ScreenFrames, type ScreenSize } from '@qits/angular/terminal';
+import { TERMINAL_SCREEN_CLASS } from '$core/workspaces/terminal-socket';
 
 /** Screenshots of a terminal screen showing a shell session, in a fixed box. */
 @Component({
-  imports: [TerminalScreen],
+  imports: [QitsTerminalScreen],
   host: { class: 'block w-[36rem] h-[20rem] overflow-auto p-4' },
-  template: `<ui-terminal-screen
+  template: `<qits-terminal-screen
     [frames]="frames()"
     [attached]="attached()"
     [acceptImagePaste]="acceptImagePaste()"
+    [screenClass]="terminalScreenClass"
     label="Agent terminal"
     (data)="typed.push($event)"
     (resized)="sizes.push($event)"
@@ -21,7 +23,8 @@ import { TerminalScreen, type ScreenFrames, type ScreenSize } from './terminal-s
   />`,
 })
 class Screen {
-  readonly screen = viewChild.required(TerminalScreen);
+  readonly screen = viewChild.required(QitsTerminalScreen);
+  readonly terminalScreenClass = TERMINAL_SCREEN_CLASS;
   readonly attached = signal(true);
   readonly acceptImagePaste = signal(false);
   readonly sizes: ScreenSize[] = [];

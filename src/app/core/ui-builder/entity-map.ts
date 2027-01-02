@@ -30,8 +30,11 @@ export interface EntityOperation {
 /** How many of an entity an operation answers (qits-2140): one, or a list. */
 export type Cardinality = 'single' | 'collection';
 
-/** The formats of `entities.json` this app reads (qits-2144: format 2 adds `cardinality`). */
-const FORMAT_VERSIONS: readonly unknown[] = [1, 2];
+/**
+ * The formats of `entities.json` this app reads (qits-2144: format 2 adds `cardinality`;
+ * qits-6208: format 3 adds `backedUp` and `backupExcludedReason`, ignored here).
+ */
+const FORMAT_VERSIONS: readonly unknown[] = [1, 2, 3];
 
 /** A row's `cardinality` when it is one this app knows, else null: it never rejects the map. */
 const cardinalityOf = (value: unknown): Cardinality | null =>
@@ -101,11 +104,12 @@ const isEntity = (value: unknown): value is Record<string, unknown> & { operatio
   value['operations'].every(isOperation);
 
 /**
- * `value` as an entity map when it has the map's shape (format 1 or 2, `application`, and each
+ * `value` as an entity map when it has the map's shape (format 1, 2 or 3, `application`, and each
  * entity's `entity`, `marking` and `operations`), else null. Format 2 (qits-2140) adds each
- * operation row's `cardinality` (and an optional `offline`, ignored here); a format 1 row reads as
- * `cardinality: null` (qits-2144). Only the fields above are kept; an optional one
- * that is missing or of another type is null (or `[]` for `dtos`, which keeps its well-formed rows).
+ * operation row's `cardinality` (and an optional `offline`, ignored here); format 3 (qits-6208)
+ * adds each entity's `backedUp` and `backupExcludedReason` (ignored here); a format 1 row reads as
+ * `cardinality: null` (qits-2144). Only the fields above are kept; an optional one that is missing
+ * or of another type is null (or `[]` for `dtos`, which keeps its well-formed rows).
  */
 export function asEntityMap(value: unknown): EntityMap | null {
   if (!isObject(value)) return null;

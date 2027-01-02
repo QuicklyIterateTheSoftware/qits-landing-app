@@ -25,6 +25,7 @@ import {
   qitsMutation,
   qitsResource,
 } from '@qits/angular';
+import { QitsTerminalScreen } from '@qits/angular/terminal';
 import { followChanged, readSettled } from '$core/events/live-changes';
 import { isAway } from '$core/events/live-subjects';
 import { refreshOn, type WithPayload } from '$core/events/refresh-on';
@@ -49,12 +50,12 @@ import { useAgentTui } from '$core/workspaces/agent-tui';
 import {
   agentTerminalSocketUrl,
   EMPTY_TERMINAL_FRAMES,
+  TERMINAL_SCREEN_CLASS,
   TerminalSocket,
   type TerminalLink,
 } from '$core/workspaces/terminal-socket';
 import { AgentImageDialog } from '$patterns/agents/agent-image-dialog/agent-image-dialog';
 import { Chip, type ChipTone } from '$ui/components/chip/chip';
-import { TerminalScreen } from '$ui/components/terminal-screen/terminal-screen';
 
 /** What the line beside the chip says about the terminal's socket (`agent-terminal.page.ts`'s). */
 const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
@@ -91,7 +92,7 @@ interface ShownAgent {
  * - A native `<dialog>` opened with `showModal()` (where the DOM has it: jsdom and the server have
  *   not, so it is opened by its `open` attribute there), closed by Escape, the close button or a
  *   click on the backdrop; each says `closed`, and the page removes the dialog. Full screen below
- *   768px. The terminal sits in a pane of bounded height, which `TerminalScreen` sizes itself to.
+ *   768px. The terminal sits in a pane of bounded height, which `QitsTerminalScreen` sizes itself to.
  * - Opened, it starts the agent (`START_NAMED_AGENT`): a stopped desk container is started and
  *   the agent's session asked for; a running agent is left as it is. Its answer is shown at once,
  *   until the list answers after it. The list (`NAMED_AGENTS`) is read once the start answered or
@@ -125,7 +126,7 @@ interface ShownAgent {
 @Component({
   selector: 'app-agent-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AgentImageDialog, Chip, QitsEntity, QitsEntityList, QitsField, TerminalScreen],
+  imports: [AgentImageDialog, Chip, QitsEntity, QitsEntityList, QitsField, QitsTerminalScreen],
   host: { class: 'contents' },
   template: `
     <dialog
@@ -190,10 +191,11 @@ interface ShownAgent {
           class="terminal-pane h-[min(28rem,50dvh)] min-h-48 shrink-0 overflow-y-auto max-md:h-auto max-md:flex-1 max-md:shrink"
         >
           @if (socket()) {
-            <ui-terminal-screen
+            <qits-terminal-screen
               [frames]="frames()"
               [attached]="link() === 'open'"
               [acceptImagePaste]="true"
+              [screenClass]="terminalScreenClass"
               [label]="title() + ' terminal'"
               (data)="socket()?.send($event)"
               (resized)="socket()?.resize($event.cols, $event.rows)"
@@ -374,6 +376,8 @@ export class AgentDialog {
   protected readonly link = computed<TerminalLink>(() => this.socket()?.status() ?? 'connecting');
   protected readonly linkLabel = computed(() => LINK_LABELS[this.link()]);
 
+  protected readonly terminalScreenClass = TERMINAL_SCREEN_CLASS;
+
   /** The terminal's place, while there is no terminal to show. */
   protected readonly placeClass =
     'm-0 flex h-full min-h-48 items-center justify-center rounded-md border border-dashed border-line px-4 text-center text-sm text-fg-soft';
@@ -470,7 +474,7 @@ export class AgentDialog {
 
   private inAttachedTerminal(target: EventTarget | null): boolean {
     if (this.link() !== 'open') return false;
-    const screen = this.pane().nativeElement.querySelector('ui-terminal-screen');
+    const screen = this.pane().nativeElement.querySelector('qits-terminal-screen');
     if (!screen) return false;
     const active = this.document.activeElement;
     return (

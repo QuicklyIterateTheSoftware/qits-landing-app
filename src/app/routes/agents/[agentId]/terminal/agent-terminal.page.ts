@@ -12,6 +12,7 @@ import {
   untracked,
 } from '@angular/core';
 import { exit, outcomes, QitsExit } from '@qits/angular';
+import { QitsTerminalScreen } from '@qits/angular/terminal';
 import { refreshOn } from '$core/events/refresh-on';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { WEB_SOCKET } from '$core/platform/web-socket';
@@ -22,11 +23,11 @@ import { concerns, WORKSPACE_REFRESH_DEBOUNCE_MS } from '$core/workspaces/worksp
 import {
   agentTerminalSocketUrl,
   EMPTY_TERMINAL_FRAMES,
+  TERMINAL_SCREEN_CLASS,
   TerminalSocket,
   type TerminalLink,
 } from '$core/workspaces/terminal-socket';
 import { AgentImageDialog } from '$patterns/agents/agent-image-dialog/agent-image-dialog';
-import { TerminalScreen } from '$ui/components/terminal-screen/terminal-screen';
 
 /** What the status line says about the socket. */
 const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
@@ -65,7 +66,7 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
 @Component({
   selector: 'app-agent-terminal-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AgentImageDialog, QitsExit, TerminalScreen],
+  imports: [AgentImageDialog, QitsExit, QitsTerminalScreen],
   host: { class: 'block' },
   template: `
     <section class="flex flex-col gap-2 text-sm" aria-label="Terminal">
@@ -94,10 +95,11 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
                 <span class="paste-failure text-danger">{{ failure }}</span>
               }
             </p>
-            <ui-terminal-screen
+            <qits-terminal-screen
               [frames]="frames()"
               [attached]="link() === 'open'"
               [acceptImagePaste]="true"
+              [screenClass]="terminalScreenClass"
               label="Agent terminal"
               (data)="socket()?.send($event)"
               (resized)="socket()?.resize($event.cols, $event.rows)"
@@ -185,6 +187,8 @@ export class AgentTerminalPage {
   protected readonly link = computed<TerminalLink>(() => this.socket()?.status() ?? 'connecting');
   protected readonly linkLabel = computed(() => LINK_LABELS[this.link()]);
 
+  protected readonly terminalScreenClass = TERMINAL_SCREEN_CLASS;
+
   /** `<agent id>/<start>` of the socket on hand. */
   private socketFor: string | null = null;
 
@@ -219,7 +223,7 @@ export class AgentTerminalPage {
 
   protected focusTerminal(): void {
     this.host.nativeElement
-      .querySelector<HTMLTextAreaElement>('ui-terminal-screen textarea')
+      .querySelector<HTMLTextAreaElement>('qits-terminal-screen textarea')
       ?.focus();
   }
 

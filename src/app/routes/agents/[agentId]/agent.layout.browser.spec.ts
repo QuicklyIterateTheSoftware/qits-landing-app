@@ -39,6 +39,7 @@ import {
 
 const ITEM = 'contract-00000001-9';
 const AGENT = 'an agent with a saved prompt draft';
+const WORKING = 'an agent working on a ticket';
 const STARTING = 'an agent whose workspace is starting';
 const LEFTOVER = 'an agent with leftover work';
 const NOW = new Date('2026-01-01T00:04:00Z');
@@ -253,6 +254,67 @@ describe('AgentLayout (screenshots)', () => {
     await leftFor(opened);
     expect(reached()).toEqual(['switch-agent-tab:files', 'switch-agent-tab:overview']);
     expect(TestBed.inject(Router).url).toBe(`/agents/${agent.agentId}`);
+  });
+
+  it('pins and unpins the agent’s harness', async () => {
+    const { opened, agent } = await render();
+    await answerAgent(opened, agent.agentId, agent);
+    await answerStart(opened, agent.agentId);
+    const view = page.elementLocator(layoutOf(opened));
+    await expect.element(view.getByRole('button', { name: 'Pin harness' })).toBeVisible();
+    await expect.element(view).not.toMatchTextContent('harness pinned');
+
+    await view.getByRole('button', { name: 'Pin harness' }).click();
+    await opened.settled();
+    const pinned = await goldenMaster(WORKING, 'setAgentHarnessPin', 'qits-workspaces');
+    const pinRequest = http.expectOne(`/workspaces/api/agents/${agent.agentId}/harness-pin`);
+    expect(pinRequest.request.method).toBe('PUT');
+    expect(pinRequest.request.body).toEqual({ pinned: true });
+    pinRequest.flush(pinned);
+    await opened.settled();
+    http.expectOne(`/workspaces/api/agents/${agent.agentId}`).flush(pinned);
+    await opened.settled();
+    await answerStart(opened, agent.agentId);
+
+    await expect.element(view).toMatchTextContent('harness pinned');
+    await expect.element(view.getByRole('button', { name: 'Unpin harness' })).toBeVisible();
+    (document.activeElement as HTMLElement | null)?.blur();
+    await commands.parkPointer();
+    await expect
+      .element(page.elementLocator(opened.frame))
+      .toMatchScreenshot('harness-pinned', { kind: 'DATA' });
+
+    await view.getByRole('button', { name: 'Unpin harness' }).click();
+    await opened.settled();
+    const unpinned = await goldenMaster(AGENT, 'getAgent', 'qits-workspaces');
+    const unpinRequest = http.expectOne(`/workspaces/api/agents/${agent.agentId}/harness-pin`);
+    expect(unpinRequest.request.method).toBe('PUT');
+    expect(unpinRequest.request.body).toEqual({ pinned: false });
+    unpinRequest.flush(unpinned);
+    await opened.settled();
+    http.expectOne(`/workspaces/api/agents/${agent.agentId}`).flush(unpinned);
+    await opened.settled();
+    await answerStart(opened, agent.agentId);
+
+    await expect.element(view.getByRole('button', { name: 'Pin harness' })).toBeVisible();
+    await expect.element(view).not.toMatchTextContent('harness pinned');
+  });
+
+  it('shows an alert when pinning the harness fails', async () => {
+    const { opened, agent } = await render();
+    await answerAgent(opened, agent.agentId, agent);
+    await answerStart(opened, agent.agentId);
+    const view = page.elementLocator(layoutOf(opened));
+    await view.getByRole('button', { name: 'Pin harness' }).click();
+    await opened.settled();
+    http
+      .expectOne(`/workspaces/api/agents/${agent.agentId}/harness-pin`)
+      .flush(null, { status: 500, statusText: 'Server Error' });
+    await opened.settled();
+    await expect
+      .element(view.getByRole('alert'))
+      .toHaveTextContent('The agent’s harness was not pinned — 500.');
+    await expect.element(view.getByRole('button', { name: 'Pin harness' })).toBeEnabled();
   });
 
   it('shows a refused discard in the service’s words, and offers force', async () => {

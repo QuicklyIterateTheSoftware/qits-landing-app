@@ -549,7 +549,7 @@ describe('AgentDialog', () => {
     const { fixture, host, dialog, element } = await render();
     sockets[0].open();
     await settle(fixture);
-    const screen = element.querySelector('ui-terminal-screen [role="group"]')!;
+    const screen = element.querySelector('qits-terminal-screen [role="group"]')!;
     screen.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await settle(fixture);
     expect(host.closed).toBe(0);
@@ -565,7 +565,7 @@ describe('AgentDialog', () => {
     const { fixture, element } = await render();
     sockets[0].open();
     await settle(fixture);
-    const group = element.querySelector('ui-terminal-screen [role="group"]')!;
+    const group = element.querySelector('qits-terminal-screen [role="group"]')!;
     const paste = new Event('paste', { cancelable: true, bubbles: true }) as ClipboardEvent;
     Object.defineProperty(paste, 'clipboardData', { value: { files: [pngFile()], items: [] } });
     group.dispatchEvent(paste);

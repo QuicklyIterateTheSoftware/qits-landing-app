@@ -16,12 +16,14 @@ import {
   INTERRUPT_AGENT,
   REFUSAL,
   RESTART_AGENT,
+  SET_AGENT_HARNESS_PIN,
   STOP_AGENT,
 } from './agent-actions.consumes';
 import {
   AGENT_DISCARD,
   AGENT_INTERRUPT,
   AGENT_RESTART,
+  AGENT_SET_HARNESS_PIN,
   AGENT_STOP,
 } from './agent-actions.operations';
 import { refusalOf } from './refusals';
@@ -63,6 +65,7 @@ const OPERATIONS: readonly OwnedOperation[] = [
   'interruptAgent',
   'stopAgent',
   'restartAgent',
+  'setAgentHarnessPin',
 ];
 
 const given = (
@@ -176,6 +179,17 @@ describe('qits-landing-app → qits-workspaces-service pact: the workspace pages
         const outcome = await at(server.url, () => AGENT_RESTART.fetch(agent(id)));
         // RUNNING since qits-4237 (its stopped workspace is started again); YIELDED before.
         expect(outcome.ok && outcome.value.runState).toMatch(/^(RUNNING|YIELDED)$/);
+      },
+    ));
+
+  it('pin-agent-harness: an agent working on a ticket has its harness pinned', () =>
+    given(WORKING, 'setAgentHarnessPin', 'pin-agent-harness', SET_AGENT_HARNESS_PIN).executeTest(
+      async (server) => {
+        const id = params(WORKING, 'setAgentHarnessPin')['agentId'];
+        const outcome = await at(server.url, () =>
+          AGENT_SET_HARNESS_PIN.fetch({ ...agent(id), body: { pinned: true } }),
+        );
+        expect(outcome.ok && outcome.value.harnessPinned).toBe(true);
       },
     ));
 });
