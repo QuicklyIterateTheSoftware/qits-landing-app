@@ -539,6 +539,9 @@ describe('provideElementShare (QITS_ELEMENT_SHARE)', () => {
 
     await expect(sendPromise).resolves.toEqual({
       summary: 'Sent screenshot to 1/2 qits-6088 Picker',
+      agentId: 'agent-1',
+      imageId: 'shot-1.png',
+      agentLabel: '1/2 qits-6088 Picker',
     });
     expect(navigateCalls).toEqual([]);
   });
@@ -573,7 +576,39 @@ describe('provideElementShare (QITS_ELEMENT_SHARE)', () => {
 
     await expect(sendPromise).resolves.toEqual({
       summary: 'Sent screenshot to agent-2',
+      agentId: 'agent-2',
+      imageId: 'shot-2.png',
+      agentLabel: 'agent-2',
     });
+  });
+
+  it('omits imageId from the share result when uploaded path has no basename', async () => {
+    const handler = configure();
+    const shot = makeScreenshot();
+
+    const sendPromise = handler.send({
+      targetId: 'agent-3',
+      screenshot: shot,
+      note: '',
+    });
+    await settle();
+
+    http
+      .expectOne('https://workspaces.qits.example/workspaces/agent/agent-3/images')
+      .flush({ path: '/' }, { status: 201, statusText: 'Created' });
+    await settle();
+
+    http
+      .expectOne('/workspaces/api/agents/agent-3/prompt')
+      .flush({ agentId: 'agent-3', delivered: true });
+
+    const result = await sendPromise;
+    expect(result).toEqual({
+      summary: 'Sent screenshot to agent-3',
+      agentId: 'agent-3',
+      agentLabel: 'agent-3',
+    });
+    expect(result && 'imageId' in result).toBe(false);
   });
 
   it('uploads frozen capture HTML alongside PNG and includes both paths and pitch CLI hint in prompt (qits-6095)', async () => {
@@ -627,7 +662,12 @@ describe('provideElementShare (QITS_ELEMENT_SHARE)', () => {
     });
     promptReq.flush({ agentId: 'agent-1', delivered: true });
 
-    await expect(sendPromise).resolves.toEqual({ summary: 'Sent screenshot to agent-1' });
+    await expect(sendPromise).resolves.toEqual({
+      summary: 'Sent screenshot to agent-1',
+      agentId: 'agent-1',
+      imageId,
+      agentLabel: 'agent-1',
+    });
   });
 
   it('uploads PNG and frozen HTML and formats whole-page prompt when scope is page (qits-6217)', async () => {
@@ -684,7 +724,12 @@ describe('provideElementShare (QITS_ELEMENT_SHARE)', () => {
     });
     promptReq.flush({ agentId: 'agent-1', delivered: true });
 
-    await expect(sendPromise).resolves.toEqual({ summary: 'Sent screenshot to agent-1' });
+    await expect(sendPromise).resolves.toEqual({
+      summary: 'Sent screenshot to agent-1',
+      agentId: 'agent-1',
+      imageId,
+      agentLabel: 'agent-1',
+    });
   });
 
   it('gracefully tolerates 404 and 405 from older daemons on PUT /html so PNG delivery still succeeds (qits-6095)', async () => {
@@ -727,7 +772,12 @@ describe('provideElementShare (QITS_ELEMENT_SHARE)', () => {
       });
       promptReq.flush({ agentId: 'agent-old', delivered: true });
 
-      await expect(sendPromise).resolves.toEqual({ summary: 'Sent screenshot to agent-old' });
+      await expect(sendPromise).resolves.toEqual({
+        summary: 'Sent screenshot to agent-old',
+        agentId: 'agent-old',
+        imageId,
+        agentLabel: 'agent-old',
+      });
       http.verify();
       TestBed.resetTestingModule();
     }
