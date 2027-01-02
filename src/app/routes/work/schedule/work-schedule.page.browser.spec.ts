@@ -2,6 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { outcomeRecords } from '@qits/angular/testing/browser';
+import { vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { goldenMaster } from '../../../../testing/browser/golden-master';
 import {
@@ -9,6 +10,7 @@ import {
   provideAppRoute,
   type OpenedRoute,
 } from '../../../../testing/browser/app-route';
+import { assignedWorkAnswer } from '../../../../testing/browser/recorded-work';
 import { shootShellMenus } from '../../../../testing/browser/shell-menus';
 import { shootWorkRefPreview } from '../../../../testing/browser/work-ref-preview';
 import { workListReads } from '../../../../testing/browser/work-reads';
@@ -64,7 +66,9 @@ describe('WorkSchedulePage (screenshots)', () => {
   }
 
   /** Answers every criteria read the page made, by the archetype of the item it reads. */
-  async function answerCriteria(entities: readonly { qualifiedId: string; archetype: string }[]) {
+  async function answerCriteria(
+    entities: readonly { qualifiedId?: string | null; archetype?: string | null }[],
+  ) {
     TestBed.tick();
     await settle();
     const epic = await goldenMaster('an epic in detail', 'getWork');
@@ -185,5 +189,48 @@ describe('WorkSchedulePage (screenshots)', () => {
       'open-scheduled-item:open',
     ]);
     expect(TestBed.inject(Router).url).toBe(`/work/detail/${item.qualifiedId}`);
+  });
+
+  it('keeps blocked scheduled cards readable and uncrushed on narrow viewports (qits-6177)', async () => {
+    await page.viewport(375, 844);
+    const { opened, element, locator, work } = await shown();
+    const recorded = await assignedWorkAnswer('a project with work in every status', (e) => ({
+      ...e,
+      blocked: true,
+    }));
+    work.flush(recorded);
+    await opened.settled();
+    await answerCriteria(recorded.entities);
+    await opened.settled();
+    await expect.element(locator).toMatchTextContent('Ready for dev ticket');
+    await expect.element(locator).toMatchTextContent('It does what it says.');
+
+    await vi.waitFor(() => {
+      const scheduledSection = element.querySelector<HTMLElement>(
+        'section[aria-labelledby=schedule-scheduled]',
+      )!;
+      const card = [...scheduledSection.querySelectorAll<HTMLElement>('li')].find((li) =>
+        li.textContent?.includes('Ready for dev ticket'),
+      )!;
+      expect(card).toBeTruthy();
+      expect(card.querySelector('[data-schedule-status]')?.textContent?.trim()).toBe(
+        'ready_for_dev (blocked)',
+      );
+      expect(card.querySelector('button')?.textContent?.trim()).toBe('Unschedule');
+
+      const liRect = card.getBoundingClientRect();
+      const workRefRect = card.querySelector('app-work-ref a')!.getBoundingClientRect();
+      const titleRect = card.querySelector('a[data-qits-field=title]')!.getBoundingClientRect();
+      const criteriaRect = card
+        .querySelector('ul[data-qits-field=acceptanceCriteria]')!
+        .getBoundingClientRect();
+
+      expect(liRect.right).toBeLessThanOrEqual(window.innerWidth);
+      expect(workRefRect.height).toBeLessThan(40);
+      expect(workRefRect.width).toBeGreaterThanOrEqual(80);
+      expect(titleRect.width).toBeGreaterThanOrEqual(100);
+      expect(criteriaRect.width).toBeGreaterThanOrEqual(liRect.width - 40);
+      expect(liRect.height).toBeLessThan(500);
+    });
   });
 });

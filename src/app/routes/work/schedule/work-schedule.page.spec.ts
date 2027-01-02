@@ -78,7 +78,7 @@ describe('WorkSchedulePage', () => {
       element.querySelector<HTMLElement>(`section[aria-labelledby=${id}]`)!;
     /** Each listed item of a section, as its title. */
     const titles = (id: string) =>
-      [...section(id).querySelectorAll('li > div > div:first-child > a')].map((a) =>
+      [...section(id).querySelectorAll('li > a[data-qits-field=title]')].map((a) =>
         a.textContent?.trim(),
       );
     const byTitle = (title: string) =>
@@ -116,10 +116,12 @@ describe('WorkSchedulePage', () => {
       'Verifying ticket',
       'Started epic',
     ]);
-    expect(byTitle('Verifying ticket').querySelector('ui-tag')?.textContent).toContain('verifying');
-    expect(byTitle('Implementing epic').querySelector('ui-tag')?.textContent).toContain(
-      'implementing',
-    );
+    expect(
+      byTitle('Verifying ticket').querySelector('[data-schedule-status]')?.textContent,
+    ).toContain('verifying');
+    expect(
+      byTitle('Implementing epic').querySelector('[data-schedule-status]')?.textContent,
+    ).toContain('implementing');
     // Nothing ticked yet: nothing to send.
     expect(scheduleButton().disabled).toBe(true);
     // A feature or a task is never listed on its own: the started epic's pieces are not here.
@@ -219,20 +221,20 @@ describe('WorkSchedulePage', () => {
     const { byTitle } = await shown(WORK, (entities) =>
       entities.map((e) => (blockedTitles.has(String(e['title'])) ? { ...e, blocked: true } : e)),
     );
-    expect(byTitle('Refined ticket').querySelector(':scope > ui-tag')?.textContent?.trim()).toBe(
-      'refined (blocked)',
-    );
-    expect(byTitle('Refined epic').querySelector(':scope > ui-tag')).toBeNull();
     expect(
-      byTitle('Ready for dev ticket').querySelector(':scope > ui-tag')?.textContent?.trim(),
+      byTitle('Refined ticket').querySelector('[data-schedule-status]')?.textContent?.trim(),
+    ).toBe('refined (blocked)');
+    expect(byTitle('Refined epic').querySelector('[data-schedule-status]')).toBeNull();
+    expect(
+      byTitle('Ready for dev ticket').querySelector('[data-schedule-status]')?.textContent?.trim(),
     ).toBe('ready_for_dev (blocked)');
-    expect(byTitle('Ready for dev epic').querySelector(':scope > ui-tag')).toBeNull();
+    expect(byTitle('Ready for dev epic').querySelector('[data-schedule-status]')).toBeNull();
     expect(
-      byTitle('Implementing ticket').querySelector(':scope > ui-tag')?.textContent?.trim(),
+      byTitle('Implementing ticket').querySelector('[data-schedule-status]')?.textContent?.trim(),
     ).toBe('implementing (blocked)');
-    expect(byTitle('Implementing epic').querySelector(':scope > ui-tag')?.textContent?.trim()).toBe(
-      'implementing',
-    );
+    expect(
+      byTitle('Implementing epic').querySelector('[data-schedule-status]')?.textContent?.trim(),
+    ).toBe('implementing');
   });
 
   it('says so when nothing waits', async () => {

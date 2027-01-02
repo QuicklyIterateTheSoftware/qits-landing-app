@@ -111,28 +111,36 @@ const REFINED = 'REFINED';
               >
                 @for (row of toSchedule(); track row.qualifiedId) {
                   <li
-                    class="flex items-start gap-3 rounded-md border border-line bg-surface p-3 text-sm"
+                    class="flex min-w-0 flex-col gap-2.5 rounded-md border border-line bg-surface p-3 text-sm"
                     [attr.data-qits-source]="marks.source"
                     [attr.data-qits-item]="marks.item(row.entry)"
                   >
-                    <input
-                      type="checkbox"
-                      class="mt-0.5 size-4 shrink-0 accent-success"
-                      [checked]="picked().has(row.qualifiedId)"
-                      [disabled]="row.moving"
-                      [attr.aria-label]="'Select ' + row.qualifiedId"
-                      (change)="toggle(row.qualifiedId)"
-                    />
-                    <ng-container
-                      *ngTemplateOutlet="item; context: { $implicit: row }"
-                    ></ng-container>
-                    @if (row.entry.blocked) {
-                      <ui-tag
-                        class="shrink-0"
-                        data-qits-derived="status blocked"
-                        [label]="statusOf(row.entry)"
+                    <div class="flex flex-wrap items-center gap-2">
+                      <input
+                        type="checkbox"
+                        class="size-4 shrink-0 accent-success"
+                        [checked]="picked().has(row.qualifiedId)"
+                        [disabled]="row.moving"
+                        [attr.aria-label]="'Select ' + row.qualifiedId"
+                        (change)="toggle(row.qualifiedId)"
                       />
-                    }
+                      <app-work-ref [qualifiedId]="row.qualifiedId" />
+                      <app-project-tag
+                        data-qits-derived="projectSlug qualifiedId"
+                        [slug]="projectOf(row.entry)"
+                      />
+                      @if (row.entry.blocked) {
+                        <ui-tag
+                          class="shrink-0"
+                          data-schedule-status
+                          data-qits-derived="status blocked"
+                          [label]="statusOf(row.entry)"
+                        />
+                      }
+                    </div>
+                    <ng-container
+                      *ngTemplateOutlet="itemBody; context: { $implicit: row }"
+                    ></ng-container>
                   </li>
                 }
               </ul>
@@ -155,29 +163,37 @@ const REFINED = 'REFINED';
               >
                 @for (row of scheduled(); track row.qualifiedId) {
                   <li
-                    class="flex items-start gap-3 rounded-md border border-line bg-surface p-3 text-sm"
+                    class="flex min-w-0 flex-col gap-2.5 rounded-md border border-line bg-surface p-3 text-sm"
                     [attr.data-qits-source]="marks.source"
                     [attr.data-qits-item]="marks.item(row.entry)"
                   >
-                    <ng-container
-                      *ngTemplateOutlet="item; context: { $implicit: row }"
-                    ></ng-container>
-                    @if (row.entry.blocked) {
-                      <ui-tag
-                        class="shrink-0"
-                        data-qits-derived="status blocked"
-                        [label]="statusOf(row.entry)"
+                    <div class="flex flex-wrap items-center gap-2">
+                      <app-work-ref [qualifiedId]="row.qualifiedId" />
+                      <app-project-tag
+                        data-qits-derived="projectSlug qualifiedId"
+                        [slug]="projectOf(row.entry)"
                       />
-                    }
-                    <button
-                      type="button"
-                      class="shrink-0 rounded-md border border-line-strong bg-surface px-3 py-1 text-sm text-fg-soft hover:bg-surface-muted hover:text-fg disabled:cursor-not-allowed disabled:text-fg-faint"
-                      [disabled]="row.moving"
-                      [attr.aria-label]="'Unschedule ' + row.qualifiedId"
-                      (click)="unschedule(row.entry)"
-                    >
-                      Unschedule
-                    </button>
+                      @if (row.entry.blocked) {
+                        <ui-tag
+                          class="shrink-0"
+                          data-schedule-status
+                          data-qits-derived="status blocked"
+                          [label]="statusOf(row.entry)"
+                        />
+                      }
+                      <button
+                        type="button"
+                        class="ml-auto shrink-0 rounded-md border border-line-strong bg-surface px-3 py-1 text-sm text-fg-soft hover:bg-surface-muted hover:text-fg disabled:cursor-not-allowed disabled:text-fg-faint"
+                        [disabled]="row.moving"
+                        [attr.aria-label]="'Unschedule ' + row.qualifiedId"
+                        (click)="unschedule(row.entry)"
+                      >
+                        Unschedule
+                      </button>
+                    </div>
+                    <ng-container
+                      *ngTemplateOutlet="itemBody; context: { $implicit: row }"
+                    ></ng-container>
                   </li>
                 }
               </ul>
@@ -204,18 +220,26 @@ const REFINED = 'REFINED';
               >
                 @for (row of unheld(); track row.qualifiedId) {
                   <li
-                    class="flex items-start gap-3 rounded-md border border-line bg-surface p-3 text-sm"
+                    class="flex min-w-0 flex-col gap-2.5 rounded-md border border-line bg-surface p-3 text-sm"
                     [attr.data-qits-source]="marks.source"
                     [attr.data-qits-item]="marks.item(row.entry)"
                   >
+                    <div class="flex flex-wrap items-center gap-2">
+                      <app-work-ref [qualifiedId]="row.qualifiedId" />
+                      <app-project-tag
+                        data-qits-derived="projectSlug qualifiedId"
+                        [slug]="projectOf(row.entry)"
+                      />
+                      <ui-tag
+                        class="shrink-0"
+                        data-schedule-status
+                        data-qits-derived="status blocked"
+                        [label]="statusOf(row.entry)"
+                      />
+                    </div>
                     <ng-container
-                      *ngTemplateOutlet="item; context: { $implicit: row }"
+                      *ngTemplateOutlet="itemBody; context: { $implicit: row }"
                     ></ng-container>
-                    <ui-tag
-                      class="shrink-0"
-                      data-qits-derived="status blocked"
-                      [label]="statusOf(row.entry)"
-                    />
                   </li>
                 }
               </ul>
@@ -225,65 +249,56 @@ const REFINED = 'REFINED';
       </app-page-layout>
     </div>
 
-    <ng-template #item let-row>
-      <div class="flex min-w-0 flex-1 flex-col gap-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <app-work-ref [qualifiedId]="row.qualifiedId" />
-          <app-project-tag
-            data-qits-derived="projectSlug qualifiedId"
-            [slug]="projectOf(row.entry)"
-          />
-          <a
-            class="font-medium text-fg no-underline wrap-anywhere hover:underline"
-            data-qits-field="title"
-            [qitsExit]="opening.open"
-            [exitParams]="{ id: row.qualifiedId }"
-            >{{ row.entry.title }}</a
-          >
-        </div>
-        <div class="flex flex-col gap-1">
-          <p class="m-0 text-xs font-semibold tracking-wide text-fg-soft uppercase">
-            Acceptance criteria
-          </p>
-          @switch (row.criteria?.status) {
-            @case ('loaded') {
-              @if (row.criteria.items.length) {
-                <ul
-                  class="m-0 list-disc pl-5 text-fg"
-                  [attr.data-qits-source]="marks.criteria"
-                  [attr.data-qits-item]="marks.item(row.entry)"
-                  data-qits-field="acceptanceCriteria"
-                >
-                  @for (criterion of row.criteria.items; track $index) {
-                    <li><ui-markdown [text]="criterion" [workProject]="projectOf(row.entry)" /></li>
-                  }
-                </ul>
-              } @else {
-                <p class="m-0 text-fg-soft">
-                  {{
-                    optionalCriteria(row)
-                      ? 'None (optional for bug and maintenance tickets).'
-                      : 'None yet: scheduling is refused until it has some.'
-                  }}
-                </p>
-              }
-            }
-            @case ('error') {
-              <p class="m-0 text-fg-soft">They could not be read.</p>
-            }
-            @default {
-              <p class="m-0 text-fg-muted">Reading…</p>
+    <ng-template #itemBody let-row>
+      <a
+        class="max-w-full self-start text-base leading-snug font-semibold text-fg no-underline wrap-anywhere hover:underline"
+        data-qits-field="title"
+        [qitsExit]="opening.open"
+        [exitParams]="{ id: row.qualifiedId }"
+        >{{ row.entry.title }}</a
+      >
+      <div class="flex min-w-0 flex-col gap-1">
+        <p class="m-0 text-xs font-semibold tracking-wide text-fg-soft uppercase">
+          Acceptance criteria
+        </p>
+        @switch (row.criteria?.status) {
+          @case ('loaded') {
+            @if (row.criteria.items.length) {
+              <ul
+                class="m-0 list-disc pl-5 text-fg"
+                [attr.data-qits-source]="marks.criteria"
+                [attr.data-qits-item]="marks.item(row.entry)"
+                data-qits-field="acceptanceCriteria"
+              >
+                @for (criterion of row.criteria.items; track $index) {
+                  <li><ui-markdown [text]="criterion" [workProject]="projectOf(row.entry)" /></li>
+                }
+              </ul>
+            } @else {
+              <p class="m-0 text-fg-soft">
+                {{
+                  optionalCriteria(row)
+                    ? 'None (optional for bug and maintenance tickets).'
+                    : 'None yet: scheduling is refused until it has some.'
+                }}
+              </p>
             }
           }
-        </div>
-        <p
-          role="alert"
-          class="m-0 rounded-md bg-danger-soft px-2 py-1 text-danger-strong wrap-anywhere"
-          [class.hidden]="!row.refusal"
-        >
-          {{ row.refusal }}
-        </p>
+          @case ('error') {
+            <p class="m-0 text-fg-soft">They could not be read.</p>
+          }
+          @default {
+            <p class="m-0 text-fg-muted">Reading…</p>
+          }
+        }
       </div>
+      <p
+        role="alert"
+        class="m-0 rounded-md bg-danger-soft px-2 py-1 text-danger-strong wrap-anywhere"
+        [class.hidden]="!row.refusal"
+      >
+        {{ row.refusal }}
+      </p>
     </ng-template>
   `,
 })
