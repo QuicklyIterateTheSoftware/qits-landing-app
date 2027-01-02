@@ -41,6 +41,10 @@ export type AgentDto = {
      */
     admin: boolean;
     harness: AgentHarness;
+    /**
+     * True when the agent's harness is pinned to opt out of automatic weekly-quota transitions (qits-6209). Manual transitions remain allowed.
+     */
+    harnessPinned: boolean;
     sessionId: string | null;
     entityTitle: string | null;
     entityStatus: string | null;
@@ -86,7 +90,7 @@ export type AgentDto = {
      */
     displayName?: string;
     /**
-     * What the session of an ad-hoc agent or a worker is called: how much of its assigned work is done, then its display name, or for an ad-hoc agent with one item left that item (`1/2 qits-12 Fix the login`). Its name alone while it holds nothing. Left out for any other agent, and until it is worked out.
+     * What the session of an ad-hoc agent or a worker is called: how much of its assigned work is done, then its display name (`1/2 Ad hoc 1`, `1/12 worker-5`), also with one item left. Its display name alone while it holds nothing. Left out for any other agent, and until it is worked out.
      */
     sessionName?: string;
     projectSlug?: string;
@@ -366,6 +370,10 @@ export type CreateAdhocAgentRequest = {
      * Make an admin agent: its token also holds qits:admin-agent, for as long as the agent exists. Only a person with qits:admin or an admin agent may ask. It may share a workspace with other agents, and agents of one workspace can read each other's token.
      */
     admin?: boolean;
+    /**
+     * Where the ad-hoc workspace runs: 'lease' (default) keeps a local lease for the leader's qits CLI; 'nodes' places a non-admin workspace container on a cluster placement node via nodes-control (available from browser sessions as well as CLI).
+     */
+    home?: WorkspaceHome;
     /**
      * The project, by its id or slug.
      */
@@ -677,6 +685,198 @@ export type AgentImage = {
     path: string;
 };
 
+export type AgentImageEntry = {
+    /**
+     * The image's filename identifier (`<uuidv7>.(png|jpg)`).
+     */
+    id: string;
+    /**
+     * The image's filename in the agent's container.
+     */
+    filename: string;
+    /**
+     * The image's MIME type (`image/png` or `image/jpeg`).
+     */
+    contentType: string;
+    /**
+     * The image's size in bytes.
+     */
+    size: number;
+    /**
+     * When the image was stored, in UTC.
+     */
+    createdAt: string;
+    /**
+     * The image's width in pixels, left out when unknown.
+     */
+    width?: number;
+    /**
+     * The image's height in pixels, left out when unknown.
+     */
+    height?: number;
+    /**
+     * The image's absolute path in the agent's container.
+     */
+    path: string;
+    /**
+     * True when redacted scriptless capture HTML is stored alongside the image.
+     */
+    hasHtml?: boolean;
+    /**
+     * Container path of the stored capture HTML when present.
+     */
+    htmlPath?: string;
+    /**
+     * Captured element CSS width in pixels from metadata, when present.
+     */
+    cssWidth?: number;
+    /**
+     * Captured element CSS height in pixels from metadata, when present.
+     */
+    cssHeight?: number;
+    /**
+     * Resolved ancestor backdrop CSS color from capture metadata, when present.
+     */
+    backdropColor?: string;
+    /**
+     * Resolved color scheme (`light` or `dark`) from capture metadata, when present.
+     */
+    colorScheme?: 'light' | 'dark';
+    /**
+     * Versioned pitches submitted for this capture, ordered oldest to newest (`v1..vN`).
+     */
+    pitches?: Array<AgentImagePitchEntry>;
+    /**
+     * Version number of the newest pitch when at least one pitch exists.
+     */
+    latestPitchVersion?: number;
+    /**
+     * Creation timestamp (UTC RFC3339) of the newest pitch when at least one pitch exists.
+     */
+    latestPitchAt?: string;
+};
+
+export type AgentImageHtmlPut = {
+    /**
+     * Redacted, scriptless frozen capture HTML (UTF-8, at most 4 MiB).
+     */
+    html: string;
+    /**
+     * Optional captured CSS width in pixels.
+     */
+    width?: number;
+    /**
+     * Optional captured CSS height in pixels.
+     */
+    height?: number;
+    /**
+     * Optional resolved ancestor backdrop CSS color.
+     */
+    backdropColor?: string;
+    /**
+     * Optional resolved color scheme (`light` or `dark`).
+     */
+    colorScheme?: 'light' | 'dark';
+};
+
+export type AgentImageHtmlStored = {
+    /**
+     * Capture image identifier (`<uuidv7>.png` or `<uuidv7>.jpg`).
+     */
+    id: string;
+    /**
+     * Absolute container path of the stored capture HTML file.
+     */
+    htmlPath: string;
+    /**
+     * Byte length of the stored capture HTML.
+     */
+    htmlBytes: number;
+};
+
+/**
+ * Request to add a versioned pitch revision. At least one of `html` or `imageBase64` is
+ * required.
+ *
+ */
+export type AgentImagePitchCreate = {
+    /**
+     * Scriptless HTML document or fragment (UTF-8, at most 4 MiB).
+     */
+    html?: string;
+    /**
+     * Optional base64-encoded PNG image (at most 20 MB decoded).
+     */
+    imageBase64?: string;
+    /**
+     * Optional human-readable pitch note (trimmed, capped at 500 characters).
+     */
+    note?: string;
+    /**
+     * Optional rasterization viewport width in CSS pixels (clamped to 16..2048).
+     */
+    width?: number;
+    /**
+     * Optional rasterization viewport height in CSS pixels (clamped to 16..2048).
+     */
+    height?: number;
+    /**
+     * Optional CSS backdrop color override for rasterization.
+     */
+    backdropColor?: string;
+    /**
+     * Optional color scheme override (`light` or `dark`).
+     */
+    colorScheme?: 'light' | 'dark';
+};
+
+export type AgentImagePitchEntry = {
+    /**
+     * 1-based monotonic version number (`1..50`).
+     */
+    version: number;
+    /**
+     * Optional trimmed pitch note (at most 500 characters).
+     */
+    note?: string;
+    /**
+     * True when scriptless HTML was stored for this pitch version.
+     */
+    hasHtml: boolean;
+    /**
+     * Rendered PNG width in pixels, when decodable.
+     */
+    width?: number;
+    /**
+     * Rendered PNG height in pixels, when decodable.
+     */
+    height?: number;
+    /**
+     * Stored PNG size in bytes.
+     */
+    imageSize: number;
+    /**
+     * Stored HTML size in bytes, present when `hasHtml` is true.
+     */
+    htmlBytes?: number;
+    /**
+     * Pitch creation timestamp in UTC (RFC3339).
+     */
+    createdAt: string;
+    /**
+     * Absolute container path of the stored pitch PNG (`v<N>.png`).
+     */
+    imagePath: string;
+    /**
+     * Absolute container path of the stored pitch HTML (`v<N>.html`), when `hasHtml` is true.
+     */
+    htmlPath?: string;
+};
+
+export type AgentImageList = {
+    images: Array<AgentImageEntry>;
+};
+
 export type AgentKind = 'WORK' | 'STANDING' | 'ADHOC' | 'PROJECT' | 'WORKER';
 
 export type AgentPhase = 'QUEUED' | 'PROVISIONING' | 'STARTING' | 'READY';
@@ -941,13 +1141,13 @@ export type PlacementNode = {
 
 export type PlacementNodes = {
     /**
-     * The nodes in the order they are tried. Empty: every new placement is a lease of qits-system.
+     * The nodes in the order they are tried. Empty: new placements are refused with NO_SPACE_AVAILABLE.
      */
     nodes: Array<PlacementNode>;
 };
 
 /**
- * How many more workspaces can start now (qits-5341), in the shape of qits-system's WORKSPACE capacity. Without placement nodes it is qits-system's. With them a new workspace goes only to a node: each placement node holds as many containers of memoryMb as its free memory, and the lease targets no placement node names stay rows for information, whose grantable is no part of the sum.
+ * How many more workspaces can start now on nodes-control (qits-5341, qits-5398). Each placement node holds as many containers of memoryMb as its free memory (or allotment room where allotments apply).
  */
 export type WorkspaceCapacity = {
     /**
@@ -959,47 +1159,47 @@ export type WorkspaceCapacity = {
      */
     memoryMb: number;
     /**
-     * Without placement nodes qits-system's grantable; with them the placement nodes' sum alone.
+     * The placement nodes' grantable sum.
      */
     grantable: number;
     /**
-     * The WORKSPACE leases the lease targets hold (GRANTED, RUNNING, ENDING), and this service's workspace containers that take memory on a node, on a listed node or not.
+     * This service's workspace containers that take memory on any node, listed or not.
      */
     held: number;
     /**
-     * qits-system's QUEUED WORKSPACE leases. Nothing queues on nodes.
+     * Always 0 on nodes (kept for API compatibility).
      */
     queued: number;
     /**
-     * The lease targets no placement node names, then each placement node.
+     * Each placement node, plus any unlisted node that still holds a running workspace container.
      */
     targets: Array<WorkspaceCapacityTarget>;
 };
 
 export type WorkspaceCapacityTarget = {
     /**
-     * The target's name, which is the node's.
+     * The node's target name.
      */
     name: string;
     /**
-     * lease: qits-system grants its leases. node: a placement node, where nodes-control places containers.
+     * node: a placement node where nodes-control places containers (lease is retired; kept in enum for API compatibility).
      */
     home: 'lease' | 'node';
     held: number;
     /**
-     * A node: its room divided by memoryMb, rounded down: freeMb, or on a qits-system target the smaller of freeMb and partitionMb; 0 when it cannot take a container now. Where the memory percentages of nodes-control apply (qits-5808): what the workspaces may still use there, divided by memoryMb.
+     * Its room divided by memoryMb, rounded down; 0 when it cannot take a container now. Where the memory percentages of nodes-control apply (qits-5808): what the workspaces may still use there, divided by memoryMb.
      */
     grantable: number;
     /**
-     * A node: its available memory less what the containers there may still take up to their limits, as nodes-control counts it. Where the memory percentages apply: what nodes-control has free for containers, whoever asks. Null for a lease target, and for a node whose memory is not known now.
+     * Its available memory less what the containers there may still take up to their limits, as nodes-control counts it. Where the memory percentages apply: what nodes-control has free for containers, whoever asks. Null for a node whose memory is not known now.
      */
     freeMb: number | null;
     /**
-     * A node that is also a qits-system target: what it keeps for qits-system, which does not see the containers of nodes-control: its release budget (releaseMemory.total, read as MiB) and its node reserve (memory.nodeMemoryReserveBytes). Null for a lease target, a node that is no target, a node whose memory or reserve is not known now, and one where the memory percentages of nodes-control apply.
+     * Always null (kept for API compatibility after removing qits-system).
      */
     releaseReserveMb: number | null;
     /**
-     * A node that is also a qits-system target: what of its memory.memoryMaxBytes is left for workspace containers, a static partition as the runner sizes its slots: less releaseReserveMb, each live workspace lease of this service there at its memory limit, and each container of nodes-control there that takes memory at its memoryMb. The node grants min(freeMb, partitionMb) divided by memoryMb. Null where releaseReserveMb is, and when qits-system tells no memoryMaxBytes: then freeMb less releaseReserveMb and the leases' limits counts.
+     * Always null (kept for API compatibility after removing qits-system).
      */
     partitionMb: number | null;
     /**
@@ -1010,7 +1210,7 @@ export type WorkspaceCapacityTarget = {
 
 export type PlacementNodesRequest = {
     /**
-     * The nodes new workspace placements go to, by their targets' names, in the order they are tried; or * alone for every node. Empty or left out sends every new placement back to leases.
+     * The nodes new workspace placements go to, by their targets' names, in the order they are tried; or * alone for every node. Empty or left out refuses new placements with NO_SPACE_AVAILABLE.
      */
     nodes?: Array<string>;
 };
@@ -1374,6 +1574,13 @@ export type SavePromptDraftRequest = {
     serializedPrompt?: string | null;
 };
 
+export type SetAgentHarnessPinRequest = {
+    /**
+     * True to pin the agent's harness against automatic weekly-quota transitions; false to unpin.
+     */
+    pinned: boolean;
+};
+
 export type SweepBranchesRequest = {
     dryRun: boolean;
     /**
@@ -1700,7 +1907,7 @@ export type WorkspaceDto = {
     placement: WorkspacePlacement;
     leaseId: Uuid | null;
     /**
-     * The name of the target the workspace is placed on, as qits-system last told it. Left out without a target, and while the name is not known: a missing name never proves that there is no target.
+     * The name of the node the workspace is placed on (same as node). Left out while the workspace has no node placement.
      */
     targetName?: string;
     home?: WorkspaceHome;
@@ -1720,6 +1927,10 @@ export type WorkspaceDto = {
      * True for a workspace on a person's own machine. Left out otherwise.
      */
     adhoc?: boolean;
+    /**
+     * True for an unclaimed warm standby workspace in the node pool. Left out otherwise.
+     */
+    standby?: boolean;
     /**
      * The leading person's qits-idp subject. Ad-hoc workspaces only.
      */
@@ -1767,7 +1978,7 @@ export type WorkspaceHistoryDto = {
 export type WorkspacePlacement = 'DIRECT' | 'TARGET';
 
 /**
- * Where the workspace's container is placed (qits-5341): a lease of qits-system, or a container that nodes-control places on a node. Left out while it has no placement yet: its next start chooses, by the placement nodes.
+ * Where the workspace's container is placed (qits-5341, qits-5398): a container that nodes-control places on a node (nodes), or a local ad-hoc lease on its leader's machine (lease). Left out while it has no placement yet.
  */
 export type WorkspaceHome = 'lease' | 'nodes';
 
@@ -1843,6 +2054,10 @@ export type Worker = {
      */
     name: string;
     harness: AgentHarness;
+    /**
+     * True when the worker's harness is pinned to opt out of automatic weekly-quota transitions (qits-6209). Manual transitions remain allowed.
+     */
+    harnessPinned: boolean;
     state: WorkerState;
     createdAt: string;
     createdBy: string;
@@ -3440,6 +3655,60 @@ export type DiscardAgentResponses = {
 
 export type DiscardAgentResponse = DiscardAgentResponses[keyof DiscardAgentResponses];
 
+export type SetAgentHarnessPinData = {
+    body: SetAgentHarnessPinRequest;
+    path: {
+        /**
+         * The agent's id (UUID).
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/workspaces/api/agents/{id}/harness-pin';
+};
+
+export type SetAgentHarnessPinErrors = {
+    /**
+     * Invalid JSON or missing/non-boolean `pinned`.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * Unauthorized role, project-bound desk acting on another project's agent, non-leader on an ad-hoc agent (`ADHOC_NOT_LEADER`), or non-admin on an admin ad-hoc agent (`ADHOC_ADMIN_ONLY`).
+     */
+    403: ApiError;
+    /**
+     * Invalid UUID or agent not found.
+     */
+    404: ApiError;
+    /**
+     * `AGENT_REMOVED` when the agent is removed; `AGENT_NOT_ACTIVE` when the agent is not active (e.g. `OBSOLETE`).
+     */
+    409: ApiError;
+    /**
+     * The body is too large
+     */
+    413: ApiError;
+    /**
+     * A service this one needs is not there
+     */
+    503: ApiError;
+};
+
+export type SetAgentHarnessPinError = SetAgentHarnessPinErrors[keyof SetAgentHarnessPinErrors];
+
+export type SetAgentHarnessPinResponses = {
+    /**
+     * Updated agent view (idempotent when unchanged).
+     */
+    200: AgentDto;
+};
+
+export type SetAgentHarnessPinResponse = SetAgentHarnessPinResponses[keyof SetAgentHarnessPinResponses];
+
 export type InterruptAgentData = {
     body?: never;
     path: {
@@ -4993,7 +5262,7 @@ export type GetWorkspaceCapacityErrors = {
      */
     403: unknown;
     /**
-     * CAPACITY_UNKNOWN: nodes-control could not be asked while placement nodes are listed, or qits-system could not be asked while none are. Try again.
+     * CAPACITY_UNKNOWN: nodes-control could not be asked. Try again.
      */
     503: ApiError;
 };
@@ -6002,7 +6271,7 @@ export type RecreateWorkspaceContainerErrors = {
      */
     404: ApiError;
     /**
-     * qits-system could not be asked to end the container's lease.
+     * nodes-control could not be asked to give up the container.
      */
     409: ApiError;
     /**
@@ -6048,7 +6317,7 @@ export type StopWorkspaceContainerErrors = {
      */
     404: ApiError;
     /**
-     * qits-system could not be asked to end the container's lease.
+     * nodes-control could not be asked to give up the container.
      */
     409: ApiError;
     /**
@@ -6118,6 +6387,60 @@ export type DetectAgentFilesResponses = {
 
 export type DetectAgentFilesResponse = DetectAgentFilesResponses[keyof DetectAgentFilesResponses];
 
+export type ListAgentImagesData = {
+    body?: never;
+    path: {
+        /**
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
+         */
+        agentId: string;
+    };
+    query?: never;
+    url: '/workspaces/agent/{agentId}/images';
+};
+
+export type ListAgentImagesErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A `qits:agent` caller that is not this agent, or for an ad-hoc agent anyone but its leader, the platform and the agent itself.
+     */
+    403: ApiError;
+    /**
+     * No such agent, the daemon has not started it, or the daemon is older than this operation.
+     */
+    404: ApiError;
+    /**
+     * Method not allowed, or the daemon is older than this operation.
+     */
+    405: ApiError;
+    /**
+     * The agent waits for a slot; it has no daemon to ask.
+     */
+    409: ApiError;
+    /**
+     * The container cannot be reached.
+     */
+    502: ApiError;
+    /**
+     * The daemon is not connected, or its coding agents are not ready yet.
+     */
+    503: ApiError;
+};
+
+export type ListAgentImagesError = ListAgentImagesErrors[keyof ListAgentImagesErrors];
+
+export type ListAgentImagesResponses = {
+    /**
+     * The stored images, newest first.
+     */
+    200: AgentImageList;
+};
+
+export type ListAgentImagesResponse = ListAgentImagesResponses[keyof ListAgentImagesResponses];
+
 export type UploadAgentImageData = {
     body: unknown;
     path: {
@@ -6175,6 +6498,374 @@ export type UploadAgentImageResponses = {
 };
 
 export type UploadAgentImageResponse = UploadAgentImageResponses[keyof UploadAgentImageResponses];
+
+export type GetAgentImageData = {
+    body?: never;
+    path: {
+        /**
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
+         */
+        agentId: string;
+        /**
+         * The image's filename identifier (`<uuidv7>.(png|jpg)`).
+         */
+        imageId: string;
+    };
+    query?: never;
+    url: '/workspaces/agent/{agentId}/images/{imageId}';
+};
+
+export type GetAgentImageErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A `qits:agent` caller that is not this agent, or for an ad-hoc agent anyone but its leader, the platform and the agent itself.
+     */
+    403: ApiError;
+    /**
+     * No such agent, no such image, the daemon has not started the agent, or the daemon is older than this operation.
+     */
+    404: ApiError;
+    /**
+     * Method not allowed.
+     */
+    405: ApiError;
+    /**
+     * The agent waits for a slot; it has no daemon to ask.
+     */
+    409: ApiError;
+    /**
+     * The container cannot be reached.
+     */
+    502: ApiError;
+    /**
+     * The daemon is not connected, or its coding agents are not ready yet.
+     */
+    503: ApiError;
+};
+
+export type GetAgentImageError = GetAgentImageErrors[keyof GetAgentImageErrors];
+
+export type GetAgentImageResponses = {
+    /**
+     * The stored PNG or JPEG bytes.
+     */
+    200: unknown;
+};
+
+export type GetAgentImageHtmlData = {
+    body?: never;
+    path: {
+        /**
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
+         */
+        agentId: string;
+        /**
+         * The image's filename identifier (`<uuidv7>.(png|jpg)`).
+         */
+        imageId: string;
+    };
+    query?: never;
+    url: '/workspaces/agent/{agentId}/images/{imageId}/html';
+};
+
+export type GetAgentImageHtmlErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A `qits:agent` caller that is not this agent, or for an ad-hoc agent anyone but its leader, the platform and the agent itself.
+     */
+    403: ApiError;
+    /**
+     * No such agent, no such image or capture HTML, the daemon has not started the agent, or the daemon is older than this operation.
+     */
+    404: ApiError;
+    /**
+     * Method not allowed.
+     */
+    405: ApiError;
+    /**
+     * The agent waits for a slot; it has no daemon to ask.
+     */
+    409: ApiError;
+    /**
+     * The container cannot be reached.
+     */
+    502: ApiError;
+    /**
+     * The daemon is not connected, or its coding agents are not ready yet.
+     */
+    503: ApiError;
+};
+
+export type GetAgentImageHtmlError = GetAgentImageHtmlErrors[keyof GetAgentImageHtmlErrors];
+
+export type GetAgentImageHtmlResponses = {
+    /**
+     * The stored capture HTML document.
+     */
+    200: unknown;
+};
+
+export type PutAgentImageHtmlData = {
+    body: AgentImageHtmlPut;
+    path: {
+        /**
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
+         */
+        agentId: string;
+        /**
+         * The image's filename identifier (`<uuidv7>.(png|jpg)`).
+         */
+        imageId: string;
+    };
+    query?: never;
+    url: '/workspaces/agent/{agentId}/images/{imageId}/html';
+};
+
+export type PutAgentImageHtmlErrors = {
+    /**
+     * Invalid JSON, invalid metadata, or disallowed/oversized HTML.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A `qits:agent` caller that is not this agent, the desk, or for an ad-hoc agent anyone but its leader, the platform and the agent itself.
+     */
+    403: ApiError;
+    /**
+     * No such agent, no such image, the daemon has not started the agent, or the daemon is older than this operation.
+     */
+    404: ApiError;
+    /**
+     * Method not allowed.
+     */
+    405: ApiError;
+    /**
+     * The agent waits for a slot; it has no daemon to ask.
+     */
+    409: ApiError;
+    /**
+     * The request body is too large.
+     */
+    413: ApiError;
+    /**
+     * The container cannot be reached.
+     */
+    502: ApiError;
+    /**
+     * The daemon is not connected, or its coding agents are not ready yet.
+     */
+    503: ApiError;
+};
+
+export type PutAgentImageHtmlError = PutAgentImageHtmlErrors[keyof PutAgentImageHtmlErrors];
+
+export type PutAgentImageHtmlResponses = {
+    /**
+     * The capture HTML is stored.
+     */
+    200: AgentImageHtmlStored;
+};
+
+export type PutAgentImageHtmlResponse = PutAgentImageHtmlResponses[keyof PutAgentImageHtmlResponses];
+
+export type CreateAgentImagePitchData = {
+    body: AgentImagePitchCreate;
+    path: {
+        /**
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
+         */
+        agentId: string;
+        /**
+         * The image's filename identifier (`<uuidv7>.(png|jpg)`).
+         */
+        imageId: string;
+    };
+    query?: never;
+    url: '/workspaces/agent/{agentId}/images/{imageId}/pitches';
+};
+
+export type CreateAgentImagePitchErrors = {
+    /**
+     * Invalid JSON, missing html/imageBase64, invalid PNG, invalid metadata, or disallowed HTML.
+     */
+    400: ApiError;
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A `qits:agent` caller that is not this agent, the desk, or for an ad-hoc agent anyone but its leader, the platform and the agent itself.
+     */
+    403: ApiError;
+    /**
+     * No such agent, no such image, the daemon has not started the agent, or the daemon is older than this operation.
+     */
+    404: ApiError;
+    /**
+     * Method not allowed.
+     */
+    405: ApiError;
+    /**
+     * The agent waits for a slot, or the capture already reached the 50-pitch limit.
+     */
+    409: ApiError;
+    /**
+     * The request body or decoded PNG is too large.
+     */
+    413: ApiError;
+    /**
+     * Pitch rasterization or storage failed.
+     */
+    500: ApiError;
+    /**
+     * The container cannot be reached.
+     */
+    502: ApiError;
+    /**
+     * The daemon is not connected, or its coding agents are not ready yet.
+     */
+    503: ApiError;
+};
+
+export type CreateAgentImagePitchError = CreateAgentImagePitchErrors[keyof CreateAgentImagePitchErrors];
+
+export type CreateAgentImagePitchResponses = {
+    /**
+     * The versioned pitch is stored.
+     */
+    201: AgentImagePitchEntry;
+};
+
+export type CreateAgentImagePitchResponse = CreateAgentImagePitchResponses[keyof CreateAgentImagePitchResponses];
+
+export type GetAgentImagePitchImageData = {
+    body?: never;
+    path: {
+        /**
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
+         */
+        agentId: string;
+        /**
+         * The image's filename identifier (`<uuidv7>.(png|jpg)`).
+         */
+        imageId: string;
+        /**
+         * Pitch version number (1-based positive integer) or `latest`.
+         */
+        version: string;
+    };
+    query?: never;
+    url: '/workspaces/agent/{agentId}/images/{imageId}/pitches/{version}/image';
+};
+
+export type GetAgentImagePitchImageErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A `qits:agent` caller that is not this agent, or for an ad-hoc agent anyone but its leader, the platform and the agent itself.
+     */
+    403: ApiError;
+    /**
+     * No such agent, no such image or pitch, the daemon has not started the agent, or the daemon is older than this operation.
+     */
+    404: ApiError;
+    /**
+     * Method not allowed.
+     */
+    405: ApiError;
+    /**
+     * The agent waits for a slot; it has no daemon to ask.
+     */
+    409: ApiError;
+    /**
+     * The container cannot be reached.
+     */
+    502: ApiError;
+    /**
+     * The daemon is not connected, or its coding agents are not ready yet.
+     */
+    503: ApiError;
+};
+
+export type GetAgentImagePitchImageError = GetAgentImagePitchImageErrors[keyof GetAgentImagePitchImageErrors];
+
+export type GetAgentImagePitchImageResponses = {
+    /**
+     * The pitch PNG bytes.
+     */
+    200: unknown;
+};
+
+export type GetAgentImagePitchHtmlData = {
+    body?: never;
+    path: {
+        /**
+         * The agent: a work item (qits-123), or the agent's own id, as `qits agents list` shows it. A work item means the one ACTIVE agent that was dispatched on it, else the one it is assigned to; none is HTTP 404.
+         */
+        agentId: string;
+        /**
+         * The image's filename identifier (`<uuidv7>.(png|jpg)`).
+         */
+        imageId: string;
+        /**
+         * Pitch version number (1-based positive integer) or `latest`.
+         */
+        version: string;
+    };
+    query?: never;
+    url: '/workspaces/agent/{agentId}/images/{imageId}/pitches/{version}/html';
+};
+
+export type GetAgentImagePitchHtmlErrors = {
+    /**
+     * Not Authorized
+     */
+    401: unknown;
+    /**
+     * A `qits:agent` caller that is not this agent, or for an ad-hoc agent anyone but its leader, the platform and the agent itself.
+     */
+    403: ApiError;
+    /**
+     * No such agent, no such image, pitch or pitch HTML, the daemon has not started the agent, or the daemon is older than this operation.
+     */
+    404: ApiError;
+    /**
+     * Method not allowed.
+     */
+    405: ApiError;
+    /**
+     * The agent waits for a slot; it has no daemon to ask.
+     */
+    409: ApiError;
+    /**
+     * The container cannot be reached.
+     */
+    502: ApiError;
+    /**
+     * The daemon is not connected, or its coding agents are not ready yet.
+     */
+    503: ApiError;
+};
+
+export type GetAgentImagePitchHtmlError = GetAgentImagePitchHtmlErrors[keyof GetAgentImagePitchHtmlErrors];
+
+export type GetAgentImagePitchHtmlResponses = {
+    /**
+     * The pitch HTML document.
+     */
+    200: unknown;
+};
 
 export type ListAgentFilesData = {
     body?: never;

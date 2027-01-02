@@ -14,6 +14,7 @@ import {
   AGENT_DISCARD,
   AGENT_INTERRUPT,
   AGENT_RESTART,
+  AGENT_SET_HARNESS_PIN,
   AGENT_STOP,
 } from '$core/workspaces/agent-actions.operations';
 import { AGENT_TRANSCRIPT, PROMPT_REFINEMENT } from '$core/workspaces/agent-chat.operations';
@@ -196,6 +197,7 @@ describe('the agent page’s doors', () => {
         AGENT_INTERRUPT.fetch(agent),
         AGENT_STOP.fetch(agent),
         AGENT_RESTART.fetch(agent),
+        AGENT_SET_HARNESS_PIN.fetch({ ...agent, body: { pinned: true } }),
         AGENT_DISCARD.fetch({ ...agent, body: { force: false } }),
       ];
       await answerAll();

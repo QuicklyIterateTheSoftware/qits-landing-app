@@ -1523,6 +1523,12 @@ export const INTERACTIONS = {
    */
   'force-discard-agent': 'Discard anyway removes a refused agent and its leftover work',
   /**
+   * `agent-harness-pin.ts` via `AGENT_SET_HARNESS_PIN` (qits-6209): Pin harness or Unpin harness
+   * on an active agent opts it out of (or back into) automatic weekly-quota transitions.
+   */
+  'pin-agent-harness':
+    'Pin harness or Unpin harness on an active agent opts it out of automatic weekly-quota transitions',
+  /**
    * `agent-run-actions.ts` via `AGENT_INTERRUPT` (epic qits-1667): Interrupt on a
    * running agent sends ESC to its harness.
    */

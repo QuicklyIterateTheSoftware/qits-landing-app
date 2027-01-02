@@ -12,6 +12,7 @@ import {
   untracked,
 } from '@angular/core';
 import { qitsMutation, qitsResource } from '@qits/angular';
+import { QitsTerminalScreen } from '@qits/angular/terminal';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { WEB_SOCKET } from '$core/platform/web-socket';
 import { HARNESS_REPORT, SIGN_IN_TERMINAL } from '$core/workspaces/agent-sign-in.operations';
@@ -20,13 +21,13 @@ import type { SignedOut } from '$core/workspaces/harness-sign-in';
 import { describeRefusal, runRefusal, sentence } from '$core/workspaces/refusals';
 import {
   EMPTY_TERMINAL_FRAMES,
+  TERMINAL_SCREEN_CLASS,
   TerminalSocket,
   type TerminalLink,
 } from '$core/workspaces/terminal-socket';
 import { concerns, WORKSPACE_REFRESH_DEBOUNCE_MS } from '$core/workspaces/workspace-events';
 import { PluginsSection } from '$patterns/workspaces/plugins-section/plugins-section';
 import { SignInNotice } from '$patterns/workspaces/sign-in-notice/sign-in-notice';
-import { TerminalScreen } from '$ui/components/terminal-screen/terminal-screen';
 
 /** What the status line says about the sign-in terminal's socket. */
 const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
@@ -62,7 +63,7 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
 @Component({
   selector: 'app-harness-setup',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PluginsSection, SignInNotice, TerminalScreen],
+  imports: [PluginsSection, QitsTerminalScreen, SignInNotice],
   host: { class: 'block' },
   template: `
     <section class="flex flex-col gap-2 text-sm" aria-labelledby="harness-setup">
@@ -94,9 +95,10 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
             </button>
           }
         </p>
-        <ui-terminal-screen
+        <qits-terminal-screen
           [frames]="frames()"
           [attached]="link() === 'open'"
+          [screenClass]="terminalScreenClass"
           label="Agent sign-in terminal"
           (data)="socket()?.send($event)"
           (resized)="socket()?.resize($event.cols, $event.rows)"
@@ -169,6 +171,7 @@ export class HarnessSetup {
   protected readonly frames = computed(() => this.socket()?.frames() ?? EMPTY_TERMINAL_FRAMES);
   protected readonly link = computed<TerminalLink>(() => this.socket()?.status() ?? 'connecting');
   protected readonly linkLabel = computed(() => LINK_LABELS[this.link()]);
+  protected readonly terminalScreenClass = TERMINAL_SCREEN_CLASS;
 
   /** `<slot row id>/<command id>` of the socket on hand. */
   private socketFor: string | null = null;

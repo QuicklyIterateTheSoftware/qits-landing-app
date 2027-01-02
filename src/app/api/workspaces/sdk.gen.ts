@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentErrors, AddAgentPromptAttachmentResponses, CancelAdhocTransitionData, CancelAdhocTransitionErrors, CancelAdhocTransitionResponses, CancelAgentTokenRenewalData, CancelAgentTokenRenewalErrors, CancelAgentTokenRenewalResponses, CancelAgentWaitData, CancelAgentWaitErrors, CancelAgentWaitResponses, CancelDeskWaitData, CancelDeskWaitErrors, CancelDeskWaitResponses, CancelProjectAgentWaitData, CancelProjectAgentWaitErrors, CancelProjectAgentWaitResponses, CancelSignInData, CancelSignInErrors, CancelSignInResponses, CancelWaitData, CancelWaitErrors, CancelWaitResponses, CaptureWorkData, CaptureWorkErrors, CaptureWorkResponses, ClaimAdhocLeaseData, ClaimAdhocLeaseErrors, ClaimAdhocLeaseResponses, CleanupBranchData, CleanupBranchErrors, CleanupBranchResponses, CreateAdhocAgentData, CreateAdhocAgentErrors, CreateAdhocAgentResponses, CreateAgentWaitData, CreateAgentWaitErrors, CreateAgentWaitResponses, CreateDeskWaitData, CreateDeskWaitErrors, CreateDeskWaitResponses, CreateProjectAgentWaitData, CreateProjectAgentWaitErrors, CreateProjectAgentWaitResponses, CreateWaitData, CreateWaitErrors, CreateWaitResponses, CreateWorkerData, CreateWorkerErrors, CreateWorkerResponses, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentErrors, DeleteAgentPromptAttachmentResponses, DeleteAgentPromptDraftData, DeleteAgentPromptDraftErrors, DeleteAgentPromptDraftResponses, DeleteWorkspaceContainerData, DeleteWorkspaceContainerErrors, DeleteWorkspaceContainerResponses, DeliverAgentTurnData, DeliverAgentTurnErrors, DeliverAgentTurnResponses, DetectAgentFilesData, DetectAgentFilesErrors, DetectAgentFilesResponses, DiscardAgentData, DiscardAgentErrors, DiscardAgentResponses, DiscardWorkspaceData, DiscardWorkspaceErrors, DiscardWorkspaceResponses, EndWorkerData, EndWorkerErrors, EndWorkerResponses, EnsureWorkspaceContainerData, EnsureWorkspaceContainerErrors, EnsureWorkspaceContainerResponses, GetAdhocAgentData, GetAdhocAgentErrors, GetAdhocAgentResponses, GetAgentActiveProcessData, GetAgentActiveProcessErrors, GetAgentActiveProcessResponses, GetAgentData, GetAgentErrors, GetAgentPromptAttachmentContentData, GetAgentPromptAttachmentContentErrors, GetAgentPromptAttachmentContentResponses, GetAgentPromptDraftData, GetAgentPromptDraftErrors, GetAgentPromptDraftResponses, GetAgentResponses, GetAgentTranscriptData, GetAgentTranscriptErrors, GetAgentTranscriptResponses, GetAgentUsageData, GetAgentUsageErrors, GetAgentUsageResponses, GetMeData, GetMeErrors, GetMeResponses, GetProjectAgentLastAnswerData, GetProjectAgentLastAnswerErrors, GetProjectAgentLastAnswerResponses, GetSignInData, GetSignInErrors, GetSignInResponses, GetWorkerMemoryStatusData, GetWorkerMemoryStatusErrors, GetWorkerMemoryStatusResponses, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessErrors, GetWorkspaceActiveProcessResponses, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptErrors, GetWorkspaceAgentTranscriptResponses, GetWorkspaceCapacityData, GetWorkspaceCapacityErrors, GetWorkspaceCapacityResponses, GetWorkspaceData, GetWorkspaceErrors, GetWorkspaceHistoryData, GetWorkspaceHistoryErrors, GetWorkspaceHistoryResponses, GetWorkspaceResponses, GrantWorkerMemoryRequestData, GrantWorkerMemoryRequestErrors, GrantWorkerMemoryRequestResponses, InstallWorkspacePluginData, InstallWorkspacePluginErrors, InstallWorkspacePluginResponses, InterruptAgentData, InterruptAgentErrors, InterruptAgentResponses, KeepAdhocAgentData, KeepAdhocAgentErrors, KeepAdhocAgentResponses, ListAdhocAgentsData, ListAdhocAgentsErrors, ListAdhocAgentsResponses, ListAgentDispatchReferencesData, ListAgentDispatchReferencesErrors, ListAgentDispatchReferencesResponses, ListAgentFilesData, ListAgentFilesErrors, ListAgentFilesResponses, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsErrors, ListAgentPromptAttachmentsResponses, ListAgentsData, ListAgentsErrors, ListAgentSessionsData, ListAgentSessionsErrors, ListAgentSessionsResponses, ListAgentsResponses, ListAgentWaitsData, ListAgentWaitsErrors, ListAgentWaitsResponses, ListDeskWaitsData, ListDeskWaitsErrors, ListDeskWaitsResponses, ListLaunchPinsData, ListLaunchPinsErrors, ListLaunchPinsResponses, ListLoginsData, ListLoginsErrors, ListLoginsResponses, ListOpenWorkspacesData, ListOpenWorkspacesErrors, ListOpenWorkspacesResponses, ListPlacementNodesData, ListPlacementNodesErrors, ListPlacementNodesResponses, ListProjectAgentsData, ListProjectAgentsErrors, ListProjectAgentsResponses, ListProjectAgentWaitsData, ListProjectAgentWaitsErrors, ListProjectAgentWaitsResponses, ListQuotaHistoryData, ListQuotaHistoryErrors, ListQuotaHistoryResponses, ListQuotasData, ListQuotasErrors, ListQuotasResponses, ListRemovedAdhocLeasesData, ListRemovedAdhocLeasesErrors, ListRemovedAdhocLeasesResponses, ListWaitsData, ListWaitsErrors, ListWaitsResponses, ListWorkerMemoryRequestsData, ListWorkerMemoryRequestsErrors, ListWorkerMemoryRequestsResponses, ListWorkersData, ListWorkersErrors, ListWorkersResponses, ListWorkItemWorkspacesData, ListWorkItemWorkspacesErrors, ListWorkItemWorkspacesResponses, ListWorkspaceAgentsData, ListWorkspaceAgentsErrors, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsErrors, ListWorkspaceAgentSessionsResponses, ListWorkspaceAgentsResponses, ListWorkspaceHarnessesData, ListWorkspaceHarnessesErrors, ListWorkspaceHarnessesResponses, ListWorkspaceHistoryData, ListWorkspaceHistoryErrors, ListWorkspaceHistoryResponses, ListWorkspacePluginsData, ListWorkspacePluginsErrors, ListWorkspacePluginsResponses, ListWorkspacesData, ListWorkspacesErrors, ListWorkspacesResponses, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedErrors, MarkAgentDispatchBlockedResponses, MarkAgentDispatchEntityData, MarkAgentDispatchEntityErrors, MarkAgentDispatchEntityResponses, MergeBranchData, MergeBranchErrors, MergeBranchResponses, PromptAgentData, PromptAgentErrors, PromptAgentResponses, PutPlacementNodesData, PutPlacementNodesErrors, PutPlacementNodesResponses, PutProjectAgentsData, PutProjectAgentsErrors, PutProjectAgentsResponses, ReadAgentFileData, ReadAgentFileErrors, ReadAgentFileResponses, RecreateWorkspaceContainerData, RecreateWorkspaceContainerErrors, RecreateWorkspaceContainerResponses, RefineWorkspacePromptData, RefineWorkspacePromptErrors, RefineWorkspacePromptResponses, RefuseWorkerMemoryRequestData, RefuseWorkerMemoryRequestErrors, RefuseWorkerMemoryRequestResponses, ReleaseWorkerMemoryData, ReleaseWorkerMemoryErrors, ReleaseWorkerMemoryResponses, RemoveAdhocAgentData, RemoveAdhocAgentErrors, RemoveAdhocAgentResponses, RenewAgentTokenData, RenewAgentTokenErrors, RenewAgentTokenResponses, ReplaceAdhocAgentData, ReplaceAdhocAgentErrors, ReplaceAdhocAgentResponses, ReportAdhocLeaseData, ReportAdhocLeaseErrors, ReportAdhocLeaseResponses, ReportQuotaData, ReportQuotaErrors, ReportQuotaResponses, RequestWorkerMemoryData, RequestWorkerMemoryErrors, RequestWorkerMemoryResponses, ResolveAdhocRemovalData, ResolveAdhocRemovalErrors, ResolveAdhocRemovalResponses, ResolveReleasedBranchData, ResolveReleasedBranchErrors, ResolveReleasedBranchResponses, RestartAgentData, RestartAgentErrors, RestartAgentResponses, SaveAgentPromptDraftData, SaveAgentPromptDraftErrors, SaveAgentPromptDraftResponses, SayNodeIsSameMachineData, SayNodeIsSameMachineErrors, SayNodeIsSameMachineResponses, StartAdhocAgentData, StartAdhocAgentErrors, StartAdhocAgentResponses, StartSignInData, StartSignInErrors, StartSignInResponses, StopAdhocAgentData, StopAdhocAgentErrors, StopAdhocAgentResponses, StopAgentData, StopAgentErrors, StopAgentResponses, StopWorkspaceContainerData, StopWorkspaceContainerErrors, StopWorkspaceContainerResponses, StreamEventsData, StreamEventsErrors, StreamEventsResponse, StreamEventsResponses, StreamLiveData, StreamLiveErrors, StreamLiveResponse, StreamLiveResponses, StreamTechnicalProcessData, StreamTechnicalProcessErrors, StreamTechnicalProcessResponse, StreamTechnicalProcessResponses, StreamWorkspaceEventsData, StreamWorkspaceEventsErrors, StreamWorkspaceEventsResponse, StreamWorkspaceEventsResponses, SubmitSignInCodeData, SubmitSignInCodeErrors, SubmitSignInCodeResponses, SweepBranchesData, SweepBranchesErrors, SweepBranchesResponses, TransitionAdhocAgentData, TransitionAdhocAgentErrors, TransitionAdhocAgentResponses, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentErrors, UpdateAgentPromptAttachmentResponses, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryErrors, UpdateWorkspaceHistoryResponses, UploadAgentImageData, UploadAgentImageErrors, UploadAgentImageResponses } from './types.gen';
+import type { AddAgentPromptAttachmentData, AddAgentPromptAttachmentErrors, AddAgentPromptAttachmentResponses, CancelAdhocTransitionData, CancelAdhocTransitionErrors, CancelAdhocTransitionResponses, CancelAgentTokenRenewalData, CancelAgentTokenRenewalErrors, CancelAgentTokenRenewalResponses, CancelAgentWaitData, CancelAgentWaitErrors, CancelAgentWaitResponses, CancelDeskWaitData, CancelDeskWaitErrors, CancelDeskWaitResponses, CancelProjectAgentWaitData, CancelProjectAgentWaitErrors, CancelProjectAgentWaitResponses, CancelSignInData, CancelSignInErrors, CancelSignInResponses, CancelWaitData, CancelWaitErrors, CancelWaitResponses, CaptureWorkData, CaptureWorkErrors, CaptureWorkResponses, ClaimAdhocLeaseData, ClaimAdhocLeaseErrors, ClaimAdhocLeaseResponses, CleanupBranchData, CleanupBranchErrors, CleanupBranchResponses, CreateAdhocAgentData, CreateAdhocAgentErrors, CreateAdhocAgentResponses, CreateAgentImagePitchData, CreateAgentImagePitchErrors, CreateAgentImagePitchResponses, CreateAgentWaitData, CreateAgentWaitErrors, CreateAgentWaitResponses, CreateDeskWaitData, CreateDeskWaitErrors, CreateDeskWaitResponses, CreateProjectAgentWaitData, CreateProjectAgentWaitErrors, CreateProjectAgentWaitResponses, CreateWaitData, CreateWaitErrors, CreateWaitResponses, CreateWorkerData, CreateWorkerErrors, CreateWorkerResponses, DeleteAgentPromptAttachmentData, DeleteAgentPromptAttachmentErrors, DeleteAgentPromptAttachmentResponses, DeleteAgentPromptDraftData, DeleteAgentPromptDraftErrors, DeleteAgentPromptDraftResponses, DeleteWorkspaceContainerData, DeleteWorkspaceContainerErrors, DeleteWorkspaceContainerResponses, DeliverAgentTurnData, DeliverAgentTurnErrors, DeliverAgentTurnResponses, DetectAgentFilesData, DetectAgentFilesErrors, DetectAgentFilesResponses, DiscardAgentData, DiscardAgentErrors, DiscardAgentResponses, DiscardWorkspaceData, DiscardWorkspaceErrors, DiscardWorkspaceResponses, EndWorkerData, EndWorkerErrors, EndWorkerResponses, EnsureWorkspaceContainerData, EnsureWorkspaceContainerErrors, EnsureWorkspaceContainerResponses, GetAdhocAgentData, GetAdhocAgentErrors, GetAdhocAgentResponses, GetAgentActiveProcessData, GetAgentActiveProcessErrors, GetAgentActiveProcessResponses, GetAgentData, GetAgentErrors, GetAgentImageData, GetAgentImageErrors, GetAgentImageHtmlData, GetAgentImageHtmlErrors, GetAgentImageHtmlResponses, GetAgentImagePitchHtmlData, GetAgentImagePitchHtmlErrors, GetAgentImagePitchHtmlResponses, GetAgentImagePitchImageData, GetAgentImagePitchImageErrors, GetAgentImagePitchImageResponses, GetAgentImageResponses, GetAgentPromptAttachmentContentData, GetAgentPromptAttachmentContentErrors, GetAgentPromptAttachmentContentResponses, GetAgentPromptDraftData, GetAgentPromptDraftErrors, GetAgentPromptDraftResponses, GetAgentResponses, GetAgentTranscriptData, GetAgentTranscriptErrors, GetAgentTranscriptResponses, GetAgentUsageData, GetAgentUsageErrors, GetAgentUsageResponses, GetMeData, GetMeErrors, GetMeResponses, GetProjectAgentLastAnswerData, GetProjectAgentLastAnswerErrors, GetProjectAgentLastAnswerResponses, GetSignInData, GetSignInErrors, GetSignInResponses, GetWorkerMemoryStatusData, GetWorkerMemoryStatusErrors, GetWorkerMemoryStatusResponses, GetWorkspaceActiveProcessData, GetWorkspaceActiveProcessErrors, GetWorkspaceActiveProcessResponses, GetWorkspaceAgentTranscriptData, GetWorkspaceAgentTranscriptErrors, GetWorkspaceAgentTranscriptResponses, GetWorkspaceCapacityData, GetWorkspaceCapacityErrors, GetWorkspaceCapacityResponses, GetWorkspaceData, GetWorkspaceErrors, GetWorkspaceHistoryData, GetWorkspaceHistoryErrors, GetWorkspaceHistoryResponses, GetWorkspaceResponses, GrantWorkerMemoryRequestData, GrantWorkerMemoryRequestErrors, GrantWorkerMemoryRequestResponses, InstallWorkspacePluginData, InstallWorkspacePluginErrors, InstallWorkspacePluginResponses, InterruptAgentData, InterruptAgentErrors, InterruptAgentResponses, KeepAdhocAgentData, KeepAdhocAgentErrors, KeepAdhocAgentResponses, ListAdhocAgentsData, ListAdhocAgentsErrors, ListAdhocAgentsResponses, ListAgentDispatchReferencesData, ListAgentDispatchReferencesErrors, ListAgentDispatchReferencesResponses, ListAgentFilesData, ListAgentFilesErrors, ListAgentFilesResponses, ListAgentImagesData, ListAgentImagesErrors, ListAgentImagesResponses, ListAgentPromptAttachmentsData, ListAgentPromptAttachmentsErrors, ListAgentPromptAttachmentsResponses, ListAgentsData, ListAgentsErrors, ListAgentSessionsData, ListAgentSessionsErrors, ListAgentSessionsResponses, ListAgentsResponses, ListAgentWaitsData, ListAgentWaitsErrors, ListAgentWaitsResponses, ListDeskWaitsData, ListDeskWaitsErrors, ListDeskWaitsResponses, ListLaunchPinsData, ListLaunchPinsErrors, ListLaunchPinsResponses, ListLoginsData, ListLoginsErrors, ListLoginsResponses, ListOpenWorkspacesData, ListOpenWorkspacesErrors, ListOpenWorkspacesResponses, ListPlacementNodesData, ListPlacementNodesErrors, ListPlacementNodesResponses, ListProjectAgentsData, ListProjectAgentsErrors, ListProjectAgentsResponses, ListProjectAgentWaitsData, ListProjectAgentWaitsErrors, ListProjectAgentWaitsResponses, ListQuotaHistoryData, ListQuotaHistoryErrors, ListQuotaHistoryResponses, ListQuotasData, ListQuotasErrors, ListQuotasResponses, ListRemovedAdhocLeasesData, ListRemovedAdhocLeasesErrors, ListRemovedAdhocLeasesResponses, ListWaitsData, ListWaitsErrors, ListWaitsResponses, ListWorkerMemoryRequestsData, ListWorkerMemoryRequestsErrors, ListWorkerMemoryRequestsResponses, ListWorkersData, ListWorkersErrors, ListWorkersResponses, ListWorkItemWorkspacesData, ListWorkItemWorkspacesErrors, ListWorkItemWorkspacesResponses, ListWorkspaceAgentsData, ListWorkspaceAgentsErrors, ListWorkspaceAgentSessionsData, ListWorkspaceAgentSessionsErrors, ListWorkspaceAgentSessionsResponses, ListWorkspaceAgentsResponses, ListWorkspaceHarnessesData, ListWorkspaceHarnessesErrors, ListWorkspaceHarnessesResponses, ListWorkspaceHistoryData, ListWorkspaceHistoryErrors, ListWorkspaceHistoryResponses, ListWorkspacePluginsData, ListWorkspacePluginsErrors, ListWorkspacePluginsResponses, ListWorkspacesData, ListWorkspacesErrors, ListWorkspacesResponses, MarkAgentDispatchBlockedData, MarkAgentDispatchBlockedErrors, MarkAgentDispatchBlockedResponses, MarkAgentDispatchEntityData, MarkAgentDispatchEntityErrors, MarkAgentDispatchEntityResponses, MergeBranchData, MergeBranchErrors, MergeBranchResponses, PromptAgentData, PromptAgentErrors, PromptAgentResponses, PutAgentImageHtmlData, PutAgentImageHtmlErrors, PutAgentImageHtmlResponses, PutPlacementNodesData, PutPlacementNodesErrors, PutPlacementNodesResponses, PutProjectAgentsData, PutProjectAgentsErrors, PutProjectAgentsResponses, ReadAgentFileData, ReadAgentFileErrors, ReadAgentFileResponses, RecreateWorkspaceContainerData, RecreateWorkspaceContainerErrors, RecreateWorkspaceContainerResponses, RefineWorkspacePromptData, RefineWorkspacePromptErrors, RefineWorkspacePromptResponses, RefuseWorkerMemoryRequestData, RefuseWorkerMemoryRequestErrors, RefuseWorkerMemoryRequestResponses, ReleaseWorkerMemoryData, ReleaseWorkerMemoryErrors, ReleaseWorkerMemoryResponses, RemoveAdhocAgentData, RemoveAdhocAgentErrors, RemoveAdhocAgentResponses, RenewAgentTokenData, RenewAgentTokenErrors, RenewAgentTokenResponses, ReplaceAdhocAgentData, ReplaceAdhocAgentErrors, ReplaceAdhocAgentResponses, ReportAdhocLeaseData, ReportAdhocLeaseErrors, ReportAdhocLeaseResponses, ReportQuotaData, ReportQuotaErrors, ReportQuotaResponses, RequestWorkerMemoryData, RequestWorkerMemoryErrors, RequestWorkerMemoryResponses, ResolveAdhocRemovalData, ResolveAdhocRemovalErrors, ResolveAdhocRemovalResponses, ResolveReleasedBranchData, ResolveReleasedBranchErrors, ResolveReleasedBranchResponses, RestartAgentData, RestartAgentErrors, RestartAgentResponses, SaveAgentPromptDraftData, SaveAgentPromptDraftErrors, SaveAgentPromptDraftResponses, SayNodeIsSameMachineData, SayNodeIsSameMachineErrors, SayNodeIsSameMachineResponses, SetAgentHarnessPinData, SetAgentHarnessPinErrors, SetAgentHarnessPinResponses, StartAdhocAgentData, StartAdhocAgentErrors, StartAdhocAgentResponses, StartSignInData, StartSignInErrors, StartSignInResponses, StopAdhocAgentData, StopAdhocAgentErrors, StopAdhocAgentResponses, StopAgentData, StopAgentErrors, StopAgentResponses, StopWorkspaceContainerData, StopWorkspaceContainerErrors, StopWorkspaceContainerResponses, StreamEventsData, StreamEventsErrors, StreamEventsResponse, StreamEventsResponses, StreamLiveData, StreamLiveErrors, StreamLiveResponse, StreamLiveResponses, StreamTechnicalProcessData, StreamTechnicalProcessErrors, StreamTechnicalProcessResponse, StreamTechnicalProcessResponses, StreamWorkspaceEventsData, StreamWorkspaceEventsErrors, StreamWorkspaceEventsResponse, StreamWorkspaceEventsResponses, SubmitSignInCodeData, SubmitSignInCodeErrors, SubmitSignInCodeResponses, SweepBranchesData, SweepBranchesErrors, SweepBranchesResponses, TransitionAdhocAgentData, TransitionAdhocAgentErrors, TransitionAdhocAgentResponses, UpdateAgentPromptAttachmentData, UpdateAgentPromptAttachmentErrors, UpdateAgentPromptAttachmentResponses, UpdateWorkspaceHistoryData, UpdateWorkspaceHistoryErrors, UpdateWorkspaceHistoryResponses, UploadAgentImageData, UploadAgentImageErrors, UploadAgentImageResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -332,6 +332,21 @@ export const getAgentActiveProcess = <ThrowOnError extends boolean = false>(opti
 export const discardAgent = <ThrowOnError extends boolean = false>(options: Options<DiscardAgentData, ThrowOnError>): RequestResult<DiscardAgentResponses, DiscardAgentErrors, ThrowOnError> => (options.client ?? client).post<DiscardAgentResponses, DiscardAgentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/workspaces/api/agents/{id}/discard',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Set harness pin
+ *
+ * Pin or unpin an ACTIVE agent's harness to opt out of automatic weekly-quota transitions (qits-6209). Idempotent when already set to the requested value. Manual transitions remain allowed.
+ */
+export const setAgentHarnessPin = <ThrowOnError extends boolean = false>(options: Options<SetAgentHarnessPinData, ThrowOnError>): RequestResult<SetAgentHarnessPinResponses, SetAgentHarnessPinErrors, ThrowOnError> => (options.client ?? client).put<SetAgentHarnessPinResponses, SetAgentHarnessPinErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/workspaces/api/agents/{id}/harness-pin',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -710,7 +725,7 @@ export const listLaunchPins = <ThrowOnError extends boolean = false>(options?: O
 /**
  * How many more workspaces can start now
  *
- * The desk's capacity (qits-5341), in the shape of qits-system's GET /system/api/targets/capacity?slotType=WORKSPACE. Without placement nodes it is qits-system's WORKSPACE capacity. With them a new workspace goes only to a node, so only the nodes grant: the lease targets no placement node names stay rows with their own numbers and held, marked as not used for new workspaces, and a target a placement node names (every node nodes-control has, with *) is that node's row instead. A placement node counts when it has Docker and its resources are current: its available memory less, for each container on it that takes memory, what the container may still take up to its limit (nodes-control's own rule), divided by memoryMb.
+ * The desk's capacity from nodes-control (qits-5341, qits-5398). Each placement node counts when it has Docker and its resources are current: its available memory less, for each container on it that takes memory, what the container may still take up to its limit (nodes-control's own rule), divided by memoryMb (or its allotment room where allotments apply).
  */
 export const getWorkspaceCapacity = <ThrowOnError extends boolean = false>(options?: Options<GetWorkspaceCapacityData, ThrowOnError>): RequestResult<GetWorkspaceCapacityResponses, GetWorkspaceCapacityErrors, ThrowOnError> => (options?.client ?? client).get<GetWorkspaceCapacityResponses, GetWorkspaceCapacityErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -721,7 +736,7 @@ export const getWorkspaceCapacity = <ThrowOnError extends boolean = false>(optio
 /**
  * The nodes new workspace placements go to
  *
- * In the order they are tried (qits-5341). Empty: every new placement is a lease of qits-system, as before. * alone is every node nodes-control has.
+ * In the order they are tried (qits-5341). Empty: new placements are refused with NO_SPACE_AVAILABLE. * alone is every node nodes-control has.
  */
 export const listPlacementNodes = <ThrowOnError extends boolean = false>(options?: Options<ListPlacementNodesData, ThrowOnError>): RequestResult<ListPlacementNodesResponses, ListPlacementNodesErrors, ThrowOnError> => (options?.client ?? client).get<ListPlacementNodesResponses, ListPlacementNodesErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -1001,6 +1016,22 @@ export const detectAgentFiles = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
+ * List images stored for the agent
+ *
+ * The daemon of the agent's slot lists the images stored for the agent, newest first. Returns
+ * an empty list when no images have been stored.
+ *
+ * A daemon from before this operation answers `404` with the message `No such endpoint` and no
+ * `code`, or `405` when it only accepts `POST`.
+ *
+ */
+export const listAgentImages = <ThrowOnError extends boolean = false>(options: Options<ListAgentImagesData, ThrowOnError>): RequestResult<ListAgentImagesResponses, ListAgentImagesErrors, ThrowOnError> => (options.client ?? client).get<ListAgentImagesResponses, ListAgentImagesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/workspaces/agent/{agentId}/images',
+    ...options
+});
+
+/**
  * Store an image that a person pastes into the agent's terminal
  *
  * The daemon of the agent's slot stores the image and answers its path in the container, to
@@ -1020,6 +1051,99 @@ export const uploadAgentImage = <ThrowOnError extends boolean = false>(options: 
         'Content-Type': 'image/png',
         ...options.headers
     }
+});
+
+/**
+ * Read one image stored for the agent
+ *
+ * The daemon of the agent's slot streams the stored PNG or JPEG bytes with
+ * `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`.
+ *
+ */
+export const getAgentImage = <ThrowOnError extends boolean = false>(options: Options<GetAgentImageData, ThrowOnError>): RequestResult<GetAgentImageResponses, GetAgentImageErrors, ThrowOnError> => (options.client ?? client).get<GetAgentImageResponses, GetAgentImageErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/workspaces/agent/{agentId}/images/{imageId}',
+    ...options
+});
+
+/**
+ * Read stored capture HTML for an agent image
+ *
+ * The daemon of the agent's slot streams the stored capture HTML (`text/html; charset=utf-8`)
+ * with `Content-Security-Policy: sandbox; default-src 'none'`, `Cache-Control: private, no-store`,
+ * and `X-Content-Type-Options: nosniff`.
+ *
+ */
+export const getAgentImageHtml = <ThrowOnError extends boolean = false>(options: Options<GetAgentImageHtmlData, ThrowOnError>): RequestResult<GetAgentImageHtmlResponses, GetAgentImageHtmlErrors, ThrowOnError> => (options.client ?? client).get<GetAgentImageHtmlResponses, GetAgentImageHtmlErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/workspaces/agent/{agentId}/images/{imageId}/html',
+    ...options
+});
+
+/**
+ * Store redacted scriptless capture HTML for an agent image
+ *
+ * The daemon of the agent's slot validates and stores redacted scriptless capture HTML and
+ * optional viewport/theme metadata alongside an existing capture image (qits-6095). Whoever
+ * may open the agent's terminal may call it; the desk is refused.
+ *
+ */
+export const putAgentImageHtml = <ThrowOnError extends boolean = false>(options: Options<PutAgentImageHtmlData, ThrowOnError>): RequestResult<PutAgentImageHtmlResponses, PutAgentImageHtmlErrors, ThrowOnError> => (options.client ?? client).put<PutAgentImageHtmlResponses, PutAgentImageHtmlErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/workspaces/agent/{agentId}/images/{imageId}/html',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Submit a versioned pitch revision for an agent image
+ *
+ * The daemon of the agent's slot validates scriptless HTML (rasterizing it to PNG when
+ * `imageBase64` is omitted) and persists version `v<N>` under the capture image's pitch store
+ * (capped at 50 pitches per image; qits-6095). Whoever may open the agent's terminal may call
+ * it; the desk is refused.
+ *
+ */
+export const createAgentImagePitch = <ThrowOnError extends boolean = false>(options: Options<CreateAgentImagePitchData, ThrowOnError>): RequestResult<CreateAgentImagePitchResponses, CreateAgentImagePitchErrors, ThrowOnError> => (options.client ?? client).post<CreateAgentImagePitchResponses, CreateAgentImagePitchErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/workspaces/agent/{agentId}/images/{imageId}/pitches',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Read the rendered PNG image of one pitch version
+ *
+ * The daemon of the agent's slot streams the stored PNG bytes of pitch `version` (positive
+ * integer or `latest`) with `Content-Type: image/png`, `Cache-Control: private, no-store`, and
+ * `X-Content-Type-Options: nosniff`.
+ *
+ */
+export const getAgentImagePitchImage = <ThrowOnError extends boolean = false>(options: Options<GetAgentImagePitchImageData, ThrowOnError>): RequestResult<GetAgentImagePitchImageResponses, GetAgentImagePitchImageErrors, ThrowOnError> => (options.client ?? client).get<GetAgentImagePitchImageResponses, GetAgentImagePitchImageErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/workspaces/agent/{agentId}/images/{imageId}/pitches/{version}/image',
+    ...options
+});
+
+/**
+ * Read the scriptless HTML source of one pitch version
+ *
+ * The daemon of the agent's slot streams the stored pitch HTML (`text/html; charset=utf-8`)
+ * for `version` (positive integer or `latest`) with
+ * `Content-Security-Policy: sandbox; default-src 'none'`, `Cache-Control: private, no-store`,
+ * and `X-Content-Type-Options: nosniff`. Returns `404` for PNG-only pitches.
+ *
+ */
+export const getAgentImagePitchHtml = <ThrowOnError extends boolean = false>(options: Options<GetAgentImagePitchHtmlData, ThrowOnError>): RequestResult<GetAgentImagePitchHtmlResponses, GetAgentImagePitchHtmlErrors, ThrowOnError> => (options.client ?? client).get<GetAgentImagePitchHtmlResponses, GetAgentImagePitchHtmlErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/workspaces/agent/{agentId}/images/{imageId}/pitches/{version}/html',
+    ...options
 });
 
 /**

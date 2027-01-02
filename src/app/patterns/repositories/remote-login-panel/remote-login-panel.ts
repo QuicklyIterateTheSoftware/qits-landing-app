@@ -12,18 +12,19 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { QitsTerminalScreen } from '@qits/angular/terminal';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { WEB_SOCKET } from '$core/platform/web-socket';
 import { remoteLoginSocketUrl } from '$core/repositories/remote-login';
 import type { RepositoryRef } from '$core/repositories/repository-ref';
 import {
   EMPTY_TERMINAL_FRAMES,
+  TERMINAL_SCREEN_CLASS,
   TerminalSocket,
   type TerminalLink,
 } from '$core/workspaces/terminal-socket';
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
-import { TerminalScreen } from '$ui/components/terminal-screen/terminal-screen';
 
 /** What the status line says about the socket. */
 const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
@@ -40,7 +41,7 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
  * store, attached to the githost's `remote-login` socket for `repository`
  * (`remoteLoginSocketUrl`, through `WEB_SOCKET`). The socket and the screen are the agent Terminal
  * tab's: `TerminalSocket` (a clean server close is final, any other re-attaches, and the server
- * replays the scrollback) and `ui-terminal-screen`.
+ * replays the scrollback) and `qits-terminal-screen`.
  *
  * `ended` fires once, when the link is `disconnected`: git exited (the server writes an exit note,
  * then closes with 1000), the server refused in-band, or Close was pressed. It says the terminal
@@ -53,7 +54,7 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
 @Component({
   selector: 'app-remote-login-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, TerminalScreen],
+  imports: [ActionButton, QitsTerminalScreen],
   host: { class: 'block' },
   template: `
     <section class="flex flex-col gap-2 text-sm" aria-label="Backup remote sign-in">
@@ -77,9 +78,10 @@ const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
         </p>
         <ui-action-button [action]="closeAction" />
       </div>
-      <ui-terminal-screen
+      <qits-terminal-screen
         [frames]="frames()"
         [attached]="link() === 'open'"
+        [screenClass]="terminalScreenClass"
         label="Backup remote sign-in terminal"
         (data)="socket()?.send($event)"
         (resized)="socket()?.resize($event.cols, $event.rows)"
@@ -107,6 +109,7 @@ export class RemoteLoginPanel {
   protected readonly frames = computed(() => this.socket()?.frames() ?? EMPTY_TERMINAL_FRAMES);
   protected readonly link = computed<TerminalLink>(() => this.socket()?.status() ?? 'connecting');
   protected readonly linkLabel = computed(() => LINK_LABELS[this.link()]);
+  protected readonly terminalScreenClass = TERMINAL_SCREEN_CLASS;
 
   protected readonly closeAction: Action = {
     label: 'Close',

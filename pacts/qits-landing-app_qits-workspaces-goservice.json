@@ -4028,6 +4028,104 @@
         "references": {
           "qits-call": {
             "app": "qits-workspaces-goservice",
+            "operationId": "setAgentHarnessPin"
+          },
+          "qits-trigger": {
+            "app": "qits-landing-app",
+            "interaction": "pin-agent-harness",
+            "kind": "ui"
+          }
+        }
+      },
+      "description": "pin-agent-harness: setAgentHarnessPin",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "an agent working on a ticket",
+          "params": {
+            "agentId": "00000000-0000-4000-8000-0000000000a1",
+            "ticketId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "pinned": true
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "path": {
+            "expression": "/workspaces/api/agents/${agentId}/harness-pin",
+            "type": "ProviderState"
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "path": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^/workspaces/api/agents/00000000-0000-4000-8000-0000000000a1/harness-pin$"
+              }
+            ]
+          }
+        },
+        "method": "PUT",
+        "path": "/workspaces/api/agents/00000000-0000-4000-8000-0000000000a1/harness-pin"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "harnessPinned": true
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.harnessPinned": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json.*"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "comments": {
+        "references": {
+          "qits-call": {
+            "app": "qits-workspaces-goservice",
             "operationId": "getWorkspaceCapacity"
           },
           "qits-trigger": {
@@ -5688,6 +5786,7 @@
             "entityStatus": null,
             "entityTitle": null,
             "harness": "CLAUDE",
+            "harnessPinned": false,
             "kind": "STANDING",
             "name": "developer",
             "phase": "PROVISIONING",
@@ -5727,6 +5826,14 @@
               ]
             },
             "$.harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.harnessPinned": {
               "combine": "AND",
               "matchers": [
                 {
@@ -6123,6 +6230,7 @@
             "entityStatus": "IMPLEMENTING",
             "entityTitle": "Invoice totals are off by one cent",
             "harness": "CLAUDE",
+            "harnessPinned": false,
             "phase": "PROVISIONING",
             "repositoryProjectSlug": "contract-qits",
             "runState": "RUNNING",
@@ -6192,6 +6300,14 @@
               ]
             },
             "$.harness": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.harnessPinned": {
               "combine": "AND",
               "matchers": [
                 {

@@ -157,7 +157,8 @@ describe('asEntityMap', () => {
   it('refuses anything else', () => {
     expect(asEntityMap(null)).toBeNull();
     expect(asEntityMap([])).toBeNull();
-    expect(asEntityMap({ ...MAP, formatVersion: 3 })).toBeNull();
+    expect(asEntityMap({ ...MAP, formatVersion: 0 })).toBeNull();
+    expect(asEntityMap({ ...MAP, formatVersion: 4 })).toBeNull();
     expect(asEntityMap({ ...MAP, application: 1 })).toBeNull();
     expect(asEntityMap({ ...MAP, entities: {} })).toBeNull();
     expect(asEntityMap({ ...MAP, entities: [{ entity: 'X', marking: 'domain' }] })).toBeNull();
@@ -202,6 +203,32 @@ describe('asEntityMap', () => {
       })),
     };
     expect(asEntityMap(unknown)).toEqual({ ...MAP, formatVersion: 2 });
+  });
+
+  it('takes format 3, ignoring backedUp and backupExcludedReason (qits-6208)', () => {
+    const published = {
+      ...MAP,
+      formatVersion: 3,
+      entities: MAP.entities.map((e, i) => ({
+        ...e,
+        backedUp: i !== 0,
+        backupExcludedReason: i === 0 ? 'ephemeral work queue' : null,
+        operations: e.operations.map((o) => ({
+          ...o,
+          cardinality: o.path.endsWith('}') ? 'single' : 'collection',
+        })),
+      })),
+    };
+    const read = asEntityMap(published)!;
+    expect(read).not.toBeNull();
+    expect(read.formatVersion).toBe(3);
+    expect(read.entities).toHaveLength(MAP.entities.length);
+    expect(read.entities[0]).not.toHaveProperty('backedUp');
+    expect(read.entities[0]).not.toHaveProperty('backupExcludedReason');
+    expect(read.entities[1].operations.map((o) => [o.operationId, o.cardinality])).toEqual([
+      ['listProjects', 'collection'],
+      ['getProject', 'single'],
+    ]);
   });
 
   it('takes the recorded map', () => {
