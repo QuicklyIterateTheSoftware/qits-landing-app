@@ -9,7 +9,8 @@ import { Component, ElementRef, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { page } from 'vitest/browser';
-import { TerminalScreen, type ScreenFrames } from '$ui/components/terminal-screen/terminal-screen';
+import { QitsTerminalScreen, type ScreenFrames } from '@qits/angular/terminal';
+import { TERMINAL_SCREEN_CLASS } from '$core/workspaces/terminal-socket';
 import { provideTestPlatformOrigins } from '../../../../testing/platform-origins';
 import {
   AgentImageDialog,
@@ -55,13 +56,14 @@ const ENTRY_OLD: AgentImageEntry = {
 };
 
 @Component({
-  imports: [AgentImageDialog, TerminalScreen],
+  imports: [AgentImageDialog, QitsTerminalScreen],
   host: { class: 'block w-[36rem] p-4' },
   template: `
     <div #pane class="h-48">
-      <ui-terminal-screen
+      <qits-terminal-screen
         [frames]="frames()"
         [attached]="true"
+        [screenClass]="terminalScreenClass"
         label="Agent terminal"
         (openImages)="previewAgentId.set($event)"
       />
@@ -72,7 +74,8 @@ const ENTRY_OLD: AgentImageEntry = {
   `,
 })
 class TerminalImageHost {
-  readonly screen = viewChild.required(TerminalScreen);
+  readonly screen = viewChild.required(QitsTerminalScreen);
+  readonly terminalScreenClass = TERMINAL_SCREEN_CLASS;
   readonly pane = viewChild.required<ElementRef<HTMLElement>>('pane');
   readonly previewAgentId = signal<string | null>(null);
   readonly frames = signal<ScreenFrames>({

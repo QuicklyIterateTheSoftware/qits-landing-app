@@ -23,6 +23,7 @@ import {
   qitsResource,
   stay,
 } from '@qits/angular';
+import { QitsTerminalScreen } from '@qits/angular/terminal';
 import { nodeTerminalSocketUrl } from '$core/nodes/node-terminal-socket-url';
 import { TERMINAL_FORBIDDEN } from '$core/nodes/nodes-refusals';
 import type { NodeTerminal } from '$core/nodes/nodes.consumes';
@@ -34,6 +35,7 @@ import { loadState } from '$core/resources/load-state';
 import { isMissing } from '$core/resources/resource-family';
 import {
   EMPTY_TERMINAL_FRAMES,
+  TERMINAL_SCREEN_CLASS,
   TerminalSocket,
   type TerminalLink,
 } from '$core/workspaces/terminal-socket';
@@ -41,7 +43,6 @@ import { PageLayoutComponent } from '$layout/page-layout/page-layout';
 import type { Action } from '$ui/components/action-button/action';
 import { LoadFailure } from '$ui/components/load-failure/load-failure';
 import { Spinner, type LoadState } from '$ui/components/spinner/spinner';
-import { TerminalScreen } from '$ui/components/terminal-screen/terminal-screen';
 
 /** What the status line says about the socket. */
 const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
@@ -86,7 +87,7 @@ export function nodeTerminalTitle(terminal: NodeTerminal | undefined): string {
     QitsExit,
     QitsField,
     Spinner,
-    TerminalScreen,
+    QitsTerminalScreen,
   ],
   host: { class: 'block' },
   template: `
@@ -227,9 +228,10 @@ export function nodeTerminalTitle(terminal: NodeTerminal | undefined): string {
                     </button>
                   }
                 </p>
-                <ui-terminal-screen
+                <qits-terminal-screen
                   [frames]="frames()"
                   [attached]="link() === 'open'"
+                  [screenClass]="terminalScreenClass"
                   [label]="title()"
                   [fieldOf]="shown"
                   [qitsField]="marks.title"
@@ -320,6 +322,7 @@ export class NodeTerminalPage {
   );
 
   protected readonly forbiddenText = TERMINAL_FORBIDDEN;
+  protected readonly terminalScreenClass = TERMINAL_SCREEN_CLASS;
   protected readonly marks = MARKS;
   protected readonly shortId = shortId;
   protected readonly instant = formatInstant;

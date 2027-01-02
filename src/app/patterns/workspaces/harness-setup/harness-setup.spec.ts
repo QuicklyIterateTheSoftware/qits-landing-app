@@ -174,7 +174,7 @@ describe('HarnessSetup', () => {
     await settle();
     fixture.detectChanges();
     expect(text()).not.toContain('The sign-in terminal.');
-    expect(element().querySelector('ui-terminal-screen')).toBeNull();
+    expect(element().querySelector('qits-terminal-screen')).toBeNull();
     expect(sockets).toHaveLength(1);
   });
 

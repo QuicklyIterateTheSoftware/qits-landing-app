@@ -14,6 +14,7 @@ import {
   untracked,
 } from '@angular/core';
 import { QitsEntity, QitsField, qitsMutation } from '@qits/angular';
+import { QitsTerminalScreen } from '@qits/angular/terminal';
 import { PlatformOrigins } from '$core/platform/platform-origins';
 import { WEB_SOCKET } from '$core/platform/web-socket';
 import type { RefinementRoom } from '$core/refinement/refinement.consumes';
@@ -34,6 +35,7 @@ import { workWriteRunRefusal } from '$core/work/work-writes';
 import { useAgentTui } from '$core/workspaces/agent-tui';
 import {
   EMPTY_TERMINAL_FRAMES,
+  TERMINAL_SCREEN_CLASS,
   TerminalSocket,
   type TerminalLink,
 } from '$core/workspaces/terminal-socket';
@@ -41,7 +43,6 @@ import { AgentImageDialog } from '$patterns/agents/agent-image-dialog/agent-imag
 import type { Action } from '$ui/components/action-button/action';
 import { ActionButton } from '$ui/components/action-button/action-button';
 import { Chip } from '$ui/components/chip/chip';
-import { TerminalScreen } from '$ui/components/terminal-screen/terminal-screen';
 
 /** What the line beside the terminal says about its socket. */
 const LINK_LABELS: Readonly<Record<TerminalLink, string>> = {
@@ -79,7 +80,7 @@ type SessionWrite = 'start' | 'stop' | 'discard';
 @Component({
   selector: 'app-room-session',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButton, AgentImageDialog, Chip, QitsEntity, QitsField, TerminalScreen],
+  imports: [ActionButton, AgentImageDialog, Chip, QitsEntity, QitsField, QitsTerminalScreen],
   host: { class: 'block' },
   template: `
     <section class="flex flex-col gap-4" aria-label="Session">
@@ -151,10 +152,11 @@ type SessionWrite = 'start' | 'stop' | 'discard';
         </div>
         <div class="h-[min(28rem,50dvh)] min-h-48 overflow-y-auto">
           @if (socket()) {
-            <ui-terminal-screen
+            <qits-terminal-screen
               [frames]="frames()"
               [attached]="link() === 'open'"
               [acceptImagePaste]="true"
+              [screenClass]="terminalScreenClass"
               label="Refinement session terminal"
               (data)="socket()?.send($event)"
               (resized)="socket()?.resize($event.cols, $event.rows)"
@@ -273,6 +275,8 @@ export class RoomSession {
   protected readonly link = computed<TerminalLink>(() => this.socket()?.status() ?? 'connecting');
   protected readonly linkLabel = computed(() => LINK_LABELS[this.link()]);
 
+  protected readonly terminalScreenClass = TERMINAL_SCREEN_CLASS;
+
   /** The key of the socket on hand (`roomSocket`). */
   private socketFor: string | null = null;
 
@@ -287,7 +291,7 @@ export class RoomSession {
 
   protected focusTerminal(): void {
     this.host.nativeElement
-      .querySelector<HTMLTextAreaElement>('ui-terminal-screen textarea')
+      .querySelector<HTMLTextAreaElement>('qits-terminal-screen textarea')
       ?.focus();
   }
 

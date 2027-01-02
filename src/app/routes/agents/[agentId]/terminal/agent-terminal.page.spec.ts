@@ -268,7 +268,7 @@ describe('AgentTerminalPage', () => {
     sockets[0].open();
     harness.detectChanges();
     const group = (harness.routeNativeElement as HTMLElement).querySelector(
-      'ui-terminal-screen [role="group"]',
+      'qits-terminal-screen [role="group"]',
     )!;
     const paste = new Event('paste', { cancelable: true, bubbles: true }) as ClipboardEvent;
     Object.defineProperty(paste, 'clipboardData', { value: { files: [pngFile()], items: [] } });
