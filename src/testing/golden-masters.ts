@@ -186,6 +186,11 @@ export const togglesGoldenMasters = goldenMasters('@qits/toggles-golden-masters'
 export const releaseGoldenMasters = goldenMasters('@qits/release-golden-masters', 'qits-release');
 
 /**
+ * qits-search's golden masters (qits-6187: global logical-ID search), from its npm package.
+ */
+export const searchGoldenMasters = goldenMasters('@qits/search-golden-masters', 'qits-search');
+
+/**
  * nodes-control's golden masters (epic qits-4986, qits-5015: the Nodes pages). The service is
  * another project's, so they are a committed copy and no package (qits-5163;
  * `src/testing/foreign/README.md`).
@@ -294,6 +299,10 @@ export const orchestratorGoldenMaster = <T = any>(state: string, operationId: st
 /** The body qits-toggles recorded for `operationId` in `state`, for a spec to `flush(...)`. */
 export const togglesGoldenMaster = <T = any>(state: string, operationId: string): T =>
   togglesGoldenMasters.body<T>(state, operationId);
+
+/** The body qits-search recorded for `operationId` in `state`, for a spec to `flush(...)`. */
+export const searchGoldenMaster = <T = any>(state: string, operationId: string): T =>
+  searchGoldenMasters.body<T>(state, operationId);
 
 /** The body nodes-control recorded for `operationId` in `state`, for a spec to `flush(...)`. */
 export const nodesGoldenMaster = <T = any>(state: string, operationId: string): T =>

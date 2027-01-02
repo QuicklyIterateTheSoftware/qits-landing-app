@@ -25,6 +25,7 @@ import { client as observabilityClient } from './api/observability/client.gen';
 import { client as orchestratorClient } from './api/orchestrator/client.gen';
 import { client as projectsClient } from './api/projects/client.gen';
 import { client as releaseClient } from './api/release/client.gen';
+import { client as searchClient } from './api/search/client.gen';
 import { client as togglesClient } from './api/toggles/client.gen';
 import { client as workspacesClient } from './api/workspaces/client.gen';
 import { appConfig } from './app.config';
@@ -62,6 +63,7 @@ describe('appConfig', () => {
       orchestratorClient,
       projectsClient,
       releaseClient,
+      searchClient,
       togglesClient,
       workspacesClient,
     ]) {

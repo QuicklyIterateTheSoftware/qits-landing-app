@@ -27,6 +27,7 @@ import { client as observabilityClient } from './api/observability/client.gen';
 import { client as orchestratorClient } from './api/orchestrator/client.gen';
 import { client as projectsClient } from './api/projects/client.gen';
 import { client as releaseClient } from './api/release/client.gen';
+import { client as searchClient } from './api/search/client.gen';
 import { client as togglesClient } from './api/toggles/client.gen';
 import { client as workspacesClient } from './api/workspaces/client.gen';
 import { client as workspaceDaemonClient } from './api/workspace-daemon/client.gen';
@@ -63,6 +64,7 @@ const CLIENTS = [
   [togglesClient, 'toggles'],
   [idpClient, 'idp'],
   [releaseClient, 'release'],
+  [searchClient, 'search'],
   [nodesClient, 'nodes'],
 ] as const satisfies readonly (readonly [unknown, PlatformApp])[];
 
@@ -126,6 +128,7 @@ export const appConfig: ApplicationConfig = {
     provideHeyApiClient(togglesClient),
     provideHeyApiClient(idpClient),
     provideHeyApiClient(releaseClient),
+    provideHeyApiClient(searchClient),
     provideHeyApiClient(nodesClient),
     provideBackendOrigins(),
     // A `qitsResource`'s `refreshOn` (qits-2145) reads the app's one live stream (qits-1270): the

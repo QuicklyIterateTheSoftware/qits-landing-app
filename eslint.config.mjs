@@ -109,6 +109,13 @@ const DEPLOYMENT_GRAPH_ANSWERS = [
   'deploymentGraphTierAnswer',
 ];
 
+/**
+ * The answer of `src/testing/browser/search-results.ts` (qits-6187): the 4 confirmed logical-ID
+ * entity kinds (`AGENT` worker, `WORKSPACE`, `NODE`, `TOGGLE`) not yet in `qits-search-goservice`'s
+ * initial golden-master recording, so every `open-global-search` exit is shown and reached.
+ */
+const SEARCH_RESULTS_ANSWERS = ['searchRemainingKindsAnswer'];
+
 export default tseslint.config(
   { ignores: ['dist/', '.angular/', 'src/app/api/', '.baselines/'] },
   { files: ['**/*.ts'], languageOptions: { parser: tseslint.parser } },
@@ -138,7 +145,7 @@ export default tseslint.config(
         'error',
         {
           allowTokens: ['ANDROID_APP_FETCH', 'EVENT_SOURCE', 'WEB_SOCKET', 'WIREGUARD_KEYS'],
-          goldenMaster: `[gG]olden_?[mM]aster|^(${[...RELEASE_REQUEST_ANSWERS, ...CHANGED_SCREENSHOT_ANSWERS, ...DATABASE_FILE_ANSWERS, ...PUBLIC_EDGE_ANSWERS, ...RELEASE_REPORT_ANSWERS, ...TEST_REPORT_ANSWERS, ...USAGE_ANSWERS, ...TWO_PROJECTS_ANSWERS, ...SERVICE_MOVE_ANSWERS, ...ASSIGNED_WORK_ANSWERS, ...DEPLOYMENT_GRAPH_ANSWERS].join('|')})$`,
+          goldenMaster: `[gG]olden_?[mM]aster|^(${[...RELEASE_REQUEST_ANSWERS, ...CHANGED_SCREENSHOT_ANSWERS, ...DATABASE_FILE_ANSWERS, ...PUBLIC_EDGE_ANSWERS, ...RELEASE_REPORT_ANSWERS, ...TEST_REPORT_ANSWERS, ...USAGE_ANSWERS, ...TWO_PROJECTS_ANSWERS, ...SERVICE_MOVE_ANSWERS, ...ASSIGNED_WORK_ANSWERS, ...DEPLOYMENT_GRAPH_ANSWERS, ...SEARCH_RESULTS_ANSWERS].join('|')})$`,
         },
       ],
       // The screenshot specs' app route helper sets every client up, as `app.config.ts` does

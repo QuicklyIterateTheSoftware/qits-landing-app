@@ -32,6 +32,7 @@ import { AllOpenIssues } from '$core/work/all-open-issues';
 import { OPEN_ISSUES } from '$core/work/work.operations';
 import { ActiveAgents } from '$core/workspaces/active-agents';
 import { FinishToasts } from '$patterns/work/finish-toasts/finish-toasts';
+import { EntitySearch } from '$patterns/shell/entity-search/entity-search';
 import { StaleNote } from '$patterns/shell/stale-note/stale-note';
 import { ToastStack } from '$ui/components/toast/toast';
 import { NotificationsMenu } from '$patterns/events/notifications-menu/notifications-menu';
@@ -298,6 +299,7 @@ export interface NavNote {
     BumpsMenu,
     NodesMenu,
     ComponentSearch,
+    EntitySearch,
     FinishToasts,
     StaleNote,
     ToastStack,
@@ -353,6 +355,11 @@ export interface NavNote {
              root sidebar's. Network access is no project's concern: only the sidebar without a
              project links it (qits-2485). -->
         <div class="ml-auto flex items-center gap-1">
+          <!-- Compact global logical-ID search in the desktop header (>= 768px, qits-6187); on
+               mobile (< 768px) it moves into the burger menu below so breadcrumbs stay readable. -->
+          <div class="mr-1 hidden w-44 shrink-0 md:block lg:w-56">
+            <app-entity-search idPrefix="header" panelAlign="end" />
+          </div>
           <app-nodes-menu />
           <app-bumps-menu />
           <app-notifications-menu />
@@ -411,6 +418,11 @@ export interface NavNote {
         [class.hidden]="!navOpen()"
         aria-label="qits"
       >
+        <!-- Mobile global logical-ID search (< 768px, qits-6187): closes the burger menu on
+             result selection. -->
+        <div class="border-b border-line px-3 py-2.5 md:hidden">
+          <app-entity-search idPrefix="nav" (chosen)="closeNav()" />
+        </div>
         <!-- With no project open, the global sections in its place (Artifacts, System, Mirror,
              Orchestrator, IdP admin). A section of this app is a router link through its exit,
              current on its pages; one that leaves the app (none today) is a real link that records its outcome first. The list
