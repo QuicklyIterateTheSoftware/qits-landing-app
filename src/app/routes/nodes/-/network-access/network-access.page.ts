@@ -101,8 +101,8 @@ interface Failure {
 }
 
 /**
- * The Network access page, at `/network-access`: `nodes-control`'s view of personal devices
- * (phones, laptops, and WireGuard clients), open to anyone signed in, with no project open.
+ * The Network access page, at `/nodes/-/network-access`: `nodes-control`'s view of personal devices
+ * (phones, laptops, and WireGuard clients), open to anyone signed in, in the Nodes UI (qits-6223).
  */
 @Component({
   selector: 'app-network-access-page',

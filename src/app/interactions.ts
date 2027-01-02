@@ -2366,12 +2366,6 @@ export const INTERACTIONS = {
    */
   'open-project-settings': 'The sidebar’s Settings opens the project’s settings',
   /**
-   * `shell.layout.ts`: the sidebar's Network access entry, shown with no project open only
-   * (qits-2485), opens the Network access page, `network-access` (qits-2262, qits-3060). Navigates
-   * only, and names no pact.
-   */
-  'open-sidebar-network-access': 'The sidebar’s Network access entry opens the Network access page',
-  /**
    * `shell.layout.ts`: the sidebar's IdP admin, a global section shown with no project open, opens
    * the IdP admin section (`idp`, which opens the clients; qits-2481). Navigates only, and names no
    * pact.
@@ -2483,9 +2477,9 @@ export const INTERACTIONS = {
    */
   'switch-ui': 'The heading’s menu opens another application',
   /**
-   * `shell.layout.ts` (qits-5015, qits-5769, qits-6098): the Nodes UI's pages in the sidebar,
-   * Overview, Services (with per-node active-swarm submenus, `serviceNode`), Orphans (qits-5341)
-   * and Add a node. Navigates only, and names no pact.
+   * `shell.layout.ts` (qits-5015, qits-5769, qits-6098, qits-6223): the Nodes UI's pages in the
+   * sidebar, Overview, Services (with per-node active-swarm submenus, `serviceNode`), Orphans
+   * (qits-5341), Network access (qits-6223) and Add a node. Navigates only, and names no pact.
    */
   'open-sidebar-nodes-page': 'The sidebar opens a page of Nodes',
   /**
