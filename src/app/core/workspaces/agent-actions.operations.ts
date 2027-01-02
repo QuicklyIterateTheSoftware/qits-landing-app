@@ -1,10 +1,17 @@
 import { qitsOperation } from '@qits/angular';
-import { discardAgent, interruptAgent, restartAgent, stopAgent } from '../../api/workspaces';
+import {
+  discardAgent,
+  interruptAgent,
+  restartAgent,
+  setAgentHarnessPin,
+  stopAgent,
+} from '../../api/workspaces';
 import {
   DISCARD_AGENT,
   INTERRUPT_AGENT,
   REFUSAL,
   RESTART_AGENT,
+  SET_AGENT_HARNESS_PIN,
   STOP_AGENT,
 } from './agent-actions.consumes';
 
@@ -67,5 +74,19 @@ export const AGENT_RESTART = qitsOperation({
   method: 'POST',
   call: restartAgent,
   consumes: RESTART_AGENT,
+  errorConsumes: REFUSAL,
+});
+
+/**
+ * Pin or unpin harness (`…/agents/{id}/harness-pin`, qits-6209): opts an ACTIVE agent out of
+ * automatic weekly-quota transitions (409 when not ACTIVE or REMOVED; 403 for a non-leader on an
+ * ad-hoc agent).
+ */
+export const AGENT_SET_HARNESS_PIN = qitsOperation({
+  provider: 'qits-workspaces-goservice',
+  operationId: 'setAgentHarnessPin',
+  method: 'PUT',
+  call: setAgentHarnessPin,
+  consumes: SET_AGENT_HARNESS_PIN,
   errorConsumes: REFUSAL,
 });

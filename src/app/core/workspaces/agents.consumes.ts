@@ -219,6 +219,7 @@ export const GET_AGENT = [
   'runState',
   'admin',
   'harness',
+  'harnessPinned',
   'activity',
   'waitingOn',
   'waitingOnSince',

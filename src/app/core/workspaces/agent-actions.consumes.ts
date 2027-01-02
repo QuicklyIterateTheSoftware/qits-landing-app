@@ -3,6 +3,7 @@ import type {
   DiscardAgentResponses,
   InterruptAgentResponses,
   RestartAgentResponses,
+  SetAgentHarnessPinResponses,
   StopAgentResponses,
 } from '../../api/workspaces';
 
@@ -50,6 +51,15 @@ export const RESTART_AGENT = ['runState'] as const;
 
 /** A restarted agent, cut to what the page reads. */
 export type RestartedAgent = Consumed<RestartAgentResponses[200], typeof RESTART_AGENT>;
+
+/**
+ * `AGENT_SET_HARNESS_PIN` (qits-6209, `setAgentHarnessPin`): whether the agent's harness is
+ * pinned to opt out of automatic weekly-quota transitions.
+ */
+export const SET_AGENT_HARNESS_PIN = ['harnessPinned'] as const;
+
+/** An agent whose harness pin was set, cut to what the page reads. */
+export type PinnedAgent = Consumed<SetAgentHarnessPinResponses[200], typeof SET_AGENT_HARNESS_PIN>;
 
 /** What a refusal says: the service's own words, and the refusal's name where it has one. */
 export const REFUSAL = ['message', 'code'] as const;

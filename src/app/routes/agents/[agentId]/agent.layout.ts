@@ -57,6 +57,7 @@ import { AdhocActions } from '$patterns/workspaces/adhoc-actions/adhoc-actions';
 import { AdhocLead } from '$patterns/workspaces/adhoc-lead/adhoc-lead';
 import { AgentNeeds } from '$patterns/workspaces/agent-needs/agent-needs';
 import { AgentDiscard } from '$patterns/workspaces/agent-discard/agent-discard';
+import { AgentHarnessPin } from '$patterns/workspaces/agent-harness-pin/agent-harness-pin';
 import { AgentRunActions } from '$patterns/workspaces/agent-run-actions/agent-run-actions';
 import { StartingLog } from '$patterns/workspaces/starting-log/starting-log';
 import { WorkspaceRef } from '$patterns/workspaces/workspace-ref/workspace-ref';
@@ -127,6 +128,7 @@ import { projectOfItem } from '$core/work/work-ids';
     AdminMark,
     AgentConfigurationWarning,
     AgentDiscard,
+    AgentHarnessPin,
     AgentNeeds,
     AgentRunActions,
     AgentStatus,
@@ -234,6 +236,14 @@ import { projectOfItem } from '$core/work/work-ids';
                       harness.toLowerCase()
                     }}</span>
                   }
+                  @if (agent.harnessPinned) {
+                    <ui-chip
+                      label="harness pinned"
+                      tone="neutral"
+                      [fieldOf]="agent"
+                      [qitsField]="{ derived: ['harnessPinned'] }"
+                    />
+                  }
                   @if (agent.admin) {
                     <ui-admin-mark [fieldOf]="agent" [qitsField]="{ derived: ['admin'] }" />
                   }
@@ -282,11 +292,20 @@ import { projectOfItem } from '$core/work/work-ids';
                         >.
                       </p>
                     }
-                    <app-adhoc-actions
-                      [agents]="[agent]"
-                      [host]="agent.host"
-                      (changed)="reload()"
-                    />
+                    <div class="flex flex-wrap items-start gap-2">
+                      <app-adhoc-actions
+                        [agents]="[agent]"
+                        [host]="agent.host"
+                        (changed)="reload()"
+                      />
+                      @if (agent.agentId && agent.state === 'ACTIVE') {
+                        <app-agent-harness-pin
+                          [agentId]="agent.agentId"
+                          [pinned]="!!agent.harnessPinned"
+                          (changed)="reload()"
+                        />
+                      }
+                    </div>
                   } @else if (opens() && agent.transition) {
                     <app-adhoc-actions
                       [agents]="[agent]"
@@ -302,6 +321,13 @@ import { projectOfItem } from '$core/work/work-ids';
                       [runState]="agent.runState"
                       (changed)="reload()"
                     />
+                    @if (agent.state === 'ACTIVE') {
+                      <app-agent-harness-pin
+                        [agentId]="agent.agentId"
+                        [pinned]="!!agent.harnessPinned"
+                        (changed)="reload()"
+                      />
+                    }
                     <app-agent-discard [agentId]="agent.agentId" (discarded)="reload()" />
                   </div>
                 }
